@@ -540,6 +540,26 @@ section('enemies', () => {
   t = game(vz3, vz3.rooms[0].id, { x: 1, y: 1 }); const bn = t.g.enemies.find((e) => e.type === 'dustbunny');
   let sucked = false, back = false; for (let i = 0; i < 1500; i++) { t.step({}); if (t.g.fx.some((e) => e.type === 'sucked')) sucked = true; if (sucked && bn.state === 'walk') back = true; }
   ok(sucked && back, `the vacuum sucks up a dust bunny in its way; it comes back later (${sucked}, ${back})`);
+  // ... and not onto a checkpoint it's about to reach (it heads right toward the mid one): caught once only
+  t = game(null, 'liv-rug', { x: 40, y: 15, items: ['earplugs'] }); t.step({}, 5);
+  { const v = t.g.enemies.find((e) => e.type === 'vacuum'); v.x = 25 * TILE; v.dir = 1; t.p.x = 36.5 * TILE; }
+  t.step({}, 400);
+  ok(t.g.fx.filter((e) => e.type === 'sentBack').length === 1, `caught by the vacuum heading for the mid checkpoint: sent elsewhere, caught once (${t.g.fx.filter((e) => e.type === 'sentBack').length})`);
+  // ... and not to a checkpoint you haven't reached: back from the lair (right), caught by the mid one -> the way you came in
+  t = game(null, 'liv-rug', { x: 60, y: 15, items: ['earplugs'] }); t.step({}, 20);
+  { const v = t.g.enemies.find((e) => e.type === 'vacuum'); v.x = 9 * TILE; v.dir = -1; }
+  for (let i = 0; i < 300 && t.p.x > 39 * TILE; i++) t.step({ left: true });
+  ok(t.g.checkpoints.some((c) => c.tx === 40 && c.on) && !t.g.fx.some((e) => e.type === 'sentBack'), 'walked back left to the mid checkpoint');
+  { const v = t.g.enemies.find((e) => e.type === 'vacuum'); v.x = 30 * TILE; v.dir = 1; }
+  for (let i = 0; i < 200 && !t.g.fx.some((e) => e.type === 'sentBack'); i++) t.step({});
+  t.step({}, 40);
+  ok(t.g.fx.some((e) => e.type === 'sentBack') && t.p.x > 50 * TILE, `from the right, caught by the mid checkpoint: back where you came in, not the unreached left one (x ${(t.p.x / TILE).toFixed(1)})`);
+  t = game(vz3, vz3.rooms[0].id, { x: 1, y: 1 }); { const b2 = t.g.enemies.find((e) => e.type === 'dustbunny'), v = t.g.enemies.find((e) => e.type === 'vacuum');
+    let i = 0; for (; i < 600 && b2.state !== 'gone'; i++) t.step({});
+    v.x = 1 * TILE; v.dir = -1; v.minX = v.maxX = TILE; t.p.x = b2.home.x; t.p.y = 16 * TILE - t.p.h; t.p.invuln = 999;
+    let early = false; for (let k = 0; k < 600; k++) { t.p.x = b2.home.x; t.step({}); if (b2.state === 'walk') early = true; }
+    t.p.x = 3 * TILE; t.step({}, 60);
+    ok(!early && b2.state === 'walk', `a sucked-up dust bunny doesn't come back on top of you (${early}, ${b2.state})`); }
   ok(TYPES.vacuum.w >= 8 * TILE && TYPES.vacuum.h >= 2 * TILE && TYPES.vacuum.loud <= 1.5, `the vacuum is 5-6 crickets wide (${TYPES.vacuum.w}x${TYPES.vacuum.h}, hum ${TYPES.vacuum.loud} tiles)`);
   // determinism: the same room twice gives the same enemy positions
   const a1 = game(null, 'et-walkers'), a2 = game(null, 'et-walkers');

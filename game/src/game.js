@@ -1,7 +1,7 @@
 // The gameplay simulation: one room at a time, the player, enemies, pickups, gates,
 // transitions, pits, checkpoints. Fixed 60 Hz steps; deterministic (no Math.random, no
 // wall-clock). No DOM, so node tools can run it headless.
-import { TILE, FPS } from '../data/movement.js';
+import { TILE, FPS, DT } from '../data/movement.js';
 import { CRICKETS } from '../data/crickets.js';
 import { ITEMS } from '../data/items.js';
 import { K, clump, groundUnder } from './physics.js';
@@ -208,7 +208,7 @@ export class Game {
     const p = this.player, pb = { x: p.x, y: p.y, w: p.w, h: p.h };
     for (const c of this.checkpoints) if (!c.on && overlap(pb, c)) {
       for (const o of this.checkpoints) o.on = false;
-      c.on = true; this.checkpoint = { x: c.x + (TILE - p.w) / 2, y: c.y + 2 * TILE - p.h };
+      c.on = true; c.seen = true; this.checkpoint = { x: c.x + (TILE - p.w) / 2, y: c.y + 2 * TILE - p.h };
       this.emit('checkpoint', { x: c.x + TILE / 2, y: c.y + TILE });
     }
     for (const it of this.pickups) {
@@ -269,14 +269,24 @@ export class Game {
   sendBack(why = 'vacuum') {
     const p = this.player;
     let at = this.checkpoint || this.entrySafe || this.entry;
-    // [request 24] not into its lap: a checkpoint the catcher covers (its body, 3 tiles either side) passes to the
-    // nearest one clear of it (the Rug's mid checkpoint sits in the vacuum's lane: the left one instead)
+    // [request 24] not into its lap: a spot the catcher covers now or reaches in the next 2 s on its heading (its body,
+    // 2 tiles either side) passes to the nearest clear checkpoint you've touched, else where you came in, else any
+    // clear one (the Rug's mid checkpoint sits in the vacuum's lane)
     const catchers = this.enemies.filter((e) => e.T.caught === 'checkpoint' && e.state !== 'gone');
-    const covered = (q) => catchers.some((e) => q.x + p.w > e.x - 3 * TILE && q.x < e.x + e.w + 3 * TILE && Math.abs(q.y + p.h - (e.y + e.h)) < 2 * TILE);
+    const covered = (q) => catchers.some((e) => {
+      if (Math.abs(q.y + p.h - (e.y + e.h)) >= 2 * TILE) return false;
+      let x = e.x, d = e.dir;
+      const lo = e.minX ?? -1e9, hi = e.maxX ?? 1e9, v = e.path ? 0 : e.T.speed * DT;
+      for (let f = 0; f <= 120; f += 6) {
+        if (q.x + p.w > x - 2 * TILE && q.x < x + e.w + 2 * TILE) return true;
+        x += d * v * 6; if (x < lo) { x = 2 * lo - x; d = 1; } else if (x > hi) { x = 2 * hi - x; d = -1; }
+      }
+      return false;
+    });
     if (covered(at)) {
-      const spots = this.checkpoints.map((c) => ({ x: c.x + (TILE - p.w) / 2, y: c.y + 2 * TILE - p.h })).filter((q) => !covered(q));
-      spots.sort((a, b) => Math.abs(a.x - at.x) - Math.abs(b.x - at.x));
-      if (spots[0]) at = spots[0];
+      const spot = (c) => ({ x: c.x + (TILE - p.w) / 2, y: c.y + 2 * TILE - p.h });
+      const near = (list) => list.filter((q) => q && !covered(q)).sort((a, b) => Math.abs(a.x - at.x) - Math.abs(b.x - at.x))[0];
+      at = near(this.checkpoints.filter((c) => c.seen).map(spot)) || near([this.entrySafe, this.entry]) || near(this.checkpoints.map(spot)) || at;
     }
     this.emit('sentBack', { why, x: p.cx, y: p.cy });
     p.reset(); p.x = at.x; p.y = at.y; p.state = 'air'; p.invuln = 60;

@@ -107,8 +107,9 @@ function hallFloor() {
       deco('hook', 16, 12, 1.4, { layer: 'mid' }),        // the coat hook
       deco('sock', 17, 12, 1.0, { layer: 'mid', rot: 0.3 }),
       deco('dehumidifier', 9, 33, 1.9, { layer: 'mid' }),  // [request 24] the nook's hum
-      deco('sprites/enemies/vacuum/0.webp', 31, 33, 2.49, { layer: 'back' }), // parked, its back against the dock
-      deco('vacuum-dock', 35.5, 33, 3, { layer: 'back', light: [0.497, 0.181, '#7CE08A', 150] }), // a blinking charge light
+      // parked, its back against the dock, further back along the wall: smaller and hazier than the Rug's, so you pass in front of it
+      deco('sprites/enemies/vacuum/0.webp', 31, 32.75, 1.9, { layer: 'back', alpha: 0.78 }),
+      deco('vacuum-dock', 34.45, 32.75, 2.3, { layer: 'back', alpha: 0.78, light: [0.497, 0.181, '#7CE08A', 150] }), // a blinking charge light
       deco('sock', 4, 33, 0.8, { layer: 'mid' }),
       deco('spool', 13, 33, 0.9, { layer: 'mid' }),
       deco('bottle-cap', 44, 31, 0.6, { layer: 'mid' }), // [issue 40] was a die

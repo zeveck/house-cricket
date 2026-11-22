@@ -289,7 +289,7 @@ export const BEHAVIOURS = {
     if (!inRange(e, nx) || wallAhead(g.grid, e, e.dir) || !floorAhead(g.grid, e, e.dir)) e.dir = -e.dir; else e.x = nx;
     // [request 24] a dust bunny in its way gets sucked up (it comes back to its spot once the vacuum has gone)
     for (const b of g.enemies || []) if (b.type === 'dustbunny' && b.state === 'walk' && b.alpha > 0.5 && overlap(e, b)) {
-      b.state = 'gone'; b.goneT = goneFor(b); g.emit('sucked', { x: ecx(b), y: ecy(b), type: b.type });
+      b.state = 'gone'; b.goneT = goneFor(b); b.sucked = true; g.emit('sucked', { x: ecx(b), y: ecy(b), type: b.type });
     }
   },
 };
@@ -328,7 +328,8 @@ export function updateEnemies(list, g) {
   for (const e of list) {
     e.t++;
     if (e.state === 'gone') {
-      if (--e.goneT <= 0 && e.type === 'dustbunny' && list.some((v) => v.type === 'vacuum' && overlap(v, { x: e.home.x, y: e.home.y, w: e.T.w, h: e.T.h }))) e.goneT = 30; // not back under the vacuum
+      if (--e.goneT <= 0 && e.type === 'dustbunny' && e.sucked && (list.some((v) => v.type === 'vacuum' && overlap(v, { x: e.home.x, y: e.home.y, w: e.T.w, h: e.T.h })) || overlap(p, { x: e.home.x - TILE, y: e.home.y - TILE, w: e.T.w + 2 * TILE, h: e.T.h + 2 * TILE }))) e.goneT = 30; // [request 24] sucked up: not back under the vacuum, or on you
+      if (e.goneT <= 0) e.sucked = false;
       if (e.goneT <= 0) Object.assign(e, { x: e.home.x, y: e.home.y, w: e.T.w, h: e.T.h, dir: e.home.dir, state: 'walk', mode: 'idle', mt: 0, alpha: 0, vx: 0, vy: 0, rolling: false, wp: 0 });
       continue;
     }
