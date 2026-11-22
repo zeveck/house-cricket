@@ -367,7 +367,10 @@ export function trioPicker(A, back, opts = {}) {
   // with three picked "... to swap for <first>"); never for mouse, keys or a pad. touchId: the cell a touch focused.
   let touchId = null, inPointer = false;
   const tapNote = (id) => h('p', { class: 'tap-note', text: pick.includes(id) ? 'Tap again to remove' : pick.length < 3 ? 'Tap again to pick' : `Tap again to swap for ${CRICKETS[pick[0]].name}` });
-  const touchy = () => !!touchId || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+  // the note's line is reserved only while the last pointer was a touch (a touchscreen laptop driven by its mouse
+  // reserves nothing); it re-measures when the pointer type changes
+  let lastPtr = A.input?.last === 'touch' ? 'touch' : 'mouse';
+  const touchy = () => !!touchId || lastPtr === 'touch';
   const fit = () => {
     fitFor = `${innerWidth}x${innerHeight}`; detail.style.minHeight = ''; detail.removeAttribute('aria-live'); // the measuring isn't read out
     let tall = 0;
@@ -427,6 +430,8 @@ export function trioPicker(A, back, opts = {}) {
     grid.append(row);
   }
   body.append(h('div', { class: 'trio-main' }, grid, detail), chips, status);
+  const ptr = (e) => { const t = e.pointerType && e.pointerType !== 'mouse' ? 'touch' : 'mouse'; if (t !== lastPtr) { lastPtr = t; fitFor = ''; if (shown) showDetail(shown); } };
+  body.addEventListener('pointerdown', ptr, true); body.addEventListener('pointermove', ptr, true);
   const btns = h('div', { class: 'btn-row', 'data-row': '1' });
   const finish = () => { A._trioDraft = null; applyTrio(g, pick); A.sfx('swap-puff'); (opts.done || back)(pick); };
   const done = A.ui.item({ label: 'Done', action: () => { if (valid()) finish(); } });

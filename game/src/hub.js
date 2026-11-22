@@ -45,7 +45,7 @@ export const isHubRoom = (id) => typeof id === 'string' && id.startsWith('carrie
 // row's tops. npc: where that resident stands (x; at its stall's edge, or on its own home).
 const OBJ = {
   stripe: { img: 'chalk-track', place: 'flat', x: 640, h: 56, w: 430 },
-  katy:   { img: 'leaf-hammock', place: 'flat', x: 952, h: 136, bottom: 664, hammock: true }, // [issue 45] it has its own twig posts: it stands on the floor's front edge (right, in front of the post and the soil tray, under the walking line), not hung in mid-air under the shelf. [request 24] about 2.5 crickets long (the sling ~150 px), drawn in three layers (leaf-hammock-posts / -back / -front: a cricket lies between the sling's back and its front lip) and in front of the floor row
+  katy:   { img: 'leaf-hammock', place: 'flat', x: 930, h: 136, bottom: 664, hammock: true }, // [issue 45] it has its own twig posts: it stands on the floor's front edge (right, in front of the post and the soil tray, under the walking line), not hung in mid-air under the shelf. [request 24] about 2.5 crickets long (the sling ~150 px), drawn in three layers (leaf-hammock-posts / -back / -front: a cricket lies between the sling's back and its front lip) and in front of the floor row
   frost:  { img: 'thermometer-strip', place: 'hang', x: 900, top: 400, h: 108 },
   rin:    { img: 'bamboo-bell', place: 'hang', x: 818, top: 388, h: 112 },
   jam:    { img: 'wall-run-lane', place: 'wall', x: 184, bottom: 596, h: 190 },
@@ -57,7 +57,7 @@ const OBJ = {
   glim:   { img: 'stage', place: 'floor', x: 732, h: 83, facility: 'stage', npc: 761 },
   peeper: { img: 'pond', place: 'floor', x: 832, h: 48, npc: 832 },
   shelly: { img: 'post', place: 'floor', x: 916, h: 83, facility: 'post', npc: 946 },
-  digby:  { img: 'soil-tray', place: 'floor', x: 1014, h: 38 },
+  digby:  { img: 'soil-tray', place: 'floor', x: 1040, h: 38 }, // [request 24] 1014 -> 1040: clear of Katy's hammock's right post (the crack is at 1102)
   mote:   { img: 'matchbox-bunk', place: 'shelf', x: 208, h: 74 },
   page:   { img: 'library', place: 'shelf', x: 300, h: 95, facility: 'library', npc: 319 },
   lumen:  { img: 'lamp', place: 'shelf', x: 408, h: 106, facility: 'maptable', npc: 434 },
@@ -72,7 +72,7 @@ const CRACK = { x: 1102, y: FLOOR };
 // [request 24] Katy's hammock: where a cricket lies in it (image px of the 431x311 art: the sling's low point, just
 // under its cord), its press zone (its right half, beside it on the floor line: clear of the crack's 1062-1142), and
 // the sway (a shear about the tie line, so the ends stay on the ties; the posts don't move)
-const HAMMOCK = { lieX: 214, lieY: 206, tieY: 100, zone: 30, zoneDx: 54 }; // zone: x 976-1036 (Shelly's Post reaches 975, the crack starts at 1062)
+const HAMMOCK = { lieX: 214, lieY: 206, tieY: 100, zone: 30, zoneDx: 76 }; // zone: x 976-1036 (Shelly's Post reaches 975, the crack starts at 1062)
 const FACILITY_NAME = { shop: 'npcs.rolo.facility', library: 'npcs.page.facility', maptable: 'npcs.lumen.facility', clinic: 'npcs.dot.facility', weaver: 'npcs.weft.facility', trainer: 'npcs.crumb.facility', stage: 'npcs.glim.facility', post: 'npcs.shelly.facility', echo: 'npcs.velvet.facility' };
 
 // where an object is drawn in a given stage: {x, y (bottom), w, h, baseline (feet), level}
@@ -164,7 +164,7 @@ export class Hub {
     this.pops = this.pops.filter((pp) => pp.f < 50);
     // residents wander and bob
     for (const r of this.residents) {
-      if (r.kind !== 'cricket' || r.inHammock) continue;
+      if (r.kind !== 'cricket' || r.inHammock || r.returning) continue;
       if (r.wait > 0) { r.wait--; continue; }
       r.x += r.dir * r.speed / 60;
       if (r.x < 190 || r.x > 1080) { r.dir *= -1; r.x = Math.max(190, Math.min(1080, r.x)); }
@@ -215,11 +215,17 @@ export class Hub {
     const k = this.residents.find((r) => r.id === 'katy' && r.kind === 'cricket');
     if (!k) return;
     const free = ham && !this.rest && game.player.id !== 'katy';
-    if (!free) { if (k.inHammock) { k.inHammock = false; k.x = (ham ? ham.x : k.x) - 100; k.wait = 90; } return; }
+    if (!free) { k.returning = false; if (k.inHammock) { k.inHammock = false; k.x = (ham ? ham.x : k.x) - 100; k.wait = 90; } return; }
     if (k.inHammock) return;
     if (k.backT == null) k.backT = 0;
     k.backT = Math.abs(game.player.cx - ham.x) > 110 ? k.backT + 1 : 0;
-    if (k.backT > 120 || k.home == null) { k.inHammock = true; k.home = true; k.backT = 0; }
+    if (k.home == null) { k.inHammock = true; k.home = true; return; } // the Carrier opens with her in it
+    if (k.backT > 120 && !k.returning) k.returning = true;
+    if (k.returning) { // she walks back to it, then climbs in
+      const dx = ham.x - k.x; k.wait = 0; k.dir = Math.sign(dx) || k.dir;
+      if (Math.abs(dx) <= 2) { k.inHammock = true; k.returning = false; k.backT = 0; k.hopT = this.t; }
+      else k.x += Math.sign(dx) * Math.min(Math.abs(dx), (k.speed || 40) / 60);
+    }
   }
   tapPrompt() { if (this.near) this.use(this.near); }
   // where a resident is (Katy in her hammock: lying in it)
@@ -301,6 +307,7 @@ export class Hub {
       c.restore();
     };
     for (const ob of objs) if (!ob.o.hammock) drawObj(ob); // the hammock comes after the residents (it stands nearest)
+    for (const ob of objs) if (ob.o.hammock) drawObj(ob); // [request 24] in front of the floor row, behind the residents (Shelly at her post, Peeper stay in view)
     // residents
     for (const r of this.residents) {
       if (r.id === game.player.id && r.kind === 'cricket') continue;
@@ -315,7 +322,6 @@ export class Hub {
         if (img) { const h = r.id === 'velvet' ? 60 : 46, w = h * img.width / img.height; c.save(); c.translate(r.x, r.y - bob * 0.6); c.scale(r.x > game.player.cx ? -1 : 1, 1); c.drawImage(img, -w / 2, -h + 4, w, h); c.restore(); }
       }
     }
-    for (const ob of objs) if (ob.o.hammock) drawObj(ob); // [request 24] in front of the floor row and whoever stands on it (Shelly at her post)
     if (!this.rest) renderer.drawPlayer?.(c, game); // [request 24] resting: drawn lying in the hammock
     // sparkles where arrivals pop in
     for (const pp of this.pops) {
