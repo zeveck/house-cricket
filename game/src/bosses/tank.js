@@ -686,7 +686,9 @@ const Decor = {
 // [issue #38] the store cup on the lid, after the squeeze: it stands in his way (walking into it stops him, with a
 // "Kick the cup off!" toast); a kick knocks it off the rim (the bonk, the tumble, the splat and bellow) and LID.leap
 // frames later he leaps off the rim after it; LID.done frames after the kick the story takes over.
-const LID = constant({ block: 0.75 * T, box: [1.0 * T, 2.8 * T], leap: 10, splat: 36, done: 61 }); // block: his right edge stops this far left of the cup's middle; box: the kick's target (half width, height)
+// [request 24] reach/high: a kick facing right lands while his right edge is within reach of the stop and his feet
+// within high above the lid (it had to overlap a 2-tile box: a 32 px window, under 2.8 tiles; a step away or the top of a jump missed)
+const LID = constant({ block: 0.75 * T, reach: 1.5 * T, high: 4 * T, leap: 10, splat: 36, done: 61 }); // block: his right edge stops this far left of the cup's middle
 function lid(g, e) {
   return Object.assign(Object.create(Lid), { g, e, phase: null, music: 'title', mode: 'wait', t: 0, cupX: (e.cup[0] + 0.5) * T, cupY: (e.cup[1] + 1) * T, cupRot: 0, cupVy: 0, cupVx: 0 });
 }
@@ -716,8 +718,8 @@ const Lid = {
         p.x = stop - p.w; if (p.vx > 0) p.vx = 0;
         if (!s.blocked) { s.blocked = true; g.toast(TK.kickCup, 180, 'lid'); } // replaces "Out!"
       } else if (p.x + p.w < stop - T) s.blocked = false;
-      const kb = p.kickBox(), [bw, bh] = LID.box;
-      if (kb && ov(kb, { x: s.cupX - bw, y: s.cupY - bh, w: 2 * bw, h: bh })) { // knocked off the rim
+      const feet = p.y + p.h;
+      if (p.kickBox() && p.facing > 0 && p.x + p.w >= stop - LID.reach && feet <= gy * T + 4 && feet >= s.cupY - LID.high) { // knocked off the rim
         s.mode = 'leap'; s.t = 0; s.cupVx = 160; s.cupVy = -260;
         g.emit('bonk', { x: s.cupX, y: s.cupY - 40 });
       }

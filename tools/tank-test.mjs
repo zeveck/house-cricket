@@ -506,5 +506,33 @@ section('lid', () => {
   }
 });
 
+// [request 24] the kick lands a step away and in the air: facing right, his right edge within 1.5 tiles of where
+// the cup stops him and his feet within 4 tiles above the lid; further, facing away or below the lid, it doesn't
+section('lid kick', () => {
+  const atStop = () => { const s = throughGap(false); s.until(() => false, 90, () => s.step({ right: true })); s.step({}, 20); return s; };
+  const kicked = (s) => { const f0 = s.g.frame; s.step({ kick: true }, 3); s.step({}, 2); return s.b().mode === 'leap' && count(s.ev, 'bonk', f0) === 1; };
+  for (const d of [0, 0.5, 1, 1.5, 1.75, 2.5]) {
+    const s = atStop(), p = s.p, stop = p.x + p.w;
+    p.x = stop - d * T - p.w; p.facing = 1; s.step({}, 4);
+    const want = d <= 1.5, got = kicked(s);
+    ok(got === want, `standing ${d} tiles from the stop, facing right: ${want ? 'knocks it off' : 'misses'} (${s.b().mode})`);
+  }
+  {
+    const s = atStop(), p = s.p; p.facing = -1; p.x -= 0.5 * T; s.step({}, 4);
+    ok(!kicked(s), `facing away, it doesn't (${s.b().mode})`);
+  }
+  for (const d of [0, 1]) {   // the top of a full jump
+    const s = atStop(), p = s.p, stop = p.x + p.w; p.x = stop - d * T - p.w; s.step({}, 4);
+    s.step({ jump: true }, 1); s.until(() => p.vy >= 0, 60, () => s.step({ jump: true }));
+    const lift = (s.b().cupY - (p.y + p.h)) / T;
+    ok(kicked(s), `at the top of a jump (${lift.toFixed(2)} tiles up), ${d} tiles away: knocks it off (${s.b().mode})`);
+  }
+  {   // after turning back: a step left, then right again and kick
+    const s = atStop(), p = s.p; s.step({ left: true }, 8); s.step({ right: true }, 3);
+    const gap = (s.b().cupX - 0.75 * T - (p.x + p.w)) / T;
+    ok(kicked(s), `turned back ${gap.toFixed(2)} tiles from the stop: knocks it off (${s.b().mode})`);
+  }
+});
+
 console.log(`tank-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
