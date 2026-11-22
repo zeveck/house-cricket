@@ -139,7 +139,8 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
     const L = b.lunge, lf = L ? g.frame - L.at : 0;
     b.loopName = L && lf < OUT[L.kind] + SNAP[L.kind] + BACK && b.mode !== 'puff' ? 'gecko-skitter' : null;
   },
-  after(b) { b.pose = 'idle'; b.head = null; b.waves = []; b.lunge = null; b.loopName = null; },
+  // [issue 47] rescued: back to a calm watch (draw reads mode: no chew, crumbs, lean or ring)
+  after(b) { b.pose = 'idle'; b.head = null; b.waves = []; b.lunge = null; b.loopName = null; b.mode = 'watch'; b.stuck = 0; b.aim = null; b.shout = 0; },
   draw(b, c, r) {
     // the shockwaves: ink ripples running along the counters
     for (const w of b.waves || []) {
@@ -176,20 +177,22 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
     const bx = b._dx;
     if (!b.rig) { b.rig = Geckos.create('bigtok'); Geckos.preload('bigtok'); }
     if (b._wiggle) { b.rig.wiggle(b._wiggle); b._wiggle = 0; }
+    // [issue 47] rescued: a calm watch (the rescue can land mid-chew or mid-aim, and the dialog stops updates before after() runs)
+    const mode = b.done ? 'watch' : b.mode;
     const g = b.game, rig = b.rig, ok = Geckos.ready('bigtok'), sc = rig.scaleFor(LEN);
     // [issue 47] every state has its own look, all read from the sim's fields (mode, mt, stuck, shout, lunge, spit)
     const L = b.lunge, lf = L ? g.frame - L.at : 0, lout = L ? OUT[L.kind] : 0, lsnap = L ? SNAP[L.kind] : 0;
-    const lunging = L && b.mode !== 'puff' && lf >= 0 && lf < lout + lsnap + BACK && (L.kind === 'bite' ? b.mode === 'bite' || b.mode === 'watch' : b.mode === 'chomp' || b.mode === 'stuck');
+    const lunging = L && mode !== 'puff' && lf >= 0 && lf < lout + lsnap + BACK && (L.kind === 'bite' ? mode === 'bite' || mode === 'watch' : mode === 'chomp' || mode === 'stuck');
     let k = 0; // 0 home .. 1 mouth on the spot
     if (lunging) { const u = lf < lout ? lf / lout : lf < lout + lsnap ? 1 : 1 - (lf - lout - lsnap) / BACK; k = Math.max(0, Math.min(1, u)); k = lf < lout ? 1 - (1 - k) * (1 - k) : k * k * (3 - 2 * k); }
     const pose = (m) => { if (m === 'idle' || m === 'strike') rig.setPose(m); else rig.hold(m, 0); };
     let art = 'watch', swell = 1;
-    if (b.mode === 'chomp' || (b.mode === 'bite')) art = 'strike';
-    else if (b.mode === 'stuck') art = CHEW[b.decoy?.kind] || 'strike';
-    else if (b.mode === 'eye') art = 'aim';
-    else if (b.mode === 'puff') swell = 1 + 0.08 * Math.min(1, 1 - b.mt / b.tellFrames); // the throat puffs up during the tell
-    else if (b.shout > 0) { art = 'idle'; swell = 1 + 0.08 * Math.max(0, 1 - (40 - b.shout) / 10); } // TO-KAY! the open mouth, a quick bump
-    if (b.mode === 'stuck') { const per = b.stuck > 90 ? 20 : 10, ph = (b.stuck % per) / per; swell = 1 + 0.025 * Math.sin(ph * Math.PI); } // cheek pump
+    if (mode === 'chomp' || (mode === 'bite')) art = 'strike';
+    else if (mode === 'stuck') art = CHEW[b.decoy?.kind] || 'strike';
+    else if (mode === 'eye') art = 'aim';
+    else if (mode === 'puff') swell = 1 + 0.08 * Math.min(1, 1 - b.mt / b.tellFrames); // the throat puffs up during the tell
+    else if (b.shout > 0 && !b.done) { art = 'idle'; swell = 1 + 0.08 * Math.max(0, 1 - (40 - b.shout) / 10); } // TO-KAY! the open mouth, a quick bump
+    if (mode === 'stuck') { const per = b.stuck > 90 ? 20 : 10, ph = (b.stuck % per) / per; swell = 1 + 0.025 * Math.sin(ph * Math.PI); } // cheek pump
     // the lunge: turn about the anchor so the head points at the spot and slide so the mouth lands on it
     const at = (kk) => {
       if (!L || !ok || kk <= 0) return { x: bx, y: by, a: 0 };
@@ -209,7 +212,7 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
     if (ok) {
       if (lunging && lf < lout) for (const gk of [0.35, 0.65]) if (k > gk + 0.1) drawAt(at(k - gk), 'strike', 0.22, 1); // ghosts on the way out
       const q = at(lunging ? k : 0);
-      if (b.mode === 'eye') { const p = g.player, e = Math.min(1, (b.tellFrames - b.mt) / 10); q.a = Math.max(-1, Math.min(1, (p.cx - bx) / 700)) * 0.12 * e; q.y += 14 * e; swell = 1 - 0.03 * e; } // aiming: he sinks back and leans toward you
+      if (mode === 'eye') { const p = g.player, e = Math.min(1, (b.tellFrames - b.mt) / 10); q.a = Math.max(-1, Math.min(1, (p.cx - bx) / 700)) * 0.12 * e; q.y += 14 * e; swell = 1 - 0.03 * e; } // aiming: he sinks back and leans toward you
       if (lunging && lf < lout + lsnap) art = 'strike';
       rig.tellMark = !lunging || k < 0.05;
       drawAt(q, art, 1, swell);
@@ -225,7 +228,7 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
         c.restore();
       }
       // crumbs (cork, sponge) or drips (spoon) flick off his jaws as he chews
-      if (b.mode === 'stuck' && !lunging) {
+      if (mode === 'stuck' && !lunging) {
         const per = b.stuck > 90 ? 20 : 10, ph = (b.stuck % per) / per, mo = rig.point('mouth', q.x, q.y, sc * swell, b.facing), n = STUCK - b.stuck;
         c.save(); c.fillStyle = b.decoy?.kind === 'wooden-spoon' ? 'rgba(160,190,215,0.85)' : b.decoy?.kind === 'sponge' ? '#E7C44E' : '#A9784A';
         for (let i = 0; i < 3; i++) { const sd = ((Math.floor(n / per) * 3 + i) * 7919) % 97 / 97, dx = (sd - 0.5) * 70, t = ph; c.beginPath(); c.arc(mo.x + dx * t, mo.y + 10 + 60 * t * t - 20 * t, 3.5 * (1 - t * 0.5), 0, 7); c.fill(); }
@@ -233,10 +236,10 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
       }
     }
     // [issue 47] the target ring: it follows you through the tell, then locks where you were and darkens
-    if ((b.mode === 'eye' || b.mode === 'bite') && !b.done) {
-      const p = g.player, locked = b.mode === 'bite' || (b.mode === 'eye' && b.mt <= LOCK && b.aim);
+    if ((mode === 'eye' || mode === 'bite') && !b.done) {
+      const p = g.player, locked = mode === 'bite' || (mode === 'eye' && b.mt <= LOCK && b.aim);
       const tx = locked ? b.aim.x : p.cx, ty = locked ? b.aim.y : p.cy;
-      const kk = b.mode === 'eye' ? Math.min(1, (b.tellFrames - b.mt) / 8) : Math.max(0, b.mt / 10);
+      const kk = mode === 'eye' ? Math.min(1, (b.tellFrames - b.mt) / 8) : Math.max(0, b.mt / 10);
       const rr = locked ? 26 : 34, ring = (w, col) => {
         c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.arc(tx, ty, rr, 0, Math.PI * 2); c.stroke();
         for (let i = 0; i < 4; i++) { const an = i * Math.PI / 2; c.beginPath(); c.moveTo(tx + Math.cos(an) * (rr - 8), ty + Math.sin(an) * (rr - 8)); c.lineTo(tx + Math.cos(an) * (rr + 8), ty + Math.sin(an) * (rr + 8)); c.stroke(); }
