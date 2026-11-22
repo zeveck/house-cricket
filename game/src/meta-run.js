@@ -57,9 +57,11 @@ export function firstHole(g, m) {
 // [issue 49] the first time a save slot's cricket goes under in deep water without the Raft (game.fallOut
 // 'water': a heart, back on the bank), a tip says the water wants something that floats, without naming it
 // (once per slot: meta.flags.waterTold is saved with it; an old save has no flag and is told at most once).
-// Never with the Raft (it never sinks then, and is checked anyway). Returns true when it told.
-export function firstDeepWater(g, m) {
+// Never with the Raft (it never sinks then, and is checked anyway), nor on the sinking that takes the last heart
+// (not marked told then). Returns true when it told.
+export function firstDeepWater(g, m, left) {
   if (m.flags.waterTold || g.inCarrier || g.player?.has?.('raft')) return false;
+  if (left != null && left <= 0) return false; // that sinking took the last heart: die()'s fade and "Back on your feet." follow; tell it next time
   m.flags.waterTold = true;
   g.toast(line('ui.waterFirst'), 330);
   return true;
@@ -209,7 +211,7 @@ export class MetaRun {
       case 'story': if (!(g.zone?.n >= 98) || m.flags.cardsInSandbox) A.storyEvent(d.name, d); break; // [mech] no modal cards in the test zones
       case 'heard': if (d.sound && !m.sounds.includes(d.sound)) m.sounds.push(d.sound); break;
       case 'crumbs': m.crumbs += d.n || 1; firstCrumb(g, m, d.n || 1); break;
-      case 'pit': if (d.why === 'water') firstDeepWater(g, m); break; // [issue 49]
+      case 'pit': if (d.why === 'water') firstDeepWater(g, m, d.left); break; // [issue 49]
       case 'chirp': if (d.id) firstMeter(g, m); break; // [issue 39] the player's own chirp (it carries the cricket's id)
       case 'secret': {
         const id = d.id;

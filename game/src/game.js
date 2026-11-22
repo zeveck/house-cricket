@@ -294,7 +294,7 @@ export class Game {
   fallOut(why) {
     const p = this.player;
     p.health -= 1;
-    this.emit('pit', { why, x: p.cx, y: p.cy });
+    this.emit('pit', { why, x: p.cx, y: p.cy, left: p.health }); // [issue 49] left: hearts after it (0: die() follows)
     if (p.health <= 0) return this.inFight() ? this.boss.lose() : this.die(); // [final-S] the phase restart, not die()
     const at = p.lastSafe || this.entrySafe || this.checkpoint || this.entry;
     p.reset(); p.x = at.x; p.y = at.y; p.state = 'air';
