@@ -45,7 +45,7 @@ export const isHubRoom = (id) => typeof id === 'string' && id.startsWith('carrie
 // row's tops. npc: where that resident stands (x; at its stall's edge, or on its own home).
 const OBJ = {
   stripe: { img: 'chalk-track', place: 'flat', x: 640, h: 56, w: 430 },
-  katy:   { img: 'leaf-hammock', place: 'flat', x: 1000, h: 44, bottom: 652 }, // [issue 45] it has its own twig posts: it stands on the floor's front edge (right, in front of the post and the soil tray, under the walking line), not hung in mid-air under the shelf
+  katy:   { img: 'leaf-hammock', place: 'flat', x: 952, h: 136, bottom: 664, hammock: true }, // [issue 45] it has its own twig posts: it stands on the floor's front edge (right, in front of the post and the soil tray, under the walking line), not hung in mid-air under the shelf. [request 24] about 2.5 crickets long (the sling ~150 px), drawn in three layers (leaf-hammock-posts / -back / -front: a cricket lies between the sling's back and its front lip) and in front of the floor row
   frost:  { img: 'thermometer-strip', place: 'hang', x: 900, top: 400, h: 108 },
   rin:    { img: 'bamboo-bell', place: 'hang', x: 818, top: 388, h: 112 },
   jam:    { img: 'wall-run-lane', place: 'wall', x: 184, bottom: 596, h: 190 },
@@ -69,6 +69,10 @@ const OBJ = {
   barty:  { img: 'hoard-corner', place: 'shelf', x: 1069, h: 84 },
 };
 const CRACK = { x: 1102, y: FLOOR };
+// [request 24] Katy's hammock: where a cricket lies in it (image px of the 431x311 art: the sling's low point, just
+// under its cord), its press zone (its right half, beside it on the floor line: clear of the crack's 1062-1142), and
+// the sway (a shear about the tie line, so the ends stay on the ties; the posts don't move)
+const HAMMOCK = { lieX: 214, lieY: 206, tieY: 100, zone: 30, zoneDx: 54 }; // zone: x 976-1036 (Shelly's Post reaches 975, the crack starts at 1062)
 const FACILITY_NAME = { shop: 'npcs.rolo.facility', library: 'npcs.page.facility', maptable: 'npcs.lumen.facility', clinic: 'npcs.dot.facility', weaver: 'npcs.weft.facility', trainer: 'npcs.crumb.facility', stage: 'npcs.glim.facility', post: 'npcs.shelly.facility', echo: 'npcs.velvet.facility' };
 
 // where an object is drawn in a given stage: {x, y (bottom), w, h, baseline (feet), level}
@@ -101,7 +105,7 @@ export class Hub {
   // Called after game.startAt(hub room). returnCrack: where "Back" goes.
   enter(game, returnCrack) {
     const m = ensure(game);
-    this.active = true; game.inCarrier = true;
+    this.active = true; game.inCarrier = true; this.game = game; this.rest = null;
     this.returnCrack = returnCrack || this.returnCrack || null;
     this.t = 0;
     const stage = shellStage(rescueCount(game));
@@ -113,8 +117,9 @@ export class Hub {
     this.buildResidents(game);
     S.preload([0, 1, 2, 3].map((i) => `bg/carrier/shell-${i}.webp`));
     S.preload(Object.values(OBJ).map((o) => `carrier/${o.img}.webp`));
+    S.preload(['posts', 'back', 'front'].map((l) => `carrier/leaf-hammock-${l}.webp`)); // [request 24]
   }
-  leave(game) { this.active = false; game.inCarrier = false; this.opts.ui.extraPrompt = null; }
+  leave(game) { this.active = false; game.inCarrier = false; this.opts.ui.extraPrompt = null; this.rest = null; }
   buildResidents(game) {
     const shown = new Set(ensure(game).shown);
     this.residents = [];
@@ -159,12 +164,16 @@ export class Hub {
     this.pops = this.pops.filter((pp) => pp.f < 50);
     // residents wander and bob
     for (const r of this.residents) {
-      if (r.kind !== 'cricket') continue;
+      if (r.kind !== 'cricket' || r.inHammock) continue;
       if (r.wait > 0) { r.wait--; continue; }
       r.x += r.dir * r.speed / 60;
       if (r.x < 190 || r.x > 1080) { r.dir *= -1; r.x = Math.max(190, Math.min(1080, r.x)); }
       if (hash(r.id + Math.floor(this.t / 37)) < 0.02) { r.wait = 60 + Math.floor(hash(r.id + this.t) * 120); if (hash(r.id + 'd' + this.t) < 0.5) r.dir *= -1; }
     }
+    // [request 24] resting in Katy's hammock: any movement hops out (↓, the press that put you in, doesn't)
+    const ham = this.objectsShown(game).includes('katy') ? slot('katy', this.shell) : null;
+    if (this.rest && (!ham || this.rest.id !== p.id || f.held?.left || f.held?.right || f.pressed?.jump || f.pressed?.upJump || f.pressed?.up || f.pressed?.kick || f.pressed?.chirp)) { this.rest = null; this.opts.sfx('hop'); }
+    this.updateKaty(game, ham);
     // what's in reach: facilities, the crack, someone to talk to
     const feet = p.y + p.h;
     let near = null;
@@ -174,10 +183,12 @@ export class Hub {
       const s = slot(id, this.shell);
       if (Math.abs(p.cx - s.x) < s.w / 2 + 14 && Math.abs(feet - s.baseline) < 34) { near = { kind: 'facility', facility: o.facility, owner: id, label: line(FACILITY_NAME[o.facility]) }; break; }
     }
+    // [request 24] the hammock's own press zone, after the crack and the facilities (it never reaches the crack's)
+    if (!near && ham && !this.rest && Math.abs(p.cx - (ham.x + HAMMOCK.zoneDx)) < HAMMOCK.zone && Math.abs(feet - FLOOR) < 30) near = { kind: 'rest', label: 'Rest' };
     this.talk = null;
     for (const r of this.residents) {
       if (r.id === p.id) continue;
-      if (Math.abs(p.cx - r.x) < 60 && Math.abs(feet - r.y) < 34) { this.talk = r; break; }
+      if (Math.abs(p.cx - this.spotOf(r).x) < 60 && Math.abs(feet - r.y) < 34) { this.talk = r; break; }
     }
     ui.extraPrompt = near && p.grounded ? ['enter', near.label] : null; // [issue #27] Enter: ↓
     this.near = near;
@@ -186,9 +197,66 @@ export class Hub {
   use(near) {
     if (!near) return;
     if (near.kind === 'crack') this.opts.onCrack();
+    else if (near.kind === 'rest') this.startRest();
     else this.opts.onFacility(near.facility, near.owner);
   }
+  // [request 24] hop into Katy's hammock (Katy, if she's lying in it, hops out to make room)
+  startRest() {
+    const g = this.game; if (!g) return;
+    this.rest = { id: g.player.id, f: this.t };
+    const k = this.residents.find((r) => r.id === 'katy' && r.kind === 'cricket');
+    if (k && k.inHammock) { k.inHammock = false; k.x = slot('katy', this.shell).x - 100; k.dir = -1; k.wait = 150; k.hopT = this.t; }
+    this.opts.sfx('hop');
+    this.opts.ui.extraPrompt = null; this.near = null;
+  }
+  // Katy lies in her hammock while she's home (and isn't the one you're playing, and you aren't in it): after
+  // making room she wanders a little, then climbs back in once you're up and away
+  updateKaty(game, ham) {
+    const k = this.residents.find((r) => r.id === 'katy' && r.kind === 'cricket');
+    if (!k) return;
+    const free = ham && !this.rest && game.player.id !== 'katy';
+    if (!free) { if (k.inHammock) { k.inHammock = false; k.x = (ham ? ham.x : k.x) - 100; k.wait = 90; } return; }
+    if (k.inHammock) return;
+    if (k.backT == null) k.backT = 0;
+    k.backT = Math.abs(game.player.cx - ham.x) > 110 ? k.backT + 1 : 0;
+    if (k.backT > 120 || k.home == null) { k.inHammock = true; k.home = true; k.backT = 0; }
+  }
   tapPrompt() { if (this.near) this.use(this.near); }
+  // where a resident is (Katy in her hammock: lying in it)
+  spotOf(r) {
+    if (!r.inHammock || !this.game) return { x: r.x, y: r.y };
+    const s = slot('katy', this.shell), k = s.h / 311;
+    return { x: s.x - s.w / 2 + HAMMOCK.lieX * k, y: s.y - s.h + HAMMOCK.lieY * k };
+  }
+  // [request 24] Katy's hammock in three layers, drawn at the object's origin (its bottom centre): the posts, then the
+  // sling's back, whoever lies in it (you, resting, or Katy), and the sling's front lip over them. The sling sways
+  // (a shear about the tie line), more with someone in it. Returns false while its layers load (the whole art then).
+  drawHammock(c, renderer, game, s) {
+    const L = ['posts', 'back', 'front'].map((l) => S.get(`carrier/leaf-hammock-${l}.webp`));
+    if (L.some((im) => !im)) return false;
+    const k = s.h / 311, x0 = -s.w / 2, y0 = -s.h, tie = y0 + HAMMOCK.tieY * k;
+    const who = this.rest ? game.player.id : this.residents.find((r) => r.id === 'katy' && r.inHammock) ? 'katy' : null;
+    const sh = (who ? 0.05 : 0.018) * Math.sin(this.t / (who ? 34 : 50));
+    c.drawImage(L[0], x0, y0, s.w, s.h);
+    c.save(); c.translate(0, tie); c.transform(1, 0, sh, 1, 0, 0); c.translate(0, -tie);
+    c.drawImage(L[1], x0, y0, s.w, s.h);
+    if (who) {
+      const lx = x0 + HAMMOCK.lieX * k, ly = y0 + HAMMOCK.lieY * k, f = this.rest ? (game.player.facing || 1) : -1;
+      renderer.drawCricketAt?.(c, who, lx, ly + 2, f, { pose: 'idle', t: 0, vx: 0, scale: 0.92, rot: f * 0.06 });
+    }
+    c.drawImage(L[2], x0, y0, s.w, s.h);
+    c.restore();
+    if (who) { // a soft "z" or two drifting up
+      c.save(); c.font = '700 15px Nunito, "Trebuchet MS", sans-serif'; c.textAlign = 'center';
+      for (let i = 0; i < 2; i++) {
+        const ph = ((this.t + i * 45) % 90) / 90, zx = x0 + HAMMOCK.lieX * k + 18 + ph * 14, zy = y0 + HAMMOCK.lieY * k - 26 - ph * 30;
+        c.globalAlpha = Math.sin(ph * Math.PI) * 0.8; c.fillStyle = '#F4EBDD'; c.strokeStyle = 'rgba(62,42,32,.6)'; c.lineWidth = 2;
+        c.strokeText('z', zx, zy); c.fillText('z', zx, zy);
+      }
+      c.restore();
+    }
+    return true;
+  }
   bubbleText(game, r) {
     const stage = this.shell;
     if (r.kind === 'cricket') { const l = line(`crickets.${r.id}.carrier`); return Array.isArray(l) ? l[Math.min(stage, l.length - 1)] : l; }
@@ -219,21 +287,23 @@ export class Hub {
     c.fillStyle = 'rgba(30,22,18,.9)'; c.strokeStyle = 'rgba(242,196,109,.75)'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(CRACK.x - 9, CRACK.y + 6); c.lineTo(CRACK.x - 5, CRACK.y - 18); c.lineTo(CRACK.x - 9, CRACK.y - 30); c.lineTo(CRACK.x - 2, CRACK.y - 46); c.lineTo(CRACK.x + 3, CRACK.y - 30); c.lineTo(CRACK.x + 1, CRACK.y - 16); c.lineTo(CRACK.x + 7, CRACK.y + 6); c.closePath(); c.fill(); c.stroke();
     // arrival objects, back to front
-    const order = { hang: 0, wall: 1, shelf: 2, back: 2, flat: 3, floor: 4 };
-    const objs = this.objectsShown(game).map((id) => ({ id, s: slot(id, this.shell), o: OBJ[id] })).sort((a, b) => (order[a.s.level === 'back' ? 'back' : a.o.place] - order[b.s.level === 'back' ? 'back' : b.o.place]) || a.s.x - b.s.x);
-    for (const { id, s, o } of objs) {
+    const order = { hang: 0, wall: 1, shelf: 2, back: 2, flat: 3, floor: 4, hammock: 5 }; // [request 24] the hammock stands nearest, in front of the floor row
+    const lv = (x) => (x.o.hammock ? 'hammock' : x.s.level === 'back' ? 'back' : x.o.place);
+    const objs = this.objectsShown(game).map((id) => ({ id, s: slot(id, this.shell), o: OBJ[id] })).sort((a, b) => (order[lv(a)] - order[lv(b)]) || a.s.x - b.s.x);
+    const drawObj = ({ s, o }) => {
       const img = S.get(`carrier/${o.img}.webp`);
-      if (!img) continue;
+      if (!img) return;
       const pop = this.pops.find((pp) => Math.abs(pp.x - s.x) < 1);
       const k = pop ? Math.min(1, pop.f / 14) * (1 + Math.sin(Math.min(1, pop.f / 14) * Math.PI) * 0.18) : 1;
       c.save(); c.translate(s.x, s.y); c.scale(k, k);
-      c.drawImage(img, -s.w / 2, -s.h, s.w, s.h);
+      if (!o.hammock || !this.drawHammock(c, renderer, game, s)) c.drawImage(img, -s.w / 2, -s.h, s.w, s.h);
       c.restore();
-      void id;
-    }
+    };
+    for (const ob of objs) if (!ob.o.hammock) drawObj(ob); // the hammock comes after the residents (it stands nearest)
     // residents
     for (const r of this.residents) {
       if (r.id === game.player.id && r.kind === 'cricket') continue;
+      if (r.inHammock) continue; // [request 24] drawn lying in it (drawHammock)
       const bob = Math.abs(Math.sin((this.t + hash(r.id) * 100) / 9)) * 3;
       if (r.kind === 'cricket') {
         const moving = r.wait <= 0;
@@ -244,7 +314,8 @@ export class Hub {
         if (img) { const h = r.id === 'velvet' ? 60 : 46, w = h * img.width / img.height; c.save(); c.translate(r.x, r.y - bob * 0.6); c.scale(r.x > game.player.cx ? -1 : 1, 1); c.drawImage(img, -w / 2, -h + 4, w, h); c.restore(); }
       }
     }
-    renderer.drawPlayer?.(c, game);
+    for (const ob of objs) if (ob.o.hammock) drawObj(ob); // [request 24] in front of the floor row and whoever stands on it (Shelly at her post)
+    if (!this.rest) renderer.drawPlayer?.(c, game); // [request 24] resting: drawn lying in the hammock
     // sparkles where arrivals pop in
     for (const pp of this.pops) {
       for (let i = 0; i < 10; i++) {
@@ -255,7 +326,7 @@ export class Hub {
       c.globalAlpha = 1;
     }
     // a speech bubble over whoever is close
-    if (this.talk) this.drawBubble(c, this.talk.x, this.talk.y - (this.talk.kind === 'npc' ? 64 : 48), this.bubbleText(game, this.talk), cam); // [polish-V] cam: clear of the buttons/HUD
+    if (this.talk) { const sp = this.spotOf(this.talk); this.drawBubble(c, sp.x, sp.y - (this.talk.kind === 'npc' ? 64 : 48), this.bubbleText(game, this.talk), cam); } // [polish-V] cam: clear of the buttons/HUD
     c.restore();
     renderer.drawTransition?.(c, game);
   }

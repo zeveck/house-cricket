@@ -139,7 +139,7 @@ The Carrier is a pet-store plastic cricket keeper the kid left on the **Bedroom 
 | Arrival | Adds |
 |---|---|
 | Stripe | a chalk running track along the floor |
-| Katy | a leaf hammock on its own twig posts, standing on the front of the floor (issue 45: it used to hang in mid-air under the shelf) |
+| Katy | a leaf hammock on its own twig posts, standing on the front of the floor (issue 45: it used to hang in mid-air under the shelf). **Request 24:** big enough to sleep in, the sling about 2.5 crickets long (136 px tall, centred at x 952, its feet at 664, in front of the floor row and whoever stands there, Shelly included). Katy lies in it, swaying, while she's home; **your cricket can hop in**: "Rest" (↓ or the touch prompt) on the floor just right of it (x 976-1036: after the crack, 1062-1142, and Shelly's Post, to 975), drawn lying between the sling's back and its front lip with a drifting "z"; any move, jump, kick, chirp or swap hops out. If Katy is in it she hops out to the left to make room, and climbs back in once you're up and a little way off. The art is the old leaf-hammock split into three layers (posts, which stay still; the sling's back; its front lip), and the sling sways as a shear about the tie line so its ends stay on the ties (more with someone in it). |
 | Duo | a stack of dice: lookout and weight bench |
 | Frost | a thermometer strip that shows her Dolbear reading |
 | Hump | a bottle-cap drum (he can't chirp, so he drums along) |

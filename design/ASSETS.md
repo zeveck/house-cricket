@@ -133,6 +133,14 @@ gecko-snore (re-checked, unchanged): -19.0 LUFS, peak -5.3 dBFS, 1.9 s. It is on
 
 - Issue #46 (2026-11-22): `bg/z01-bedroom/far-a-asleep.webp` (+ phone copy), Duchess asleep in her tank, one nanogen 1K edit of far-a (only the gecko, blended back in): about $0.07.
 
+## Request 24, items 3 and 4: Duchess's tank in the backgrounds, Katy's hammock (2026-11-22)
+
+Candidates and scripts in `.gamegen/candidates/req24/`.
+
+| ID | File | Tool | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| hammock layers | carrier/leaf-hammock-posts, -back, -front (431x311, the old art's canvas) | no generation: `split_hammock.py` cuts carrier/leaf-hammock.webp along the sling's cord (posts and forks; the whole sling; the sling below the cord, the front lip) | - | - | $0 |
+
 ## Issue #47: Big Tok readable at a glance (2026-11-22)
 
 Five one-frame poses for the rig (`art/sprites/geckos/bigtok/anim/<pose>/00.png` -> `game/assets/sprites/geckos/bigtok/anim/<pose>/00.webp`, registered with `tools/split-gecko.py --frame bigtok <pose>/0 <png> eye=x,y mouth=x,y`). Each is a nanogen edit (gemini-nano-banana-2.1, 1K, 1:1) of the top 678x678 of `idle.png` on a flat #00ff00 key (`sleep.png`'s top as the closed-jaw reference for watch); only the head and throat (plus the decoy) were blended back into the untouched idle canvas (feathered mask; edge-only despill that keeps the brown outline), so his body, spots, arms and size are the idle's own. Candidates and the blend in `.gamegen/candidates/bigtok/`.
