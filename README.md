@@ -87,6 +87,76 @@ Then, publishing it again at synapticnoise.com, with this section:
 
 > --publish
 
+Then, a fix for the ear indicator (issue #3):
+
+> I should also be able to click the ear to "hide it" which should dock it near the other buttons and it can launch again when clicked again. Double clicking it should toggle whether I hear the autochirp?
+
+Then, publishing the fixes:
+
+> --publish
+
+Then, a calmer ear (issue #10):
+
+> The mechanics of the ear are confusing. In the first room it swings wildly about, and it has no clear purpose and it often points backwards. Instead it should probably sit at rest and come out when it helps guide or find things maybe?
+
+Then, a tank where hiding matters (issue #7):
+
+> It's weird that the first hiding place there's no reason to hide because Duchess is stick, and also, that if I just walk back over to Duchess nothing happens. It feels like she should roar and I should skitter away or something, but really, she shouldn't able to get stuck so easily and my hiding should matter?
+
+Then, signs on the path (issue #9):
+
+> I don't like that the tutorial signs look like signs just floating sometimes. Why have a stand? They should be on the path or something? Their popup should be more centered.
+
+Then, publishing again:
+
+> --publish
+
+> Great. Then other than fixing 4 as you said, I approve the new cup and let's land it and publish.
+
+Then, a scarier opening chase and a better-looking Duchess:
+
+> --change #24 #25 #26 #27
+
+Then, fixing every open issue:
+
+> --fix all
+
+Then, which fixes to do first:
+
+> Leave the crumb for now. Do the NonAmo fixes.
+
+Then, after playing: the jump key, the cup, the HUD badges and the dice:
+
+> Why is Z still hop if UP is also hop?
+
+> The hint text says Z
+
+> Your list makes it feel like we shouldn't have switched to using up at all.
+
+> yes and publish
+
+> It's weird kicking the cricket cup doesn't work. That I have to just kinda walk past it
+
+> It's weird the cricket is cropped in the little picture of itself near its health hearts. What are the three ovals under the hearts?
+
+> Almost none of the dice sitting around look good. Many are hovering in space, the perspective is wrong, and they suggest some kind of chance game but do nothing. If they are just decorative we should use something else. But "this is just sitting around" decorations shouldn't be hovering.
+
+Then, five player reports:
+
+> --fix #41 #43 #45 #46 #49
+
+Then, a readable Big Tok, and what each cricket can do:
+
+> --change #47 #48
+
+Then, talking sound holes, a vacuum to scale, Duchess's backgrounds, Katy's hammock and the cup:
+
+> --change #42 #44 the trapped cricket talks through the sound hole the first time you reach it, keeping follow-the-sound as is; the Living Room vacuum about 5-6 crickets wide with its hiding spots reworked to suit, and the Hall's parked vacuum to match on its dock without the loud hum; Duchess's tank only in the backgrounds of rooms actually next to it, asleep there and in the Carrier's painting once Stripe is rescued; Katy's hammock big enough to sleep in, Katy resting in it, and your cricket can hop in; a "tap again to pick" note in the picker on phones
+
+Then, publishing it all:
+
+> --publish
+
 gamegen planned the game and had review agents check the design over two rounds. A shared design page with mock pictures let the idea be refined before building. Then it made the art, animation, music and sound with these plugins, built the game with a team of helpers (one for the engine, sound, rendering and menus, and four for the rooms), and play-tested it:
 
 | | |
@@ -94,7 +164,7 @@ gamegen planned the game and had review agents check the design over two rounds.
 | ![A watercolor bedroom seen from the floor](media/making-of/nanogen-bedroom.jpg) | **[nanogen](https://github.com/zeveck/nanogen)** painted the rooms: two backgrounds per zone, the tank, the chimney, the Carrier at its four stages, the story panels and the title art. |
 | ![Duchess the leopard gecko](media/making-of/imagegen2-duchess.jpg) | **[imagegen2](https://github.com/zeveck/imagegen2)** drew the characters (11 crickets, 10 geckos, a bearded dragon and 16 friends), 20 enemies, about 100 props, items and pieces of Carrier furniture, and every pose. |
 | ![Pip the cricket running](media/making-of/anim8gen-pip-run.gif) | **[anim8gen](https://github.com/zeveck/anim8gen)** animated the crickets: idle and running loops for all 11, plus Pip's jump, kick, chirp, hide and peek. |
-| | **[audiogen](https://github.com/zeveck/audiogen)** made the 15 music tracks and 40 sound effects. The cricket chirps themselves are synthesized in the game, from measurements of real cricket songs. |
+| | **[audiogen](https://github.com/zeveck/audiogen)** made the 15 music tracks and 42 sound effects. The cricket chirps themselves are synthesized in the game, from measurements of real cricket songs. |
 
 The design notes are in [`design/`](design/): the brief, the design, the research on real crickets, the reviews, the mock pictures and the build notes.
 
