@@ -16,7 +16,7 @@
 //             game.emit('crumbs', {n}), game.emit('secret', {id})
 //             game.emit('rescue', ...) is the engine's own (cages): the zone-complete card follows.
 import { TILE, SCREEN_W, SCREEN_H } from '../data/movement.js';
-import { CRICKETS } from '../data/crickets.js';
+import { CRICKETS, PERK_TIPS } from '../data/crickets.js';
 import { ensure, RECRUITS, NOT_CRICKETS, canChirp, secretKind, lairCrack, rescueCount } from './meta.js';
 import { SECRETS } from '../data/house.js';
 const secretCrumbs = (id) => SECRETS.find((x) => x.id === id)?.crumbs || 0; // [fixer] house.js crumbs: n
@@ -64,6 +64,18 @@ export function firstDeepWater(g, m, left) {
   if (left != null && left <= 0) return false; // that sinking took the last heart: die()'s fade and "Back on your feet." follow; tell it next time
   m.flags.waterTold = true;
   g.toast(line('ui.waterFirst'), 330);
+  return true;
+}
+// [issue 48] the first time a save slot swaps to each cricket in play (the 'swap' event: player._doSwap; the picker's
+// Done and the lair door's auto-swap don't emit it), a tip names its perk with the real controls (data/crickets.js
+// PERK_TIPS; once per slot and cricket: meta.flags['perkTold:<id>'] is saved with it, and an old save has none, so it
+// is told at most once each). Never in the Carrier, and not in a boss fight (g.boss not done): neither is marked told
+// there, so the next swap outside tells it. Pip, the starter, has no tip. Returns true when it told.
+export function firstPerk(g, m, id) {
+  if (!id || id === 'pip' || !PERK_TIPS[id] || m.flags[`perkTold:${id}`]) return false;
+  if (g.inCarrier || (g.boss && !g.boss.done)) return false;
+  m.flags[`perkTold:${id}`] = true;
+  g.toast(PERK_TIPS[id], 330); // the toast renders {down} {jump} ... as key caps (ui.js richText)
   return true;
 }
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -212,6 +224,7 @@ export class MetaRun {
       case 'heard': if (d.sound && !m.sounds.includes(d.sound)) m.sounds.push(d.sound); break;
       case 'crumbs': m.crumbs += d.n || 1; firstCrumb(g, m, d.n || 1); break;
       case 'pit': if (d.why === 'water') firstDeepWater(g, m, d.left); break; // [issue 49]
+      case 'swap': firstPerk(g, m, d.id); break; // [issue 48]
       case 'chirp': if (d.id) firstMeter(g, m); break; // [issue 39] the player's own chirp (it carries the cricket's id)
       case 'secret': {
         const id = d.id;

@@ -17,3 +17,45 @@ export const CRICKETS = {
 };
 
 export const CRICKET_IDS = Object.keys(CRICKETS);
+
+// [issue 48] What each cricket can do, said plainly. perkTip: the one-time tip on the first swap to each cricket
+// (meta-run.js firstPerk; {down} {jump} ... render as the current controls' key caps, data/text.js conventions).
+export const PERK_TIPS = {
+  pip:    'Pip hears far: hold {listen} and the beacon shows twice as far.',
+  stripe: 'Stripe can dash: tap a direction twice, quickly.',
+  katy:   'Katy glides farther: with the Glider, hold {jump} while falling.',
+  duo:    'Duo can shove heavy boxes: walk into one.',
+  frost:  'Frost reads the temperature. Press {chirp} at a thermostat lock when it matches.',
+  hump:   'Hump can huge leap: hold {down}, then {jump}.',
+  jam:    'Jam can wall-run: run at a wall and up it goes.',
+  rin:    'Rin\'s chirp is a lullaby: press {chirp} and the stun lasts 3x as long.',
+  digby:  'Digby can dig: hold {down} on soft soil or sand.',
+  mote:   'Mote is tiny: walk right through crack-sized gaps.',
+  chip:   'Chip and Pip open music boxes: chirp with one, then swap quickly and chirp with the other.',
+};
+// The "Good at" line (the trio picker and the Crickets tab), made from the stats and the perk in one place.
+// True to data/movement.js: Jump 5 is the highest normal jump (4 tiles), 4 is 3.5; Speed 5 runs 8 tiles/s, 4 runs
+// 7.25; Weight 1 falls slowest (FEEL.maxFall 950 against 1100); Chirp sets the chirp's reach and stun, 0 can't chirp.
+const PERK_GOOD = {
+  listen2: 'hearing far', dash: 'dashing', longGlide: 'long glides', shove: 'shoving heavy boxes',
+  thermometer: 'reading the temperature', hugeLeap: 'huge leaps', wallRun: 'running up walls',
+  lullaby: 'long chirp stuns', dig: 'digging', tiny: 'squeezing through cracks', duet: 'duets with Pip',
+};
+const and = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+export function goodAt(id) {
+  const c = CRICKETS[id];
+  if (!c) return '';
+  const good = [];
+  if (c.spd >= 5) good.push('top speed'); else if (c.spd === 4) good.push('speed');
+  if (c.jmp >= 5) good.push('the highest normal jump'); else if (c.jmp === 4) good.push('high jumps');
+  if (c.chp >= 5) good.push('the loudest chirp'); else if (c.chp === 4) good.push('a strong chirp');
+  if (c.wt <= 1) good.push('floating down slowly');
+  if (!good.length) good.push('a bit of everything');
+  if (PERK_GOOD[c.perk]) good.push(PERK_GOOD[c.perk]);
+  const weak = [];
+  if (c.spd <= 2) weak.push('slow');
+  if (c.jmp <= 2) weak.push('low jumps');
+  if (c.chp === 0) weak.push('can\'t chirp'); else if (c.chp === 1) weak.push('a quiet chirp');
+  const w = weak.length ? ` ${weak.join(', ')}.` : '';
+  return `Good at: ${and(good)}.${w.replace(/^ (.)/, (m, ch) => ` ${ch.toUpperCase()}`)}`;
+}

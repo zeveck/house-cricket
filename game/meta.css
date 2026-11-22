@@ -117,11 +117,22 @@ body:not(.title-ready) .menus:has(.panel-title) { opacity: 0; }
 .cricket-detail h3, .cricket-detail .species { text-align: center; }
 .species { margin: 0 0 8px; opacity: .85; font-size: 15px; }
 .stat { display: flex; align-items: center; gap: 10px; margin: 3px 0; }
-.stat-l { width: 4.5em; font-size: 15px; }
+.stat-l { width: 7.2em; font-size: 15px; white-space: nowrap; }
 .stat-bar { display: flex; gap: 4px; }
 .stat-pip { width: 18px; height: 10px; border-radius: 5px; background: rgba(244,235,221,.18); border: 1.5px solid rgba(244,235,221,.35); }
 .stat-pip.on { background: var(--gold); }
 .perk { margin: 8px 0 0; color: #CFE0B8; text-wrap: balance; }
+/* [issue 48] what the stats add up to, and the picker's details beside its grid (compact: the cell shows the portrait) */
+.good-at { margin: 6px 0 0; font-size: 16px; text-wrap: pretty; }
+.panel-pause .crickets-tab { flex: 1 1 auto; grid-template-rows: 1fr auto; } /* Back stays put as the detail grows or shrinks */
+.trio-main { display: flex; gap: 18px; align-items: flex-start; justify-content: center; }
+.trio-main .cricket-grid { flex: 1 1 auto; min-width: 0; }
+.trio-detail { flex: 0 0 270px; min-height: 0; padding: 8px 12px; border-radius: 14px; background: rgba(244,235,221,.06); }
+.trio-detail h3 { margin: 0; font-size: 22px; }
+.trio-detail .species { font-size: 14px; margin-bottom: 4px; }
+.trio-detail .stat-l { font-size: 14px; }
+.trio-detail .good-at, .trio-detail .perk { font-size: 14px; margin-top: 4px; }
+.trio-detail .in-trio { margin: 4px 0 0; font-size: 14px; }
 .in-trio { color: #CFE0B8; font-weight: 700; }
 .trio-picker { display: flex; flex-direction: column; gap: 10px; }
 .trio-status { margin: 0; text-wrap: balance; }
@@ -256,7 +267,12 @@ body.modal-open .chirp-ind { visibility: hidden; }
   .cricket-detail h3 { font-size: 20px; margin: 0; }
   .cricket-detail .species { font-size: 13px; margin-bottom: 2px; }
   .stat { margin: 1px 0; } .stat-l { font-size: 13px; }
-  .perk { font-size: 13px; margin-top: 2px; }
+  .perk, .good-at { font-size: 13px; margin-top: 2px; }
+  .trio-main { gap: 10px; }
+  .trio-detail { flex-basis: 236px; padding: 4px 8px; border-radius: 10px; }
+  .trio-detail h3 { font-size: 18px; }
+  .trio-detail .species { font-size: 12px; margin-bottom: 1px; }
+  .trio-detail .stat-l, .trio-detail .good-at, .trio-detail .perk, .trio-detail .in-trio { font-size: 12px; margin-top: 1px; line-height: 1.25; }
   .in-trio { font-size: 13px; }
   .trio-picker { gap: 4px; }
   .trio-status { font-size: 14px; }
@@ -281,6 +297,7 @@ body.modal-open .chirp-ind { visibility: hidden; }
   .pic { width: 40px; height: 26px; }
   .cc-voice { font-size: 9px; padding: 0 4px; }
   .big-pic { width: 96px; height: 56px; }
+  .crickets-tab .cricket-detail .in-trio { display: none; } /* [issue 48] room for the "Good at" line (the green cells say who travels) */
   .cricket-detail { min-height: 0; }
   .stat-pip { width: 14px; height: 8px; }
   .gecko-pic { height: 84px; }

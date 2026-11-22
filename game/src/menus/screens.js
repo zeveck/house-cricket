@@ -2,7 +2,7 @@
 // Map, Crickets, Sound Book), the save-crack menu, the trio picker, zone complete, the lair
 // "Ready?" card, the damper card, and the Carrier's facilities. All DOM, one focus model (ui.js):
 // mouse, touch, keys and pad. `A` is the app context from main.js.
-import { CRICKETS, CRICKET_IDS } from '../../data/crickets.js';
+import { CRICKETS, CRICKET_IDS, goodAt } from '../../data/crickets.js';
 import { ZONE_INFO } from '../../data/zones.js';
 import { line } from '../lines.js';
 import { MapView, itemTally } from '../map.js';
@@ -254,6 +254,18 @@ function statBar(label, v) {
   b.append(bar);
   return b;
 }
+// [issue 48] one cricket's details, for the Crickets tab (opts.big: the big portrait) and the trio picker (compact, the
+// cell shows the portrait): name and species, the four stat bars, the "Good at" line (data/crickets.js goodAt), the perk,
+// and "Travelling with you" when opts.inTrio. Weight says which way it goes: more falls faster and pushes harder.
+export function cricketDetail(id, opts = {}) {
+  const c = CRICKETS[id], out = [];
+  if (opts.big) out.push(portrait(id, 'big-pic'));
+  out.push(h('h3', { text: c.name }), h('p', { class: 'species', text: `${c.species}${c.khz ? ` · ${c.khz} kHz` : ' · silent'}` }));
+  out.push(statBar('Speed', c.spd), statBar('Jump', c.jmp), statBar('Chirp', c.chp), statBar('Weight (heavy)', c.wt));
+  out.push(h('p', { class: 'good-at', text: goodAt(id) }), h('p', { class: 'perk', text: c.perkName }));
+  if (opts.inTrio) out.push(h('p', { class: 'in-trio', text: 'Travelling with you' }));
+  return out;
+}
 export function canChangeTrio(A) {
   const g = A.game;
   if (!g) return false;
@@ -280,16 +292,12 @@ function cricketsTab(A, common, sel) {
   const detail = h('div', { class: 'cricket-detail' });
   const showDetail = (id) => {
     detail.innerHTML = '';
-    const c = CRICKETS[id];
     if (!home.includes(id)) {
       const z = zoneOfCricket(id);
       detail.append(h('h3', { text: '???' }), h('p', { class: 'muted', text: z ? `Somewhere in the ${z.name}.` : 'Somewhere in the house.' }));
       return;
     }
-    detail.append(portrait(id, 'big-pic'), h('h3', { text: c.name }), h('p', { class: 'species', text: `${c.species}${c.khz ? ` · ${c.khz} kHz` : ' · silent'}` }));
-    detail.append(statBar('Speed', c.spd), statBar('Jump', c.jmp), statBar('Chirp', c.chp), statBar('Weight', c.wt));
-    detail.append(h('p', { class: 'perk', text: c.perkName }));
-    if (g.player.trio.includes(id)) detail.append(h('p', { class: 'in-trio', text: 'Travelling with you' }));
+    detail.append(...cricketDetail(id, { big: true, inTrio: g.player.trio.includes(id) }));
   };
   for (const r of rows) {
     const row = h('div', { class: 'cricket-row', 'data-row': '1' });
@@ -350,6 +358,22 @@ export function trioPicker(A, back, opts = {}) {
   const chips = h('div', { class: 'voice-chips' });
   const grid = h('div', { class: 'cricket-grid' });
   const cells = [];
+  // [issue 48] the focused cricket's details, beside the grid; "Travelling with you" follows the pick
+  const detail = h('div', { class: 'cricket-detail trio-detail', 'aria-live': 'polite' });
+  let shown = null;
+  // it keeps the height of the tallest one (measured once per window size), so the panel doesn't jump as the focus moves
+  let fitFor = '';
+  const fit = () => {
+    fitFor = `${innerWidth}x${innerHeight}`; detail.style.minHeight = '';
+    let tall = 0;
+    for (const id of home) { detail.innerHTML = ''; detail.append(...cricketDetail(id, { inTrio: true })); tall = Math.max(tall, detail.offsetHeight); }
+    if (tall) detail.style.minHeight = `${tall}px`;
+  };
+  const showDetail = (id) => {
+    shown = id;
+    if (detail.isConnected && fitFor !== `${innerWidth}x${innerHeight}`) fit();
+    detail.innerHTML = ''; detail.append(...cricketDetail(id, { inTrio: pick.includes(id) }));
+  };
   const refresh = () => {
     cells.forEach(({ b, id }) => {
       const i = pick.indexOf(id);
@@ -364,6 +388,7 @@ export function trioPicker(A, back, opts = {}) {
       for (const k of ['low', 'mid', 'high']) chips.append(h('span', { class: 'chip' + (v[k] ? ' on' : ''), text: line(`nana.${k}`) }));
     }
     done.disabled = !ok;
+    if (shown) showDetail(shown);
   };
   const valid = () => pick.length >= 1 && pick.length <= 3 && pick.some(canChirp);
   for (let r = 0; r < home.length; r += 6) {
@@ -378,11 +403,12 @@ export function trioPicker(A, back, opts = {}) {
         A._trioDraft = pick; refresh();
       });
       b.addEventListener('pointerenter', () => { const i = A.ui.buttons().indexOf(b); if (i >= 0) A.ui.setFocus(i, true); });
+      b._onFocus = () => showDetail(id);
       cells.push({ b, id }); row.append(b);
     }
     grid.append(row);
   }
-  body.append(grid, chips, status);
+  body.append(h('div', { class: 'trio-main' }, grid, detail), chips, status);
   const btns = h('div', { class: 'btn-row', 'data-row': '1' });
   const finish = () => { A._trioDraft = null; applyTrio(g, pick); A.sfx('swap-puff'); (opts.done || back)(pick); };
   const done = A.ui.item({ label: 'Done', action: () => { if (valid()) finish(); } });
@@ -390,6 +416,7 @@ export function trioPicker(A, back, opts = {}) {
   btns.append(done, A.ui.item({ label: 'Cancel', action: () => { A._trioDraft = null; back(); } }));
   body.append(btns);
   A.ui.menu('trio', [], { title: opts.title || 'Pick your crickets', sub: opts.voices ? line('nana.rule') : 'Up to three crickets travel with you.', body, back: () => { A._trioDraft = null; back(); }, class: 'panel-wide', focus: g.player.id });
+  showDetail(shown || (home.includes(g.player.id) ? g.player.id : home[0])); // now in the page: measured
   refresh();
 }
 
