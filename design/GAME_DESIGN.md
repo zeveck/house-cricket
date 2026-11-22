@@ -139,7 +139,7 @@ The Carrier is a pet-store plastic cricket keeper the kid left on the **Bedroom 
 | Arrival | Adds |
 |---|---|
 | Stripe | a chalk running track along the floor |
-| Katy | a leaf hammock |
+| Katy | a leaf hammock on its own twig posts, standing on the front of the floor (issue 45: it used to hang in mid-air under the shelf) |
 | Duo | a stack of dice: lookout and weight bench |
 | Frost | a thermometer strip that shows her Dolbear reading |
 | Hump | a bottle-cap drum (he can't chirp, so he drums along) |

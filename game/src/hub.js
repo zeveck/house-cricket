@@ -38,14 +38,14 @@ export const hubRoomFor = (stage) => `carrier-${Math.min(2, stage)}`;
 export const isHubRoom = (id) => typeof id === 'string' && id.startsWith('carrier-');
 
 // ---- arrival objects: where each sits (stage 1-3 layout; stage 0 has no shelf) ----
-// place: floor | shelf (feet line) | hang (top y) | wall (bottom y) | flat (on the floor front)
+// place: floor | shelf (feet line) | hang (top y) | wall (bottom y) | flat (on the floor front; bottom y optional)
 // [polish-V] every object has its own slot (stage 9: nothing overlaps): the floor row runs 240-1048 (the
 // climbing-wall poster leans on the left glass, inside it; the crack and Pip's spawn are at the right),
 // the shelf row 172-1108, the hanging things under the shelf clear of the painted ladder and of the floor
 // row's tops. npc: where that resident stands (x; at its stall's edge, or on its own home).
 const OBJ = {
   stripe: { img: 'chalk-track', place: 'flat', x: 640, h: 56, w: 430 },
-  katy:   { img: 'leaf-hammock', place: 'hang', x: 735, top: 392, h: 66 },
+  katy:   { img: 'leaf-hammock', place: 'flat', x: 1000, h: 44, bottom: 652 }, // [issue 45] it has its own twig posts: it stands on the floor's front edge (right, in front of the post and the soil tray, under the walking line), not hung in mid-air under the shelf
   frost:  { img: 'thermometer-strip', place: 'hang', x: 900, top: 400, h: 108 },
   rin:    { img: 'bamboo-bell', place: 'hang', x: 818, top: 388, h: 112 },
   jam:    { img: 'wall-run-lane', place: 'wall', x: 184, bottom: 596, h: 190 },
@@ -78,12 +78,12 @@ function slot(id, stage) {
   let h = o.h, w = o.w || h * ar, x = o.x, bottom, baseline = FLOOR, level = 'floor';
   switch (o.place) {
     case 'floor': bottom = FLOOR + 8; break;
-    case 'flat': bottom = FLOOR + 44; break;
+    case 'flat': bottom = o.bottom ?? FLOOR + 44; break;
     case 'shelf':
       if (stage === 0) { h *= 0.8; w *= 0.8; bottom = FLOOR - 6; baseline = FLOOR; level = 'back'; }
       else { bottom = SHELF + 10; baseline = SHELF; level = 'shelf'; }
       break;
-    case 'hang': bottom = o.top + h; if (stage === 0 && id === 'katy') bottom = 210 + h; break;
+    case 'hang': bottom = o.top + h; break;
     case 'wall': bottom = o.bottom; break;
     default: bottom = FLOOR;
   }

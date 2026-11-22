@@ -1,9 +1,10 @@
 {
  "run-a": 0.88,
- "leap": 0.706,
+ "leap": 0.741,
  "cling": 0.661,
  "hang": 0.573,
  "glide": 0.872,
  "pound": 0.966,
- "listen": 0.885
+ "listen": 1.039,
+ "issue45": "[issue 45] re-measured against base.webp (the body's opaque area, square root; for side-on poses averaged with the head-tail anchor length) so jumps, glides and hangs draw at the standing size. Changed: leap 0.706->0.741 (was 1.05x); listen 0.885->1.039 (was 1.17x)"
 }

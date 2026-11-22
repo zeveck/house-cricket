@@ -1,15 +1,16 @@
 {
  "note": "scale of each pose relative to base.png (1.0 = same scale; <1 means shrunk to fit the 256x160 canvas, draw it larger by 1/x if wanted)",
  "scale": {
-  "leap": 0.801,
+  "leap": 1.02,
   "cling": 0.845,
-  "hang": 0.813,
-  "glide": 0.922,
+  "hang": 0.708,
+  "glide": 1.059,
   "pound": 1.0,
   "listen": 1.0,
   "hide": 1.0,
   "peek": 1.0,
   "run-a": 1.0,
   "run-b": 1.0
- }
+ },
+ "issue45": "[issue 45] re-measured against base.webp (the body's opaque area, square root; for side-on poses averaged with the head-tail anchor length) so jumps, glides and hangs draw at the standing size. Changed: glide 0.922->1.059 (was 1.15x); hang 0.813->0.708 (was 0.87x); leap 0.801->1.02 (was 1.27x)"
 }

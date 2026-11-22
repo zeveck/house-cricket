@@ -1,5 +1,6 @@
 {
- "leap": 0.767,
+ "leap": 0.802,
  "cling": 0.705,
- "hang": 0.561
+ "hang": 0.561,
+ "issue45": "[issue 45] re-measured against base.webp (the body's opaque area, square root; for side-on poses averaged with the head-tail anchor length) so jumps, glides and hangs draw at the standing size. Changed: leap 0.767->0.802 (was 1.05x)"
 }
