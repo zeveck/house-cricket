@@ -141,7 +141,7 @@ export default {
   id: 'z01-bedroom', n: 1, name: 'Bedroom',
   palette: ['#3B4A7A', '#F2C46D', '#C8564B', '#7C98C4'],
   bg: 'z01-bedroom',
-  bgAfter: { stripe: { a: 'a-asleep' } }, // [issue 46] the painted Duchess in her tank (far-a) sleeps once Stripe is home
+  bgAfter: { stripe: { a: 'a-asleep' } }, // [issue 46] the painted Duchess in her tank (far-a) sleeps once Stripe is home. [request 24] Only the Dresser paints her now (a-clear has no tank); the Carrier's shell-0 follows the same rule (hub.js)
   start: { room: 'bed-carrier' },
   beacon: { room: 'bed-desk', x: 29, y: 15 },
   lair: { room: 'bed-lair', x: 32, y: 10 },
@@ -150,7 +150,7 @@ export default {
     {
       id: 'bed-carrier', name: 'Beside the Carrier', x: 2, y: 5,
       grid: carrier(),
-      bg: { v: 'a', x: 0.62, y: 0.7 },
+      bg: { v: 'a-clear', x: 0.62, y: 0.7 }, // [request 24] far-a without the tank: Duchess shows only in the Dresser's painting and the Carrier's
       decor: [
         { prop: 'carrier-keeper', x: 17.5, y: 14, h: 4.2, layer: 'back' },
         { prop: 'save-crack', x: 8, y: 14, h: 1.2, layer: 'back' },
@@ -169,7 +169,7 @@ export default {
     {
       id: 'bed-underbed', name: 'Under the Bed', x: 0, y: 5,
       grid: underbed(),
-      bg: { v: 'a', x: 0.15, y: 0.75 },
+      bg: { v: 'a-clear', x: 0.15, y: 0.75 }, // [request 24] far-a without the tank (see Beside the Carrier)
       decor: [
         { prop: 'sock', x: 31, y: 15, h: 1.4, layer: 'back' },
         { prop: 'marble', x: 37, y: 15, h: 0.9 },

@@ -115,7 +115,7 @@ export class Hub {
     this.queue = arrived(game).filter((id) => !m.shown.includes(id));
     this.queueT = 50;
     this.buildResidents(game);
-    S.preload([0, 1, 2, 3].map((i) => `bg/carrier/shell-${i}.webp`));
+    S.preload([0, 1, 2, 3].map((i) => `bg/carrier/shell-${i}${i === 0 && game.rescued?.has('stripe') ? '-asleep' : ''}.webp`));
     S.preload(Object.values(OBJ).map((o) => `carrier/${o.img}.webp`));
     S.preload(['posts', 'back', 'front'].map((l) => `carrier/leaf-hammock-${l}.webp`)); // [request 24]
   }
@@ -272,7 +272,8 @@ export class Hub {
     c.save();
     c.scale(cam.zoom, cam.zoom);
     c.translate(-Math.round(cam.x), -Math.round(cam.y));
-    const shellImg = (n) => S.get(`bg/carrier/shell-${n}.webp`);
+    // [request 24] stage 0's painting shows Duchess's tank (as far-a): awake until Stripe is home, asleep after
+    const shellImg = (n) => S.get(`bg/carrier/shell-${n}${n === 0 && game.rescued?.has('stripe') ? '-asleep' : ''}.webp`);
     const base = this.fade ? shellImg(this.fade.from) : shellImg(this.shell);
     if (base) c.drawImage(base, 0, 0, 1280, 720);
     else { c.fillStyle = '#7C88A8'; c.fillRect(0, 0, 1280, 720); }

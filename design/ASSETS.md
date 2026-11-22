@@ -139,7 +139,11 @@ Candidates and scripts in `.gamegen/candidates/req24/`.
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
+| far-a-clear | bg/z01-bedroom/far-a-clear (+ -phone, 1920x1072 like far-a-phone) | nanogen 2.1 2K 16:9 edit of far-a's tank corner (1376..2752 x 100..874), downscaled and blended back where it changed (feathered, fading out before the crop's edge): `blend_clear.py` | remove the glass tank, the gecko, the clamp lamp and cord and the warm glow; the dresser top bare; continue the cool night wall; keep everything else | 1 | $0.10 |
+| shell-0-asleep | bg/carrier/shell-0-asleep | no generation: `find_patch.py` found far-a in shell-0 at scale 1.0, offset 0; `shell_asleep.py` fits the plastic's haze (k per channel + a smooth offset map) and lays haze(far-a-asleep) into the asleep patch, then the plastic's seam line back over it | - | - | $0 |
 | hammock layers | carrier/leaf-hammock-posts, -back, -front (431x311, the old art's canvas) | no generation: `split_hammock.py` cuts carrier/leaf-hammock.webp along the sling's cord (posts and forks; the whole sling; the sling below the cord, the front lip) | - | - | $0 |
+
+Request 24 items 3 and 4 total: about $0.10 (one nanogen 2K edit; the price for 2.1 at 2K isn't listed, so 3.1 Flash's $0.05 rounded up for thinking tokens).
 
 ## Issue #47: Big Tok readable at a glance (2026-11-22)
 
