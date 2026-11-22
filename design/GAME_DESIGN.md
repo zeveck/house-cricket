@@ -88,7 +88,7 @@ Stats are 1 to 5 for **Speed, Jump, Chirp** (radius and stun length against enem
 ### The geckos (bosses)
 **Eyes:** Duchess and Ember (eyelid geckos) blink. Every other gecko has no eyelids, so they never blink and lick their eyes now and then; Lashes does it constantly. The bestiary explains.
 
-**Scary but friendly:** each is nearly a screen long, towering over a 64 px cricket, with glittering eyes, a huge mouth and a slow tail-wag. All of them are courteous, chatty and sincerely sorry that you look delicious. Every one shows the same tell before a strike: **the tail tip wiggles** (real gecko hunting behavior), with a **rattle-swish** sound panned to the gecko. After you win, each one is a good sport ("Fair's fair, little one") and later turns up dozing contentedly around the house.
+**Scary but friendly:** each is nearly a screen long, towering over a 64 px cricket, with glittering eyes, a huge mouth and a slow tail-wag. All of them are courteous, chatty and sincerely sorry that you look delicious. Every one shows the same tell before a strike: **the tail tip wiggles** (real gecko hunting behavior), with a **rattle-swish** sound panned to the gecko. After you win, each one is a good sport ("Fair's fair, little one") and later turns up dozing contentedly around the house. Duchess dozes in her own tank, on her rock, and the Bedroom painting that shows her tank shows her asleep there too (issue 46).
 
 | Zone | Gecko | Species | Personality |
 |---|---|---|---|

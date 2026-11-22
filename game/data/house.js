@@ -582,7 +582,7 @@ export const NOT_CRICKETS = {
 };
 // After their fight each gecko dozes somewhere (a non-hostile sleeping prop, sleep.webp + curled tail).
 export const DOZING = {
-  duchess: 'bed-dresser', chikchak: 'bath-cabinet', bigtok: 'kit-counter', lashes: 'pan-jars', peridot: 'laun-sink',
+  duchess: 'bed-lair', chikchak: 'bath-cabinet', bigtok: 'kit-counter', lashes: 'pan-jars', peridot: 'laun-sink',
   gargy: 'liv-armchair', mossy: 'stu-desk', kite: 'sun-canopy', ember: 'bas-furnace', nana: 'att-lair',
 };
 

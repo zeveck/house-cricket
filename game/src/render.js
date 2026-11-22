@@ -78,12 +78,15 @@ export function zoneColors(zone) {
 const bgPan = (at, span, screen) => Math.max(0, Math.min(1, at / Math.max(screen, span)));
 export const bgFolder = (zone) => zone?.bg || zone?.id || 'none';
 // a room's far painting: { v: 'a' | 'b', mirror, x, y } (see drawBackground)
-export function bgFor(room) {
+// [issue 46] rescued (a Set): the zone's bgAfter { cricket: { v: 'v2' } } swaps a painting once that
+// cricket is home (the Bedroom's far-a shows Duchess in her tank: asleep after Stripe's rescue)
+export function bgFor(room, rescued) {
   const d = roomLook(room).bg;
   const h = hash(room.id);
   const o = { v: h & 1 ? 'b' : 'a', mirror: !!(h & 2), x: ((h >>> 3) % 100) / 100, y: ((h >>> 10) % 100) / 100 };
   if (typeof d === 'string') o.v = d;
   else if (d && typeof d === 'object') Object.assign(o, d);
+  for (const [who, sw] of Object.entries(room?.zone?.bgAfter || {})) if (rescued?.has?.(who) && sw[o.v]) o.v = sw[o.v];
   return o;
 }
 // [art] The drawing rules room-art.js lists a room's files by (kept here, next to the drawing):
@@ -520,11 +523,11 @@ export class Renderer {
   // ---- background: far painting per room ----
   // Room data (optional): bg: { v: 'a' | 'b', mirror: bool, x: 0..1, y: 0..1 } (x/y = where the
   // view sits in the painting). Default: a deterministic hash of the room id.
-  bgFor(room) { return bgFor(room); }
+  bgFor(room, rescued) { return bgFor(room, rescued); }
   drawBackground(c, game, cam) {
     const zone = game.zone, col = zoneColors(zone), room = game.room;
     const folder = roomLook(room).bg?.folder || bgFolder(zone); // [builder A] a room may borrow another zone's painting (Duchess's tank)
-    const o = this.bgFor(room);
+    const o = this.bgFor(room, game.rescued);
     const path = S.bgPath(folder, o.v) || S.bgPath(folder, 'a');
     const far = path && S.get(path);
     if (far && far.height > far.width) { this.drawTiledBg(c, far, cam, room); return; }

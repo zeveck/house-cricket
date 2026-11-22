@@ -85,7 +85,7 @@ export function roomArt(game, room) {
   const look = roomLook(room), folder = bgFolder(room.zone);
   const p = game.player, has = (i) => !!p?.has?.(i), rescued = game.rescued || new Set();
   // 1. painting, zone texture, terrain swatches (render.js drawBackground, screenCanvas)
-  const o = bgFor(room), bf = look.bg?.folder || folder;
+  const o = bgFor(room, rescued), bf = look.bg?.folder || folder;
   add(0, S.bgPath(bf, o.v) || S.bgPath(bf, 'a'));
   add(0, `textures/${folder}.webp`);
   for (const k of terrainKinds(room)) add(0, terrainPath(k));

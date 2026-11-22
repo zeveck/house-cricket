@@ -141,6 +141,7 @@ export default {
   id: 'z01-bedroom', n: 1, name: 'Bedroom',
   palette: ['#3B4A7A', '#F2C46D', '#C8564B', '#7C98C4'],
   bg: 'z01-bedroom',
+  bgAfter: { stripe: { a: 'a-asleep' } }, // [issue 46] the painted Duchess in her tank (far-a) sleeps once Stripe is home
   start: { room: 'bed-carrier' },
   beacon: { room: 'bed-desk', x: 29, y: 15 },
   lair: { room: 'bed-lair', x: 32, y: 10 },
@@ -275,7 +276,6 @@ export default {
         { prop: 'drawer-pull', x: 47, y: 19.5, h: 1.0 }, { prop: 'drawer-pull', x: 47, y: 24.5, h: 1.0 },
         { prop: 'save-crack', x: 41, y: 15, h: 1.2, layer: 'back' },
         { prop: 'mesh-lid', x: 12.5, y: 1.4, h: 1.2, rot: -0.1 },
-        { gecko: 'duchess', pose: 'sleep', x: 51, y: 15, len: 300, flip: true, after: 'stripe', layer: 'mid' },
         { prop: 'spool', x: 20, y: 33, h: 1.5 },
       ],
       entities: [
@@ -296,6 +296,7 @@ export default {
         { prop: 'water-dish', x: 52, y: 15.2, h: 1.0 },
         { prop: 'fake-plant', x: 55, y: 15.3, h: 9, layer: 'back' },
         { prop: 'mesh-lid', x: 30, y: 1.6, h: 1.6 },
+        { gecko: 'duchess', pose: 'sleep', x: 31.5, y: 11, len: 300, flip: true, after: 'stripe', layer: 'mid' }, // [issue 46] after the fight she dozes on her own rock, in her tank (was on the dresser top, outside it)
       ],
       entities: [
         { type: 'boss', boss: 'duchess', x: 24, y: 15, cricket: 'stripe', checkpoints: [[6, 15], [6, 15], [6, 15]] },
