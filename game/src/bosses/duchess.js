@@ -174,7 +174,7 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
       const dx = HOME - b.x;
       if (Math.abs(dx) > 3) { b.facing = Math.sign(dx); b.x += Math.sign(dx) * Math.min(Math.abs(dx), 1.6 * T * DT); b.pose = 'walk'; }
       else { b.x = HOME; b.mode = 'nap'; b.pose = 'sleep'; b.facing = 1; }
-      b.y += (floorAt(b.x) - b.y) * 0.12;
+      b.y += Math.sign(floorAt(b.x) - b.y) * Math.min(Math.abs(floorAt(b.x) - b.y), 3 * T * DT); // climbs the rock's side at a walk (about 1.3 s), not a hop
     } else b.y += (ROCK.top - b.y) * 0.25;
   },
   draw(b, c, r) {

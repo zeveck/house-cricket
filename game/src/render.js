@@ -1179,7 +1179,7 @@ export class Renderer {
     const facing = o.at === 'wall' ? p.clingDir : p.facing;
     // [builder C] the Cellophane Cloak: a faint crinkly shimmer
     if (p.cloakT > 0) { o.alpha = 0.18 + 0.07 * Math.sin(this.t / 5); o.shade = 0.2; }
-    const raft = p.has?.('raft') && (p.bobbing || (p.onRaft && p.state === 'ground')); // [issue 49] afloat only: onRaft stays set through a jump off the water (audio reads it)
+    const raft = p.has?.('raft') && (p.bobbing || (p.onRaft && p.grounded)); // [issue 49] afloat only: onRaft stays set through a jump off the water (audio reads it)
     if (raft) { y += Math.sin(this.t / 18) * 1.5; this.drawRaft(c, game, p, x, y, facing, o.alpha); }
     drawCricket(c, p.id, x, y, facing, { ...o, t: this.t, vx: p.vx, vy: p.vy, leap: 0 });
     if (raft) this.drawRaftWater(c, game, p, x, y);
