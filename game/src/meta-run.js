@@ -69,11 +69,13 @@ export function firstDeepWater(g, m, left) {
 // [issue 48] the first time a save slot swaps to each cricket in play (the 'swap' event: player._doSwap; the picker's
 // Done and the lair door's auto-swap don't emit it), a tip names its perk with the real controls (data/crickets.js
 // PERK_TIPS; once per slot and cricket: meta.flags['perkTold:<id>'] is saved with it, and an old save has none, so it
-// is told at most once each). Never in the Carrier, and not in a boss fight (g.boss not done): neither is marked told
-// there, so the next swap outside tells it. Pip, the starter, has no tip. Returns true when it told.
+// is told at most once each). Never in the Carrier, in a boss fight (g.boss not done) or with two toasts already up:
+// none is marked told, so a later swap tells it. Pip, the starter, has no tip. Returns true when it told.
 export function firstPerk(g, m, id) {
   if (!id || id === 'pip' || !PERK_TIPS[id] || m.flags[`perkTold:${id}`]) return false;
   if (g.inCarrier || (g.boss && !g.boss.done)) return false;
+  // the HUD shows the last two toasts: when two are already up, it waits for the next swap rather than crowd them
+  if ((g.toasts || []).filter((t) => g.frame - t.f < t.dur).length >= 2) return false;
   m.flags[`perkTold:${id}`] = true;
   g.toast(PERK_TIPS[id], 330); // the toast renders {down} {jump} ... as key caps (ui.js richText)
   return true;

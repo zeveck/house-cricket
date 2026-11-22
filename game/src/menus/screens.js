@@ -364,10 +364,11 @@ export function trioPicker(A, back, opts = {}) {
   // it keeps the height of the tallest one (measured once per window size), so the panel doesn't jump as the focus moves
   let fitFor = '';
   const fit = () => {
-    fitFor = `${innerWidth}x${innerHeight}`; detail.style.minHeight = '';
+    fitFor = `${innerWidth}x${innerHeight}`; detail.style.minHeight = ''; detail.removeAttribute('aria-live'); // the measuring isn't read out
     let tall = 0;
     for (const id of home) { detail.innerHTML = ''; detail.append(...cricketDetail(id, { inTrio: true })); tall = Math.max(tall, detail.offsetHeight); }
     if (tall) detail.style.minHeight = `${tall}px`;
+    detail.setAttribute('aria-live', 'polite');
   };
   const showDetail = (id) => {
     shown = id;
@@ -398,11 +399,18 @@ export function trioPicker(A, back, opts = {}) {
       b.append(portrait(id), h('span', { class: 'cc-name', text: CRICKETS[id].name }), h('span', { class: 'cc-order' }));
       if (opts.voices && voiceOf(id)) b.append(h('span', { class: `cc-voice v-${voiceOf(id)}`, text: voiceOf(id) === 'mid' ? 'middle' : voiceOf(id) }));
       b.addEventListener('click', () => {
+        // [issue 48] a touch's first tap on a cell that wasn't focused only shows its details; a tap on the focused one picks
+        if (b._touchFresh && performance.now() - b._touchFresh < 1500) { b._touchFresh = 0; return; }
+        b._touchFresh = 0;
         const i = pick.indexOf(id);
         if (i >= 0) pick.splice(i, 1); else if (pick.length < 3) pick.push(id); else { pick.shift(); pick.push(id); }
         A._trioDraft = pick; refresh();
       });
-      b.addEventListener('pointerenter', () => { const i = A.ui.buttons().indexOf(b); if (i >= 0) A.ui.setFocus(i, true); });
+      b.addEventListener('pointerenter', (e) => {
+        const was = A.ui.focused() === b, i = A.ui.buttons().indexOf(b);
+        if (i >= 0) A.ui.setFocus(i, true);
+        b._touchFresh = e.pointerType && e.pointerType !== 'mouse' && !was ? performance.now() : 0; // mouse, keys and pad: as before
+      });
       b._onFocus = () => showDetail(id);
       cells.push({ b, id }); row.append(b);
     }
