@@ -668,6 +668,7 @@ export class Renderer {
     this.drawWater(c, game, cam);
     this.drawEntities(c, game);
     this.drawEnemies(c, game);
+    this.drawHiddenOver(c, game);
     if (this.drawMech) this.drawMech(c, game, this.t); // [mech] lifts, springs, gates, levers, keys, projectiles (src/mech-draw.js, set by main.js)
     if (game.boss?.draw) game.boss.draw(c, this);
     if (game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] over a set piece drawn on the floor (the feeder cup)
@@ -826,8 +827,23 @@ export class Renderer {
       if (d.after && !game.rescued.has(d.after)) continue; // [builder B] shown only once that cricket is home
       if (d.gecko) { this.drawGeckoDecor(c, d); continue; }  // [builder B] a dozing gecko (the rig, curled tail, breathing)
       this.drawProp(c, d.prop, (d.x + 0.5) * TILE, (d.y + 1) * TILE, (d.h || 1.5) * TILE, d);
+      if (d.light) this.drawDecorLight(c, d);
       if (d.prop === 'carrier-keeper') this.drawCarrierGrowth(c, game, d); // [final-G]
     }
+  }
+  // [request 24] a small blinking light on a prop (the Hall's vacuum dock): light [x, y] as fractions of the
+  // picture, color, period (frames); lit for the first 70% of it, with a soft glow
+  drawDecorLight(c, d) {
+    const img = S.get(propPath(d.prop)); if (!img) return;
+    const [fx, fy, color = '#7CE08A', period = 120] = d.light;
+    if (this.t % period > period * 0.7) return;
+    const h = (d.h || 1.5) * TILE, w = h * img.width / img.height;
+    const x = (d.x + 0.5) * TILE + (d.flip ? 0.5 - fx : fx - 0.5) * w, y = (d.y + 1) * TILE - h + fy * h;
+    c.save();
+    const g = c.createRadialGradient(x, y, 1, x, y, 12); g.addColorStop(0, color); g.addColorStop(1, 'rgba(124,224,138,0)');
+    c.globalAlpha = 0.85; c.fillStyle = g; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill();
+    c.globalAlpha = 1; c.fillStyle = '#F4FFF0'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill();
+    c.restore();
   }
   // [final-G] the Carrier seen from outside (bed-carrier) shows what grew inside, through the plastic, by the
   // same stages as the inside (meta.shellStage): 1 moss + the cardboard shelf; 2 fairy lights, the ladder, lit
@@ -920,21 +936,37 @@ export class Renderer {
   }
 
   // hiding-spot art: entity { type: 'hide', x, y, w, art?: 'sock' | 'props/x.webp' | 'none' }
-  hideArt(game, s) {
+  drawHideSpot(c, game, s, front, o = {}) {
     const e = game.room.entities.find((en) => (en.type === 'hide' || en.type === 'hideSmall') && en.x * TILE === s.x);
-    return hideArtOf(e, s.small);
-  }
-  drawHideSpot(c, game, s, front) {
-    const art = this.hideArt(game, s);
+    const art = hideArtOf(e, s.small);
     const cx = s.x + s.w / 2, by = s.y + s.h;
     if (art && art !== 'none') {
-      const h = s.small ? 22 : Math.max(34, s.w * 0.55);
-      if (this.drawProp(c, art, cx, by + 4, h, { alpha: front ? 0.97 : 1 })) return;
+      const h = e?.artH ? e.artH * TILE : s.small ? 22 : Math.max(34, s.w * 0.55); // [request 24] artH: the entity's drawn height (tiles)
+      if (this.drawProp(c, art, cx, by + 4, h * (o.sy || 1), { alpha: front ? 0.97 : 1, flip: !!e?.flip })) return;
     }
     // code fallback: a dark gap (small: a crack at floor level)
     c.fillStyle = '#1E1612';
     if (s.small) { c.beginPath(); c.moveTo(cx - 9, by); c.lineTo(cx - 3, by - 16); c.lineTo(cx + 1, by - 9); c.lineTo(cx + 5, by - 18); c.lineTo(cx + 10, by); c.closePath(); c.fill(); }
     else { c.beginPath(); c.ellipse(cx, by, s.w * 0.45, s.h * 0.9, 0, Math.PI, 0); c.fill(); }
+  }
+
+  // [request 24] hidden while the vacuum rolls over you: your hiding spot (and you, drawn next) in front of it,
+  // its edge flapping in the draught, with a puff of dust, so you can see you're safe as it passes
+  drawHiddenOver(c, game) {
+    const p = game.player, s = p.state === 'hide' ? p.hideSpot : null;
+    if (!s) return;
+    const v = (game.enemies || []).find((e) => e.type === 'vacuum' && e.state !== 'gone' && e.x < s.x + s.w + 20 && e.x + e.w > s.x - 20);
+    if (!v) return;
+    const t = this.t;
+    this.drawHideSpot(c, game, s, true, { sy: 1 + 0.12 * Math.sin(t / 2.2) });
+    const cx = s.x + s.w / 2, by = s.y + s.h;
+    c.save();
+    for (let i = 0; i < 5; i++) {
+      const k = ((t / 40 + i / 5) % 1), side = i % 2 ? 1 : -1;
+      c.globalAlpha = 0.45 * (1 - k); c.fillStyle = '#CFC6BA';
+      c.beginPath(); c.arc(cx + side * (s.w * 0.45 + k * 26), by - 4 - k * 22, 4 + k * 9, 0, 7); c.fill();
+    }
+    c.restore();
   }
 
   drawEntities(c, game) {

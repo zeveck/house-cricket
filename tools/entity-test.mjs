@@ -527,6 +527,20 @@ section('enemies', () => {
   t.step({}, 40);
   ok(t.g.fx.some((e) => e.type === 'sentBack') && t.p.health === 5 && t.p.x < 6 * TILE, 'vacuum catches you: back to the room checkpoint, no heart lost');
   ok(t.g.fx.every((e) => e.type !== 'dazed'), 'with Earplugs its hum does not daze');
+  // [request 24] caught by the mid checkpoint while the vacuum covers it: back to the other (left) one, not into its lap
+  const vz2 = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 20, y: 15, range: [20, 20] }, { type: 'checkpoint', x: 2, y: 15 }, { type: 'checkpoint', x: 14, y: 15 }])]);
+  t = game(vz2, vz2.rooms[0].id, { x: 12, y: 15, items: ['earplugs'] }); t.step({ right: true }, 10);
+  for (let i = 0; i < 300 && !t.g.fx.some((e) => e.type === 'sentBack'); i++) t.step({ right: true });
+  t.step({}, 40);
+  ok(t.g.fx.some((e) => e.type === 'checkpoint' && e.d.x > 13 * TILE) && t.g.fx.some((e) => e.type === 'sentBack') && t.p.x < 4 * TILE, `the mid checkpoint under the vacuum: sent back to the left one (x ${(t.p.x / TILE).toFixed(1)})`);
+  t.step({}, 120);
+  ok(t.g.fx.filter((e) => e.type === 'sentBack').length === 1, 'and not caught again');
+  // [request 24] a dust bunny in its way is sucked up, and comes back to its spot once the vacuum has gone
+  const vz3 = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 8, y: 15, dir: 1, range: [1, 30] }, { type: 'dustbunny', x: 24, y: 15, range: [24, 24] }])]);
+  t = game(vz3, vz3.rooms[0].id, { x: 1, y: 1 }); const bn = t.g.enemies.find((e) => e.type === 'dustbunny');
+  let sucked = false, back = false; for (let i = 0; i < 1500; i++) { t.step({}); if (t.g.fx.some((e) => e.type === 'sucked')) sucked = true; if (sucked && bn.state === 'walk') back = true; }
+  ok(sucked && back, `the vacuum sucks up a dust bunny in its way; it comes back later (${sucked}, ${back})`);
+  ok(TYPES.vacuum.w >= 8 * TILE && TYPES.vacuum.h >= 2 * TILE && TYPES.vacuum.loud <= 1.5, `the vacuum is 5-6 crickets wide (${TYPES.vacuum.w}x${TYPES.vacuum.h}, hum ${TYPES.vacuum.loud} tiles)`);
   // determinism: the same room twice gives the same enemy positions
   const a1 = game(null, 'et-walkers'), a2 = game(null, 'et-walkers');
   a1.step({}, 600); a2.step({}, 600);

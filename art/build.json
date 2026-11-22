@@ -575,6 +575,18 @@
 197
 ]
 },
+"props/dehumidifier.webp": {
+"src": "99be1855a8a5c47478ac35bcae0efbe21561b7f8",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+367,
+512
+]
+},
 "props/dice.webp": {
 "src": "369c1386a39f0cbb7f895d6456f6776f334e6e3c",
 "set": {
@@ -779,6 +791,18 @@
 195
 ]
 },
+"props/magazine.webp": {
+"src": "ccafa2ce73f1f30195ee43a283802dd18304e7e0",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1024,
+229
+]
+},
 "props/marble.webp": {
 "src": "e4ce619ac777be2723dd41061700075add1e4544",
 "set": {
@@ -909,6 +933,30 @@
 "size": [
 90,
 455
+]
+},
+"props/rug-corner.webp": {
+"src": "df92884ef1ff8a66867583dedf5055a93aa5b416",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+800,
+319
+]
+},
+"props/rug-fringe.webp": {
+"src": "6d6909b570ffaccdbeaf9bca04e9ff7acaa5004b",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+800,
+285
 ]
 },
 "props/sand-berm.webp": {
@@ -1113,6 +1161,18 @@
 "size": [
 232,
 156
+]
+},
+"props/vacuum-dock.webp": {
+"src": "406504e3de573d61299e14454f74c516af563222",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+556,
+512
 ]
 },
 "props/water-dish.webp": {
@@ -4596,27 +4656,27 @@
 ]
 },
 "sprites/enemies/vacuum/0.webp": {
-"src": "c4b5fbc121b9fa5ae4ac83c4ff642bdb70f6e334",
+"src": "34893b7cb5868b6c44f47b5220370ae1c927d9f8",
 "set": {
 "q": 90,
 "m": 6,
 "max": null
 },
 "size": [
-384,
-197
+1024,
+237
 ]
 },
 "sprites/enemies/vacuum/1.webp": {
-"src": "f06f961e3322b57cae91209ce9d5d096d4d4e162",
+"src": "78c3daa324d41f6a084368fec9bdf5f2804b00b9",
 "set": {
 "q": 90,
 "m": 6,
 "max": null
 },
 "size": [
-384,
-197
+1024,
+237
 ]
 },
 "sprites/enemies/wasp/0.webp": {

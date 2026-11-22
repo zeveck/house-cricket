@@ -37,7 +37,7 @@ export const TYPES = {
   centipede:   E('centipede',   { behaviour: 'crawler', w: 60, h: 14, speed: 420, chirp: 'none', kick: 'stunned', name: 'House centipede', color: '#8A6844', dark: '#4E3824', frameRate: 4 }),
   cellarspider: E('cellarspider', { behaviour: 'dropper', w: 34, h: 30, upT: 2.0, downT: 1.0, dropSpeed: 360, climbSpeed: 150, name: 'Cellar spider', color: '#8C7A66', dark: '#3E342A' }),
   beetle:      E('beetle',      { bonkable: false, behaviour: 'route', w: 50, h: 28, speed: 50, kick: 'none', chirp: 'none', flash: 'none', name: 'Darkling beetle', knock: 1.4, pause: 40, color: '#2B2730', dark: '#121016' }),
-  vacuum:      E('vacuum',      { bonkable: false, behaviour: 'vacuum', w: 120, h: 44, speed: 110, damage: 0, loud: 2.5, caught: 'checkpoint', kick: 'none', chirp: 'none', flash: 'none', drawW: 150, name: 'Robot vacuum', color: '#3A3A42', dark: '#121216' }),
+  vacuum:      E('vacuum',      { bonkable: false, behaviour: 'vacuum', w: 360, h: 96, speed: 110, damage: 0, loud: 1.5, caught: 'checkpoint', kick: 'none', chirp: 'none', flash: 'none', drawW: 430, name: 'Robot vacuum', color: '#3A3A42', dark: '#121216' }),
 };
 // friendlier spellings builders may use
 export const ALIAS = { dustmites: 'mites', mite: 'mites', 'fruit-flies': 'fruitflies', soldier: 'antsoldier', moth: 'clothesmoth', bunny: 'dustbunny', centipedes: 'centipede', spider: 'wolfspider' };
@@ -287,6 +287,10 @@ export const BEHAVIOURS = {
     if (e.path) { const w = e.path[e.wp]; if (toward(e, w.x, w.y, e.T.speed)) e.wp = (e.wp + 1) % e.path.length; return; }
     const nx = e.x + e.dir * e.T.speed * DT;
     if (!inRange(e, nx) || wallAhead(g.grid, e, e.dir) || !floorAhead(g.grid, e, e.dir)) e.dir = -e.dir; else e.x = nx;
+    // [request 24] a dust bunny in its way gets sucked up (it comes back to its spot once the vacuum has gone)
+    for (const b of g.enemies || []) if (b.type === 'dustbunny' && b.state === 'walk' && b.alpha > 0.5 && overlap(e, b)) {
+      b.state = 'gone'; b.goneT = goneFor(b); g.emit('sucked', { x: ecx(b), y: ecy(b), type: b.type });
+    }
   },
 };
 
@@ -324,7 +328,8 @@ export function updateEnemies(list, g) {
   for (const e of list) {
     e.t++;
     if (e.state === 'gone') {
-      if (--e.goneT <= 0) Object.assign(e, { x: e.home.x, y: e.home.y, w: e.T.w, h: e.T.h, dir: e.home.dir, state: 'walk', mode: 'idle', mt: 0, alpha: 0, vx: 0, vy: 0, rolling: false, wp: 0 });
+      if (--e.goneT <= 0 && e.type === 'dustbunny' && list.some((v) => v.type === 'vacuum' && overlap(v, { x: e.home.x, y: e.home.y, w: e.T.w, h: e.T.h }))) e.goneT = 30; // not back under the vacuum
+      if (e.goneT <= 0) Object.assign(e, { x: e.home.x, y: e.home.y, w: e.T.w, h: e.T.h, dir: e.home.dir, state: 'walk', mode: 'idle', mt: 0, alpha: 0, vx: 0, vy: 0, rolling: false, wp: 0 });
       continue;
     }
     if (e.alpha < 1) e.alpha = Math.min(1, e.alpha + 0.03);

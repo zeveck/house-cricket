@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $31.70** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -163,3 +163,19 @@ Measured in Chromium (decodeAudioData, 50 ms RMS): gecko-chew 0.60 s, peak -13.3
 
 Issue #47 total: about $0.80 (8 nanogen edits at ~$0.07, 2 sound effects).
 
+
+## Request 24, item 2: the robot vacuum to scale (#44) (2026-11-22)
+
+All nanogen (gemini-nano-banana-2.1, 1K, `--transparent` on the #ff00ff key, then an edge despill that pulls magenta out of the outline), candidates in `.gamegen/candidates/req24/`. PNGs in `art/`, built with `tools/build-art.py`.
+
+| ID | File | Tool | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| vacuum 0 | sprites/enemies/vacuum/0 (1024x237, mirrored to face left) | nanogen 2.1 1K 4:1 edit of the old 3/4 frame 0 | the same vacuum in pure side profile, a low disc ~3.5:1, the blue ring as a line on top, bumper, wheels, side brushes | 1 | $0.07 |
+| vacuum 1 | sprites/enemies/vacuum/1 | nanogen 2.1 1K edit of the new frame 0 | the side brushes a quarter turn on; the edit drifted the body ~1%, so only its brushes (below the body line, feathered) were blended onto frame 0 | 1 | $0.07 |
+| vacuum-dock | props/vacuum-dock (556x512) | nanogen 2.1 1K, refs: the new vacuum, tv-remote | side-on charging dock: an upright tower, a green charge light (blinked in code), a flat base plate | 2 (take 1: a wedge like a doorstop) | $0.14 |
+| dehumidifier | props/dehumidifier (367x512) | nanogen 2.1 1K, refs tv-remote, book-spine | a squat cream dehumidifier, slatted grille, tank window, small green light | 1 | $0.07 |
+| magazine | props/magazine (1024x229) | the same refs | a magazine lying flat, one end curled up like a low tent, abstract cover, no text | 1 | $0.07 |
+| rug-corner | props/rug-corner (800x319) | the same refs | a terracotta and cream woven rug's corner lifted into a low arch, a few tassels | 1 | $0.07 |
+| rug-fringe | props/rug-fringe (800x285) | nanogen 2.1 1K, ref: the rug-corner take | a stretch of the same rug's edge, rippled, a dense row of cream tassels | 2 (take 1: no image returned) | $0.14 |
+
+Request 24 item 2 total: about $0.63 (9 calls).

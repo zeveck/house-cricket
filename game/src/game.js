@@ -268,7 +268,16 @@ export class Game {
   // checkpoint, else where you came in. No heart lost.
   sendBack(why = 'vacuum') {
     const p = this.player;
-    const at = this.checkpoint || this.entrySafe || this.entry;
+    let at = this.checkpoint || this.entrySafe || this.entry;
+    // [request 24] not into its lap: a checkpoint the catcher covers (its body, 3 tiles either side) passes to the
+    // nearest one clear of it (the Rug's mid checkpoint sits in the vacuum's lane: the left one instead)
+    const catchers = this.enemies.filter((e) => e.T.caught === 'checkpoint' && e.state !== 'gone');
+    const covered = (q) => catchers.some((e) => q.x + p.w > e.x - 3 * TILE && q.x < e.x + e.w + 3 * TILE && Math.abs(q.y + p.h - (e.y + e.h)) < 2 * TILE);
+    if (covered(at)) {
+      const spots = this.checkpoints.map((c) => ({ x: c.x + (TILE - p.w) / 2, y: c.y + 2 * TILE - p.h })).filter((q) => !covered(q));
+      spots.sort((a, b) => Math.abs(a.x - at.x) - Math.abs(b.x - at.x));
+      if (spots[0]) at = spots[0];
+    }
     this.emit('sentBack', { why, x: p.cx, y: p.cy });
     p.reset(); p.x = at.x; p.y = at.y; p.state = 'air'; p.invuln = 60;
     this.hold = 30; this.trans = { f: 0, dur: 30, kind: 'fade' };

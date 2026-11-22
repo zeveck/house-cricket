@@ -161,12 +161,13 @@ export default {
       entities: [
         { type: 'checkpoint', x: 2, y: 15 },
         { type: 'checkpoint', x: 40, y: 15 },
-        { type: 'hide', x: 11, y: 15, w: 2, art: 'bottle-cap' },
-        { type: 'hide', x: 20, y: 15, w: 2, art: 'book-spine' },
-        { type: 'hide', x: 30, y: 15, w: 2, art: 'tv-remote' },
-        { type: 'hide', x: 41, y: 15, w: 2, art: 'bottle-cap' },
-        { type: 'hide', x: 50, y: 15, w: 2, art: 'book-spine' },
-        { type: 'vacuum', x: 46, y: 15, range: [10, 56] },
+        // [request 24] things the 9-tile vacuum rolls over (same columns: the recorded solutions hide there); artH: drawn height (tiles)
+        { type: 'hide', x: 11, y: 15, w: 2, art: 'rug-corner', artH: 1.05 },
+        { type: 'hide', x: 20, y: 15, w: 2, art: 'magazine', artH: 0.62 },
+        { type: 'hide', x: 30, y: 15, w: 2, art: 'rug-fringe', artH: 0.9 },
+        { type: 'hide', x: 41, y: 15, w: 2, art: 'rug-corner', artH: 1.05, flip: true },
+        { type: 'hide', x: 50, y: 15, w: 2, art: 'magazine', artH: 0.62, flip: true },
+        { type: 'vacuum', x: 46, y: 15, dir: -1, range: [6, 56] }, // [request 24] 9 tiles wide now: spawn, dir and range keep the recorded solutions
         { type: 'dustbunny', x: 55, y: 15, range: [53, 57], dir: 1, speed: 30 }, // [fixer] clear of the hiding spots, slow: hop it or split it
         { type: 'sign', x: 52, y: 15, w: 2, text: 'A dust bunny! Hop over it, or ground-pound it ({down} + {jump} in the air) to split it.' },
         { type: 'save', x: 59, y: 15 },

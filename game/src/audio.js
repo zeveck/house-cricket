@@ -367,16 +367,18 @@ async function startTrack(name, instant = false) {
 
 // ---------------------------------------------------------------- ambience loops
 /** Ambience loops from the zone/room (zone.loops / room def `loops`), e.g. ['dryer-hum']. */
-export function setLoops(names) { st.loopsWanted = [...(names || [])]; applyLoops(); }
+// [request 24] dbs: a room's own levels for its loops (room def `loopDb`, e.g. the Hall's dehumidifier: the dryer hum, lower)
+export function setLoops(names, dbs = {}) { st.loopsWanted = [...(names || [])]; st.loopDb = { ...dbs }; applyLoops(); }
+const loopDb = (name) => db(st.loopDb?.[name] ?? LOOP_DB[name] ?? 0);
 function applyLoops() {
   if (!N) return;
   const t = now();
   for (const [name, l] of loops) if (!st.loopsWanted.includes(name)) { l.g.gain.setTargetAtTime(0, t, 0.3); l.src.stop(t + 1.5); loops.delete(name); }
   for (const name of st.loopsWanted) {
-    if (loops.has(name)) continue;
+    if (loops.has(name)) { loops.get(name).g.gain.setTargetAtTime(loopDb(name), t, 0.4); continue; }
     const buf = sfx.buf.get(name); if (!buf) { lateSfx(name); continue; }
     const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(db(LOOP_DB[name] || 0), t, 0.4);
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(loopDb(name), t, 0.4);
     src.connect(g); g.connect(N.amb); src.start(t);
     loops.set(name, { src, g });
   }
@@ -410,7 +412,7 @@ const FX = {
   unhide: 'crinkle', unlock: 'unlock', heart: 'seed-heart', die: 'fall',
   // [mech] engine mechanics and enemies (src/mechanics.js, src/enemies.js)
   spring: 'pillow-bonk', steam: 'steam', updraft: 'whoosh', switch: 'clonk', dig: 'crinkle', door: 'hinge-creak',
-  sentBack: 'whoosh', scatter: 'whoosh', startle: 'swish', stink: 'splat', split: 'pillow-bonk', crumbleStart: 'crinkle',
+  sentBack: 'whoosh', scatter: 'whoosh', startle: 'swish', stink: 'splat', split: 'pillow-bonk', sucked: 'whoosh', crumbleStart: 'crinkle', // [request 24] sucked: the vacuum takes a dust bunny
   cloak: 'crinkle', uncloak: 'crinkle', // [builder C] the Cellophane Cloak
   shove: 'clonk', duet: 'chime', // [fixer] Duo's shove, Chip's duet
 };
@@ -469,7 +471,7 @@ function roomChanged(game) {
   const room = game.room, zone = zoneInfo(game.zone);
   const loops = [...(room?.def?.loops || zone?.loops || [])];
   if ((game.enemies || []).some((e) => e.type === 'vacuum') && !loops.includes('vacuum')) loops.push('vacuum'); // [mech] the robot vacuum hums
-  setLoops(loops);
+  setLoops(loops, room?.def?.loopDb);
   warmTrack(game.boss?.warmMusic || null); // [issue 25] the tank's chase cue, warm before she wakes
   // decoys moved to the sim (src/mechanics.js emits 'decoy' events on the game clock)
 }

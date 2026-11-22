@@ -49,8 +49,9 @@ export const hall = {
       x: 8,
       y: 4,
       bg: {"v":"b","x":0.4,"y":0.6},
-      loops: ["vacuum"],
-      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.2},{"prop":"hook","x":16,"y":12,"h":1.4,"layer":"mid"},{"prop":"sock","x":17,"y":12,"h":1,"layer":"mid","rot":0.3},{"prop":"sprites/enemies/vacuum/0.webp","x":9,"y":33,"h":1.1,"layer":"mid"},{"prop":"sock","x":4,"y":33,"h":0.8,"layer":"mid"},{"prop":"spool","x":13,"y":33,"h":0.9,"layer":"mid"},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
+      loops: ["dryer-hum"],
+      loopDb: {"dryer-hum":14},
+      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.2},{"prop":"hook","x":16,"y":12,"h":1.4,"layer":"mid"},{"prop":"sock","x":17,"y":12,"h":1,"layer":"mid","rot":0.3},{"prop":"dehumidifier","x":9,"y":33,"h":1.9,"layer":"mid"},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33,"h":2.49,"layer":"back"},{"prop":"vacuum-dock","x":35.5,"y":33,"h":3,"layer":"back","light":[0.497,0.181,"#7CE08A",150]},{"prop":"sock","x":4,"y":33,"h":0.8,"layer":"mid"},{"prop":"spool","x":13,"y":33,"h":0.9,"layer":"mid"},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
       paint: [{"kind":"plaster","x":7,"y":30,"w":9,"h":2}],
       grid: [
         '#######...##...................................................#',

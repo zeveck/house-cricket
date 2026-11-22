@@ -336,15 +336,18 @@ chapter('living', () => {
   // [fullrun] "Return to the Carrier" now comes back to the lair's crack (liv-rug), not the stair foot's:
   // "Jam is safe!": Not now; back out over the rug and the armchair to the stair foot, its crack, the Carrier
   a.until((g) => !a.sim.meta.pendingCard, 200, 'the card').log('card closed');
-  const hp0 = a.p.health;
+  const hp0 = a.p.health, emit0 = a.g.emit; let caught = 0;   // [request 24] no catches or dazes on the way back either
+  a.g.emit = function (t, d) { if (t === 'sentBack' || t === 'dazed') { caught++; console.log('  ' + t, a.f, JSON.stringify(a.state())); } return emit0.call(this, t, d); };
   travel(a, -1, (g) => g.room.id === 'liv-rug' && tx(g) < 62.5 && ground(g), 600, 'out of the lair').log('liv-rug');
   const vac = (g) => g.enemies.find((e) => e.type === 'vacuum');
   const bun = (g) => g.enemies.find((e) => e.type === 'dustbunny' && e.state === 'walk');
-  const passed = (g) => vac(g).x > g.player.x + g.player.w + 10;   // behind us: it is slower than a cricket
+  const passed = (g) => vac(g).x > g.player.x + g.player.w + vac(g).T.loud * T + 10;   // behind us, its hum too ([request 24]): it is slower than a cricket
   const legOk = (g, s) => {   // the vacuum can't meet us on the way to column s
     if (passed(g)) return true;
-    const v = vac(g), vr = (v.x + v.w) / T, t = (tx(g) - s) / 4 + 0.5;
-    return v.dir < 0 ? vr < s - 1 : vr + 1.5 * t + 1 < s - 1;
+    // [request 24] 9 tiles wide now: going away from us it counts 3/4 of the way it rolls on meanwhile (t: our time
+    // there, generous), so we follow it out as before (the recorded run's decisions are unchanged)
+    const v = vac(g), vr = (v.x + v.w) / T, t = (tx(g) - s) / 4 + 0.5, vs = v.T.speed / T;
+    return v.dir < 0 ? vr - 0.75 * vs * t < s - 1 : vr + 1.5 * t + 1 < s - 1;
   };
   a.until((g) => legOk(g, 50.5), 3000, 'the vacuum away').log('go');
   // the dust bunny: jump it, pound it apart
@@ -359,6 +362,8 @@ chapter('living', () => {
   }
   a.log('armchair floor');
   if (a.p.health < hp0) throw new Error('hurt on the rug ' + JSON.stringify(a.state()));
+  a.g.emit = emit0;
+  if (caught) throw new Error('caught or dazed on the rug ' + JSON.stringify(a.state()));
   // a super-jump onto the glass arm, down onto the seat (Down: land still on the cushion), a super-jump over the back
   walkTo(a, 25); settle();
   a.down('KeyV').wait(24).up('KeyV').down(L).until((g) => ground(g) && g.player.vy >= 0, 120, 'on the arm').up(L).log('on the arm');
