@@ -178,3 +178,19 @@ Player, Builder, and Art and sound director reviewed.
 | Trim the animation list; asset weight | should-fix (Art, Builder) | Fixed: run 6, pounce 4, wake 2, tongue 3 (~15 frames), ~800 px wide, preloaded ahead |
 | Recordings press ArrowUp for hide/doors/saves; pad/touch replays; G0 | should-fix (Builder) | Taken into the build: re-author every affected solution and the full run (new G0); Enter on ↓ everywhere keeps replay translation 1:1; a key-level test |
 | Stirs before the wake; leaving the log early; small ↓ notes | should-fix / nice (Player) | Fixed: stirs; a roar and a full tell before any pounce; ↓+Jump always drops through |
+
+## Change review: issues 47 (Big Tok readability) and 48 (cricket differences in the picker), 2026-11-22
+
+One round, two reviewers (player; builder + art and sound director). All findings taken into the design:
+- must: new poses must be one-frame rig anims (split-gecko --frame ...) or they lose the code tail and the tell's wiggle. Done.
+- must: a whole-body dart of the upright art goes tail-first through the counter and reads as a teleport. Now a rotating lunge, mouth point to the locked spot, ghosts, 18-frame pull-back.
+- should: the 12-frame lock ring warns too late, and his line "PLEASE HOLD STILL!" teaches the wrong move. Now a ring that follows you through the tell, locks and darkens; a first-aim toast; the line changed.
+- should: the decoy in the jaws needs a mouth anchor and reads as a sticker at prop size. Now baked into chew-<decoy> frames at ~1.3x, plus a mouth point in meta.
+- should: the spit arc and the respawned decoy would show two decoys. The arc now ends at the respawn spot; the sitting copy waits.
+- should: "for how long" was unclear. Chew cadence sound quickening, a growl at 1.5 s left.
+- should: remove the old ink stroke and blue blob (the "tongue"). Done; the ring draws only in the tell/bite.
+- should: sounds. gecko-skitter added to the fight; new gecko-chew and gecko-spit (audiogen).
+- should: the open mouth reads as a grin; watch/aim prompts ask for no smile; the bellow tell swells 8% then pops open.
+- should (48): detail under the grid overflows landscape phones. Now beside the grid at every size, compact.
+- should (48): bars don't say how they differ; Weight reads backwards. A "Good at" line; "Weight (heavy)".
+- should (48): toast wording (double colon, hard-coded keys) and toast crowding in arenas. perkTip via line(); swap event; not in the Carrier or a fight.
