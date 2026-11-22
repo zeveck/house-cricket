@@ -244,7 +244,7 @@ export class BrowserAuthor {
         const pick = async (label) => { await focusTo('button', label); await press1('Enter'); };
         const closeDialogs = async () => { for (let i = 0; i < 80 && (await modalNow()) === 'dialog'; i++) { await K('Enter', 'down'); await ST(1); await K('Enter', 'up'); if ((await modalNow()) === 'dialog') await ST(3); } };
         const trio = async (ids) => {
-          await pick('Change trio');
+          await pick('Change cricket'); // [issue 41] 'Change cricket(s)': a prefix match
           const cur = await page.evaluate(() => window.__game.state().trio);
           for (const id of cur) { await focusTo('.cricket-cell[data-id=' + id + ']'); await press1('Enter'); }
           for (const id of ids) { await focusTo('.cricket-cell[data-id=' + id + ']'); await press1('Enter'); }
@@ -292,7 +292,7 @@ export class BrowserAuthor {
 // [playtest] RunAuthor: one continuous headless game for a whole-game run (the Carrier's rooms
 // included), with the browser's modals and their outcomes modelled: a Ready? card's Enter moves
 // you into the lair, "Return to the Carrier" / the save crack's "Go to the Carrier" and the
-// Carrier crack's "Back to ..." move you there and back, "Change trio" sets the trio. Plan the
+// Carrier crack's "Back to ..." move you there and back, "Change cricket(s)" sets the trio. Plan the
 // choice for the next modal of a kind with plan(kind, action, arg); otherwise dialogs and cards
 // close, Ready? cards Enter. modals[] (frame, kind, action, where you are after it) goes with the
 // events to BrowserAuthor.chain(), which presses the same keys on the same game frames and does

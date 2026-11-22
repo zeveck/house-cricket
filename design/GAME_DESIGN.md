@@ -79,7 +79,7 @@ Stats are 1 to 5 for **Speed, Jump, Chirp** (radius and stun length against enem
 **Thermostat locks (Frost's secrets):** a lock shows a target, such as "70°F". Its room has a warm end (stove, dryer vent, furnace) and a cold end (window, fridge), and the reading changes as you walk. Find the spot where Frost reads the target, then chirp: the lock opens. The Sound Book explains the formula (°F = 50 + (N − 40)/4).
 
 **Swapping (one rule, everywhere, boss fights included):**
-- You travel with a **trio**: three crickets picked from everyone you've saved. Pick it at any save crack, in the Carrier, or on the "Ready?" card at a lair door.
+- You travel with a **trio**: three crickets picked from everyone you've saved. Pick it at any save crack, in the Carrier, or on the "Ready?" card at a lair door. The button says **Change cricket** while only one travels with you and **Change crickets** after (issue 41: "trio" read oddly before you have three); the picker is "Pick your crickets" (Nana's door keeps "Low, middle, high").
 - L1/R1 (Q/E, or tap a portrait on touch) swaps within the trio, in fights too. A little hop-off/hop-on puff covers the swap.
 - **A swap pressed in the air waits until you next stand on the ground** (the portrait blinks meanwhile). So a swap never changes a jump in progress, and no perk chains across a swap.
 - A trio always has at least one cricket who can chirp. If Hump is out front when you enter a lair, the door swaps in the next trio member automatically ("I'll cheer from here").

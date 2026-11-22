@@ -110,7 +110,7 @@ export const TEXT = {
   },
 
   ui: {
-    ready: { title: 'Ready?', enter: 'Enter', change: 'Change trio', hint: 'Pick your trio. You can swap any time with {swapPrev} {swapNext}.' },
+    ready: { title: 'Ready?', enter: 'Enter', change: 'Change crickets', hint: 'Pick who travels with you. You can swap any time with {swapPrev} {swapNext}.' },
     zoneComplete: '{name} is safe!',
     returnToCarrier: 'Return to the Carrier?',
     yes: 'Yes', no: 'Not yet',

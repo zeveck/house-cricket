@@ -71,7 +71,7 @@ const firstAt = (name, room, x0, x1, row) => {
   return hit;
 };
 
-// a save crack: walk to it, Up, "Go to the Carrier", then the Carrier's crack: (Change trio,) "Back to"
+// a save crack: walk to it, Up, "Go to the Carrier", then the Carrier's crack: (Change crickets,) "Back to"
 // the crack. Leaving the Carrier restarts the room at the crack: an exact start for what follows.
 const viaCarrier = (tx, trio, after = 3) => {
   walkTo(a, tx + 0.5); settle();

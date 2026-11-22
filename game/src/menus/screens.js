@@ -261,6 +261,8 @@ export function canChangeTrio(A) {
   const p = g.player;
   return (g.saves || []).some((s) => Math.abs(s.x + 20 - p.cx) < 60 && Math.abs(s.y + 40 - (p.y + p.h)) < 50);
 }
+// [issue 41] "trio" only once you have three: the button says how many travel with you
+export const changeLabel = (g) => (g.player.trio.length > 1 ? 'Change crickets' : 'Change cricket');
 export function applyTrio(g, trio) {
   const p = g.player, cur = p.id;
   p.trio = trio.slice(0, 3);
@@ -287,7 +289,7 @@ function cricketsTab(A, common, sel) {
     detail.append(portrait(id, 'big-pic'), h('h3', { text: c.name }), h('p', { class: 'species', text: `${c.species}${c.khz ? ` · ${c.khz} kHz` : ' · silent'}` }));
     detail.append(statBar('Speed', c.spd), statBar('Jump', c.jmp), statBar('Chirp', c.chp), statBar('Weight', c.wt));
     detail.append(h('p', { class: 'perk', text: c.perkName }));
-    if (g.player.trio.includes(id)) detail.append(h('p', { class: 'in-trio', text: 'In your trio' }));
+    if (g.player.trio.includes(id)) detail.append(h('p', { class: 'in-trio', text: 'Travelling with you' }));
   };
   for (const r of rows) {
     const row = h('div', { class: 'cricket-row', 'data-row': '1' });
@@ -305,10 +307,10 @@ function cricketsTab(A, common, sel) {
   }
   body.append(grid, detail);
   const row = h('div', { class: 'btn-row', 'data-row': '1' });
-  if (canChangeTrio(A)) row.append(A.ui.item({ label: 'Change trio', action: () => trioPicker(A, () => pause(A, 'crickets')) }));
+  if (canChangeTrio(A)) row.append(A.ui.item({ label: changeLabel(g), action: () => trioPicker(A, () => pause(A, 'crickets')) }));
   row.append(A.ui.item({ label: 'Back', action: common.back }));
   body.append(row);
-  const note = canChangeTrio(A) ? 'Press a cricket to hear its song.' : 'Press a cricket to hear its song. Change your trio at a save crack or in the Carrier.';
+  const note = canChangeTrio(A) ? 'Press a cricket to hear its song.' : 'Press a cricket to hear its song. Change who travels with you at a save crack or in the Carrier.';
   A.ui.menu('crickets', [], { ...common, body, note, class: 'panel-pause panel-wide', focus: sel });
   showDetail(sel);
 }
@@ -355,7 +357,7 @@ export function trioPicker(A, back, opts = {}) {
       b.querySelector('.cc-order').textContent = i >= 0 ? String(i + 1) : '';
     });
     const ok = valid();
-    status.textContent = ok ? `Your trio: ${pick.map((id) => CRICKETS[id].name).join(', ')}` : (pick.length === 0 ? 'Pick up to three.' : 'At least one of them must be able to chirp.');
+    status.textContent = ok ? `With you: ${pick.map((id) => CRICKETS[id].name).join(', ')}` : (pick.length === 0 ? 'Pick up to three.' : 'At least one of them must be able to chirp.');
     if (opts.voices) {
       const v = voicesCovered(pick);
       chips.innerHTML = '';
@@ -387,7 +389,7 @@ export function trioPicker(A, back, opts = {}) {
   if (opts.voices) btns.append(A.ui.item({ label: 'Suggest a trio', action: () => { const s = suggestVoiceTrio(home); if (s) { pick = s; A._trioDraft = pick; refresh(); } } }));
   btns.append(done, A.ui.item({ label: 'Cancel', action: () => { A._trioDraft = null; back(); } }));
   body.append(btns);
-  A.ui.menu('trio', [], { title: opts.title || 'Pick your trio', sub: opts.voices ? line('nana.rule') : 'Up to three crickets travel with you.', body, back: () => { A._trioDraft = null; back(); }, class: 'panel-wide', focus: g.player.id });
+  A.ui.menu('trio', [], { title: opts.title || 'Pick your crickets', sub: opts.voices ? line('nana.rule') : 'Up to three crickets travel with you.', body, back: () => { A._trioDraft = null; back(); }, class: 'panel-wide', focus: g.player.id });
   refresh();
 }
 
@@ -395,7 +397,7 @@ export function trioPicker(A, back, opts = {}) {
 export function crackMenu(A) {
   const g = A.game, m = ensure(g);
   const items = [{ label: 'Keep exploring', action: () => A.resume() }];
-  items.push({ label: 'Change trio', action: () => trioPicker(A, () => crackMenu(A)) });
+  items.push({ label: changeLabel(g), action: () => trioPicker(A, () => crackMenu(A)) });
   items.push({ label: 'Go to the Carrier', action: () => A.goCarrier(g.saveCrack) });
   if (g.recruits.has('shelly') && m.cracks.length > 1) items.push({ label: 'Travel by Post', action: () => post(A, () => crackMenu(A)) });
   A.ui.menu('crack', items, { title: 'Saved', sub: 'You feel better. The crack runs through the wall to the Carrier.', back: () => A.resume() });
@@ -428,7 +430,7 @@ export function lairReady(A, door) {
   const back = () => lairReady(A, door);
   const items = [
     { label: 'Enter', action: () => A.enterLair(door), disabled: nana && !v.all },
-    { label: 'Change trio', action: () => trioPicker(A, back, { voices: nana, title: nana ? 'Low, middle, high' : 'Pick your trio' }) },
+    { label: changeLabel(g), action: () => trioPicker(A, back, { voices: nana, title: nana ? 'Low, middle, high' : 'Pick your crickets' }) },
   ];
   if (nana && !v.all) items.push({ label: 'Suggest a trio', action: () => { const s = suggestVoiceTrio(CRICKET_IDS.filter((id) => id === 'pip' || g.rescued.has(id))); if (s) applyTrio(g, s); back(); } });
   items.push({ label: 'Not yet', action: () => A.resume() });
@@ -525,7 +527,7 @@ export function hubCrack(A) {
   if (!r) { rc = g.homeCrack; r = rc && g.world.rooms[rc.room]; g.returnCrack = rc; }
   const items = [];
   if (r) items.push({ label: `Back to ${r.zone.name ? r.zone.name + ': ' : ''}${r.name}`, action: () => A.leaveCarrier() });
-  items.push({ label: 'Change trio', action: () => trioPicker(A, () => hubCrack(A)) });
+  items.push({ label: changeLabel(g), action: () => trioPicker(A, () => hubCrack(A)) });
   if (g.recruits.has('shelly')) items.push({ label: 'Travel by Post', action: () => post(A, () => hubCrack(A)) });
   items.push({ label: 'Stay a while', action: () => A.resume() });
   A.ui.menu('hubcrack', items, { title: 'The crack in the corner', sub: 'Saved. Where to?', back: () => A.resume() });
