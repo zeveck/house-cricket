@@ -143,6 +143,42 @@
 484
 ]
 },
+"carrier/leaf-hammock-back.webp": {
+"src": "42f068b54bba53287d143ec5e99daf726e7a7d3a",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+431,
+311
+]
+},
+"carrier/leaf-hammock-front.webp": {
+"src": "8b1756837079fc0172a64b2da18d14331b5dbe8b",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+431,
+311
+]
+},
+"carrier/leaf-hammock-posts.webp": {
+"src": "13758aa715cff48704e49ae21cfcfa3c62ee363e",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+431,
+311
+]
+},
 "carrier/leaf-hammock.webp": {
 "src": "8f035591595dde31e6ef27ae4076fc7b702a054a",
 "set": {
