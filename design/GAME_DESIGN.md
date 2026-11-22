@@ -256,6 +256,8 @@ Found household objects, each with a cricket-sized use:
 | 8 | **Cotton Earplugs** | Sunroom, the seed tray | walk through **loud zones** (vacuum, alarm, bat roost) without being dazed (crickets hear through their legs, so loud noise stuns) | the Attic approach; the noisy hallways' secrets |
 | 9 | **Swift Feather** | Basement chimney base, from Soot | a flutter: press Jump again in the air | climbing the chimney toward the Attic |
 
+The Raft shows while you use it (issue 49): the bottle cap (with its matchstick mast and paper sail) sits under whoever is afloat, sized to that cricket, bobbing with it, the water washing over its lower half. Without it, the first time a save slot's cricket goes under in deep water a one-time tip says "Too deep to wade across. Something that floats might carry you." (meta.flags.waterTold; it never names the Raft and never shows with it).
+
 **Route and choice** (the prerequisite graph lives in `data/zones.js`; tools and the debug hook read it):
 - Bedroom → Bathroom → Kitchen are fixed, as the tutorial run.
 - After the Kitchen, the **Pantry and Laundry can be done in either order.**

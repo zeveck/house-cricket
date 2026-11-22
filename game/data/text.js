@@ -127,6 +127,8 @@ export const TEXT = {
     meterFirst: 'Each chirp uses one of the notes under your hearts. They fill back up on their own.',
     meterHint: 'Chirp meter: each chirp uses one note. They fill back up on their own.',
     meterSilent: '{name} can\'t chirp. Swap to a cricket who can.',
+    // [issue 49] the first time a save slot sinks in deep water without the Raft (it never names the Raft)
+    waterFirst: 'Too deep to wade across. Something that floats might carry you.',
     holeFirst: 'A sound hole! Your friend\'s call comes through here. Get close and hold {listen}.',
     crumbHint: 'Crumbs: hang on to them. Someone in this house trades for them.',
     crumbHintShop: 'Crumbs: spend them at Rolo\'s Crumb Shop in the Carrier.',

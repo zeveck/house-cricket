@@ -88,6 +88,7 @@ export function roomArt(game, room) {
   const o = bgFor(room, rescued), bf = look.bg?.folder || folder;
   add(0, S.bgPath(bf, o.v) || S.bgPath(bf, 'a'));
   add(0, `textures/${folder}.webp`);
+  if (has('raft')) add(1, itemArt('raft')); // [issue 49] drawn under a cricket afloat (render.js drawRaft)
   for (const k of terrainKinds(room)) add(0, terrainPath(k));
   // 2. decor (drawDecor): props and dozing geckos
   for (const d of look.decor || []) {

@@ -14,6 +14,7 @@ import { seeded } from './world.js';
 import * as S from './sprites.js';
 import { FX } from './fx.js';
 import { drawCricket, drawCricketShape } from './cricket-art.js';
+import { CRICKETS } from '../data/crickets.js';
 import * as Geckos from './geckos.js'; // [builder B] dozing-gecko decor
 import { paintObject, OBJ_EDGE } from './objpaint.js'; // [polish] object painters
 import { LOOK } from '../data/look/index.js';
@@ -1178,12 +1179,50 @@ export class Renderer {
     const facing = o.at === 'wall' ? p.clingDir : p.facing;
     // [builder C] the Cellophane Cloak: a faint crinkly shimmer
     if (p.cloakT > 0) { o.alpha = 0.18 + 0.07 * Math.sin(this.t / 5); o.shade = 0.2; }
+    const raft = p.onRaft && p.has?.('raft') && p.state !== 'swing';
+    if (raft) { y += Math.sin(this.t / 18) * 1.5; this.drawRaft(c, game, p, x, y, facing, o.alpha); }
     drawCricket(c, p.id, x, y, facing, { ...o, t: this.t, vx: p.vx, vy: p.vy, leap: 0 });
+    if (raft) this.drawRaftWater(c, game, p, x, y);
     if (p.cloakT > 0) { c.save(); c.strokeStyle = `rgba(201,214,232,${0.35 + 0.2 * Math.sin(this.t / 4)})`; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.beginPath(); c.ellipse(p.cx, p.cy - 4, 24, 18, 0, 0, 7); c.stroke(); c.restore(); }
     else if (p.cloakCd > 0 && p.has?.('cloak')) { const k = 1 - p.cloakCd / 360; c.save(); c.strokeStyle = 'rgba(201,214,232,0.55)'; c.lineWidth = 2; c.beginPath(); c.arc(p.cx, p.y - 10, 7, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); c.restore(); }
     if (p.stats?.perk === 'hugeLeap' && p.crouchFrames > 0) { const k = Math.min(1, p.crouchFrames / 24); c.strokeStyle = '#F2C46D'; c.lineWidth = 3; c.beginPath(); c.arc(p.cx, p.y + p.h - 12, 28, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); }
     if (p.state === 'charge') { c.strokeStyle = '#D99A3E'; c.lineWidth = 3; c.beginPath(); c.arc(p.cx, p.y + p.h - 10, 22, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
     if (p.queuedSwap != null) { c.strokeStyle = `rgba(244,235,221,${0.5 + 0.5 * Math.sin(this.t / 4)})`; c.lineWidth = 2; c.beginPath(); c.arc(p.cx, p.y + p.h - 14, 26, 0, 7); c.stroke(); }
+  }
+
+  // [issue 49] The Bottle-Cap Raft under a floating cricket (player.onRaft: afloat on a surface, or bobbing up
+  // to it): items/bottle-cap-raft.webp (the cap, a matchstick mast and a paper sail), the cap sized to the
+  // cricket (its species scale: big Duo, tiny Mote), its inner floor at the feet, bobbing with them, behind the
+  // cricket, the sail trailing; drawRaftWater then washes the water's front over the cap's lower half.
+  // Image px: the cap spans x 7-108 (middle 57), y 84-136; its inner floor is at y 106.
+  raftBox(p, x, y) {
+    const img = S.get(itemArt('raft'));
+    if (!img) return null;
+    const u = img.width / 122; // the art's own px per measured px (the art is 122 x 144; a re-export may differ)
+    const k = (66 * (CRICKETS[p.id]?.scale || 1)) / (101 * u); // world px per art px: the cap 66 px wide at scale 1
+    return { img, k, x0: x - 57 * u * k, y0: y + 2 - 106 * u * k, w: img.width * k, h: img.height * k, capTop: y + 2 - 22 * u * k, capBot: y + 2 + 30 * u * k, capL: x - 50 * u * k, capR: x + 51 * u * k };
+  }
+  drawRaft(c, game, p, x, y, facing, alpha) {
+    const b = this.raftBox(p, x, y);
+    if (!b) return;
+    c.save();
+    if (alpha != null) c.globalAlpha *= alpha;
+    c.translate(x, 0); c.scale(facing > 0 ? -1 : 1, 1); c.translate(-x, 0); // the sail trails behind
+    c.drawImage(b.img, b.x0, b.y0, b.w, b.h);
+    c.restore();
+  }
+  drawRaftWater(c, game, p, x, y) {
+    const b = this.raftBox(p, x, y);
+    if (!b) return;
+    const top = p.bobbing && p._waterTop ? p._waterTop(game.grid) : y - 1.5 * Math.sin(this.t / 18); // the surface (the feet stand on it)
+    const t = this.t / 60, wl = top + 5 + Math.sin(t * 2 + x * 0.022) * 2; // as drawWater's wave, near enough
+    if (!(wl < b.capBot)) return;
+    const col = zoneColors(game.zone);
+    c.save();
+    c.beginPath(); c.ellipse(x, (b.capTop + b.capBot) / 2 + 2, (b.capR - b.capL) / 2 + 1, (b.capBot - b.capTop) / 2 + 2, 0, 0, 7); c.clip();
+    c.fillStyle = rgb(col.water, 0.55); c.fillRect(b.capL - 4, wl, b.capR - b.capL + 8, b.capBot - wl + 6);
+    c.strokeStyle = 'rgba(236,244,240,0.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(b.capL - 4, wl); c.lineTo(b.capR + 4, wl); c.stroke();
+    c.restore();
   }
 
   // Compatibility wrapper (hub.js, bosses): feet at (x, y). o.pose = a look name.
