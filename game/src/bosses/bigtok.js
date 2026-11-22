@@ -32,9 +32,13 @@ const DECOYS = constant([
 ]);
 const JAR = constant({ x: 3.6 * T, y: SHELF[3] });
 const reach = (p) => p.cx > 10 * T && p.cx < 52 * T;
+// [issue 47] render-only timing (frames): a lunge goes out, holds the snap, pulls back; the spat decoy's arc
+const OUT = { bite: 4, chomp: 16 }, SNAP = { bite: 2, chomp: 0 }, BACK = 18, SPIT_T = 28, LOCK = 12;
+const CHEW = { cork: 'chew-cork', 'wooden-spoon': 'chew-spoon', sponge: 'chew-sponge' };
+const JAW = { cork: 1.9, 'wooden-spoon': 1.65, sponge: 1.65 }; // how big each decoy is painted in his jaws (x its prop size): the spat one shrinks back to it
 
 export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue() emits geckos.<name>.post
-  sfx: ['bigtok-bellow', 'gecko-chomp', 'gecko-growl', 'raft-splash'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
+  sfx: ['bigtok-bellow', 'gecko-chomp', 'gecko-growl', 'raft-splash', 'gecko-skitter', 'gecko-chew', 'gecko-spit'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
   art: () => ({ props: DECOYS.filter(Boolean).map((d) => d.kind), crickets: { duo: ['idle'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
  
   phases: 3, len: LEN,
@@ -47,6 +51,7 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
     const d = DECOYS[b.phase];
     b.decoy = { ...d, state: 'sit', vx: 0, vy: 0, rot: 0 };
     b.raftFrom = 0;
+    b.lunge = null; b.spit = null; b.loopName = null; // [issue 47] plain fields for the drawing and the skitter (never read by the rules)
   },
   tick(b, g) {
     const p = g.player;
@@ -65,7 +70,8 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
       if (d.y >= COUNTER && d.x > BASIN[0] && d.x < BASIN[1]) { d.y = COUNTER; d.state = 'float'; g.emit('sfx', { name: 'raft-splash', gain: 0.6, x: d.x }); }
       else if (d.y > 36 * T) d.state = 'gone';
     }
-    if (d.state === 'float' && b.mode !== 'chomp' && b.mode !== 'stuck') { b.mode = 'chomp'; b.mt = 16; b.pose = 'strike'; b.head = { x: d.x, y: d.y - 20 }; b.waves = []; }
+    if (d.state === 'float' && b.mode !== 'chomp' && b.mode !== 'stuck') { b.mode = 'chomp'; b.mt = 16; b.pose = 'strike'; b.head = { x: d.x, y: d.y - 20 }; b.waves = [];
+      b.lunge = { kind: 'chomp', x: d.x, y: d.y - 20, at: g.frame, decoy: d.kind }; }
 
     // ---- phase goals ----
     if (b.phase < 3 && p.grounded && Math.abs(feet - SHELF[b.phase]) < 4 && p.cx < 10 * T) {
@@ -89,14 +95,16 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
       case 'watch': {
         b.pose = 'idle';
         if (--b.bellowT <= 0) { b.mode = 'puff'; b.mt = b.tell(b.x, b.y - LEN * 0.45); break; }
-        if (moving && reach(p) && b.cool === 0) { b.mode = 'eye'; b.mt = b.tell(b.x, b.y - LEN * 0.45); }
+        if (moving && reach(p) && b.cool === 0) { b.mode = 'eye'; b.mt = b.tell(b.x, b.y - LEN * 0.45);
+          if (!b.toldAim) { b.toldAim = true; g.toast('He\'s aiming! Keep moving!', 120); } } // [issue 47] once a fight
         break;
       }
       case 'eye':   // the tell before a bite; the aim locks 12 frames before it lands
-        if (b.mt === 12) b.aim = { x: p.cx, y: p.cy };
+        if (b.mt === LOCK) { b.aim = { x: p.cx, y: p.cy }; g.emit('sfx', { name: 'clonk', gain: 0.5, x: p.cx }); } // [issue 47] the lock's click
         if (--b.mt <= 0) {
           if (!b.aim) b.aim = { x: p.cx, y: p.cy };
           b.mode = 'bite'; b.mt = 10; b.pose = 'strike'; b.head = { ...b.aim }; g.emit('sfx', { name: 'gecko-chomp', gain: 0.7, x: b.aim.x });
+          b.lunge = { kind: 'bite', x: b.aim.x, y: b.aim.y, at: g.frame };
         }
         break;
       case 'bite':
@@ -104,7 +112,7 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
         if (b.mt <= 0) { b.mode = 'watch'; b.head = null; b.aim = null; b.cool = [0, 70, 55, 45][b.phase]; }
         break;
       case 'puff':  // TO-KAY!
-        b.pose = 'idle';
+        b.pose = 'idle'; b.lunge = null; // [issue 47] a bellow snaps him straight back
         if (--b.mt <= 0) {
           g.emit('bellow', { x: b.x, y: b.y }); g.emit('sfx', { name: 'bigtok-bellow', gain: 0.9 });
           const hs = b.phase === 1 ? [[0.9 * T, 0]] : [[0.7 * T, 0], [1.6 * T, 30]];
@@ -118,14 +126,20 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
         break;
       case 'stuck':
         b.pose = 'strike';
-        if (--b.stuck <= 0) { b.mode = 'watch'; b.head = null; b.cool = 40; b.bellowT = Math.max(b.bellowT, 60); g.emit('sfx', { name: 'gecko-growl', gain: 0.6 }); g.toast('TO-KAY! ...Ptoo.', 120);
-          if (b.phase < 3 || d.state === 'chewed') { const dd = DECOYS[b.phase]; b.decoy = { ...dd, state: 'sit', vx: 0, vy: 0, rot: 0 }; } }
+        // [issue 47] he chews: a squelch every 20 frames, every 10 for the last 1.5 s, a growl at 1.5 s left
+        if (b.stuck === 90) g.emit('sfx', { name: 'gecko-growl', gain: 0.45 });
+        else if (b.stuck < STUCK && b.stuck % (b.stuck > 90 ? 20 : 10) === 0) g.emit('sfx', { name: 'gecko-chew', gain: 0.4, x: b.x });
+        if (--b.stuck <= 0) { b.mode = 'watch'; b.head = null; b.cool = 40; b.bellowT = Math.max(b.bellowT, 60); g.emit('sfx', { name: 'gecko-spit', gain: 0.8 }); g.toast('TO-KAY! ...Ptoo.', 120);
+          if (b.phase < 3 || d.state === 'chewed') { const dd = DECOYS[b.phase]; b.decoy = { ...dd, state: 'sit', vx: 0, vy: 0, rot: 0 }; b.spit = { kind: dd.kind, at: g.frame }; } }
         break;
       default: break;
     }
     if (b.shout > 0) b.shout--;
+    // [issue 47] his feet skitter while he lunges out and pulls back (audio.js plays a boss's loopName)
+    const L = b.lunge, lf = L ? g.frame - L.at : 0;
+    b.loopName = L && lf < OUT[L.kind] + SNAP[L.kind] + BACK && b.mode !== 'puff' ? 'gecko-skitter' : null;
   },
-  after(b) { b.pose = 'idle'; b.head = null; b.waves = []; },
+  after(b) { b.pose = 'idle'; b.head = null; b.waves = []; b.lunge = null; b.loopName = null; },
   draw(b, c, r) {
     // the shockwaves: ink ripples running along the counters
     for (const w of b.waves || []) {
@@ -136,9 +150,11 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
     }
     // the decoy
     const d = b.decoy;
-    if (d && d.state !== 'gone' && d.state !== 'chewed') {
+    const spitF = b.spit ? b.game.frame - b.spit.at : 1e9; // [issue 47] frames since he spat it
+    if (d && d.state !== 'gone' && d.state !== 'chewed' && !(d.state === 'sit' && spitF >= 0 && spitF < SPIT_T)) {
       const im = S.get(`props/${d.kind}.webp`);
       if (im) { const h = d.h, w = h * im.width / im.height; c.save(); c.translate(d.x, d.y - h / 2); c.rotate(d.rot); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
+      if (d.state === 'sit' && spitF >= SPIT_T && spitF < SPIT_T + 40) { const t = (spitF - SPIT_T) / 40; c.save(); c.globalAlpha = 1 - t; c.strokeStyle = '#F2C46D'; c.lineWidth = 4; c.beginPath(); c.arc(d.x, d.y - d.h / 2, 26 + 30 * t, 0, 7); c.stroke(); c.restore(); }
       if (d.state === 'sit' && Math.floor((r?.t || 0) / 20) % 2) { c.save(); c.strokeStyle = '#F2C46D'; c.lineWidth = 3; c.beginPath(); c.arc(d.x, d.y - d.h / 2, 26, 0, 7); c.stroke(); c.restore(); }
     }
     // Duo behind his jar at the top of the rack
@@ -160,12 +176,85 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
     const bx = b._dx;
     if (!b.rig) { b.rig = Geckos.create('bigtok'); Geckos.preload('bigtok'); }
     if (b._wiggle) { b.rig.wiggle(b._wiggle); b._wiggle = 0; }
-    if (Geckos.ready('bigtok')) { b.rig.setPose(b.pose); b.rig.draw(c, bx, by, b.rig.scaleFor(LEN), b.facing); }
-    // his head darts out to bite: a quick ink stroke from the body to the aim
-    if (b.head && (b.mode === 'bite' || b.mode === 'chomp' || b.mode === 'stuck')) {
-      c.save(); c.strokeStyle = 'rgba(90,70,50,0.6)'; c.lineWidth = 16; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(bx, by - LEN * 0.38); c.quadraticCurveTo((bx + b.head.x) / 2, by - LEN * 0.6, b.head.x, b.head.y); c.stroke();
-      c.fillStyle = '#7C98C4'; c.beginPath(); c.ellipse(b.head.x, b.head.y, 22, 14, 0, 0, 7); c.fill(); c.restore();
+    const g = b.game, rig = b.rig, ok = Geckos.ready('bigtok'), sc = rig.scaleFor(LEN);
+    // [issue 47] every state has its own look, all read from the sim's fields (mode, mt, stuck, shout, lunge, spit)
+    const L = b.lunge, lf = L ? g.frame - L.at : 0, lout = L ? OUT[L.kind] : 0, lsnap = L ? SNAP[L.kind] : 0;
+    const lunging = L && b.mode !== 'puff' && lf >= 0 && lf < lout + lsnap + BACK && (L.kind === 'bite' ? b.mode === 'bite' || b.mode === 'watch' : b.mode === 'chomp' || b.mode === 'stuck');
+    let k = 0; // 0 home .. 1 mouth on the spot
+    if (lunging) { const u = lf < lout ? lf / lout : lf < lout + lsnap ? 1 : 1 - (lf - lout - lsnap) / BACK; k = Math.max(0, Math.min(1, u)); k = lf < lout ? 1 - (1 - k) * (1 - k) : k * k * (3 - 2 * k); }
+    const pose = (m) => { if (m === 'idle' || m === 'strike') rig.setPose(m); else rig.hold(m, 0); };
+    let art = 'watch', swell = 1;
+    if (b.mode === 'chomp' || (b.mode === 'bite')) art = 'strike';
+    else if (b.mode === 'stuck') art = CHEW[b.decoy?.kind] || 'strike';
+    else if (b.mode === 'eye') art = 'aim';
+    else if (b.mode === 'puff') swell = 1 + 0.08 * Math.min(1, 1 - b.mt / b.tellFrames); // the throat puffs up during the tell
+    else if (b.shout > 0) { art = 'idle'; swell = 1 + 0.08 * Math.max(0, 1 - (40 - b.shout) / 10); } // TO-KAY! the open mouth, a quick bump
+    if (b.mode === 'stuck') { const per = b.stuck > 90 ? 20 : 10, ph = (b.stuck % per) / per; swell = 1 + 0.025 * Math.sin(ph * Math.PI); } // cheek pump
+    // the lunge: turn about the anchor so the head points at the spot and slide so the mouth lands on it
+    const at = (kk) => {
+      if (!L || !ok || kk <= 0) return { x: bx, y: by, a: 0 };
+      pose('strike'); const mo = rig.point('mouth', 0, 0, sc, b.facing), tp = rig.point('pivot', 0, 0, sc, b.facing);
+      // his body's axis (tail root to mouth) turns to point at the spot: head-down for the counters
+      let a = Math.atan2(L.y - by, L.x - bx) - Math.atan2(mo.y - tp.y, mo.x - tp.x); a = Math.atan2(Math.sin(a), Math.cos(a));
+      const ex = L.x - (mo.x * Math.cos(a) - mo.y * Math.sin(a)), ey = L.y - (mo.x * Math.sin(a) + mo.y * Math.cos(a));
+      return { x: bx + (ex - bx) * kk, y: by + (ey - by) * kk, a: a * kk };
+    };
+    const drawAt = (q, m, alpha = 1, sw = 1) => {
+      const ghost = alpha < 1; // a ghost doesn't advance the rig's clock or show the "!"
+      pose(m); c.save(); c.globalAlpha *= alpha; c.translate(q.x, q.y); c.rotate(q.a); if (sw !== 1) c.scale(sw, sw);
+      if (ghost) { rig.autoTick = false; rig.tellMark = false; }
+      rig.draw(c, 0, 0, sc, b.facing); c.restore();
+      rig.autoTick = true;
+    };
+    if (ok) {
+      if (lunging && lf < lout) for (const gk of [0.35, 0.65]) if (k > gk + 0.1) drawAt(at(k - gk), 'strike', 0.22, 1); // ghosts on the way out
+      const q = at(lunging ? k : 0);
+      if (b.mode === 'eye') { const p = g.player, e = Math.min(1, (b.tellFrames - b.mt) / 10); q.a = Math.max(-1, Math.min(1, (p.cx - bx) / 700)) * 0.12 * e; q.y += 14 * e; swell = 1 - 0.03 * e; } // aiming: he sinks back and leans toward you
+      if (lunging && lf < lout + lsnap) art = 'strike';
+      rig.tellMark = !lunging || k < 0.05;
+      drawAt(q, art, 1, swell);
+      rig.tellMark = true;
+      // the snap: a small ink burst where the jaws close
+      if (lunging && lf >= lout && lf < lout + 8) {
+        const t = (lf - lout) / 8;
+        c.save(); c.globalAlpha = 1 - t * t; c.lineCap = 'round';
+        for (const [w, col] of [[8, '#3B2A1E'], [3.5, '#FFF4DC']]) {
+          c.lineWidth = w; c.strokeStyle = col;
+          for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2 + 0.3, r0 = 34 + 26 * t, r1 = r0 + 18 * (1 - t * 0.5); c.beginPath(); c.moveTo(L.x + Math.cos(an) * r0, L.y + Math.sin(an) * r0); c.lineTo(L.x + Math.cos(an) * r1, L.y + Math.sin(an) * r1); c.stroke(); }
+        }
+        c.restore();
+      }
+      // crumbs (cork, sponge) or drips (spoon) flick off his jaws as he chews
+      if (b.mode === 'stuck' && !lunging) {
+        const per = b.stuck > 90 ? 20 : 10, ph = (b.stuck % per) / per, mo = rig.point('mouth', q.x, q.y, sc * swell, b.facing), n = STUCK - b.stuck;
+        c.save(); c.fillStyle = b.decoy?.kind === 'wooden-spoon' ? 'rgba(160,190,215,0.85)' : b.decoy?.kind === 'sponge' ? '#E7C44E' : '#A9784A';
+        for (let i = 0; i < 3; i++) { const sd = ((Math.floor(n / per) * 3 + i) * 7919) % 97 / 97, dx = (sd - 0.5) * 70, t = ph; c.beginPath(); c.arc(mo.x + dx * t, mo.y + 10 + 60 * t * t - 20 * t, 3.5 * (1 - t * 0.5), 0, 7); c.fill(); }
+        c.restore();
+      }
+    }
+    // [issue 47] the target ring: it follows you through the tell, then locks where you were and darkens
+    if ((b.mode === 'eye' || b.mode === 'bite') && !b.done) {
+      const p = g.player, locked = b.mode === 'bite' || (b.mode === 'eye' && b.mt <= LOCK && b.aim);
+      const tx = locked ? b.aim.x : p.cx, ty = locked ? b.aim.y : p.cy;
+      const kk = b.mode === 'eye' ? Math.min(1, (b.tellFrames - b.mt) / 8) : Math.max(0, b.mt / 10);
+      const rr = locked ? 26 : 34, ring = (w, col) => {
+        c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.arc(tx, ty, rr, 0, Math.PI * 2); c.stroke();
+        for (let i = 0; i < 4; i++) { const an = i * Math.PI / 2; c.beginPath(); c.moveTo(tx + Math.cos(an) * (rr - 8), ty + Math.sin(an) * (rr - 8)); c.lineTo(tx + Math.cos(an) * (rr + 8), ty + Math.sin(an) * (rr + 8)); c.stroke(); }
+      };
+      c.save(); c.globalAlpha = kk; c.lineCap = 'round';
+      if (locked) ring(4, 'rgba(150,40,30,0.95)'); else { ring(6, 'rgba(70,50,36,0.55)'); ring(3, 'rgba(255,246,226,0.95)'); } // pale, with an ink edge so it shows on the pale walls
+      c.restore();
+    }
+    // [issue 47] Ptoo: the spat decoy arcs from his mouth to the spot it sits on again
+    if (b.spit && ok) {
+      const sf2 = g.frame - b.spit.at, dd = b.decoy;
+      if (sf2 >= 0 && sf2 < SPIT_T && dd && dd.state === 'sit') {
+        pose('watch'); const mo = rig.point('mouth', bx, by, sc, b.facing), t = sf2 / SPIT_T, ex = dd.x, ey = dd.y - dd.h / 2;
+        const x = mo.x + (ex - mo.x) * t, y = mo.y + (ey - mo.y) * t - Math.sin(t * Math.PI) * 140;
+        const im = S.get(`props/${dd.kind}.webp`);
+        const js = (JAW[dd.kind] || 1) + (1 - (JAW[dd.kind] || 1)) * Math.min(1, t * 1.5);
+        if (im) { const h = dd.h * js, w = h * im.width / im.height; c.save(); c.translate(x, y); c.rotate(t * 7); c.drawImage(im, -w / 2, -h / 2, w, h); c.restore(); }
+      }
     }
     if (b.shout > 0) { c.save(); c.globalAlpha = Math.min(1, b.shout / 20); c.fillStyle = '#D0614A'; c.font = 'bold 44px "Patrick Hand", sans-serif'; c.fillText('TO-KAY!', bx - 80, by - LEN / 2 - 16); c.restore(); }
     return true;

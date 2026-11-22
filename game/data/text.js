@@ -198,7 +198,7 @@ export const TEXT = {
       hint: "Jump his TO-KAY! shockwave. Kick a snack into the sink: he chews and can't bite.", // [final-G] one line on the Ready card
       pre: ['TO-KAY! ...Sorry. That\'s just how I say hello. TO-KAY!',
         'I BITE ANYTHING THAT MOVES. IT\'S A CONDITION.',
-        'SO, FOR BOTH OUR SAKES, PLEASE HOLD STILL!'],
+        'IF I\'M STARING AT YOU... DON\'T STOP!'], // [issue 47] it said HOLD STILL: the bite lands where you were
       post: ['TO-KAY... okay. Okay. You win, tiny.', 'MY JAW IS VERY TIRED. GOOD GAME. TO-KAY!'],
       dozing: 'to... kay... zzz...' },
     lashes: { name: 'Lashes', species: 'Crested gecko',

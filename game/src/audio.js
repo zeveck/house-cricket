@@ -29,11 +29,11 @@ import * as Chirps from './chirps.js';
 import { beaconSpec, measure, FLOOR_DB, info as zoneInfo, listenGainDb } from './beacon.js';
 
 const MUSIC_DIR = 'assets/audio/music/', SFX_DIR = 'assets/audio/sfx/';
-export const SFX_NAMES = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'bonk', 'crinkle', 'crumb', 'dialog-blip', 'dragon-hiss', 'dryer-hum', 'floss-swing', 'furnace', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'glide-whoosh', 'glow-flash', 'ground-pound', 'gulp', 'hinge-creak', 'hop', 'hurt', 'item-get', 'kick', 'land', 'menu-back', 'menu-move', 'menu-select', 'pillow-bonk', 'pounce-land', 'raft-splash', 'rain-roof', 'relief-sting', 'rubber-band-twang', 'save-crack', 'seed-heart', 'splat', 'squeak-toy', 'swap-puff', 'swift-chitter', 'unlock', 'vacuum', 'wall-cling', 'wall-jump'];
+export const SFX_NAMES = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'bonk', 'crinkle', 'crumb', 'dialog-blip', 'dragon-hiss', 'dryer-hum', 'floss-swing', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'glide-whoosh', 'glow-flash', 'ground-pound', 'gulp', 'hinge-creak', 'hop', 'hurt', 'item-get', 'kick', 'land', 'menu-back', 'menu-move', 'menu-select', 'pillow-bonk', 'pounce-land', 'raft-splash', 'rain-roof', 'relief-sting', 'rubber-band-twang', 'save-crack', 'seed-heart', 'splat', 'squeak-toy', 'swap-puff', 'swift-chitter', 'unlock', 'vacuum', 'wall-cling', 'wall-jump'];
 // [issue 14] Effects only some zones use (src/zone-sfx.js asks for them; beetle-plod is unused). Every
 // other effect is in sfxFirst(), loaded right after the title music. [issue 25] The opening chase's
 // gecko-skitter, pounce-land, gulp and relief-sting load with the tank (src/zone-sfx.js).
-export const ZONED_SFX = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'dragon-hiss', 'dryer-hum', 'furnace', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gulp', 'pounce-land', 'rain-roof', 'relief-sting', 'squeak-toy', 'swift-chitter', 'vacuum'];
+export const ZONED_SFX = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'dragon-hiss', 'dryer-hum', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'gulp', 'pounce-land', 'rain-roof', 'relief-sting', 'squeak-toy', 'swift-chitter', 'vacuum'];
 export const sfxFirst = () => SFX_NAMES.filter((n) => !ZONED_SFX.includes(n));
 // Loop gains from design/ASSETS.md (the files are quiet on purpose).
 // [issue 25] gecko-skitter (Duchess's feet, -32.5 LUFS as made): +12 puts it with the others (~-20.5).
