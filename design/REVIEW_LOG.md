@@ -194,3 +194,14 @@ One round, two reviewers (player; builder + art and sound director). All finding
 - should (48): detail under the grid overflows landscape phones. Now beside the grid at every size, compact.
 - should (48): bars don't say how they differ; Weight reads backwards. A "Good at" line; "Weight (heavy)".
 - should (48): toast wording (double colon, hard-coded keys) and toast crowding in arenas. perkTip via line(); swap event; not in the Carrier or a fight.
+
+## Change review: request 24 (sound holes talk, vacuum size, Duchess backgrounds, Katy's hammock, phone tap note, the lid cup), 2026-11-22
+
+One round, two reviewers (player; builder + art and sound director). No must-fix. All should-fix findings taken:
+- holes: only zones 1-6 draw a hole; 9 bubbles not 10; add drawn holes beside the item in 7-9 without moving the target; speak only in the hole phase, within ~3 tiles, after the first-hole tip; line 2 carries the retarget; replay-safe rules (not a trigger/npc/dialog, sfx not emit('chirp'), from MetaRun.step); phone size and placement via the Carrier bubble.
+- vacuum: the old Rug solutions stay valid with spawn x46 left, range [6,56], hides kept at the same columns; restyle hides as things it rolls over, never a vent (would look like a sound hole); keep the hidden cricket visible over it; the mid checkpoint sits in its lane (repeat catches): send back to the left one; hum band 1.5 tiles; dust bunny out of its lane; new side-on art (the old 3/4 view would be 4.6 tiles tall); fix the authoring tools' size thresholds.
+- Hall: the nook is 2 rows tall and its hum guards the Earplugs song-seed: park the dock on open floor, and a humming dehumidifier keeps the loud zone; edit make-zone-d.mjs too.
+- Duchess: far-a is in 3 rooms (the Rug uses far-c); paint out the tank for Beside the Carrier and Under the Bed; shell-0-asleep by compositing.
+- hammock: placement clear of the crack/post/tray/spawn, its own press zone, crack first, Katy hops out; reuse the art split into two layers.
+- picker note: touch-focus only, measured, "swap for <first>" when full.
+- cup: the 32 px kick window and the 2.8-tile height; widen the accepted kick, leave the block and cup.
