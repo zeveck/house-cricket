@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: $30.83** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $30.90** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -130,3 +130,5 @@ Audio ($0.87): audiogen, creator plan (no credit line). Loudness measured in Chr
 | relief-sting | sfx/relief-sting.mp3 | audiogen sfx 3 s | harp and music box resolving on D major | 1 | $0.12 | -18.6 / -2.9; levelled +6.4, trim -4 |
 
 gecko-snore (re-checked, unchanged): -19.0 LUFS, peak -5.3 dBFS, 1.9 s. It is one snore decaying smoothly from -16 to -46 dBFS (50 ms RMS), with no steady hiss floor under it, so the +24 dB boost didn't leave audible noise; in game it is levelled +6.7 and trimmed -6.
+
+- Issue #46 (2026-11-22): `bg/z01-bedroom/far-a-asleep.webp` (+ phone copy), Duchess asleep in her tank, one nanogen 1K edit of far-a (only the gecko, blended back in): about $0.07.
