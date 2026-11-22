@@ -121,7 +121,7 @@ export function drawCricket(c, id, x, y, facing = 1, o = {}) {
     c.restore();
     return;
   }
-  const fit = sp.key === 'base' || ANIMS.includes(sp.key) ? 1 : fitOf(id, sp.key);
+  const fit = sp.key === 'base' || sp.path.includes('/anim/') ? 1 : fitOf(id, sp.key); // [issue 45] a pose file (poses/hide.webp, poses/peek.webp) takes its fit too, though hide and peek are anim names
   const s = PX * (o.scale || 1) * cr.scale / fit;
   // the anchor point in canvas px
   let ox = CW / 2, oy = CH;
