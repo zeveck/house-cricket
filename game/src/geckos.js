@@ -10,7 +10,8 @@
 //   rig.twitchT = 40;                               // [issue 24] a sleepy tail twitch for 40 frames (no "!", no hook)
 //   rig.draw(ctx, x, y, scale, facing);             // see "Anchor" below; facing -1 = left (as painted), +1 = right
 //   rig.box(x, y, scale, facing)  -> {x, y, w, h}   the body's on-screen box (no tail), for hitboxes
-//   rig.point('eye'|'nose'|'pivot'|'tail', x, y, scale, facing) -> {x, y}  on-screen points (tail = tail tip)
+//   rig.point('eye'|'nose'|'pivot'|'tail'|'mouth', x, y, scale, facing) -> {x, y}  on-screen points (tail = tail tip;
+//                                                   mouth [issue 47]: meta mouth, per frame)
 //   rig.scaleFor(lengthPx)                           scale giving that nose-to-tail length (wide) / height (tall)
 //
 // Anchor: wide geckos (side view, tail to the right in the art): (x, y) is the floor point under
@@ -166,6 +167,8 @@ export class GeckoRig {
     const af = this.animFrame(); // [issue 26] a playing frame's own eye and tail root
     if (name === 'eye') return af?.eye ? xf(af.eye[0], af.eye[1]) : xf(m.eye[0], m.eye[1]);
     if (name === 'pivot') return af ? xf(af.pivot[0], af.pivot[1]) : xf(m.pivot[0], m.pivot[1]);
+    // [issue 47] where the jaws meet: a playing frame's own (meta anims[].mouth), the strike/sleep frame's, else the idle's
+    if (name === 'mouth') { const fr = !af && m.frames?.[this.pose], mo = af?.mouth || fr?.mouth || m.mouth || m.eye; return xf(mo[0], mo[1]); }
     if (name === 'nose') return m.frame === 'tall' ? xf(m.eye[0], bb.y) : xf(bb.x, m.eye[1] + 0.12 * bb.h);
     if (name === 'tail') { const tb = m.tailBox; return m.frame === 'tall' ? xf(m.pivot[0], tb[3]) : xf(tb[2], m.pivot[1]); }
     return xf(m.pivot[0], m.pivot[1]);

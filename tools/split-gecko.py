@@ -13,6 +13,9 @@ Usage:
                                                     tailless, facing like the art): scaled by the eye, its tail cut put
                                                     on the idle pivot's x, its lowest point on the idle's floor; saved
                                                     as anim/<anim>/NN.png, recorded in meta.json "anims"
+  python3 tools/split-gecko.py --frame bigtok <pose>/0 <edit.png> [eye=x,y] [mouth=x,y]
+                                                    [issue 47] a clinging gecko's one-frame pose: a head edit on the idle
+                                                    canvas (678x1505), tail band cleared, cropped; eye/mouth in idle px
   python3 tools/split-gecko.py --repivot <name>     [issue 30] recompute every frame's tail root and angle (the back line rule)
   python3 tools/split-gecko.py --cut-tail <name> <strike|sleep> <x> <k>
                                                     [issue 30] erase a painted tail from idle column x on; the code
@@ -29,6 +32,7 @@ meta.json is written to game/assets/sprites/geckos/<name>/.
   overlap   px of body duplicated at the start of tail.png / top of each leg, to hide the seam when bent
   legs      [{name, file, box:[x0,y0,x1,y1], pivot:[x,y]}]: near front and back lower legs, swung in code
   eye       [x, y]: centre of the near eye (glint)
+  mouth     [x, y]: [issue 47] where the jaws meet (bigtok: idle, frames.strike and each anim frame; rig.point("mouth"))
   frames    {"strike": {"file", "at":[x,y]}, "sleep": {...}}: top-left of that image in idle coords
   anims     {"run": [{"file", "at":[x,y], "size":[w,h], "pivot":[x,y], "scale"}, ...], ...}: whole-body frames
             without the tail, drawn at "size" (idle px; the WebP may be stored smaller, art/max-size.json),
@@ -297,9 +301,43 @@ def _cut_x(im):
     return max(x for x in xs if runs[x] >= thr)
 
 
-def anim_frame(name, fname, src):
+def tall_frame(name, fname, src, pts):
+    """[issue 47] A clinging (tall) gecko's one-frame pose: a head edit painted on the idle canvas itself
+    (same size, the body below the head left as the idle's), so no re-scaling or matching: the tail below
+    the cut is cleared as split() cuts it, the picture cropped, the tail root kept at the idle pivot.
+    pts: optional eye=x,y and mouth=x,y (idle px) recorded on the frame."""
+    anim, n = fname.split('/'); n = int(n)
+    d = os.path.join(GECKOS, name)
+    meta = json.load(open(os.path.join(METAS, name, 'meta.json')))
+    im = Image.open(src).convert('RGBA')
+    assert list(im.size) == list(meta['size']), f'{src} must be on the idle canvas {meta["size"]}'
+    px, py = meta['pivot']
+    cut_y = py + meta['overlap']
+    mask = poly_mask(im.size, CFG[name]['tail'])
+    mask.paste(0, (0, 0, im.width, cut_y))
+    im.paste((0, 0, 0, 0), (0, 0), mask)
+    nb = im.getchannel('A').getbbox()
+    piece = im.crop(nb)
+    at = [nb[0], nb[1]]
+    os.makedirs(os.path.join(d, 'anim', anim), exist_ok=True)
+    piece.save(os.path.join(d, 'anim', anim, f'{n:02d}.png'))
+    lst = meta.setdefault('anims', {}).setdefault(anim, [])
+    while len(lst) <= n:
+        lst.append(None)
+    fr = {'file': f'anim/{anim}/{n:02d}.webp', 'at': at, 'size': list(piece.size), 'pivot': [px, py], 'scale': 1.0}
+    for p in pts:
+        k, v = p.split('=')
+        fr[k] = [int(t) for t in v.split(',')]
+    lst[n] = fr
+    json.dump(meta, open(os.path.join(METAS, name, 'meta.json'), 'w'), indent=1)
+    print(name, fname, 'at', at, 'size', piece.size, {k: fr[k] for k in fr if k in ('eye', 'mouth')})
+
+
+def anim_frame(name, fname, src, pts=()):
     """Register an animation frame (wide geckos): scale by the eye, cut on the idle pivot's x, feet on the floor."""
     c = CFG[name]
+    if c['frame'] == 'tall':
+        return tall_frame(name, fname, src, pts)
     assert c['frame'] == 'wide', 'animation frames are for side-view geckos'
     anim, n = fname.split('/'); n = int(n)
     d = os.path.join(GECKOS, name)
@@ -338,10 +376,10 @@ def anim_frame(name, fname, src):
     print(name, fname, 'eye match %.2f scale %.2f at' % (ncc, sc), at, 'size', piece.size, 'pivot', fp, 'eye', eye_at)
 
 
-def frame(name, fname, src):
+def frame(name, fname, src, pts=()):
     """Trim a strike/sleep edit past the tail cut and align it to the idle body."""
     if '/' in fname:
-        return anim_frame(name, fname, src)
+        return anim_frame(name, fname, src, pts)
     c = CFG[name]
     d = os.path.join(GECKOS, name)
     meta = json.load(open(os.path.join(METAS, name, 'meta.json')))
@@ -443,7 +481,7 @@ def frame(name, fname, src):
 if __name__ == '__main__':
     args = sys.argv[1:]
     if args and args[0] == '--frame':
-        frame(args[1], args[2], args[3])
+        frame(args[1], args[2], args[3], args[4:])
     elif args and args[0] == '--repivot':
         repivot(args[1])
     elif args and args[0] == '--cut-tail':

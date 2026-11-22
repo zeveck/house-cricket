@@ -30,9 +30,17 @@ for (const name of NAMES) {
     continue;
   }
   withAnims++;
+  // [issue 47] a clinging gecko's poses (Big Tok's watch, aim, chew-<decoy>) are one-frame animations shown
+  // with rig.hold(pose, 0): no rate, one frame, a mouth point; the chewing ones have their eyes squeezed shut (no eye glint)
+  const pose1 = (anim, frames) => meta.frame === 'tall' && frames.length === 1;
   for (const [anim, frames] of Object.entries(anims)) {
-    ok(ANIMS[anim], `${name}.${anim}: has a rate in ANIMS`);
-    ok(frames.length >= 2, `${name}.${anim}: at least 2 frames`);
+    if (pose1(anim, frames)) {
+      ok(!ANIMS[anim], `${name}.${anim}: a held pose (no rate)`);
+      ok(Array.isArray(frames[0]?.mouth), `${name}.${anim}: has a mouth point`);
+    } else {
+      ok(ANIMS[anim], `${name}.${anim}: has a rate in ANIMS`);
+      ok(frames.length >= 2, `${name}.${anim}: at least 2 frames`);
+    }
     frames.forEach((f, i) => {
       const tag = `${name}.${anim}[${i}]`;
       ok(f && f.file === `anim/${anim}/${String(i).padStart(2, '0')}.webp`, `${tag}: file name`);
@@ -48,7 +56,7 @@ for (const name of NAMES) {
         ok(f.pivot[1] > f.at[1] && f.pivot[1] < f.at[1] + f.size[1], `${tag}: pivot inside the picture's height`);
         ok(Math.abs(f.pivot[0] - meta.pivot[0]) <= 2, `${tag}: pivot on the tail cut (x ${f.pivot[0]} vs ${meta.pivot[0]})`);
       }
-      ok(Array.isArray(f.eye), `${tag}: has an eye`);
+      if (!pose1(anim, frames) || !anim.startsWith('chew-')) ok(Array.isArray(f.eye), `${tag}: has an eye`);
     });
     const floors = frames.map((f) => f.at[1] + f.size[1]);
     ok(Math.max(...floors) - Math.min(...floors) <= 2, `${name}.${anim}: every frame on one floor line`);
@@ -57,6 +65,7 @@ for (const name of NAMES) {
   const pick = (o) => GeckoRig.prototype.animFrame.call({ meta, walkSpeed: 1, held: null, poseT: 0, ...o });
   for (const [anim, frames] of Object.entries(anims)) {
     const a = ANIMS[anim];
+    if (pose1(anim, frames)) { ok(pick({ pose: anim, held: 0, poseT: 99 }) === frames[0], `${name}.${anim}: hold(0) shows it`); continue; }
     ok(pick({ pose: anim, poseT: 0 }) === frames[0], `${name}.${anim}: starts on frame 0`);
     ok(pick({ pose: anim, poseT: 1 / a.fps + 1e-6 }) === frames[1], `${name}.${anim}: frame 1 after 1/fps`);
     const late = pick({ pose: anim, poseT: (frames.length + 0.5) / a.fps });
@@ -65,7 +74,12 @@ for (const name of NAMES) {
   }
   ok(pick({ pose: 'idle' }) === null && pick({ pose: 'strike' }) === null, `${name}: idle/strike aren't frame animations`);
 }
-ok(withAnims >= 1, 'Duchess has her animations');
+ok(withAnims >= 2, 'Duchess has her animations, Big Tok his poses');
+{ // [issue 47] Big Tok: every pose the fight draws, and the strike frame's mouth (the lunge lands it on the spot)
+  const m = JSON.parse(readFileSync(`${root}game/assets/sprites/geckos/bigtok/meta.json`, 'utf8'));
+  ok(['watch', 'aim', 'chew-cork', 'chew-spoon', 'chew-sponge'].every((a) => m.anims?.[a]?.length === 1), 'bigtok: watch, aim, chew-cork/spoon/sponge');
+  ok(Array.isArray(m.frames?.strike?.mouth) && Array.isArray(m.mouth), 'bigtok: strike and idle mouth points');
+}
 
 // [issue 30] the tail root on the alpha (Pillow reads the PNG sources: the pictures as built, in idle px)
 {

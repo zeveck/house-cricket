@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $30.90** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $31.70** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -132,3 +132,22 @@ Audio ($0.87): audiogen, creator plan (no credit line). Loudness measured in Chr
 gecko-snore (re-checked, unchanged): -19.0 LUFS, peak -5.3 dBFS, 1.9 s. It is one snore decaying smoothly from -16 to -46 dBFS (50 ms RMS), with no steady hiss floor under it, so the +24 dB boost didn't leave audible noise; in game it is levelled +6.7 and trimmed -6.
 
 - Issue #46 (2026-11-22): `bg/z01-bedroom/far-a-asleep.webp` (+ phone copy), Duchess asleep in her tank, one nanogen 1K edit of far-a (only the gecko, blended back in): about $0.07.
+
+## Issue #47: Big Tok readable at a glance (2026-11-22)
+
+Five one-frame poses for the rig (`art/sprites/geckos/bigtok/anim/<pose>/00.png` -> `game/assets/sprites/geckos/bigtok/anim/<pose>/00.webp`, registered with `tools/split-gecko.py --frame bigtok <pose>/0 <png> eye=x,y mouth=x,y`). Each is a nanogen edit (gemini-nano-banana-2.1, 1K, 1:1) of the top 678x678 of `idle.png` on a flat #00ff00 key (`sleep.png`'s top as the closed-jaw reference for watch); only the head and throat (plus the decoy) were blended back into the untouched idle canvas (feathered mask; edge-only despill that keeps the brown outline), so his body, spots, arms and size are the idle's own. Candidates and the blend in `.gamegen/candidates/bigtok/`.
+
+| ID | File | Tool | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| bigtok watch | anim/watch/00 | nanogen 2.1 1K edit (idle head + sleep head) | mouth shut in a flat line, no smile, eye wide and watchful | 1 | $0.07 |
+| bigtok aim | anim/aim/00 | nanogen 2.1 1K edit (of the watch take) | head tucked, mouth shut, slit pupils, brow lowered, looking down | 2 (take 1: heavy-lidded, read as bored) | $0.14 |
+| bigtok chew-cork | anim/chew-cork/00 | nanogen 2.1 1K edit (watch take + props/cork) | cork crosswise in clamped jaws, cheeks bulging, eyes squeezed | 1 (painted ~1.9x the prop) | $0.07 |
+| bigtok chew-spoon | anim/chew-spoon/00 | the same (+ props/wooden-spoon) | small spoon crosswise, bowl and handle poking out | 2 (take 1: the spoon ~2.9x, across his arm, eyes went grey) | $0.14 |
+| bigtok chew-sponge | anim/chew-sponge/00 | the same (+ props/sponge) | sponge clamped crosswise | 1 (~1.65x; the green scrub side kept by keying on green-over-red/blue, not distance) | $0.07 |
+| gecko-chew | audio/sfx/gecko-chew.mp3 | audiogen sfx 0.6 s, influence 0.6 | muffled wet squelch-crunch, a lizard chewing a cork, mouth shut | 1 | $0.12 |
+| gecko-spit | audio/sfx/gecko-spit.mp3 | audiogen sfx 0.7 s, influence 0.6 | short wet comic "ptoo", lip pop then wet whoosh | 1 | $0.12 |
+
+Measured in Chromium (decodeAudioData, 50 ms RMS): gecko-chew 0.60 s, peak -13.3 dBFS, two short squelch/crunch blips (~0.1 s above -40 dB), so the decode levelling lifts it (+12 dB cap) and it plays at gain 0.4, under gecko-chomp (peak -3.5, -20.9 dB active); gecko-spit 0.68 s, peak -0.6 dBFS, -15.5 dB over 0.45 s (a pop then a wet tail), played at 0.8. Both 128 kbps stereo MP3 like the rest.
+
+Issue #47 total: about $0.80 (8 nanogen edits at ~$0.07, 2 sound effects).
+

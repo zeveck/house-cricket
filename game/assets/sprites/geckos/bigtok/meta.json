@@ -16,7 +16,11 @@
     369,
     1120
    ],
-   "scale": 0.754
+   "scale": 0.754,
+   "mouth": [
+    480,
+    600
+   ]
   },
   "sleep": {
    "file": "sleep.webp",
@@ -46,5 +50,129 @@
  "eye": [
   410,
   110
+ ],
+ "anims": {
+  "watch": [
+   {
+    "file": "anim/watch/00.webp",
+    "at": [
+     7,
+     8
+    ],
+    "size": [
+     662,
+     1162
+    ],
+    "pivot": [
+     281,
+     1120
+    ],
+    "scale": 1.0,
+    "eye": [
+     410,
+     118
+    ],
+    "mouth": [
+     600,
+     235
+    ]
+   }
+  ],
+  "aim": [
+   {
+    "file": "anim/aim/00.webp",
+    "at": [
+     7,
+     8
+    ],
+    "size": [
+     663,
+     1162
+    ],
+    "pivot": [
+     281,
+     1120
+    ],
+    "scale": 1.0,
+    "eye": [
+     414,
+     120
+    ],
+    "mouth": [
+     600,
+     225
+    ]
+   }
+  ],
+  "chew-cork": [
+   {
+    "file": "anim/chew-cork/00.webp",
+    "at": [
+     7,
+     8
+    ],
+    "size": [
+     663,
+     1162
+    ],
+    "pivot": [
+     281,
+     1120
+    ],
+    "scale": 1.0,
+    "mouth": [
+     530,
+     268
+    ]
+   }
+  ],
+  "chew-spoon": [
+   {
+    "file": "anim/chew-spoon/00.webp",
+    "at": [
+     7,
+     8
+    ],
+    "size": [
+     666,
+     1162
+    ],
+    "pivot": [
+     281,
+     1120
+    ],
+    "scale": 1.0,
+    "mouth": [
+     560,
+     255
+    ]
+   }
+  ],
+  "chew-sponge": [
+   {
+    "file": "anim/chew-sponge/00.webp",
+    "at": [
+     7,
+     8
+    ],
+    "size": [
+     666,
+     1162
+    ],
+    "pivot": [
+     281,
+     1120
+    ],
+    "scale": 1.0,
+    "mouth": [
+     535,
+     300
+    ]
+   }
+  ]
+ },
+ "mouth": [
+  470,
+  330
  ]
 }

@@ -552,7 +552,8 @@ Geckos.setOnTell((rig) => audio.sfx('rattle')); // audio hook for every tell (or
 Geckos.opts.touch = true;                     // 1.5x "!" on touch screens
 const s = rig.scaleFor(1200);                 // nose-to-tail 1200 px (tall: height)
 rig.draw(ctx, x, y, s, facing);               // in boss.draw(ctx, renderer); facing -1 = as painted (left)
-rig.box(x, y, s, facing); rig.point('nose' | 'eye' | 'pivot' | 'tail', x, y, s, facing);
+rig.box(x, y, s, facing); rig.point('nose' | 'eye' | 'pivot' | 'tail' | 'mouth', x, y, s, facing); // [issue 47] mouth: meta mouth, per frame
+rig.hold('watch', 0);                         // [issue 47] a one-frame pose (meta anims, no rate): Big Tok's watch, aim, chew-<decoy>
 Geckos.preload('bigtok'); Geckos.ready('bigtok');
 ```
 
@@ -565,6 +566,13 @@ tail at their own pivot (`TUNE.<name>.pivots` overrides a bad one: Mossy's sleep
 once per `draw()` (render time); drive poses from the boss's sim state. Sir Bartholomew's parts
 (`sprites/npcs/barty*.png`) are plain images: see `gallery.html` for a sample animation.
 Gallery: `gallery.html?geckos` (`&pose=sleep` to hold a pose), `?crickets`, `?enemies`.
+[issue 47] A clinging gecko's extra poses are one-frame animations (`split-gecko.py --frame bigtok <pose>/0
+<png> eye=x,y mouth=x,y`: the picture must be on the idle canvas, e.g. a head edit blended into idle.png;
+the tail band is cleared and the tail root stays at the idle pivot), so they keep the code tail, its tell
+wiggle, the "!" and (with an `eye`) the glint. A frame without `eye` (eyes shut) gets no glint. Don't use the
+`extra` branch for them (a whole picture with its tail: no code tail, no wiggle). Big Tok's lunge rotates the
+whole rig about its anchor (`ctx.rotate` around `rig.draw(ctx, 0, 0, ...)`), the axis tail root -> mouth onto the
+target, and draws faint ghosts with `rig.autoTick = false` so they don't advance the rig's clock.
 
 ### Enemies, NPCs, FX
 

@@ -4727,6 +4727,66 @@
 144
 ]
 },
+"sprites/geckos/bigtok/anim/aim/00.webp": {
+"src": "d6163d2d39de7e1709f59481e9c659e03c6df48f",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+663,
+1162
+]
+},
+"sprites/geckos/bigtok/anim/chew-cork/00.webp": {
+"src": "ccb29f78bab2ab77622dbd1f726b1b62cba1e577",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+663,
+1162
+]
+},
+"sprites/geckos/bigtok/anim/chew-sponge/00.webp": {
+"src": "83fd96a0e831725f435c64252efec4cdc23ccf72",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+666,
+1162
+]
+},
+"sprites/geckos/bigtok/anim/chew-spoon/00.webp": {
+"src": "4f89797f2ef260d44caa64e10d342e587ac04a86",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+666,
+1162
+]
+},
+"sprites/geckos/bigtok/anim/watch/00.webp": {
+"src": "00095ccab80f5019d453eda911956e8cd93bb23c",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+662,
+1162
+]
+},
 "sprites/geckos/bigtok/body.webp": {
 "src": "822c00c7e5941098161397a9c8a7275d31ee74c0",
 "set": {
