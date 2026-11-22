@@ -21,6 +21,8 @@ import { ensure, RECRUITS, NOT_CRICKETS, canChirp, secretKind, lairCrack, rescue
 import { SECRETS } from '../data/house.js';
 const secretCrumbs = (id) => SECRETS.find((x) => x.id === id)?.crumbs || 0; // [fixer] house.js crumbs: n
 import { line } from './lines.js';
+import { beaconSpec, info as zoneInfo } from './beacon.js';
+import { individualPitch } from './chirps.js';
 
 const CARD_DELAY = 75;   // frames from a rescue to the "is safe!" card (the cricket hops off first)
 // [issue 33] the first crumb a save slot picks up says what crumbs are for (once per slot: meta.flags is saved with it).
@@ -46,13 +48,48 @@ export function firstMeter(g, m) {
 }
 // [issue 28] the first time a save slot has a sound hole (a beacon marker) on screen, a tip says what it is
 // (once per slot: meta.flags.holeTold is saved with it). Returns true when it told.
-export function firstHole(g, m) {
-  if (m.flags.holeTold || g.inCarrier || !g.beacons?.length || !g.camera) return false;
+// [issue 42] In the zone where it fires, the tip comes after the trapped cricket's bubble (holeTalk): it waits while the
+// bubble is up, and while the live hole on screen hasn't spoken yet (a player who takes the item first passes the moment:
+// holeTalk marks it, and the tip follows).
+export function firstHole(g, m, talking = false) {
+  if (m.flags.holeTold || g.inCarrier || !g.beacons?.length || !g.camera || talking) return false;
   const C = g.camera, k = 24, vw = C.vw || SCREEN_W * TILE, vh = C.vh || SCREEN_H * TILE;
-  if (!g.beacons.some((b) => b.x > C.x + k && b.x < C.x + vw - k && b.y > C.y + k && b.y < C.y + vh - k)) return false;
+  const onScreen = (b) => b.x > C.x + k && b.x < C.x + vw - k && b.y > C.y + k && b.y < C.y + vh - k;
+  if (!g.beacons.some(onScreen)) return false;
+  const pend = holePending(g, m);
+  if (pend && pend.room === g.room?.id && g.beacons.some((b) => onScreen(b) && Math.abs(b.x - pend.x) < 1 && Math.abs(b.y - pend.y) < 1)) return false;
   m.flags.holeTold = true;
   g.toast(line('ui.holeFirst'), 360);
   return true;
+}
+// [issue 42] Sound holes talk back. The first time a save slot's cricket comes within HOLE_TALK_R of the zone's
+// call target while it's in its hole phase (the zone's item not held, its cricket not freed), the trapped cricket
+// speaks through it: a speech bubble with their portrait and two lines (data/text.js crickets.<id>.hole), about 6 s.
+// Once per zone per slot (meta.flags['holeTalk:<zone>'] is saved with it); a zone whose moment has passed (the item
+// held, the cricket freed) is marked silently. Zones 1-9 (the Attic has no item). Replays and recordings are untouched:
+// it runs from MetaRun.step, isn't a trigger, npc, dialog or story event (tools/sim.mjs MetaLite opens those as
+// modals), takes no input, and its chirp plays through the sfx player only (never emit('chirp'): mechanics.js onChirp
+// would flip chirp switches and answer decoys). main.js draws it (drawHoleTalk, the Carrier's hub.drawBubble).
+export const HOLE_TALK_R = 3 * TILE, HOLE_TALK_FRAMES = 360;
+function holePending(g, m) {
+  const z = g.zone; if (!z || g.inCarrier || !(z.n >= 1 && z.n <= 9)) return null;
+  const key = `holeTalk:${z.id}`; if (m.flags[key]) return null;
+  const s = beaconSpec(g), cr = zoneInfo(z).cricket;
+  if (!s || s.phase !== 'hole' || !s.cricket) { if (!s ? cr && g.rescued?.has(cr) : s.phase !== 'hole') m.flags[key] = true; return null; } // the moment has passed: marked silently
+  return { key, id: s.cricket, room: s.target.room, x: s.target.x, y: s.target.y };
+}
+export function holeTalk(g, m) {
+  const h = holePending(g, m), p = g.player;
+  if (!h || g.room?.id !== h.room) return null;
+  // near the hole, or near the zone's item when it lies in the hole's room (the Bedroom's hole is on the far wall of a
+  // shaft 8 tiles past the Booties: walking in from the left you'd take them first and never hear Stripe)
+  const it = g.pickups?.find((q) => q.kind === 'item' && q.item === zoneInfo(g.zone).item);
+  const near = Math.hypot(p.cx - h.x, p.cy - h.y) <= HOLE_TALK_R || (it && Math.hypot(p.cx - (it.x + it.w / 2), p.cy - (it.y + it.h / 2)) <= HOLE_TALK_R);
+  if (!near) return null;
+  const lines = line(`crickets.${h.id}.hole`);
+  if (!Array.isArray(lines)) return null;
+  m.flags[h.key] = true;
+  return { id: h.id, lines, room: h.room, x: h.x, y: h.y, f0: g.frame };
 }
 // [issue 49] the first time a save slot's cricket goes under in deep water without the Raft (game.fallOut
 // 'water': a heart, back on the bank), a tip says the water wants something that floats, without naming it
@@ -84,7 +121,7 @@ const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.
 
 export class MetaRun {
   constructor(A) { this.A = A; this.lastFx = -1; this.pendingCard = null; }
-  reset() { this.lastFx = -1; this.pendingCard = null; this.nextScreen = null; }
+  reset() { this.lastFx = -1; this.pendingCard = null; this.nextScreen = null; this.bubble = null; }
   // [polish-T] the dialog -> next screen handoff (main.js calls it as any dialog closes): the screen that
   // follows a dialog starts on the frame it closes, so the arena never shows between them. A dialog
   // event's `then` (Nana's lines: the ending) or a pending rescue card (a gecko's post-fight lines) opens
@@ -108,7 +145,16 @@ export class MetaRun {
     this.lastFx = g.frame;
     if (this.pendingCard && g.frame >= this.pendingCard.at) { const c = this.pendingCard; this.pendingCard = null; A.zoneComplete(c.id); return; }
     if (A.ui.screen || A.dialog.active) return;
-    firstHole(g, m); // [issue 28]
+    // [issue 42] the trapped cricket talks through the sound hole (a bubble; main.js draws this.bubble)
+    if (this.bubble && (g.frame < this.bubble.f0 || g.frame - this.bubble.f0 >= HOLE_TALK_FRAMES || g.room?.id !== this.bubble.room)) this.bubble = null;
+    const said = !this.bubble && holeTalk(g, m);
+    if (said) {
+      this.bubble = said;
+      const pitch = individualPitch(said.id);
+      A.sfx?.(said.id, { pitch, gain: 0.8 }); // a cricket id plays its chirp (Hump's: a knock)
+      this.bubble.again = g.frame + 170;
+    } else if (this.bubble?.again && g.frame >= this.bubble.again) { this.bubble.again = 0; A.sfx?.(this.bubble.id, { pitch: individualPitch(this.bubble.id), gain: 0.7 }); }
+    firstHole(g, m, !!this.bubble); // [issue 28]
     // ---- meta entities ----
     const pb = { x: p.x, y: p.y, w: p.w, h: p.h };
     let prompt = null;

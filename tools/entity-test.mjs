@@ -19,7 +19,7 @@ import { ITEMS } from '../game/data/items.js';
 import { BOSSES } from '../game/src/bosses/index.js';
 import { ASSET_FILES as ASSETS } from '../game/data/assets.js';
 import * as Mech from '../game/src/mechanics.js';
-import { listenReach, listenGainDb } from '../game/src/beacon.js';
+import { listenReach, listenGainDb, beaconSpec } from '../game/src/beacon.js';
 
 const only = process.argv[2] || '';
 let pass = 0, fail = 0;
@@ -328,6 +328,7 @@ section('meta', () => {
     for (let i = 0; i < 20; i++) { sa({}); runa.step({ pressed: {} }); }
     ok(tips(ga) === 0 && !ensure(ga).flags.holeTold, 'sound hole tip: not while the hole is off screen');
     const { g: gb, step: sb } = game(null, 'bed-desk', { x: 20, y: 15 }), runb = mk(gb);
+    ensure(gb).flags['holeTalk:z01-bedroom'] = true; // Stripe has spoken already (issue 42: the tip comes after her bubble)
     for (let i = 0; i < 20; i++) { sb({}); runb.step({ pressed: {} }); }
     ok(tips(gb) === 1 && ensure(gb).flags.holeTold, 'sound hole tip: shows when the hole comes on screen');
     for (let i = 0; i < 400; i++) { sb({}); runb.step({ pressed: {} }); }
@@ -335,6 +336,36 @@ section('meta', () => {
     const sv = Save.fromGame(gb), { g: gc, step: sc } = game(null, 'bed-desk', { x: 20, y: 15 }), runc = mk(gc); Save.intoGame(gc, sv);
     for (let i = 0; i < 20; i++) { sc({}); runc.step({ pressed: {} }); }
     ok(ensure(gc).flags.holeTold && tips(gc) === 0, '... the slot keeps it (save and load): not told again');
+  }
+  { // [issue 42] sound holes talk back: the trapped cricket's bubble, once per zone per slot, in the hole phase only
+    const tip = line('ui.holeFirst'), tips = (gg) => gg.toasts.filter((t) => t.text === tip).length, K = 'holeTalk:z01-bedroom';
+    const chirps = (gg) => gg.fx.filter((e) => e.type === 'chirp').length;
+    const { g: ga, step: sa } = game(null, 'bed-desk', { x: 14, y: 15 }), runa = mk(ga);
+    for (let i = 0; i < 30; i++) { sa({}); runa.step({ pressed: {} }); }
+    ok(!runa.bubble && !ensure(ga).flags[K] && tips(ga) === 0, 'hole talk: not from 7 tiles from the Booties (15 from the hole); the first-hole tip waits for it');
+    at(ga.player, 19, 15); sa({}); runa.step({ pressed: {} });
+    ok(runa.bubble && runa.bubble.id === 'stripe' && runa.bubble.lines.length === 2 && ensure(ga).flags[K], 'hole talk: Stripe speaks within 3 tiles of the Booties beside her hole');
+    ok(/follow my call to me/.test(runa.bubble.lines[1]), "... line 2 carries 'follow my call to me'");
+    ok(chirps(ga) === 0, '... her chirp is never a game chirp event');
+    for (let i = 0; i < 100; i++) { sa({}); runa.step({ pressed: {} }); }
+    ok(runa.bubble && tips(ga) === 0, '... the bubble stays about 6 s; the tip waits while it is up');
+    for (let i = 0; i < 300; i++) { sa({}); runa.step({ pressed: {} }); }
+    ok(!runa.bubble && tips(ga) === 1, '... then it ends and the first-hole tip follows');
+    at(ga.player, 20, 15); for (let i = 0; i < 30; i++) { sa({}); runa.step({ pressed: {} }); }
+    ok(!runa.bubble, '... once per zone per slot');
+    const sv = Save.fromGame(ga), { g: gs } = game(null, 'bed-desk', { x: 20, y: 15 }); Save.intoGame(gs, sv);
+    ok(ensure(gs).flags[K], '... the slot keeps it (save and load)');
+    const { g: gi, step: si } = game(null, 'bed-desk', { x: 27, y: 15, items: ['booties'] }), runi = mk(gi);
+    for (let i = 0; i < 10; i++) { si({}); runi.step({ pressed: {} }); }
+    ok(!runi.bubble && ensure(gi).flags[K], 'hole talk: with the item held the moment has passed (marked silently)');
+    const { g: gr, step: sr } = game(null, 'bed-desk', { x: 27, y: 15, rescued: ['stripe'] }), runr = mk(gr);
+    for (let i = 0; i < 10; i++) { sr({}); runr.step({ pressed: {} }); }
+    ok(!runr.bubble && ensure(gr).flags[K], '... and with the cricket freed');
+    for (const [rid, who] of [['bath-sink', 'katy'], ['kit-undersink', 'duo'], ['pan-shelves', 'frost'], ['laun-dryer', 'hump'], ['liv-basket', 'jam'], ['stu-shelves', 'rin'], ['sun-bench', 'digby'], ['bas-chimney', 'mote']]) {
+      const { g: gz, step: sz } = game(null, rid, {}), runz = mk(gz), tg = beaconSpec(gz).target;
+      gz.player.x = tg.x - gz.player.w / 2; gz.player.y = tg.y - gz.player.h / 2; sz({}); runz.step({ pressed: {} });
+      ok(runz.bubble?.id === who && /follow my (call|taps) to me/.test(runz.bubble.lines[1]), `hole talk: ${who} speaks at ${rid}`);
+    }
   }
   { // [issue 39] the first chirp says what the chirp meter's notes are: once per save slot
     const tip = line('ui.meterFirst'), tips = (gg) => gg.toasts.filter((t) => t.text === tip).length;

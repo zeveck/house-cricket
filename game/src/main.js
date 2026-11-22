@@ -17,7 +17,7 @@ import * as Meta from './meta.js';
 import { Dialog } from './dialog.js';
 import { Story } from './story.js';
 import { Hub, HUB_ZONE, hubRoomFor, isHubRoom } from './hub.js';
-import { MetaRun } from './meta-run.js';
+import { MetaRun, HOLE_TALK_FRAMES } from './meta-run.js';
 import { setupFeedback } from './feedback.js';
 import { line } from './lines.js';
 import { tempAt, beaconSpec, measure, route } from './beacon.js';
@@ -186,7 +186,7 @@ const A = {
   get slot() { return slot; }, get titleReady() { return titleReady; }, get house() { return house; },
   pauseMsg: null, mapMode: 'zone',
   padNote: () => padNote,
-  sfx: (n) => { try { Audio.play(n); } catch { /* not loaded */ } },
+  sfx: (n, o) => { try { Audio.play(n, o); } catch { /* not loaded */ } }, // o: Audio.play's opts (issue 42: a cricket's chirp at its own pitch)
   toast: (t) => game && game.toast(t, 150),
   setSetting: (k, v) => { if (Audio.setSetting) Audio.setSetting(k, v); else { settings[k] = v; Save.saveSettings(settings); } if (k === 'gentle' && game) game.gentle = v; },
   setMuted: (v) => { settings.muted = v; Audio.setMuted(v); ui.muted = v; Save.saveSettings(settings); },
@@ -557,6 +557,27 @@ function drawMetaWorld() {
   }
   c.restore();
 }
+// [issue 42] the trapped cricket talking through the sound hole (metaRun.bubble, meta-run.js holeTalk): the Carrier's
+// speech bubble, clamped to the view and clear of the HUD and thumb buttons, its tail toward the hole, with the
+// cricket's portrait; at least ~15 CSS px text on a phone. Draw only: it takes no input.
+function drawHoleTalk() {
+  const t = metaRun.bubble;
+  if (!t || !game || game.inCarrier || game.room?.id !== t.room || ui.screen || dialog.active || story.active) return;
+  const age = game.frame - t.f0, alpha = Math.max(0, Math.min(1, age / 10, (HOLE_TALK_FRAMES - age) / 24));
+  if (alpha <= 0) return;
+  const c = renderer.ctx, cam = game.camera, cssPer = (stage.clientWidth || 1280) / cam.vw;
+  const k = Math.max(1, Math.min(1.6, 15 / (17 * cssPer)));
+  const path = `sprites/crickets/${t.id}/portrait.webp`, port = S.get(path);
+  if (!port) S.preload([path]);
+  c.save(); c.setTransform(renderer.scale, 0, 0, renderer.scale, 0, 0); c.scale(cam.zoom, cam.zoom); c.translate(-Math.round(cam.x), -Math.round(cam.y));
+  const sr = stage.getBoundingClientRect(), tips = [];
+  for (const e of ui.toastBox.children) { // the tip card steps away while the bubble is up (ui.tipHold); a toast flips it under the hole
+    const r = e && !e.hidden && e.getBoundingClientRect();
+    if (r && r.width > 0 && sr.width) tips.push({ kind: 'tip', x0: (r.left - sr.left) / sr.width, x1: (r.right - sr.left) / sr.width, y0: (r.top - sr.top) / sr.height, y1: (r.bottom - sr.top) / sr.height });
+  }
+  hub.drawBubble(c, t.x, t.y - 30, t.lines, cam, { view: true, k, wrap: 290, portrait: port, alpha, avoid: tips, under: 30 + 30 * k });
+  c.restore();
+}
 // [issue 10] The ear guide (src/ear.js): its state lives here, outside the game, so replays, saves and
 // rewind snapshots never see it. One step per fixed step; `inControl` is false under the item card and
 // a hold (respawn, back to the entrance); paused, dialog, story and art-hold steps never get here.
@@ -624,12 +645,12 @@ function tick(now) {
       const heldTr = gate.heldKind(heldOver) === 'transition';
       if (heldTr) { if (!renderer.snapOk) renderer.snapshot(); } else renderer.dropSnapshot();
       S.setDrawing(game.room?.id || null, gate.holding); // [art] ?artcheck logs misses against this room
-      renderer.draw(game, { shake: settings.shake, held: heldTr, glint: earGlint(), tipRead: (sg) => tipsRead.has(sg.key) }); drawMetaWorld(); // [issue 10] the ear's doorway glint
+      renderer.draw(game, { shake: settings.shake, held: heldTr, glint: earGlint(), tipRead: (sg) => tipsRead.has(sg.key) }); drawMetaWorld(); drawHoleTalk(); // [issue 10] the ear's doorway glint
       S.setDrawing(null);
       const cv = gate.cover(heldOver); // [art] the wait, folded into the panel, the title or the transition; else ink until the room's art is in
       if (cv?.kind === 'transition') renderer.drawHeld(cv.alpha, cv.ink); else if (cv) renderer.drawCover(cv.alpha, cv.label, cv.ink);
     }
-    ui.tipHold = !!heldOver || gate.holding; // [issue 9] the tip card hides during a held transition
+    ui.tipHold = !!heldOver || gate.holding || !!(metaRun.bubble && metaRun.bubble.room === game.room?.id); // [issue 9] the tip card hides during a held transition; [issue 42] and while a sound hole talks (it comes back after)
     ui.updateHUD(game); if (now - avoidAt > 500) measureAvoid(); updateMetaHUD(); // [polish-V]
   } else if (!story.active) renderer.draw({ room: null }, {});
   paused = screen === 'play' && (!!ui.screen || dialog.active || story.active);

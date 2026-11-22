@@ -259,26 +259,57 @@ export class Hub {
     c.restore();
     renderer.drawTransition?.(c, game);
   }
-  drawBubble(c, x, y, text, cam = null) {
+  // o (issue 42, the sound holes' bubble; the Carrier passes none): {view: clamp to the camera's view, and keep off the
+  // HUD and thumb buttons on any screen; k: size; wrap: the text width; portrait: an image beside the text; alpha}.
+  // text: a string, or paragraphs (an array). The tail points at (x, y + 10); in view mode, a bubble with no room
+  // above flips below with its tail up.
+  drawBubble(c, x, y, text, cam = null, o = {}) {
     if (!text) return;
-    c.font = '700 17px Nunito, "Trebuchet MS", sans-serif';
-    const words = String(text).split(' '); const lines = []; let cur = '';
-    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > 240 && cur) { lines.push(cur); cur = w; } else cur = t; }
-    if (cur) lines.push(cur);
-    const W = Math.max(...lines.map((l) => c.measureText(l).width)) + 24, H = lines.length * 21 + 14;
-    let bx = Math.max(150, Math.min(1130 - W, x - W / 2)), by = y - H;
-    // [polish-V] on a touch screen, never under a thumb button (slide left of them) or the HUD (slide below it)
-    for (const r of cam?.touchBias ? cam.avoid || [] : []) {
-      const a = { x0: (bx - cam.x) / cam.vw, x1: (bx + W - cam.x) / cam.vw, y0: (by - cam.y) / cam.vh, y1: (by + H + 10 - cam.y) / cam.vh };
+    const k = o.k || 1, wrapW = (o.wrap || 240) * k, lh = 21 * k, gapH = 6 * k;
+    c.font = `700 ${17 * k}px Nunito, "Trebuchet MS", sans-serif`;
+    const lines = [];
+    (Array.isArray(text) ? text : [text]).forEach((para, pi) => {
+      if (pi) lines.push(null); // a paragraph gap
+      const words = String(para).split(' '); let cur = '';
+      for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > wrapW && cur) { lines.push(cur); cur = w; } else cur = t; }
+      if (cur) lines.push(cur);
+    });
+    const port = o.portrait || null, ps = port ? 56 * k : 0, pg = port ? 10 * k : 0;
+    const textH = lines.reduce((h, l) => h + (l === null ? gapH : lh), 0);
+    const W = Math.max(...lines.filter((l) => l !== null).map((l) => c.measureText(l).width)) + 24 * k + ps + pg, H = Math.max(textH, ps) + 14 * k;
+    let bx, by, below = false;
+    const view = o.view && cam, m = 8 * k;
+    const vx0 = view ? cam.x + m : 150, vx1 = view ? cam.x + cam.vw - m : 1130, vy0 = view ? cam.y + m : -Infinity, vy1 = view ? cam.y + cam.vh - m : Infinity;
+    bx = Math.max(vx0, Math.min(vx1 - W, x - W / 2)); by = y - H;
+    if (view && by < vy0) { below = true; by = y + (o.under ?? 34 * k); } // no room above: under the hole, tail up
+    // [polish-V] on a touch screen (in view mode, any screen), never under a thumb button (slide left of them) or
+    // the HUD (slide below it)
+    // o.avoid: more rects (the tip card and toasts, kind 'tip'): a bubble over one flips under the hole
+    for (const r of [...(o.avoid || []), ...(cam && (cam.touchBias || view) ? cam.avoid || [] : [])]) {
+      const a = { x0: (bx - cam.x) / cam.vw, x1: (bx + W - cam.x) / cam.vw, y0: (by - (below ? 10 : 0) - cam.y) / cam.vh, y1: (by + H + (below ? 0 : 10) - cam.y) / cam.vh };
       if (a.x1 <= r.x0 || a.x0 >= r.x1 || a.y1 <= r.y0 || a.y0 >= r.y1) continue;
-      if (r.kind === 'btn') bx = cam.x + (r.x0 - 0.01) * cam.vw - W; else by = cam.y + (r.y1 + 0.01) * cam.vh;
+      if (r.kind === 'tip' && !below) { below = true; by = y + (o.under ?? 34 * k); }
+      else if (r.kind === 'btn') bx = cam.x + (r.x0 - 0.01) * cam.vw - W; else by = cam.y + (r.y1 + 0.01) * cam.vh + (below ? 10 : 0);
     }
-    x = Math.max(bx + 14, Math.min(bx + W - 14, x));
-    c.fillStyle = 'rgba(244,235,221,.96)'; c.strokeStyle = '#5A4632'; c.lineWidth = 2;
-    c.beginPath(); c.roundRect ? c.roundRect(bx, by, W, H, 12) : c.rect(bx, by, W, H); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(x - 7, by + H - 1); c.lineTo(x, by + H + 10); c.lineTo(x + 7, by + H - 1); c.fill();
+    if (view && below && by + H > vy1) { below = false; by = y - H; } // no room under it either: above (over a toast) rather than over the cricket
+    if (view) { bx = Math.max(vx0, Math.min(vx1 - W, bx)); by = Math.max(vy0, Math.min(vy1 - H, by)); }
+    x = Math.max(bx + 14 * k, Math.min(bx + W - 14 * k, x));
+    const a0 = c.globalAlpha; if (o.alpha != null) c.globalAlpha = a0 * o.alpha;
+    c.fillStyle = 'rgba(244,235,221,.96)'; c.strokeStyle = '#5A4632'; c.lineWidth = 2 * Math.min(k, 1.5);
+    c.beginPath(); c.roundRect ? c.roundRect(bx, by, W, H, 12 * k) : c.rect(bx, by, W, H); c.fill(); c.stroke();
+    const tl = 7 * k, tt = 10 * k;
+    if (below) { c.beginPath(); c.moveTo(x - tl, by + 1); c.lineTo(x, by - tt); c.lineTo(x + tl, by + 1); c.fill(); }
+    else { c.beginPath(); c.moveTo(x - tl, by + H - 1); c.lineTo(x, by + H + tt); c.lineTo(x + tl, by + H - 1); c.fill(); }
+    if (port) {
+      const pw = ps, ph = ps * port.height / port.width;
+      c.save(); c.beginPath(); c.roundRect ? c.roundRect(bx + 10 * k, by + 7 * k, pw, ps, 10 * k) : c.rect(bx + 10 * k, by + 7 * k, pw, ps); c.clip();
+      c.fillStyle = 'rgba(201,164,106,.35)'; c.fill();
+      c.drawImage(port, bx + 10 * k, by + 7 * k + (ps - ph) / 2, pw, ph); c.restore();
+    }
     c.fillStyle = '#3E2A20'; c.textAlign = 'left'; c.textBaseline = 'top';
-    lines.forEach((l, i) => c.fillText(l, bx + 12, by + 8 + i * 21));
+    let ty = by + 8 * k;
+    for (const l of lines) { if (l === null) { ty += gapH; continue; } c.fillText(l, bx + 12 * k + ps + pg, ty); ty += lh; }
+    c.globalAlpha = a0;
   }
   // for __game.buttons(): canvas-drawn pressables (the facility prompt) in CSS pixels
   buttons() { return this.near ? [{ label: this.near.label, kind: this.near.kind }] : []; }
