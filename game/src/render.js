@@ -69,6 +69,13 @@ export function zoneColors(zone) {
   colCache.set(key, col);
   return col;
 }
+// [issue 43] How far across its painting the view is (0..1): the camera's place in the room's scroll
+// span, the span counted as at least one screen. It was the bare span (at least 1 px), and in a room
+// barely taller (or wider) than the view that span is a few px or none: a gecko arena whose camera
+// may dip a little past its top (camera.over) crossed y = 0..1 px as she moved, and the painting
+// jumped ~78 px and back in a frame (the background "jitter" in the lairs). On desktop, rooms whose span is a
+// screen or more (or 0 with the view at 0) look exactly as before.
+const bgPan = (at, span, screen) => Math.max(0, Math.min(1, at / Math.max(screen, span)));
 export const bgFolder = (zone) => zone?.bg || zone?.id || 'none';
 // a room's far painting: { v: 'a' | 'b', mirror, x, y } (see drawBackground)
 export function bgFor(room) {
@@ -524,8 +531,7 @@ export class Renderer {
     if (far) {
       const s = Math.max(VW / far.width, VH / far.height) * 1.18;
       const dw = far.width * s, dh = far.height * s;
-      const fx = Math.max(0, Math.min(1, cam.x / Math.max(1, room.pw - cam.vw)));
-      const fy = Math.max(0, Math.min(1, cam.y / Math.max(1, room.ph - cam.vh)));
+      const fx = bgPan(cam.x, room.pw - cam.vw, VW), fy = bgPan(cam.y, room.ph - cam.vh, VH);
       const u = o.x * 0.5 + fx * 0.5, v = o.y * 0.4 + fy * 0.6;
       const px = -(dw - VW) * u, py = -(dh - VH) * v;
       // baked once at display resolution (mirror and paper wash included): each frame is a 1:1 blit
@@ -566,7 +572,7 @@ export class Renderer {
   // tall paintings (the chimney): tiled vertically, alternate tiles flipped to hide the seam
   drawTiledBg(c, img, cam, room) {
     const s = (VW * 1.12) / img.width, dh = img.height * s, dw = img.width * s;
-    const px = -(dw - VW) * Math.max(0, Math.min(1, cam.x / Math.max(1, room.pw - cam.vw)));
+    const px = -(dw - VW) * bgPan(cam.x, room.pw - cam.vw, VW);
     const off = (room.wy + cam.y) * 0.35;
     const i0 = Math.floor(off / dh);
     const b = this.bakedBg(img, 'tile:' + img.src, false, dw, dh);
