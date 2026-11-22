@@ -26,6 +26,7 @@ const TABS = constant([{ x: 30.5 * T }, { x: 33.5 * T }, { x: 32 * T }]);
 const CUP_X = 32 * T;
 const STUCK = 3 * FPS, LUNGE = 12 * T;  // 3 s; 12 tiles/s
 const SPEED = constant([0, 3.0, 3.4, 3.8]);       // stalk speed per phase, tiles/s
+const HOME = 32 * T;                   // [issue 46] where she dozes after the fight: the middle of her rock
 
 function nose(b) { return b.x + b.facing * BODY / 2; }
 function floorAt(x) { return x > ROCK.x0 - 20 && x < ROCK.x1 + 20 ? ROCK.top : FLOOR; }
@@ -48,7 +49,9 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
     setPlat(b, g, false);
     b.pulled = b.pulled || [false, false, false];
     for (let i = 0; i < 3; i++) b.pulled[i] = i < b.phase - 1;
-    if (g.rescued.has(b.cricket)) { b.done = true; b.gone = true; return; }
+    // [issue 46] Stripe is free: no refight; she dozes on her rock, in her own tank (harmless: done, so
+    // tick never runs and nothing bites; no platform). She used to be gone from here and asleep on the dresser.
+    if (g.rescued.has(b.cricket)) { b.done = true; b.x = HOME; b.y = ROCK.top; b.facing = 1; b.mode = 'nap'; b.pose = 'sleep'; return; }
     b.x = [0, 42, 24, 38][b.phase] * T; b.facing = b.phase === 2 ? 1 : -1;
     b.y = floorAt(b.x); b.mode = 'stalk'; b.mt = 0; b.cool = b.phase === 1 ? 90 : 50; b.pose = 'walk';
     b.lunges = 0; b.stuck = 0; b.tip = 0;
@@ -163,6 +166,16 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
   after(b, g) { // rescued: the cup lies tipped against the rock (a step), Stripe is out
     if (!b.stepDone) { b.stepDone = true; setPlat(b, g, false); for (const c of [26, 27]) for (const r of [14, 15]) if (g.grid.at(c, r) === 0) g.grid.set(c, r, 1); g.gridVersion++; }
     b.tip = Math.min(1, (b.tip || 0) + 0.04);
+    // [issue 46] a beat where she lost (a sticky snout pulls free), then she trudges back to her rock and
+    // dozes there (a good sport). Never bites (tick doesn't run once done) and stands on nothing.
+    if (b.mode !== 'home' && b.mode !== 'nap') { b.mode = 'home'; b.mt = 75; b.pose = 'idle'; }
+    if (b.mode === 'home') {
+      if (b.mt > 0) { b.mt--; b.pose = 'idle'; return; }
+      const dx = HOME - b.x;
+      if (Math.abs(dx) > 3) { b.facing = Math.sign(dx); b.x += Math.sign(dx) * Math.min(Math.abs(dx), 1.6 * T * DT); b.pose = 'walk'; }
+      else { b.x = HOME; b.mode = 'nap'; b.pose = 'sleep'; b.facing = 1; }
+      b.y += (floorAt(b.x) - b.y) * 0.12;
+    } else b.y += (ROCK.top - b.y) * 0.25;
   },
   draw(b, c, r) {
     // Stripe's feeding cup on the rock, with its three pull tabs. [issue 6] It's the feeding cup Pip
@@ -196,7 +209,12 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
         if (now && Math.floor(b.t / 20) % 2 === 0) { c.save(); c.strokeStyle = '#F2C46D'; c.lineWidth = 3; c.beginPath(); c.arc(t.x, y + h * 0.6, 18, 0, 7); c.stroke(); c.restore(); }
       });
     }
-    if (b.gone) return true;  // she's dozing on the dresser now
+    // [issue 46] asleep on her rock: the rig's sleep (base.js) and a slow "z", as the dozing geckos have (render.js)
+    if (b.mode === 'nap' && r) {
+      const t = ((r.t || 0) % 150) / 150;
+      c.save(); c.globalAlpha = Math.sin(t * Math.PI) * 0.8; c.fillStyle = '#5A4632'; c.font = `bold ${18 + 10 * t}px "Patrick Hand", sans-serif`;
+      c.fillText('z', b.x + b.facing * LEN * 0.3 + 10 * t, b.y - LEN * 0.2 - 30 * t); c.restore();
+    }
     return false;             // and the default body (the rig)
   },
 });

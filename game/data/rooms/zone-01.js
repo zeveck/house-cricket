@@ -296,7 +296,6 @@ export default {
         { prop: 'water-dish', x: 52, y: 15.2, h: 1.0 },
         { prop: 'fake-plant', x: 55, y: 15.3, h: 9, layer: 'back' },
         { prop: 'mesh-lid', x: 30, y: 1.6, h: 1.6 },
-        { gecko: 'duchess', pose: 'sleep', x: 31.5, y: 11, len: 300, flip: true, after: 'stripe', layer: 'mid' }, // [issue 46] after the fight she dozes on her own rock, in her tank (was on the dresser top, outside it)
       ],
       entities: [
         { type: 'boss', boss: 'duchess', x: 24, y: 15, cricket: 'stripe', checkpoints: [[6, 15], [6, 15], [6, 15]] },
