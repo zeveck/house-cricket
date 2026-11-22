@@ -133,6 +133,7 @@ body:not(.title-ready) .menus:has(.panel-title) { opacity: 0; }
 .trio-detail .stat-l { font-size: 14px; }
 .trio-detail .good-at, .trio-detail .perk { font-size: 14px; margin-top: 4px; }
 .trio-detail .in-trio { margin: 4px 0 0; font-size: 14px; }
+.trio-detail .tap-note { margin: 6px 0 0; font-size: 14px; font-weight: 700; color: #F2C46D; text-align: center; } /* [request 24] touch only: what a second tap does */
 .in-trio { color: #CFE0B8; font-weight: 700; }
 .trio-picker { display: flex; flex-direction: column; gap: 10px; }
 .trio-status { margin: 0; text-wrap: balance; }
@@ -273,6 +274,7 @@ body.modal-open .chirp-ind { visibility: hidden; }
   .trio-detail h3 { font-size: 18px; }
   .trio-detail .species { font-size: 12px; margin-bottom: 1px; }
   .trio-detail .stat-l, .trio-detail .good-at, .trio-detail .perk, .trio-detail .in-trio { font-size: 12px; margin-top: 1px; line-height: 1.25; }
+  .trio-detail .tap-note { font-size: 13px; margin-top: 3px; }
   .in-trio { font-size: 13px; }
   .trio-picker { gap: 4px; }
   .trio-status { font-size: 14px; }

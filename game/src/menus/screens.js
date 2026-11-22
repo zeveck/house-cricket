@@ -363,10 +363,17 @@ export function trioPicker(A, back, opts = {}) {
   let shown = null;
   // it keeps the height of the tallest one (measured once per window size), so the panel doesn't jump as the focus moves
   let fitFor = '';
+  // [request 24] phones: a cell focused by a touch tap says what a second tap does ("Tap again to pick", "... to remove",
+  // with three picked "... to swap for <first>"); never for mouse, keys or a pad. touchId: the cell a touch focused.
+  let touchId = null, inPointer = false;
+  const tapNote = (id) => h('p', { class: 'tap-note', text: pick.includes(id) ? 'Tap again to remove' : pick.length < 3 ? 'Tap again to pick' : `Tap again to swap for ${CRICKETS[pick[0]].name}` });
+  const touchy = () => !!touchId || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   const fit = () => {
     fitFor = `${innerWidth}x${innerHeight}`; detail.style.minHeight = ''; detail.removeAttribute('aria-live'); // the measuring isn't read out
     let tall = 0;
-    for (const id of home) { detail.innerHTML = ''; detail.append(...cricketDetail(id, { inTrio: true })); tall = Math.max(tall, detail.offsetHeight); }
+    // the note is measured too on a touch screen (its longest wording), so the panel doesn't jump when it shows
+    const longest = home.reduce((a, id) => (CRICKETS[id].name.length > a.length ? CRICKETS[id].name : a), '');
+    for (const id of home) { detail.innerHTML = ''; detail.append(...cricketDetail(id, { inTrio: true })); if (touchy()) detail.append(h('p', { class: 'tap-note', text: `Tap again to swap for ${longest}` })); tall = Math.max(tall, detail.offsetHeight); }
     if (tall) detail.style.minHeight = `${tall}px`;
     detail.setAttribute('aria-live', 'polite');
   };
@@ -374,6 +381,7 @@ export function trioPicker(A, back, opts = {}) {
     shown = id;
     if (detail.isConnected && fitFor !== `${innerWidth}x${innerHeight}`) fit();
     detail.innerHTML = ''; detail.append(...cricketDetail(id, { inTrio: pick.includes(id) }));
+    if (touchId === id) detail.append(tapNote(id));
   };
   const refresh = () => {
     cells.forEach(({ b, id }) => {
@@ -407,11 +415,13 @@ export function trioPicker(A, back, opts = {}) {
         A._trioDraft = pick; refresh();
       });
       b.addEventListener('pointerenter', (e) => {
-        const was = A.ui.focused() === b, i = A.ui.buttons().indexOf(b);
-        if (i >= 0) A.ui.setFocus(i, true);
-        b._touchFresh = e.pointerType && e.pointerType !== 'mouse' && !was ? performance.now() : 0; // mouse, keys and pad: as before
+        const was = A.ui.focused() === b, i = A.ui.buttons().indexOf(b), touch = !!e.pointerType && e.pointerType !== 'mouse';
+        const fitNow = touch && !touchId && fitFor; touchId = touch ? id : null; if (fitNow) fitFor = ''; // the first touch: measure again with the note
+        inPointer = true; if (i >= 0) A.ui.setFocus(i, true); inPointer = false;
+        if (was || i < 0) showDetail(id); // the note comes and goes with the pointer type even when the focus didn't move
+        b._touchFresh = touch && !was ? performance.now() : 0; // mouse, keys and pad: as before
       });
-      b._onFocus = () => showDetail(id);
+      b._onFocus = () => { if (!inPointer) touchId = null; showDetail(id); }; // keys and pad: no note
       cells.push({ b, id }); row.append(b);
     }
     grid.append(row);
