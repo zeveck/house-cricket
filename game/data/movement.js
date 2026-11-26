@@ -29,7 +29,8 @@ export const RUN_SPEED = { 1: 5, 2: 5.5, 3: 6.5, 4: 7.25, 5: 8 };
 
 export const MOVES = {
   hugeLeap:  { rise: 5, gap: 6, crouchTime: 0.4 },          // Hump: hold down 0.4 s, then Jump
-  wallJump:  { rise: 2, out: 2 },                            // per kick, measured at the kick's apex
+  wallJump:  { rise: 2, out: 2, carry: 0.55 },               // per kick, measured at the kick's apex; carry: s the kick's
+                                                             // momentum holds with no input and sticks to the wall it reaches (#50)
   wallRun:   { rise: 3, speed: 9 },                          // Jam: tiles up a wall; tiles/s
   glide:     { ratio: 4 },                                   // falls 1 per 4 across
   longGlide: { ratio: 6 },                                   // Katy

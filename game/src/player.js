@@ -14,6 +14,7 @@ const F = {
   crouch: toFrames(MOVES.hugeLeap.crouchTime),
   charge: toFrames(MOVES.superJump.chargeTime),
   kick: toFrames(FEEL.kickTime),
+  wallCarry: toFrames(MOVES.wallJump.carry), // [issue #50] a wall-kick carries you to the next wall
   invuln: toFrames(FEEL.hurtInvuln),
   hitStop: toFrames(FEEL.hitStop),
   poundWind: toFrames(MOVES.pound.windup),
@@ -53,6 +54,7 @@ export class Player {
     this.prof = this.P.fall; this.cutDone = true; this.jumpHeldFrames = 0;
     this.coyote = 0; this.jumpBuf = 0; this.useBuf = 0;
     this.wallGrace = 0; this.graceDir = 0; this.clingDir = 0;
+    this.wkT = 0; this.wkDir = 0; this.wkHeld = 0; this.clingHeld = 0; // [issue #50] the kick chain
     this.lock = 0; this.canFlutter = true; this.dropping = 0;
     this.crouchFrames = 0; this.useHold = 0; this.useHoldFromGround = false;
     this.kickT = 0; this.invuln = 0; this.hitStop = 0;
@@ -153,6 +155,7 @@ export class Player {
     if (Pr.swapNext) this.requestSwap(1);
     if (Pr.swapPrev) this.requestSwap(-1);
     if (this.wallGrace > 0) this.wallGrace--;
+    if (this.wkT > 0) this.wkT--;
 
     const dir = (H.right ? 1 : 0) - (H.left ? 1 : 0);
     // dash: double-tap a direction (Stripe)
@@ -385,9 +388,9 @@ export class Player {
     const fresh = Pr.jump;
     if (this.jumpBuf > 0) {
       if (this.coyote > 0) { this.launch(this.P.jump, ctx, 'jump'); }
-      else if (this.wallGrace > 0) { this._wallKick(-this.graceDir, ctx); }
+      else if (this.wallGrace > 0) { this._wallKick(-this.graceDir, ctx, dir); }
       else if (fresh && H.down && this.has('thimble')) { this._startPound(ctx); return; }
-      else if (fresh && this.has('feather') && this.canFlutter && !H.down && !this._landingSoon(ctx)) {
+      else if (fresh && this.has('feather') && this.canFlutter && !H.down && !this._landingSoon(ctx) && !this._kickWallSoon(ctx)) {
         this.canFlutter = false; this.launch(this.P.flutter, ctx, 'flutter'); this.prof = { ...this.P.flutter, airSpeed: Math.max(this.prof.airSpeed, this.P.run) };
       }
     }
@@ -410,7 +413,8 @@ export class Player {
     }
     let speed = this.prof.airSpeed;
     if (this.dashT > 0) speed = Math.max(speed, this.P.run * MOVES.dash.mult);
-    this._horizontal(dir, speed, FEEL.airAccel, FEEL.airDecel);
+    if (this._kickCarry(dir)) { if (this.lock > 0) this.lock--; } // [issue #50] the kick keeps its momentum
+    else this._horizontal(dir, speed, FEEL.airAccel, FEEL.airDecel);
 
     // [mech] lifts: steam vents and misters push anyone up; updrafts (glide: true) only a glider
     const lift = ctx.liftAt ? ctx.liftAt(this) : null;
@@ -423,6 +427,31 @@ export class Player {
     }
     // Use + down in mid-air is nothing; Kick handled above.
     this._airMove(ctx, inp, dir);
+  }
+  // [issue #50] The kick chain: after a wall-kick, no input (or the direction still held from
+  // before the kick, toward the wall you left) keeps the kick's momentum, so a run of well-timed
+  // Jump taps alone climbs between two walls. A fresh press of either direction steers as usual.
+  _kicking() { return this.wkT > 0 && !!this.prof.kick; }
+  _kickCarry(dir) {
+    if (!this._kicking()) return false;
+    if (dir !== this.wkHeld) this.wkHeld = 0; // the held direction changed: it steers from now on
+    return dir === 0 || dir === this.wkHeld;
+  }
+  // a clingable wall the kick will reach within the jump buffer (so a Jump pressed for it isn't a flutter)
+  // (the press counts down before the cling check, so it lasts F.buffer - 1 frames of travel after this one)
+  _kickWallSoon(ctx) {
+    if (!this._kicking() || !this.has('booties')) return false;
+    return this._wallAcross(ctx.grid, this.wkDir, Math.abs(this.vx) * DT * F.buffer, [0]);
+  }
+  // a clingable wall within dist px on side d, at the body's height (or the heights in dys, px up)
+  _wallAcross(grid, d, dist, dys = [0, MOVES.wallJump.rise * TILE * 0.5, MOVES.wallJump.rise * TILE]) {
+    for (const dy of dys) {
+      const b = { ...this.body, y: this.y - dy };
+      if (dy && !boxFree(grid, b)) continue;
+      const r = moveX(grid, b, d * dist);
+      if (r.hit && wallBeside(grid, b, d)?.cling) return true;
+    }
+    return false;
   }
   _landingSoon(ctx) {
     if (this.vy <= 0) return false;
@@ -438,13 +467,14 @@ export class Player {
     // cling: in the air, pressing toward a clingable wall (Tape Booties)
     if (this.has('booties') && this.vy > -220) {
       for (const d of [-1, 1]) {
-        if (dir !== d) continue;
+        if (dir !== d && !(this._kicking() && d === this.wkDir)) continue; // [issue #50] a kick sticks to the wall it carries you to
         const w = wallBeside(ctx.grid, this.body, d);
         if (w && w.cling) {
           this.state = 'cling'; this.clingDir = d; this.facing = d; this.vx = 0; this.canFlutter = true;
           this.vy = Math.max(this.vy, 0) * 0.3; this.lock = 0;
+          this.wkT = 0; this.clingHeld = dir === -d ? dir : 0; // a direction held away since before the cling doesn't let go
           ctx.emit('cling', { x: d > 0 ? this.x + this.w : this.x, y: this.cy });
-          if (this.jumpBuf > 0) this._wallKick(-d, ctx);
+          if (this.jumpBuf > 0) this._wallKick(-d, ctx, dir);
           return;
         }
       }
@@ -532,8 +562,9 @@ export class Player {
     const d = this.clingDir;
     const w = wallBeside(ctx.grid, this.body, d);
     if (!w || !w.cling) { this.state = 'air'; this.prof = this.P.fall; this.cutDone = true; this.wallGrace = F.wallGrace + 1; this.graceDir = d; return this._air(inp, dir, ctx); }
-    if (this.jumpBuf > 0) { this._wallKick(-d, ctx); return this._air(inp, dir, ctx); }
-    if (dir === -d) { // pressing away lets go (a Jump in the next 100 ms still kicks)
+    if (this.jumpBuf > 0) { this._wallKick(-d, ctx, dir); return this._air(inp, dir, ctx); }
+    if (dir !== this.clingHeld) this.clingHeld = 0;
+    if (dir === -d && dir !== this.clingHeld) { // pressing away lets go (a Jump in the next 100 ms still kicks); [issue #50] a fresh press, not one held since before the cling
       this.state = 'air'; this.prof = this.P.fall; this.cutDone = true; this.wallGrace = F.wallGrace + 1; this.graceDir = d;
       this.vx = -d * 60;
       return this._air(inp, dir, ctx);
@@ -548,9 +579,13 @@ export class Player {
     this._apply(b);
     if (ry.landed) { this.state = 'ground'; this.vy = 0; ctx.emit('land', { x: this.cx, y: this.y + this.h, hard: false, v: 0 }); }
   }
-  _wallKick(away, ctx) {
+  _wallKick(away, ctx, dir = 0) {
     const p = this.P.wall;
-    this.prof = { ...p, airSpeed: Math.max(this.P.run, p.outSpeed) };
+    this.prof = { ...p, airSpeed: Math.max(this.P.run, p.outSpeed), kick: true };
+    // [issue #50] the chain only exists between two walls: with no clingable wall across within the
+    // carry's reach, the kick steers and brakes exactly as it always did
+    const across = this.has('booties') && this._wallAcross(ctx.grid, away, p.outSpeed * MOVES.wallJump.carry);
+    this.wkT = across ? F.wallCarry : 0; this.wkDir = away; this.wkHeld = across && dir === -away ? dir : 0;
     this.vy = -p.v0; this.vx = away * p.outSpeed; this.lock = p.lockFrames; this.facing = away;
     this.state = 'air'; this.cutDone = true; this.jumpBuf = 0; this.wallGrace = 0; this.coyote = 0;
     this.squash = -0.15;
@@ -561,7 +596,7 @@ export class Player {
     const w = wallBeside(ctx.grid, this.body, d);
     const speed = MOVES.wallRun.speed * TILE;
     if (!w || dir !== d || this.wallRunLeft <= 0 || this.jumpBuf > 0) {
-      if (this.jumpBuf > 0 && w && this.has('booties')) { this._wallKick(-d, ctx); return; }
+      if (this.jumpBuf > 0 && w && this.has('booties')) { this._wallKick(-d, ctx, dir); return; }
       this.state = 'air'; this.prof = this.P.fall; this.cutDone = true; this.vy = 0;
       if (!w) { this.vx = d * 80; } // popped over the top
       return;

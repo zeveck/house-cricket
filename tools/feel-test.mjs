@@ -169,6 +169,98 @@ ok(!stickDirs(0.42, 0.65).down, 'stick: 33 degrees off down is not down');
 ok(stickDirs(0.3, 0.7).down, 'stick: 23 degrees off down is down');
 ok(!stickDirs(0.1, 0.1, 0.25).left && !stickDirs(0.1, 0.1, 0.25).down, 'pad stick: resting just off centre is nothing');
 
+// ---- [issue #50] the kick chain: Jump taps alone climb a 3-wide shaft ----
+{
+  const shaftG = grid((x, y) => (y >= 38 || x < 40 || x >= 43 ? K.SOLID : K.EMPTY)); // cols 40-42 open
+  const setup = (who = 'pip', items = []) => {
+    const p = new Player(who); p.give('booties'); for (const it of items) p.give(it);
+    const step = driver(p, ctxOf(shaftG));
+    p.x = 40 * TILE; p.y = 30 * TILE; p.state = 'air'; p.vy = 0;
+    for (let f = 0; f < 6 && p.state !== 'cling'; f++) step({ left: true });
+    return { p, step };
+  };
+  // tap Jump on each cling (after `lag` frames), holding `hold` (or nothing) the whole time
+  const climbBy = (hold, lag, who) => {
+    const { p, step } = setup(who);
+    if (p.state !== 'cling') return -1;
+    const y0 = p.y; let minY = p.y, wait = -1;
+    for (let f = 0; f < 420; f++) {
+      const held = hold ? { [hold]: true } : {};
+      if (p.state === 'cling' && wait < 0) wait = lag;
+      if (wait === 0) held.jump = true;
+      if (wait >= 0) wait--;
+      step(held); minY = Math.min(minY, p.y);
+    }
+    return (y0 - minY) / TILE;
+  };
+  for (const who of ['pip', 'hump', 'duo']) for (const hold of [null, 'left', 'right']) { // 'right' lets go at once and kicks in the grace window
+    const up = climbBy(hold, 4, who);
+    ok(up > 12, `kick chain: ${who}, Jump taps only, holding ${hold || 'nothing'}, climbs a 3-wide shaft (${up.toFixed(1)} tiles)`);
+  }
+  // one kick with no input sticks to the far wall
+  {
+    const { p, step } = setup();
+    step({ jump: true });
+    let stuck = false; for (let f = 0; f < 40 && !stuck; f++) { step({}); stuck = p.state === 'cling' && p.clingDir === 1; }
+    ok(stuck, 'kick chain: a kick with no direction held sticks to the far wall');
+  }
+  // the stick still held toward the old wall neither drags you back nor lets go of the new wall
+  {
+    const { p, step } = setup();
+    step({ left: true, jump: true });
+    let stuck = false; for (let f = 0; f < 40 && !stuck; f++) { step({ left: true }); stuck = p.state === 'cling' && p.clingDir === 1; }
+    ok(stuck, 'kick chain: holding toward the wall you kicked off still reaches the far wall');
+    for (let f = 0; f < 10; f++) step({ left: true });
+    ok(p.state === 'cling', 'kick chain: that held direction does not let go of the new wall');
+    step({}); step({ left: true });
+    ok(p.state !== 'cling', 'kick chain: a fresh press away from the wall still lets go');
+  }
+  // a fresh press back toward the wall you left steers as before
+  {
+    const wallG = grid((x, y) => (x === 40 || y >= 38 ? K.SOLID : K.EMPTY));
+    const p = new Player('pip'); p.give('booties'); const step = driver(p, ctxOf(wallG));
+    p.x = 41 * TILE; p.y = 30 * TILE; p.state = 'air'; p.vy = 0;
+    for (let f = 0; f < 6 && p.state !== 'cling'; f++) step({ left: true });
+    step({ jump: true }); // kick right, nothing held
+    for (let f = 0; f < p.P.wall.lockFrames + 2; f++) step({});
+    for (let f = 0; f < 12; f++) step({ left: true });
+    ok(p.vx < 0, 'kick chain: a fresh press back toward the old wall steers after the kick');
+    // and with nothing held, the carry ends and the air brakes as usual
+    const q = new Player('pip'); q.give('booties'); const qs = driver(q, ctxOf(wallG));
+    q.x = 41 * TILE; q.y = 20 * TILE; q.state = 'air'; q.vy = 0;
+    for (let f = 0; f < 6 && q.state !== 'cling'; f++) qs({ left: true });
+    qs({ jump: true });
+    for (let f = 0; f < toFrames(MOVES.wallJump.carry) + 40 && q.state === 'air'; f++) qs({});
+    ok(Math.abs(q.vx) < 1, 'kick chain: in open air the kick\'s carry runs out and the cricket stops drifting');
+  }
+  // with the Swift Feather, every Jump press during the kick is either a flutter or a kick off the far wall
+  {
+    const lost = [];
+    for (let k = 2; k <= 30; k++) {
+      const p = new Player('pip'); p.give('booties'); p.give('feather');
+      const ev = []; const step = driver(p, ctxOf(shaftG, { emit: (n) => ev.push(n) }));
+      p.x = 40 * TILE; p.y = 30 * TILE; p.state = 'air'; p.vy = 0;
+      for (let f = 0; f < 6 && p.state !== 'cling'; f++) step({ left: true });
+      step({ jump: true }); for (let f = 1; f < k; f++) step({});
+      ev.length = 0; step({ jump: true }); for (let f = 0; f < 12; f++) step({});
+      if (!ev.includes('flutter') && !ev.includes('walljump')) lost.push(k);
+    }
+    ok(!lost.length, `kick chain: with the Feather, no Jump press during a kick is lost (lost at frames ${lost.join(',') || 'none'})`);
+  }
+  // a lone wall over open air: no chain, so holding into the wall (or nothing) behaves as it always did
+  {
+    const lone = grid((x, y) => (x === 40 || y >= 39 ? K.SOLID : K.EMPTY));
+    for (const hold of ['left', null]) {
+      const p = new Player('pip'); p.give('booties'); const step = driver(p, ctxOf(lone));
+      p.x = 41 * TILE; p.y = 10 * TILE; p.state = 'air'; p.vy = 0;
+      for (let f = 0; f < 6 && p.state !== 'cling'; f++) step({ left: true });
+      step(hold ? { [hold]: true, jump: true } : { jump: true });
+      let maxOut = 0; for (let f = 0; f < 60; f++) { step(hold ? { [hold]: true } : {}); maxOut = Math.max(maxOut, (p.x - 41 * TILE) / TILE); }
+      ok(p.wkT === 0 && maxOut < 2.8, `kick chain: off a lone wall holding ${hold || 'nothing'}, no carry (${maxOut.toFixed(1)} tiles out)`);
+    }
+  }
+}
+
 console.log(`feel-test: ${pass} passed, ${fail} failed`);
 void CRICKETS;
 process.exit(fail ? 1 : 0);

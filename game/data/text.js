@@ -65,7 +65,7 @@ export const TEXT = {
     save: 'Press {enter} at a baseboard crack to save. Every crack leads home to the Carrier.', // [issue 9] 2 lines on a phone
     hide: 'Press {enter} near a cricket-sized gap to hide. Nothing big can see you in there.',
     drop: '{down} + {jump} drops through thin platforms.',
-    wallJump: 'Jump at a wall to stick, {jump} again to kick off. Glass and porcelain are too slick.', // [issue 9]
+    wallJump: 'Jump at a wall to stick; tap {jump} to kick wall to wall. Glass and porcelain slip.', // [issue 9] [issue #50] the kick chain
     floss: 'Press {use} near a hook to grab it. {left} {right} to swing. {lineOff} to jump off.', // [issue #37] ← or → with ↑
     flossDrop: '{use} again lets go straight down.',
     raft: 'Walk onto water with the Raft. Currents carry you along.',
@@ -158,7 +158,7 @@ export const TEXT = {
 
   // ---------------------------------------------------------------------------------------
   items: {
-    booties:  { name: 'Tape Booties',       line: 'Double-sided tape, cricket-sized. Jump at a wall to stick, {jump} to kick off.' },
+    booties:  { name: 'Tape Booties',       line: 'Double-sided tape, cricket-sized. Jump at a wall to stick; tap {jump} to kick wall to wall.' },
     floss:    { name: 'Floss Line',         line: 'Minty and very strong. Press {use} near a hook to swing.' },
     raft:     { name: 'Bottle-Cap Raft',    line: 'It floats! You are a sailor now.' },
     band:     { name: 'Rubber Band',        line: 'Hold {use} to stretch it, let go to fly.' },
