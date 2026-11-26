@@ -38,6 +38,7 @@ There are 11 crickets you can swap between, each a real species with its own rea
 - **On a phone:** hold it sideways and use the on-screen buttons. You can install the game from your browser's menu to play full screen, even offline.
 - **With a controller:** plug in a PS5 controller (USB or Bluetooth) and press any button. It works best in Chrome or Edge, and Xbox and other controllers work too.
 - **Following the chirp:** listen for the trapped cricket's chirp: it gets louder as you get closer. The ear guide rests beside the buttons at the top and comes out to the edge of the screen when it helps: while you listen, for a few seconds after the cricket answers your chirp, and when you seem lost. Out, it points the way to go (the next doorway, which glints when it's on screen) and pulses with each chirp. Click or tap it to keep it out (and again to let it rest), or to tuck away one that came out on its own; double-click it to switch the cricket's chirping between on its own and only when you call. Settings > Ear guide: When it helps, Always out, or Only when I listen.
+- **Wall-jumping (Tape Booties):** jump at a wall to stick, then tap Jump to kick off. Each kick carries you over to the wall opposite and sticks there, so keep tapping Jump in time to climb a shaft, whichever way you're holding.
 - **Losing and saving:** there's no game over. A fall costs one heart and puts you back on solid ground, and losing a gecko fight restarts only that part of the fight. Save at the cracks in the baseboards (three save slots). Every crack can take you home to the Carrier.
 - **Gentle Mode:** in Settings, it halves damage and slows the geckos' warnings.
 
@@ -156,6 +157,10 @@ Then, talking sound holes, a vacuum to scale, Duchess's backgrounds, Katy's hamm
 Then, publishing it all:
 
 > --publish
+
+Then, a player report: wall-jumping up a shaft with Jump taps alone, published straight away:
+
+> --fix all --publish --no-confirm
 
 gamegen planned the game and had review agents check the design over two rounds. A shared design page with mock pictures let the idea be refined before building. Then it made the art, animation, music and sound with these plugins, built the game with a team of helpers (one for the engine, sound, rendering and menus, and four for the rooms), and play-tested it:
 
