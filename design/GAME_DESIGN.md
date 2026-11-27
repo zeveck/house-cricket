@@ -337,8 +337,10 @@ None of them involves hurting the gecko. Each is a single arena with 3 phases. T
 
 1. **Duchess, leopard gecko (Bedroom): avoid.**
    - She stalks the floor of her old tank and lunges where you stand.
-   - Make her lunge into the sand berm three times. Each miss leaves her snout stuck for 3 s.
-   - While she's stuck, run up her back and pull one of three tabs on the feeding cup holding Stripe.
+   - Make her lunge into the sand berm three times. Each miss leaves her snout stuck (4 s the first time, then 3 s).
+   - While she's stuck, her back is a bridge from the berm to the rock: hop onto the berm, run along her back, jump up to the rock and kick one of three pull tabs on the old feeder cup. A soft light runs along her back while she's stuck, and the stuck toast, sign and Ready hint name those three steps (issue 52).
+   - Nobody put Stripe in the cup: in the escape he dove into it to hide from Duchess and the lid snapped shut. He can't push it open from inside; the tabs are on the outside.
+   - Only her snout bites, where it's drawn (up on the rock when she is) and only ahead of where it started the lunge: a cricket above or behind her is never hit. At the rock's edge she's drawn tipped over it.
    - Phase 3: she lunges twice in a row.
 2. **Chikchak, common house gecko (Bathroom): stealth.**
    - She hunts by sight and chirps decoy calls from the mirror ledge.

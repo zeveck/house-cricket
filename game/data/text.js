@@ -54,7 +54,7 @@ export const TEXT = {
   signs: {
     move: '{left} {right} to move. {jump} to jump.',
     tell: 'When she crouches and shakes her tail, get ready. When her shadow drops, HOP!', // [issue 32] the tank's note (tile 14)
-    berm: 'Tail wiggling? Get behind a sand berm. She bites the sand: run up her back!', // [final-G] [issue 9]
+    berm: 'Tail wiggling? Get behind a berm. Then hop on it, cross her back, {jump} up!', // [final-G] [issue 9] [issue 52] the way up in three steps
     squeeze: 'Jump into the gap with {jump} to squeeze through (or press {enter} under it).', // [issue #27]
     jumpHold: 'Hold {jump} to jump higher. Tap it for a little hop.',
     kick: '{kick} kicks. Bugs flip over, scurry off and come back later. Nobody gets hurt.',
@@ -177,9 +177,10 @@ export const TEXT = {
   // The ten geckos: 3 lines before (menace with manners), 2 after (good sport), plus extras.
   geckos: {
     duchess: { name: 'Duchess', species: 'Leopard gecko',
-      hint: 'Stand behind a sand berm when her tail wiggles. She bites the sand: run up her back!', // [final-G] one line on the Ready card
+      hint: 'Stand behind a berm when her tail wiggles. Then hop on the berm, run along her back, {jump} to the cup!', // [final-G] one line on the Ready card [issue 52] the three steps
       pre: ['Oh, hello, dinner.',
         'Oh, little one. You were supposed to be a snack. How terribly inconvenient for us both.',
+        'And your striped friend dove into my old feeder cup to hide, and the lid snapped shut on him. How very considerate.', // [issue 52] nobody put Stripe there
         'Do come a little closer, darling. My eyes aren\'t what they were.'],
       post: ['Fair\'s fair, little one.', 'Off you go. I shall nap and pretend this never happened.'],
       dozing: 'Zzz... Saturday... cups...' },
@@ -271,7 +272,7 @@ export const TEXT = {
               carrier: ['It echoes a bit in here. It won\'t for long.', 'Moss! It\'s starting to feel like home.', 'Listen to us. Listen to ALL of us.', 'A whole town. In a box. Who knew?'] },
     stripe: { thanks: 'Pip! I knew someone fast would come. Well. Someone came. Race you home!',
               carrier: ['I ran forty laps of this box. It\'s small.', 'A track! Watch me go!', 'New record. Probably. Nobody\'s timing.', 'I could run here forever. I might.'],
-              hole: ["Pip? It's Stripe! Duchess has me stuck in her feeding cup. Worst lap ever.",
+              hole: ["Pip? It's Stripe! I dove in a feeder cup to hide from Duchess and the lid snapped shut. Can't open it from in here. Worst lap ever.", // [issue 52] he hid there himself
                      "Something sticky by the desk makes walls easy. Grab it, then follow my call to me!"] },
     katy:   { thanks: 'Ka-ty-did! I mean, thank you. I\'m a katydid. A cousin. Not a cricket. Very close, though.',
               carrier: ['Cozy, for a box. Needs leaves.', 'A leaf hammock. Very proper.', 'Cousins are family too, you know.', 'Finest hammock in the house. I\'ve checked them all.'],

@@ -143,7 +143,12 @@ export class BossBase {
           else if (this.mode === 'tell' || this.mode === 'tell2') this.rig.hold('pounce', 0);
           else this.rig.setPose(this.pose);
         } else this.rig.setPose(this.pose);
+        // [issue 52] spec.tilt(b) -> {x, y, a} or null: draw the rig rotated by a (rad) about (x, y)
+        const tf = this.spec.tilt?.(this);
+        if (tf && tf.a) { c.save(); c.translate(tf.x, tf.y); c.rotate(tf.a); c.translate(-tf.x, -tf.y); }
         this.rig.draw(c, this.x, this.y, this.rig.scaleFor(this.len), this.facing);
+        if (tf && tf.a) c.restore();
+        if (this.spec.drawTop) this.spec.drawTop(this, c, renderer); // [issue 52] over the rig, under the cricket (room px)
         return;
       }
     }

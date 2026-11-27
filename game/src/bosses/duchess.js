@@ -2,8 +2,9 @@
 // encounters" 1 and house.js LAIRS.duchess.
 // She stalks the sand of her old tank. When you're in front of her on the floor her tail tip
 // wiggles (the tell) and she lunges at where you stood. Stand behind a sand berm (or on it) so she
-// lunges into it: her snout sticks for 3 s and her body is a platform. Run up her back to the rock
-// and kick a pull tab on Stripe's feeding cup.
+// lunges into it: her snout sticks (4 s in phase 1, then 3 s) and her body is a platform: hop on the
+// berm, run along her back, jump to the rock and kick a pull tab on the feeder cup Stripe hid in (the
+// lid snapped shut on him; the tabs are outside, issue 52).
 //   Phase 1 (teach): one tell, one lunge. Kick tab 1 (left side of the cup).
 //   Phase 2 (twist): she feints: a tell, a pause, a second tell, then the lunge. Tab 2 (right side).
 //   Phase 3 (climax): two lunges in a row (the second tell 0.6 s after the first lunge; a first lunge
@@ -24,12 +25,29 @@ const FLOOR = 16 * T, ROCK = { x0: 28 * T, x1: 36 * T, top: 12 * T };
 const BERM_L = 22 * T, BERM_R = 42 * T; // the berms' inner faces (where a snout sticks)
 const TABS = constant([{ x: 30.5 * T }, { x: 33.5 * T }, { x: 32 * T }]);
 const CUP_X = 32 * T;
-const STUCK = 3 * FPS, LUNGE = 12 * T;  // 3 s; 12 tiles/s
+const STUCK = constant([0, 4 * FPS, 3 * FPS, 3 * FPS]), LUNGE = 12 * T;  // [issue 52] 4 s stuck in phase 1 (the first lesson), 3 s after; 12 tiles/s
 const SPEED = constant([0, 3.0, 3.4, 3.8]);       // stalk speed per phase, tiles/s
 const HOME = 32 * T;                   // [issue 46] where she dozes after the fight: the middle of her rock
 
 function nose(b) { return b.x + b.facing * BODY / 2; }
 function floorAt(x) { return x > ROCK.x0 - 20 && x < ROCK.x1 + 20 ? ROCK.top : FLOOR; }
+// [issue 52] Drawing her on the rock's edge (render, and the bite box's height): floorAt lifts her whole
+// body onto the rock while her middle is within 20 px of it, so half of her hung in the air 4 tiles up.
+// She tips over the edge instead, about the rock's corner: the end over the floor dips (nose down going
+// off, tail down climbing on), by up to about 30 degrees, scaled by how high she is.
+function tilt(b) {
+  const k = Math.max(0, Math.min(1, (FLOOR - b.y) / (FLOOR - ROCK.top)));
+  if (k <= 0) return null;
+  const right = b.x > (ROCK.x0 + ROCK.x1) / 2, edge = right ? ROCK.x1 : ROCK.x0, out = right ? 1 : -1;
+  const hang = (b.x - edge) * out + BODY / 2;          // how far the body reaches past the edge
+  if (hang <= 0) return null;
+  const a = out * 0.5 * Math.min(1.2, hang / (BODY / 2)) * k;
+  return { x: edge, y: b.y, a };
+}
+function headDip(b, n) { // how far the tilt lowers the head (px, down is +)
+  const t = tilt(b);
+  return t ? (n - t.x) * Math.sin(t.a) : 0;
+}
 function setPlat(b, g, on) {
   const row = 14;
   if (b.plat) { for (let c = b.plat[0]; c <= b.plat[1]; c++) if (g.grid.at(c, row) === 3) g.grid.set(c, row, 0); b.plat = null; g.gridVersion++; }
@@ -45,6 +63,7 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
   art: () => ({ props: ['feeder-cup', 'feeder-cup-tipped', 'cup-tab', 'cup-tab-pulled'], crickets: { stripe: ['idle', 'leap'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
  
   phases: 3, len: LEN,
+  tilt, // [issue 52] tips over the rock's edge (drawing only; base.js)
   start(b, g) {
     setPlat(b, g, false);
     b.pulled = b.pulled || [false, false, false];
@@ -72,13 +91,13 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
       b.pulled[b.phase - 1] = true;
       g.emit('switch', { id: `duchess-tab-${b.phase}`, x: tab.x, y: ROCK.top - 20 });
       g.emit('sfx', { name: 'unlock', gain: 0.7 });
-      if (b.phase < 3) g.toast(['Tab one! Two to go.', 'Tab two! One more.'][b.phase - 1], 150);
+      if (b.phase < 3) g.toast(["Tab one! He can't reach them from inside. Two to go.", 'Tab two! One more.'][b.phase - 1], 150, 'duchess'); // [issue 52] replaces the stuck toast
       setPlat(b, g, false);
       b.nextPhase();
       return;
     }
 
-    const lungeTo = (aim) => { b.aim = aim; b.mode = 'lunge'; b.pose = 'strike'; b.mt = 0; g.emit('sfx', { name: 'gecko-growl', gain: 0.45, rate: 1.2, x: b.x }); };
+    const lungeTo = (aim) => { b.aim = aim; b.noseStart = nose(b); b.mode = 'lunge'; b.pose = 'strike'; b.mt = 0; g.emit('sfx', { name: 'gecko-growl', gain: 0.45, rate: 1.2, x: b.x }); };
     switch (b.mode) {
       case 'stalk': {
         b.pose = 'walk';
@@ -131,10 +150,11 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
         if (hitL) { b.x = BERM_L + BODY / 2; b.mode = 'stuck'; }
         else if (hitR) { b.x = BERM_R - BODY / 2; b.mode = 'stuck'; }
         if (b.mode === 'stuck') {
-          b.mt = STUCK; b.pose = 'strike'; setPlat(b, g, true);
+          b.mt = STUCK[b.phase]; b.pose = 'strike'; setPlat(b, g, true);
           g.emit('dust', { x: nose(b), y: FLOOR - 30 }); g.emit('land', { x: nose(b), y: FLOOR, hard: true });
           g.emit('sfx', { name: 'gecko-chomp', gain: 0.6, x: b.x });
-          g.toast('Her snout is stuck in the sand! Up her back, quick!', 150);
+          // [issue 52] the way up in three steps: hop onto the berm, run along her back, jump to the rock
+          g.toast("She's stuck! Hop onto the berm, run along her back, {jump} up to the cup!", 210, 'duchess');
           break;
         }
         if (Math.abs(target - nn) < 2 || b.mt > 60) {
@@ -156,10 +176,12 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
         break;
       default: break;
     }
-    // only the snout bites
-    if (b.mode === 'lunge' && p.invuln === 0 && !p.hidden) {
-      const n = nose(b);
-      const head = { x: n - (b.facing > 0 ? 1.4 * T : 0), y: FLOOR - 1.7 * T, w: 1.4 * T, h: 1.7 * T };
+    // only the snout bites. [issue 52] Its box stands where her head is drawn (b.y: the rock top when
+    // she's up there, plus the nose-down tilt at its edge; it was pinned to the floor), and it bites
+    // only ahead of where her nose started this lunge (a backward lunge never hurts).
+    if (b.mode === 'lunge' && p.invuln === 0 && !p.hidden && Math.sign(p.cx - b.noseStart) === b.facing) {
+      const n = nose(b), dip = headDip(b, n);
+      const head = { x: n - (b.facing > 0 ? 1.4 * T : 0), y: b.y + dip - 1.7 * T, w: 1.4 * T, h: 1.7 * T };
       if (ov(head, pb)) b.hit(1, n);
     }
   },
@@ -176,6 +198,35 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
       else { b.x = HOME; b.mode = 'nap'; b.pose = 'sleep'; b.facing = 1; }
       b.y += Math.sign(floorAt(b.x) - b.y) * Math.min(Math.abs(floorAt(b.x) - b.y), 3 * T * DT); // climbs the rock's side at a walk (about 1.3 s), not a hop
     } else b.y += (ROCK.top - b.y) * 0.25;
+  },
+  // [issue 52] While her snout is stuck, her back is the way up: a soft light runs along it from the
+  // berm to the rock (the platform's cols), then a small chevron bobs at the rock's lip. Drawing only.
+  drawTop(b, c, r) {
+    if (b.mode !== 'stuck' || !b.plat || b.done) return;
+    const t = (r?.t || b.t || 0);
+    const fromX = b.facing < 0 ? b.plat[0] * T : (b.plat[1] + 1) * T;   // the berm end
+    const toX = b.facing < 0 ? ROCK.x0 : ROCK.x1;                       // the rock end
+    const y = 14 * T - 4, len = toX - fromX;
+    const fade = Math.min(1, (STUCK[b.phase] - b.mt) / 12, b.mt / 20);  // in as she sticks, out as she pulls free
+    c.save();
+    c.globalAlpha = Math.max(0, fade);
+    c.lineCap = 'round';
+    // a pale wash along the whole back, then a brighter bead sliding from the berm to the rock
+    c.strokeStyle = 'rgba(255,236,190,0.35)'; c.lineWidth = 12;
+    c.beginPath(); c.moveTo(fromX, y); c.lineTo(toX, y); c.stroke();
+    c.strokeStyle = 'rgba(255,246,214,0.55)'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(fromX, y); c.lineTo(toX, y); c.stroke();
+    const k = (t % 50) / 50, bx = fromX + len * k;
+    const g = c.createRadialGradient(bx, y, 0, bx, y, 26);
+    g.addColorStop(0, 'rgba(255,250,228,0.95)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+    c.fillStyle = g; c.beginPath(); c.ellipse(bx, y, 26, 12, 0, 0, Math.PI * 2); c.fill();
+    // the chevron at the rock's lip: up and onto the rock
+    const bob = Math.sin(t * 0.15) * 5, ax = toX - Math.sign(len) * 10, ay = ROCK.top - 26 + bob;
+    c.strokeStyle = 'rgba(90,70,50,0.55)'; c.lineWidth = 7;
+    c.beginPath(); c.moveTo(ax - 13, ay + 10); c.lineTo(ax, ay - 3); c.lineTo(ax + 13, ay + 10); c.stroke();
+    c.strokeStyle = '#F2C46D'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(ax - 13, ay + 10); c.lineTo(ax, ay - 3); c.lineTo(ax + 13, ay + 10); c.stroke();
+    c.restore();
   },
   draw(b, c, r) {
     // Stripe's feeding cup on the rock, with its three pull tabs. [issue 6] It's the feeding cup Pip

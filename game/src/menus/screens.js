@@ -476,7 +476,9 @@ export function lairReady(A, door) {
   const body = h('div', { class: 'card-body ready' }, gecko, trio);
   const v = voicesCovered(g.player.trio);
   if (nana) body.append(h('p', { class: 'nana-rule', text: line('nana.rule') }));
-  if (TEXT_HINT(boss)) body.append(h('p', { class: 'nana-rule boss-hint', text: TEXT_HINT(boss) })); // [final-G] one-line hint (text.js geckos.<boss>.hint)
+  if (TEXT_HINT(boss)) { // [final-G] one-line hint (text.js geckos.<boss>.hint); [issue 52] {tokens} as key caps, as tips show them
+    const p = h('p', { class: 'nana-rule boss-hint' }); p.append(...A.ui.richText(TEXT_HINT(boss))); body.append(p);
+  }
   const back = () => lairReady(A, door);
   const items = [
     { label: 'Enter', action: () => A.enterLair(door), disabled: nana && !v.all },
