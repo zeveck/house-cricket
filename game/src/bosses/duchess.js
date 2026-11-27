@@ -16,6 +16,7 @@ import { TILE as T, DT, FPS } from '../../data/movement.js';
 import { makeBoss } from './base.js';
 import * as S from '../sprites.js';
 import { FEEDER } from './tank.js';
+import { K } from '../physics.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -25,6 +26,7 @@ const FLOOR = 16 * T, ROCK = { x0: 28 * T, x1: 36 * T, top: 12 * T };
 const BERM_L = 22 * T, BERM_R = 42 * T; // the berms' inner faces (where a snout sticks)
 const TABS = constant([{ x: 30.5 * T }, { x: 33.5 * T }, { x: 32 * T }]);
 const CUP_X = 32 * T;
+const STEP = constant({ c0: 24, c1: 27, x: 26.85 * T }); // [issue 61] the tipped cup after the rescue: its solid columns and the drawing's middle
 const STUCK = constant([0, 4 * FPS, 3 * FPS, 3 * FPS]), LUNGE = 12 * T;  // [issue 52] 4 s stuck in phase 1 (the first lesson), 3 s after; 12 tiles/s
 const SPEED = constant([0, 3.0, 3.4, 3.8]);       // stalk speed per phase, tiles/s
 const HOME = 32 * T;                   // [issue 46] where she dozes after the fight: the middle of her rock
@@ -189,7 +191,17 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
     }
   },
   after(b, g) { // rescued: the cup lies tipped against the rock (a step), Stripe is out
-    if (!b.stepDone) { b.stepDone = true; setPlat(b, g, false); for (const c of [26, 27]) for (const r of [14, 15]) if (g.grid.at(c, r) === 0) g.grid.set(c, r, 1); g.gridVersion++; }
+    // [issue 61] The step is the whole drawn cup: cols 24-27 (the rock is 28 on), rows 14-15, top at
+    // its upturned base's near edge. It was a 2x2 SOLID at cols 26-27: a clingable wall in the middle of
+    // the drawing, with its left third walk-through. K.PROP: solid, unpainted (the cup is drawn), and
+    // never clingable (slick plastic, like the cup Pip started in).
+    if (!b.stepDone) {
+      b.stepDone = true; setPlat(b, g, false);
+      for (let c = STEP.c0; c <= STEP.c1; c++) for (const r of [14, 15]) if (g.grid.at(c, r) === 0) g.grid.set(c, r, K.PROP);
+      g.gridVersion++;
+      const p = g.player; // never shut a cricket inside it: lift one standing there onto its top
+      if (p && p.x < (STEP.c1 + 1) * T && p.x + p.w > STEP.c0 * T && p.y + p.h > 14 * T) { p.y = 14 * T - p.h; if (p.vy > 0) p.vy = 0; }
+    }
     b.tip = Math.min(1, (b.tip || 0) + 0.04);
     // [issue 46] a beat where she lost (a sticky snout pulls free), then she trudges back to her rock and
     // dozes there (a good sport). Never bites (tick doesn't run once done) and stands on nothing.
@@ -237,12 +249,12 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
   draw(b, c, r) {
     // Stripe's feeding cup on the rock, with its three pull tabs. [issue 6] It's the feeding cup Pip
     // started in (tank.js FEEDER: the same width and stretch), lidded; rescued, it lies upside down
-    // against the rock's foot, its base the step (cols 26-27, top at row 14).
+    // against the rock's foot, its base the step (cols 24-27, top at row 14: issue 61).
     const tipped = b.done;
     const lid = S.get('props/feeder-cup.webp');
     const cupH = lid ? FEEDER.w * lid.height / lid.width * FEEDER.stretch : 2.8 * T;
     // (2.45 tiles tall: the near edge of its upturned base is the step's top, where Pip stands)
-    if (tipped) { const im = S.get('props/feeder-cup-tipped.webp'); if (im) c.drawImage(im, 27 * T - FEEDER.w / 2, FLOOR + 3 - 2.45 * T, FEEDER.w, 2.45 * T); }
+    if (tipped) { const im = S.get('props/feeder-cup-tipped.webp'); if (im) c.drawImage(im, STEP.x - FEEDER.w / 2, FLOOR + 3 - 2.45 * T, FEEDER.w, 2.45 * T); }
     else {
       if (lid) c.drawImage(lid, CUP_X - FEEDER.w / 2, ROCK.top + 4 - cupH, FEEDER.w, cupH);
       // [issue 13] Stripe, full size on the cup's floor and facing Pip, with a hop up to the lid now
