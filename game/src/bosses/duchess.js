@@ -91,7 +91,8 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
       b.pulled[b.phase - 1] = true;
       g.emit('switch', { id: `duchess-tab-${b.phase}`, x: tab.x, y: ROCK.top - 20 });
       g.emit('sfx', { name: 'unlock', gain: 0.7 });
-      if (b.phase < 3) g.toast(["Tab one! He can't reach them from inside. Two to go.", 'Tab two! One more.'][b.phase - 1], 150, 'duchess'); // [issue 52] replaces the stuck toast
+      g.toasts = g.toasts.filter((t) => t.seq !== 'duchess'); // [issue 52] the stuck toast goes with the stick (and before the rescue)
+      if (b.phase < 3) g.toast(["Tab one! He can't reach the tabs from inside. Two to go.", 'Tab two! One more.'][b.phase - 1], 150, 'duchess');
       setPlat(b, g, false);
       b.nextPhase();
       return;
@@ -154,7 +155,9 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
           g.emit('dust', { x: nose(b), y: FLOOR - 30 }); g.emit('land', { x: nose(b), y: FLOOR, hard: true });
           g.emit('sfx', { name: 'gecko-chomp', gain: 0.6, x: b.x });
           // [issue 52] the way up in three steps: hop onto the berm, run along her back, jump to the rock
-          g.toast("She's stuck! Hop onto the berm, run along her back, {jump} up to the cup!", 210, 'duchess');
+          // (the whole line the first time; short after; it lasts as long as the stick)
+          g.toast(b.toldStuck ? 'Stuck! Up her back, {jump}!' : "She's stuck! Hop onto the berm, run along her back, {jump} up to the cup!", STUCK[b.phase], 'duchess');
+          b.toldStuck = true;
           break;
         }
         if (Math.abs(target - nn) < 2 || b.mt > 60) {
@@ -169,7 +172,7 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
       case 'stuck':
         b.pose = 'strike';
         if (b.mt % 20 === 0) g.emit('dust', { x: nose(b), y: FLOOR - 20 });
-        if (--b.mt <= 0) { setPlat(b, g, false); b.mode = 'recover'; b.mt = 45; b.pose = 'idle'; g.emit('sfx', { name: 'gecko-growl', gain: 0.4, x: b.x }); }
+        if (--b.mt <= 0) { setPlat(b, g, false); g.toasts = g.toasts.filter((t) => t.seq !== 'duchess'); b.mode = 'recover'; b.mt = 45; b.pose = 'idle'; g.emit('sfx', { name: 'gecko-growl', gain: 0.4, x: b.x }); }
         break;
       case 'recover':
         if (--b.mt <= 0) { b.mode = 'stalk'; b.cool = 60; }
@@ -199,34 +202,37 @@ export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue(
       b.y += Math.sign(floorAt(b.x) - b.y) * Math.min(Math.abs(floorAt(b.x) - b.y), 3 * T * DT); // climbs the rock's side at a walk (about 1.3 s), not a hop
     } else b.y += (ROCK.top - b.y) * 0.25;
   },
-  // [issue 52] While her snout is stuck, her back is the way up: a soft light runs along it from the
-  // berm to the rock (the platform's cols), then a small chevron bobs at the rock's lip. Drawing only.
+  // [issue 52] While her snout is stuck, her back is the way up. Ink-edged gold chevrons (the watercolour
+  // HUD's look: a dark edge, a gold stroke) show the three steps: one bobbing up over the berm, a row
+  // marching along her back (row 14) toward the rock, one bobbing up at the rock's lip. Drawing only.
   drawTop(b, c, r) {
     if (b.mode !== 'stuck' || !b.plat || b.done) return;
     const t = (r?.t || b.t || 0);
     const fromX = b.facing < 0 ? b.plat[0] * T : (b.plat[1] + 1) * T;   // the berm end
     const toX = b.facing < 0 ? ROCK.x0 : ROCK.x1;                       // the rock end
-    const y = 14 * T - 4, len = toX - fromX;
+    const dir = Math.sign(toX - fromX), len = Math.abs(toX - fromX);
     const fade = Math.min(1, (STUCK[b.phase] - b.mt) / 12, b.mt / 20);  // in as she sticks, out as she pulls free
-    c.save();
-    c.globalAlpha = Math.max(0, fade);
-    c.lineCap = 'round';
-    // a pale wash along the whole back, then a brighter bead sliding from the berm to the rock
-    c.strokeStyle = 'rgba(255,236,190,0.35)'; c.lineWidth = 12;
-    c.beginPath(); c.moveTo(fromX, y); c.lineTo(toX, y); c.stroke();
-    c.strokeStyle = 'rgba(255,246,214,0.55)'; c.lineWidth = 5;
-    c.beginPath(); c.moveTo(fromX, y); c.lineTo(toX, y); c.stroke();
-    const k = (t % 50) / 50, bx = fromX + len * k;
-    const g = c.createRadialGradient(bx, y, 0, bx, y, 26);
-    g.addColorStop(0, 'rgba(255,250,228,0.95)'); g.addColorStop(1, 'rgba(255,236,190,0)');
-    c.fillStyle = g; c.beginPath(); c.ellipse(bx, y, 26, 12, 0, 0, Math.PI * 2); c.fill();
-    // the chevron at the rock's lip: up and onto the rock
-    const bob = Math.sin(t * 0.15) * 5, ax = toX - Math.sign(len) * 10, ay = ROCK.top - 26 + bob;
-    c.strokeStyle = 'rgba(90,70,50,0.55)'; c.lineWidth = 7;
-    c.beginPath(); c.moveTo(ax - 13, ay + 10); c.lineTo(ax, ay - 3); c.lineTo(ax + 13, ay + 10); c.stroke();
-    c.strokeStyle = '#F2C46D'; c.lineWidth = 4;
-    c.beginPath(); c.moveTo(ax - 13, ay + 10); c.lineTo(ax, ay - 3); c.lineTo(ax + 13, ay + 10); c.stroke();
-    c.restore();
+    // a chevron pointing along angle a (0 = right, -PI/2 = up), size s, alpha al
+    const chev = (x, y, a, s, al) => {
+      c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = Math.max(0, fade * al);
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(-s * 0.5, -s); c.lineTo(s * 0.5, 0); c.lineTo(-s * 0.5, s);
+      c.strokeStyle = 'rgba(60,42,28,0.8)'; c.lineWidth = 9; c.stroke();
+      c.strokeStyle = '#F2C46D'; c.lineWidth = 5; c.stroke();
+      c.restore();
+    };
+    const bob = Math.sin(t * 0.15) * 5;
+    // 1. up onto the berm (over its top, just before her snout)
+    chev(fromX - dir * 0.9 * T, 14 * T - 34 + bob, -Math.PI / 2, 12, 1);
+    // 2. along her back: a row of chevrons, a brighter wave running toward the rock
+    const n = Math.max(2, Math.round(len / (1.3 * T)));
+    for (let i = 0; i < n; i++) {
+      const u = (i + 0.5) / n, x = fromX + dir * len * u;
+      const wave = 0.45 + 0.55 * Math.max(0, Math.cos(((t / 40) - u) * Math.PI * 2));
+      chev(x, 14 * T - 22, dir > 0 ? 0 : Math.PI, 10, wave);
+    }
+    // 3. up onto the rock at its lip
+    chev(toX - dir * 10, ROCK.top - 26 + bob, -Math.PI / 2, 13, 1);
   },
   draw(b, c, r) {
     // Stripe's feeding cup on the rock, with its three pull tabs. [issue 6] It's the feeding cup Pip
