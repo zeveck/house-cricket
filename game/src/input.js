@@ -252,7 +252,8 @@ export function attachTouch(input, root, opts = {}) {
   stickZone.addEventListener('pointerdown', (e) => {
     if (stickId !== null || !mouseOk(e)) return;
     e.preventDefault();
-    stickId = e.pointerId; stickZone.setPointerCapture(e.pointerId);
+    try { stickZone.setPointerCapture(e.pointerId); } catch { /* a browser may refuse capture on a re-sent tap: the stick still follows this pointer */ }
+    stickId = e.pointerId;
     const r = layer.getBoundingClientRect();
     sx = e.clientX - r.left; sy = e.clientY - r.top;
     base.style.left = sx + 'px'; base.style.top = sy + 'px'; base.classList.remove('rest');
@@ -272,6 +273,7 @@ export function attachTouch(input, root, opts = {}) {
   stickZone.addEventListener('pointermove', moveStick);
   stickZone.addEventListener('pointerup', endStick);
   stickZone.addEventListener('pointercancel', endStick);
+  addEventListener('pointerup', endStick); addEventListener('pointercancel', endStick); // [issue 60] the lift still ends the stick if capture was refused
 
   const buttons = {};
   const mk = (action, label, cls) => {
@@ -280,7 +282,7 @@ export function attachTouch(input, root, opts = {}) {
     b.setAttribute('role', 'button');
     b.setAttribute('aria-label', label);
     b.textContent = label;
-    const on = (e) => { if (!mouseOk(e)) return; e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('down'); input.setTouch(action, true); };
+    const on = (e) => { if (!mouseOk(e)) return; e.preventDefault(); try { b.setPointerCapture?.(e.pointerId); } catch { /* ignore */ } b.classList.add('down'); input.setTouch(action, true); };
     const off = (e) => { e.preventDefault(); b.classList.remove('down'); input.setTouch(action, false); };
     b.addEventListener('pointerdown', on);
     b.addEventListener('pointerup', off);
