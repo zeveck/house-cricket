@@ -59,6 +59,7 @@ function driver(g) {
   };
 }
 const settle = (s) => s({}, 30);
+const overlapX = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w; // [issue #55]
 const tile = (g, x, y) => g.grid.at(x, y);
 const at = (p, tx, ty) => { p.x = tx * TILE + (TILE - p.w) / 2; p.y = (ty + 1) * TILE - p.h; p.vx = 0; p.vy = 0; p.state = 'air'; };
 const fxCount = (g, type, since = 0) => g.fx.filter((e) => e.type === type && e.f > since).length;
@@ -585,15 +586,43 @@ section('enemies', () => {
   // beetle: unbeatable
   t = one('beetle', { range: [18, 22] }); kickAt(t, 1); ok(t.e.state === 'walk' && t.g.fx.some((e) => e.type === 'clonk'), 'darkling beetle: kicks clonk');
   t.g.emit('chirp', { x: t.e.x, y: t.e.y, radius: 300, stun: 3 }); ok(t.e.stun === 0, 'darkling beetle: chirps do nothing');
-  // vacuum: loud (daze), sends you to the checkpoint, no damage; earplugs walk past the hum
+  // [issue #55] vacuum: no hum (it used to daze you clear, so only an Earplugs player could ever be caught); in the open
+  // within 1 tile of its nose it sucks you in (2/3 s, no control, pulled to the intake), then back to the room
+  // checkpoint, no heart lost
   const vz = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 20, y: 15, range: [20, 20] }, { type: 'checkpoint', x: 4, y: 15 }])]);
-  t = game(vz, vz.rooms[0].id, { x: 3, y: 15 }); t.step({ right: true }, 10); t.step({ right: true }, 200);
-  ok(t.g.fx.some((e) => e.type === 'dazed') && t.p.x < 18 * TILE, 'vacuum hum dazes you without Earplugs');
+  t = game(vz, vz.rooms[0].id, { x: 3, y: 15 }); t.step({ right: true }, 10);
+  let sk = null, gapAt = null, mid = null, lockOk = true;
+  for (let i = 0; i < 400 && !t.g.fx.some((e) => e.type === 'sentBack'); i++) {
+    t.step({ right: true });
+    const v = t.g.enemies[0];
+    if (t.g.suck && !sk) { sk = { f: t.g.frame, x: t.p.x }; gapAt = v.dir < 0 ? v.x - (sk.x + t.p.w) : sk.x - (v.x + v.w); }
+    if (t.g.suck && t.g.suck.f === 20) mid = { x: t.p.x, nose: t.g.suck.side < 0 ? v.x : v.x + v.w };
+    if (t.g.suck && t.p.vx !== 0) lockOk = false;
+  }
+  const sentF = t.g.fx.find((e) => e.type === 'sentBack')?.f;
+  t.step({}, 40);
+  ok(!t.g.fx.some((e) => e.type === 'dazed'), 'no hum: the vacuum never dazes you');
+  ok(sk && t.g.fx.some((e) => e.type === 'suck') && gapAt != null && gapAt <= 1 * TILE + 1, `walking into it in the open: it pulls you in from its nose (gap ${gapAt?.toFixed(0)} px, at most 1 tile)`);
+  ok(mid && Math.abs(mid.x - mid.nose) < Math.abs(sk.x - mid.nose) && lockOk, `the pull slides you toward its intake, no control (${sk && (sk.x / TILE).toFixed(2)} -> ${mid && (mid.x / TILE).toFixed(2)}, nose ${mid && (mid.nose / TILE).toFixed(2)})`);
+  ok(sentF - sk.f >= 39 && sentF - sk.f <= 41, `the pull lasts two thirds of a second (${sentF - sk.f} frames)`);
+  ok(t.g.fx.some((e) => e.type === 'sentBack') && t.p.health === 5 && t.p.x < 6 * TILE, 'then back to the room checkpoint, no heart lost');
   t = game(vz, vz.rooms[0].id, { x: 3, y: 15, items: ['earplugs'] }); t.step({ right: true }, 10);
   for (let i = 0; i < 300 && !t.g.fx.some((e) => e.type === 'sentBack'); i++) t.step({ right: true });
-  t.step({}, 40);
-  ok(t.g.fx.some((e) => e.type === 'sentBack') && t.p.health === 5 && t.p.x < 6 * TILE, 'vacuum catches you: back to the room checkpoint, no heart lost');
-  ok(t.g.fx.every((e) => e.type !== 'dazed'), 'with Earplugs its hum does not daze');
+  ok(t.g.fx.some((e) => e.type === 'sentBack'), 'with Earplugs it catches you just the same');
+  // ... standing 1.5 tiles ahead of a vacuum that comes your way: pulled once it's within a tile, never from 2.6 (the recorded runs' closest)
+  const vz4 = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 10, y: 15, dir: 1, range: [4, 40] }, { type: 'checkpoint', x: 1, y: 15 }])]);
+  t = game(vz4, vz4.rooms[0].id, { x: 20, y: 15 }); t.step({}, 5); let g0 = null;
+  for (let i = 0; i < 300 && !t.g.suck; i++) { t.step({}); const v = t.g.enemies[0]; g0 = t.p.x - (v.x + v.w); }
+  ok(t.g.suck && g0 <= TILE && g0 > TILE - 4, `a vacuum rolling at you pulls you in at a tile's reach (gap ${g0?.toFixed(1)} px)`);
+  // ... hidden as it rolls over you: no pull (the Rug's magazine at col 20; the vacuum starts at col 46 heading left)
+  t = game(null, 'liv-rug', { x: 20, y: 15 }); t.step({}, 3); t.step({ enter: true }, 2);
+  for (let i = 0; i < 500; i++) t.step({});
+  ok(t.p.hidden && !t.g.fx.some((e) => e.type === 'suck' || e.type === 'sentBack'), 'hidden under the magazine as it rolls over you: never pulled in');
+  // ... with the Cellophane Cloak up as it rolls over you: no pull while it lasts (3 s; the vacuum takes longer to pass)
+  t = game(vz4, vz4.rooms[0].id, { x: 20, y: 15, items: ['cloak'] }); t.step({}, 5);
+  for (let i = 0; i < 300 && t.p.x - (t.g.enemies[0].x + t.g.enemies[0].w) > 2.5 * TILE; i++) t.step({});
+  let clk = 0, pulledCloaked = false; for (let i = 0; i < 200; i++) { const was = t.p.cloakT > 1; t.step({ cloak: true }); if (t.p.cloakT > 0 && overlapX(t.g.enemies[0], t.p)) clk++; if (was && t.g.suck) pulledCloaked = true; }
+  ok(clk > 30 && !pulledCloaked, `cloaked as it rolls over you: never pulled in (${clk} frames under it)`);
   // [request 24] caught by the mid checkpoint while the vacuum covers it: back to the other (left) one, not into its lap
   const vz2 = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 20, y: 15, range: [20, 20] }, { type: 'checkpoint', x: 2, y: 15 }, { type: 'checkpoint', x: 14, y: 15 }])]);
   t = game(vz2, vz2.rooms[0].id, { x: 12, y: 15, items: ['earplugs'] }); t.step({ right: true }, 10);
@@ -627,7 +656,7 @@ section('enemies', () => {
     let early = false; for (let k = 0; k < 600; k++) { t.p.x = b2.home.x; t.step({}); if (b2.state === 'walk') early = true; }
     t.p.x = 3 * TILE; t.step({}, 60);
     ok(!early && b2.state === 'walk', `a sucked-up dust bunny doesn't come back on top of you (${early}, ${b2.state})`); }
-  ok(TYPES.vacuum.w >= 8 * TILE && TYPES.vacuum.h >= 2 * TILE && TYPES.vacuum.loud <= 1.5, `the vacuum is 5-6 crickets wide (${TYPES.vacuum.w}x${TYPES.vacuum.h}, hum ${TYPES.vacuum.loud} tiles)`);
+  ok(TYPES.vacuum.w >= 8 * TILE && TYPES.vacuum.h >= 2 * TILE && !TYPES.vacuum.loud && TYPES.vacuum.suck > 0 && TYPES.vacuum.suck < 2, `the vacuum is 5-6 crickets wide (${TYPES.vacuum.w}x${TYPES.vacuum.h}), no hum, its pull under 2 tiles (${TYPES.vacuum.suck})`); // [issue #55]
   // determinism: the same room twice gives the same enemy positions
   const a1 = game(null, 'et-walkers'), a2 = game(null, 'et-walkers');
   a1.step({}, 600); a2.step({}, 600);

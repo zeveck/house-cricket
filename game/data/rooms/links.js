@@ -51,7 +51,7 @@ export const hall = {
       bg: {"v":"b","x":0.4,"y":0.6},
       loops: ["dryer-hum"],
       loopDb: {"dryer-hum":14},
-      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.2},{"prop":"hook","x":16,"y":12,"h":1.4,"layer":"mid"},{"prop":"sock","x":17,"y":12,"h":1,"layer":"mid","rot":0.3},{"prop":"dehumidifier","x":9,"y":33,"h":1.9,"layer":"mid"},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":32.75,"h":1.9,"layer":"back","alpha":0.78},{"prop":"vacuum-dock","x":34.45,"y":32.75,"h":2.3,"layer":"back","alpha":0.78,"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sock","x":4,"y":33,"h":0.8,"layer":"mid"},{"prop":"spool","x":13,"y":33,"h":0.9,"layer":"mid"},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
+      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.2},{"prop":"hook","x":16,"y":12,"h":1.4,"layer":"mid"},{"prop":"sock","x":17,"y":12,"h":1,"layer":"mid","rot":0.3},{"prop":"dehumidifier","x":9,"y":33,"h":1.9,"layer":"mid"},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.17,"h":1.9,"layer":"back","alpha":0.78},{"prop":"vacuum-dock","x":34.45,"y":33.06,"h":2.3,"layer":"back","alpha":0.78,"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sock","x":4,"y":33,"h":0.8,"layer":"mid"},{"prop":"spool","x":13,"y":33,"h":0.9,"layer":"mid"},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
       paint: [{"kind":"plaster","x":7,"y":30,"w":9,"h":2}],
       grid: [
         '#######...##...................................................#',

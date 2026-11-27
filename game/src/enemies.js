@@ -37,7 +37,9 @@ export const TYPES = {
   centipede:   E('centipede',   { behaviour: 'crawler', w: 60, h: 14, speed: 420, chirp: 'none', kick: 'stunned', name: 'House centipede', color: '#8A6844', dark: '#4E3824', frameRate: 4 }),
   cellarspider: E('cellarspider', { behaviour: 'dropper', w: 34, h: 30, upT: 2.0, downT: 1.0, dropSpeed: 360, climbSpeed: 150, name: 'Cellar spider', color: '#8C7A66', dark: '#3E342A' }),
   beetle:      E('beetle',      { bonkable: false, behaviour: 'route', w: 50, h: 28, speed: 50, kick: 'none', chirp: 'none', flash: 'none', name: 'Darkling beetle', knock: 1.4, pause: 40, color: '#2B2730', dark: '#121016' }),
-  vacuum:      E('vacuum',      { bonkable: false, behaviour: 'vacuum', w: 360, h: 96, speed: 110, damage: 0, loud: 1.5, caught: 'checkpoint', kick: 'none', chirp: 'none', flash: 'none', drawW: 430, name: 'Robot vacuum', color: '#3A3A42', dark: '#121216' }),
+  // [issue #55] no hum zone (it shoved you clear before it could ever catch you): suck = reach (tiles) of its intake, ahead of it;
+  // footY: the wheels' bottom as a fraction of the image height (render.js stands it on them)
+  vacuum:      E('vacuum',      { bonkable: false, behaviour: 'vacuum', w: 360, h: 96, speed: 110, damage: 0, suck: 1, caught: 'checkpoint', kick: 'none', chirp: 'none', flash: 'none', drawW: 430, footY: 0.92, name: 'Robot vacuum', color: '#3A3A42', dark: '#121216' }),
 };
 // friendlier spellings builders may use
 export const ALIAS = { dustmites: 'mites', mite: 'mites', 'fruit-flies': 'fruitflies', soldier: 'antsoldier', moth: 'clothesmoth', bunny: 'dustbunny', centipedes: 'centipede', spider: 'wolfspider' };
@@ -423,12 +425,17 @@ export function updateEnemies(list, g) {
     if (e.stun > 0) { e.stun--; if (!e.T.fly && e.mode !== 'drop' && e.type !== 'cellarspider' && !e.path) physStep(e, g); continue; }
     BEHAVIOURS[e.T.behaviour](e, g);
     if (e.alpha <= 0.5) continue;
-    // the vacuum's hum: a loud zone that moves with it
+    // the vacuum's hum: a loud zone that moves with it (no type has one now: issue #55 took the vacuum's off)
     if (e.T.loud && !p.has('earplugs')) {
       const L = e.T.loud * TILE;
       if (!p.hidden && Math.abs(p.cx - ecx(e)) < e.w / 2 + L && Math.abs(p.cy - ecy(e)) < e.h / 2 + L * 0.6 && !overlap(e, p)) p.daze(Math.sign(p.cx - ecx(e)) || 1, g.ctx);
     }
-    if (p.hidden) continue;
+    if (p.hidden || g.suck) continue; // [issue #55] nothing else touches you while the vacuum pulls you in
+    // [issue #55] the vacuum's intake: in the open within e.T.suck tiles ahead of its nose (level with it), it pulls you in
+    if (e.T.suck && p.invuln === 0 && p.y + p.h > e.y + 8 && p.y < e.y + e.h) {
+      const ahead = e.dir < 0 ? e.x - (p.x + p.w) : p.x - (e.x + e.w);
+      if (ahead > -p.w && ahead <= e.T.suck * TILE) { g.suckIn(e); continue; }
+    }
     // aphids and other springs: landing on top bounces you
     if (e.T.spring && p.vy > 0 && p.state === 'air' && p.x + p.w > e.x + 2 && p.x < e.x + e.w - 2 && p.y + p.h >= e.y - 4 && p.y + p.h <= e.y + 14) {
       p.y = e.y - p.h; p.bounce(e.T.spring, g.ctx); continue;
@@ -436,7 +443,7 @@ export function updateEnemies(list, g) {
     // ground-pound splits a dust bunny
     if (e.T.pound === 'split' && p.state === 'pound' && overlap({ x: e.x - 12, y: e.y - 16, w: e.w + 24, h: e.h + 16 }, p)) { scatter(e, g, p.cx); g.emit('split', { x: ecx(e), y: ecy(e) }); continue; } // [fixer] a forgiving pound
     if (!overlap(e, shrink(p, 4))) continue;
-    if (e.T.caught === 'checkpoint') { if (p.invuln === 0) g.sendBack(e.type); continue; }
+    if (e.T.caught === 'checkpoint') { if (p.invuln === 0) { if (e.T.suck) g.suckIn(e); else g.sendBack(e.type); } continue; }
     const front = e.T.frontOnly ? Math.sign(p.cx - ecx(e)) === e.dir : true;
     if (e.T.block || (e.T.frontOnly && !front)) { pushOut(p, e); if (!e.T.damage || !front) continue; }
     if (!e.T.damage || p.invuln > 0) continue;

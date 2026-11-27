@@ -258,7 +258,9 @@ export function play(name, opts = {}) {
   if (opts.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, opts.pan)); gn.connect(p); out = p; }
   out.connect(opts.bus === 'beacon' ? N.bIn : opts.bus === 'music' ? N.cut : N.sfxVol);
   const when = Math.max(now(), opts.when || 0);
+  if (opts.swell) { gn.gain.setValueAtTime(g * 0.3, when); gn.gain.linearRampToValueAtTime(g, when + opts.swell); gn.gain.setTargetAtTime(0, when + opts.swell, 0.05); } // [issue #55] rises over swell s, then cut
   src.start(when);
+  if (opts.swell) src.stop(when + opts.swell + 0.35);
   // small pool per sound: stop the oldest copy
   const list = sfx.live.get(name) || []; list.push(src);
   while (list.length > POOL) { const old = list.shift(); try { old.stop(); } catch { /* done */ } }
@@ -455,6 +457,7 @@ function onFx(e, game) {
     }
     // [builder C] any named sound from sim code (bosses): game.emit('sfx', {name, gain, rate, pitch})
     case 'sfx': play(d.name, { gain: d.gain ?? 1, rate: d.rate, pitch: d.pitch, pan: d.x != null ? Math.max(-0.8, Math.min(0.8, (d.x - game.player.cx) / 600)) : 0 }); break;
+    case 'suck': play('vacuum', { gain: 1.6, rate: 1.25, swell: 0.5 }); break; // [issue #55] the vacuum pulls you in: its roar swells
     case 'note': play('chime', { pitch: [1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, 2][d.i % 8], gain: 0.7 }); break; // piano keys: a major scale
     default: if (FX[e.type]) play(FX[e.type]);
   }

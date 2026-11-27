@@ -9,6 +9,40 @@ import { paintObject } from './objpaint.js'; // [polish] painted push boxes and 
 import { seeded } from './world.js';
 
 const INK = '#5A4632';
+// [issue #55] the robot vacuum's intake: a faint draught of dust curling into its nose over its reach (e.T.suck tiles,
+// low to the floor), and while it pulls you in (game.suck) a thick stream of dust and fluff from you into it
+function drawIntake(c, game, e, t) {
+  const nose = e.dir < 0 ? e.x : e.x + e.w, d = e.dir, by = e.y + e.h, reach = e.T.suck * TILE;
+  const su = game.suck && game.suck.e === e ? game.suck : null;
+  c.save();
+  // the draught: a few dust motes and streaks curling in along the floor
+  for (let i = 0; i < 6; i++) {
+    const k = ((t / 34 + i / 6) % 1); // 0 = far, 1 = at the nose
+    const x = nose + d * reach * 1.1 * (1 - k), y = by - 6 - ((i * 37) % 19) * (1 - k);
+    c.globalAlpha = 0.45 * Math.sin(k * Math.PI);
+    c.strokeStyle = '#8F8274'; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + d * 9, y + 1); c.stroke();
+    if (i % 2 === 0) { c.fillStyle = '#A39686'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }
+  }
+  if (su) { // pulled in: a funnel of dust from around the cricket into the nose (or its back, caught from behind)
+    const nose = su.side < 0 ? e.x : e.x + e.w, p = game.player, k0 = Math.min(1, su.f / 8), px = p.cx, py = p.cy;
+    for (let i = 0; i < 16; i++) {
+      const k = ((t / 10 + i / 16) % 1), ang = i * 2.4;
+      const sx = px + Math.cos(ang) * 50 * (1 - k), sy = py + Math.sin(ang) * 36 * (1 - k);
+      const x = sx + (nose - sx) * k * k, y = sy + (by - 22 - sy) * k * k;
+      c.globalAlpha = 0.8 * k0 * Math.sin(k * Math.PI);
+      c.strokeStyle = '#7E7264'; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x - (nose - x) * 0.15 - su.side * 6, y - (by - 22 - y) * 0.15); c.stroke();
+      if (i % 3 === 0) { c.fillStyle = '#B5A897'; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); }
+    }
+    if (su.f < su.dur * 0.6) { c.globalAlpha = 1; c.fillStyle = '#C8564B'; c.font = 'bold 22px sans-serif'; c.fillText('!', p.cx - 4, p.y - 10); } // caught!
+    // the intake's mouth: a dark breath at the nose
+    const gr = c.createRadialGradient(nose, by - 20, 2, nose, by - 20, 34);
+    gr.addColorStop(0, `rgba(40,32,28,${0.45 * k0})`); gr.addColorStop(1, 'rgba(40,32,28,0)');
+    c.globalAlpha = 1; c.fillStyle = gr; c.fillRect(nose - 34, by - 54, 68, 68);
+  }
+  c.restore();
+}
 function prop(c, name, x, feetY, h, o = {}) {
   const img = S.get(`props/${name}.webp`);
   if (!img) return false;
@@ -69,6 +103,7 @@ export function drawMech(c, game, t) {
   for (const e of game.enemies || []) {
     if (e.state === 'gone') continue;
     if (e.type === 'cellarspider' && e.state === 'walk') { /* [issue #53] not while it runs off */ c.strokeStyle = 'rgba(233,241,238,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(e.x + e.w / 2, e.topY - TILE * 0.6); c.lineTo(e.x + e.w / 2, e.y + 4); c.stroke(); }
+    if (e.T.suck && e.state === 'walk') drawIntake(c, game, e, t); // [issue #55]
     if (e.T.loud && e.state === 'walk') { const r = e.T.loud * TILE; c.strokeStyle = `rgba(200,86,75,${0.25 + 0.15 * Math.sin(t / 5)})`; c.lineWidth = 2; c.setLineDash([6, 8]); c.strokeRect(e.x - r, e.y + e.h / 2 - r * 0.6, e.w + 2 * r, r * 1.2); c.setLineDash([]); }
     if (e.mode === 'tell' || e.mode === 'wind' || e.mode === 'watch') { c.fillStyle = '#C8564B'; c.font = 'bold 20px sans-serif'; c.fillText('!', e.x + e.w / 2 - 4, e.y - 8); }
   }

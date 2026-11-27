@@ -1117,8 +1117,13 @@ export class Renderer {
       if (upside || (flipped && !img)) { c.translate(0, -e.h / 2); c.scale(1, -1); c.translate(0, e.h / 2); }
       if (img) {
         const dw = e.T.drawW || e.w * 1.35, s = dw / img.width;
-        const bob = !flipped && e.stun <= 0 && fr ? -1 : 0;
-        c.drawImage(img, -img.width * s / 2, -img.height * s + 2 + bob, img.width * s, img.height * s);
+        if (e.T.footY) { // [issue #55] stood on its wheels (footY: their bottom, a fraction of the image), cut there: the brushes press flat on the floor
+          const sh = Math.round(img.height * e.T.footY) + 2;
+          c.drawImage(img, 0, 0, img.width, sh, -img.width * s / 2, -sh * s + 2, img.width * s, sh * s);
+        } else {
+          const bob = !flipped && e.stun <= 0 && fr ? -1 : 0;
+          c.drawImage(img, -img.width * s / 2, -img.height * s + 2 + bob, img.width * s, img.height * s);
+        }
       } else if (e.type === 'beetle') {
         c.fillStyle = e.T.color; c.strokeStyle = '#000'; c.lineWidth = 2;
         c.beginPath(); c.ellipse(4, -14, 24, 14, 0, Math.PI, 0); c.lineTo(28, -4); c.lineTo(-20, -4); c.closePath(); c.fill(); c.stroke();
@@ -1214,6 +1219,15 @@ export class Renderer {
     if (p.cloakT > 0) { o.alpha = 0.18 + 0.07 * Math.sin(this.t / 5); o.shade = 0.2; }
     const raft = p.has?.('raft') && (p.bobbing || (p.onRaft && p.grounded)); // [issue 49] afloat only: onRaft stays set through a jump off the water (audio reads it)
     if (raft) { y += Math.sin(this.t / 18) * 1.5; this.drawRaft(c, game, p, x, y, facing, o.alpha); }
+    const su = game.suck; // [issue #55] pulled into the vacuum: tumbling, shrinking into its intake
+    if (su) {
+      const k = Math.min(1, su.f / su.dur), sc = k < 0.55 ? 1 : 1 - 0.75 * ((k - 0.55) / 0.45); // full size while dragged, then gone into the nose
+      o.look = 'leap'; o.frame = undefined; o.rot = -facing * k * Math.PI * 1.4; o.at = 'feet';
+      c.save(); c.translate(p.cx, p.cy); c.scale(sc, sc); c.translate(-p.cx, -p.cy);
+      drawCricket(c, p.id, x, y, facing, { ...o, t: this.t, vx: 0, vy: 0, leap: 0 });
+      c.restore();
+      return;
+    }
     drawCricket(c, p.id, x, y, facing, { ...o, t: this.t, vx: p.vx, vy: p.vy, leap: 0 });
     if (raft) this.drawRaftWater(c, game, p, x, y);
     if (p.cloakT > 0) { c.save(); c.strokeStyle = `rgba(201,214,232,${0.35 + 0.2 * Math.sin(this.t / 4)})`; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.beginPath(); c.ellipse(p.cx, p.cy - 4, 24, 18, 0, 0, 7); c.stroke(); c.restore(); }

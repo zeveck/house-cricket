@@ -136,6 +136,14 @@ export function firstDeepWater(g, m, left) {
   g.toast(line('ui.waterFirst'), 330);
   return true;
 }
+// [issue 55] the first time a save slot walks into a room with a robot vacuum that can catch you (the Rug), a tip names
+// the threat and the hiding spots there (once per slot: meta.flags.vacuumTold is saved with it). Not in the test zones.
+export function firstVacuum(g, m) {
+  if (m.flags.vacuumTold || g.inCarrier || g.zone?.n >= 98 || !(g.enemies || []).some((e) => e.T?.suck)) return false;
+  m.flags.vacuumTold = true;
+  g.toast(line('ui.vacuumFirst'), 480);
+  return true;
+}
 // [issue 48] the first time a save slot swaps to each cricket in play (the 'swap' event: player._doSwap; the picker's
 // Done and the lair door's auto-swap don't emit it), a tip names its perk with the real controls (data/crickets.js
 // PERK_TIPS; once per slot and cricket: meta.flags['perkTold:<id>'] is saved with it, and an old save has none, so it
@@ -321,6 +329,7 @@ export class MetaRun {
       case 'room': {
         const tr = g.zone?.music || g.zone?.id;
         if (tr && !g.inCarrier && !m.songs.includes(tr)) m.songs.push(tr);
+        firstVacuum(g, m); // [issue 55]
         break;
       }
       case 'recruit': this.recruit(d.id); break;
@@ -336,6 +345,7 @@ export class MetaRun {
       case 'heard': if (d.sound && !m.sounds.includes(d.sound)) m.sounds.push(d.sound); break;
       case 'crumbs': m.crumbs += d.n || 1; firstCrumb(g, m, d.n || 1); break;
       case 'pit': if (d.why === 'water') firstDeepWater(g, m, d.left); break; // [issue 49]
+      case 'sentBack': if (d.why === 'vacuum') g.toast(line('ui.vacuumSpat'), 200); break; // [issue 55]
       case 'swap': firstPerk(g, m, d.id); break; // [issue 48]
       case 'chirp': if (d.id) firstMeter(g, m); break; // [issue 39] the player's own chirp (it carries the cricket's id)
       case 'secret': {

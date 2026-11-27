@@ -173,7 +173,7 @@ export default {
         { type: 'save', x: 59, y: 15 },
         { type: 'lair', boss: 'gargy', x: 61, y: 15, w: 2, h: 3 },
         { type: 'trigger', x: 30, y: 9, w: 3, h: 1, emit: 'dialog', key: 'oneLiners.squeakyToy' },
-        { type: 'sign', x: 1, y: 15, w: 3, text: 'The vacuum sweeps the same loop every time. Watch it, then go.' },
+        { type: 'sign', x: 1, y: 15, w: 3, text: 'The vacuum sucks up anything in the open. Hide with {enter} and let it pass.' }, // [issue 55]
       ],
     },
     {

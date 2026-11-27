@@ -11,6 +11,7 @@ import { spawnEnemy, updateEnemies, kickEnemies, stunEnemies, flashEnemies, over
 import * as Mech from './mechanics.js'; // [mech] gates, switches, lifts, springs, terrain, thermostats, decoys
 import { BOSSES } from './bosses/index.js';
 import { LAIRS } from '../data/house.js'; // [final-2] bossBeaten
+const SUCK_FRAMES = 40; // [issue #55] the vacuum's pull, frames (two thirds of a second)
 import { targetInRoom as beaconTargetInRoom } from './beacon.js'; // [audio] beacon target
 import { makeSign, floorProps, markerObstacles } from './notes.js'; // [issue 9] tutorial notes on the path
 
@@ -41,6 +42,7 @@ export class Game {
     this.levelComplete = false; this.gameWon = false; this.bossPhase = null;
     this.hold = 0;           // frames the sim is held (transition wipe, item freeze)
     this.trans = null;       // {f, dur, kind}
+    this.suck = null;        // [issue #55] the vacuum pulling you in: {e, f, dur, x0, y0}
     this.bossWait = false;   // [art] set by main.js while the boss's gecko art loads: the boss doesn't act yet (never set headless)
     this.onSave = opts.onSave || null;
     this.lastCall = -999;
@@ -112,6 +114,7 @@ export class Game {
 
   enterRoom(room, wx, wy, how) {
     const p = this.player;
+    this.suck = null; // [issue #55]
     const prev = this.room;
     this.room = room;
     this.zone = room.zone;
@@ -190,6 +193,7 @@ export class Game {
     if (this.hold > 0) { this.hold--; if (pin.pressed.jump) this.player.jumpBuf = 7; return; }
     this.playFrames++;
     const p = this.player;
+    if (this.suck) { this.stepSuck(); updateEnemies(this.enemies, this); Mech.updateMech(this); this.camera.update(p, this.room, inp); return; } // [issue #55]
     if (!this.boss?.pipGone) p.update(pin, this.ctx); // [issue 25] eaten: he's gone until the retry
     // kick hits
     const kb = p.kickBox();
@@ -263,6 +267,24 @@ export class Game {
     this.trans = { f: 0, dur: 16, kind: 'wipe' }; this.hold = 6;
     this.emit('door', { to: d.to });
     return true;
+  }
+  // [issue #55] The robot vacuum caught you in the open: SUCK_FRAMES (2/3 s) without control, pulled into its
+  // intake (the nose, on the floor; it keeps rolling), shrinking and spinning (render.js drawPlayer, mech-draw.js's
+  // dust stream read game.suck), the vacuum's sound swelling (audio.js 'suck'); then sendBack. Deterministic, no modal.
+  suckIn(e) {
+    if (this.suck) return;
+    const p = this.player;
+    p.reset(); p.facing = Math.sign(e.x + e.w / 2 - p.cx) || 1;
+    this.suck = { e, f: 0, dur: SUCK_FRAMES, x0: p.x, y0: p.y, side: Math.sign(p.cx - (e.x + e.w / 2)) || e.dir }; // side: the end you're at (its nose, or caught from behind: its back)
+    this.emit('suck', { x: p.cx, y: p.cy, type: e.type });
+  }
+  suckAim(e, side = e.dir) { const p = this.player; return { x: side < 0 ? e.x - p.w * 0.2 : e.x + e.w - p.w * 0.8, y: e.y + e.h - p.h - 14 }; }
+  stepSuck() {
+    const s = this.suck, p = this.player, a = this.suckAim(s.e, s.side);
+    s.f++;
+    const k = s.f / s.dur, ease = k * k * (3 - 2 * k);
+    p.x = s.x0 + (a.x - s.x0) * ease; p.y = s.y0 + (a.y - s.y0) * ease - Math.sin(k * Math.PI) * 22; // lifted off the floor, into the nose
+    if (s.f >= s.dur) { this.suck = null; this.sendBack(s.e.type); }
   }
   // [mech] The robot vacuum (and anything else that "sends you back"): to the room's soft
   // checkpoint, else where you came in. No heart lost.

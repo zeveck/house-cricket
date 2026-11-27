@@ -958,7 +958,7 @@ its ground. Flyers spawn centred in their tile. Sprites: `sprites/enemies/<type>
 | `centipede` | races a looped `path` of tile waypoints (walls, ceilings) at 420 px/s, or its floor | **Glow flash stuns** (chirps don't); kick only when stunned |
 | `cellarspider` | hangs high, drops on silk (every `upT` 2 s or when you pass below) to the floor (`drop: n` tiles), waits 1 s, climbs | time it |
 | `beetle` | darkling beetle (unbeatable): plods its route, pauses at the ends | hide |
-| `vacuum` | robot vacuum (unbeatable): a looped `path` (or back and forth); a **moving loud zone** (`loud` 2.5 tiles: dazes without Earplugs); catching you **sends you to the room checkpoint** (no heart); the `vacuum` hum loop plays | hide, Earplugs, the Cloak |
+| `vacuum` | robot vacuum (unbeatable): a looped `path` (or back and forth); [issue #55] no loud zone: in the open within `suck` (1 tile) ahead of its nose, or touching it, it **sucks you in** (`game.suckIn`: 40 frames without control, pulled into the intake, dust funnel, its sound swells) and **sends you to the room checkpoint** (no heart; toast `ui.vacuumSpat`); `footY` stands the art on its wheels; first entry tip `ui.vacuumFirst`; the `vacuum` hum loop plays | hide, the Cloak |
 
 Kicks flip bonkables (they fall, lie on their backs, scurry off, return to their spawn 6 s later);
 chirps stun them for the Chirp stat's time (Rin's Lullaby x3) unless the type scatters or ignores
