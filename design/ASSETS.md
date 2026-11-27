@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) = **about $32.95**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.45 request 28 part C (7 set-piece paintings) = **about $33.40**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -193,3 +193,22 @@ Request 28 budget $20; part B estimate $1.45; spent **about $0.52**. Candidates 
 Drawn size: decor `dehumidifier-big` at h 18 tiles (720 px at 1280x720); at the cropped aspect (0.560) that is about **10.1 tiles wide**, not the 12 the plan took from the 2:3 canvas. The grille's slats sit at about 4-59% of the width and 5-20% of the height up from the bottom (about 0.9-3.6 tiles above the floor, the casters below them), so nudge x by screenshot to line it up with the loud zone (cols 6-12).
 
 The hum, measured from the decoded MP3 (miniaudio, no ffmpeg here): peak -27.6 dBFS, RMS -41.1 dBFS (dryer-hum is -44.5), 50 ms RMS steady within ±0.7 dB; energy 0-100 Hz 19%, 100-300 Hz 26%, **300 Hz-1 kHz 42%, 1-2 kHz 9%, 2-4 kHz 3%** (dryer-hum: 89% at 100-300 Hz). Loop seam: no step or 5 kHz+ burst at the wrap (5 ms RMS above 5 kHz at the seam -68.7 dB, median -69.1). LUFS in Chromium and the in-game `loopDb` are left for the part B build, by ear.
+
+
+## Request 28, part C: set-piece paintings at house scale (#59) (2026-11-27)
+
+Request 28 budget $20; part C estimate $5.35; spent **about $0.45** (11 images, $0.41 from the reported `usage`, rounded up). Candidates, prompts (`p-*.txt`, `common.txt`), zone style crops and `costs.log` in `.gamegen/candidates/req28c/`. All imagegen2 gpt-image-2.6-flare, native alpha, `--no-history`; refs: the kind's old prop (subject) + a crop of the zone's far painting (style). Every pick is cropped to its alpha box (+2 px) in `art/props/`, capped in `art/max-size.json` at 1.5x its largest drawn size at 1920x1080 (60 px a tile), and built with `tools/build-art.py`. Not placed yet (part C's code).
+
+**Pilot (sock-long, laun-stairs):** medium vs high, same prompt and refs. Both read well hazed 0.25 over the Laundry far painting (PIL mock, `mock-sock.jpg`); high adds a fuzzy knit texture (more foreground detail) for ~$0.005 more, medium has the softer, smoother wash closer to the far paintings, so **medium** was used for the batch. Output tokens at medium are only 598 for 2304x768 (about $0.03 an image with two refs).
+
+| ID | File (source -> served) | Draw height (tiles) and width | Refs | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|---|
+| sock-long | props/sock-long 2242x437 -> 1272x248 | h 2.2-2.75 -> 11.3-14.1 wide (aspect 5.13: at the plan's 10.5 long, h 2.05) | sock.png + Laundry far-a crop | the striped sock lying long and slumped, cuff left, lumpy top | 2 (pilot: medium kept, high not used) | $0.07 |
+| pillow-hill | props/pillow-hill 2270x513 -> 1350x305 | aspect 4.42 with the tassels: **h 3.0-3.4 for the plan's 13.5-15 wide** (h 4.5 would be 20 wide) | throw-pillow.png + Bedroom far-b crop | the pink tasselled pillow slumped into a hill, bottom flat on the floor, tassels on the floor | 2 (take 1: rounded bottom, the body floated above its tassels) | $0.07 |
+| book-row | props/book-row 1462x2213 -> 565x855 | h 8.5-9.5 -> 5.6-6.3 wide | book-spine.png + Study far-a crop | 4 upright hardbacks, uneven tops, the last leaning, no titles | 1 | $0.07 |
+| book-tent | props/book-tent 2270x646 -> 951x271 | aspect 3.51: 9 wide at h 2.55 (h 3 -> 10.5 wide) | book-spine.png + Study far-a crop | an open book face-down, a peaked tent, pages fanned under | 1 | $0.03 |
+| spice-rack (replaced) | props/spice-rack 1322x1107 -> 536x449 | h 5 -> 5.95 wide (kit-counter h 3.5 -> 4.2). **Aspect 1.19, was 1.45:** existing placements draw narrower until part C re-places them | spice-rack.png + Pantry far-a crop | the same two-tier rack, 6 jars, front-on, no labels | 1 | $0.05 |
+| remote-side | props/remote-side 1696x261 -> 630x97 | aspect 6.5: **h 1.08 for 7 long** | tv-remote.png + Living far-b crop | the remote lying flat, side-on, a row of button bumps (one bigger) | 3 (take 1: a battery hole with springs, noisy; take 2: 8.9:1, read as a ruler) | $0.09 |
+| wooden-spoon (replaced) | props/wooden-spoon 2274x561 -> 1080x266 | aspect 4.05, was 3.44: **h 2.96 for 12 long**; pan-door's h 3.4 would now be 13.8 long | wooden-spoon.png + Kitchen far-b crop | the same wooden spoon, long, hole in the handle | 1 | $0.03 |
+
+Style check: hazed 0.25 over the Study and Living far paintings (`mock-study.jpg`, `mock-living.jpg`, `mock-both.jpg`), all sit under the far painting's ink weight with soft washes; the spice jars are the most saturated piece (haze will soften them). All alpha edges are clear (no pixels on the canvas border), no text.

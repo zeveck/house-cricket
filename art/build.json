@@ -503,6 +503,18 @@
 120
 ]
 },
+"props/book-row.webp": {
+"src": "1dbd695c2d0730c11306d5aba372326c4ae166c1",
+"set": {
+"q": 90,
+"m": 6,
+"max": 855
+},
+"size": [
+565,
+855
+]
+},
 "props/book-spine.webp": {
 "src": "4999773f9e1feee9c840f291c011b12d8092899e",
 "set": {
@@ -513,6 +525,18 @@
 "size": [
 242,
 475
+]
+},
+"props/book-tent.webp": {
+"src": "1547dd07c70e4a316d05402dfd4d58e34079376c",
+"set": {
+"q": 90,
+"m": 6,
+"max": 951
+},
+"size": [
+951,
+271
 ]
 },
 "props/bottle-cap.webp": {
@@ -959,6 +983,18 @@
 141
 ]
 },
+"props/pillow-hill.webp": {
+"src": "7c875e67a8bc4e47470ce17c11c62e29092adb6b",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1350
+},
+"size": [
+1350,
+305
+]
+},
 "props/pin.webp": {
 "src": "343487dcc7641998e51e00d60bfd34fc96cb1c53",
 "set": {
@@ -981,6 +1017,18 @@
 "size": [
 90,
 455
+]
+},
+"props/remote-side.webp": {
+"src": "154ab00203b668a1e80a01fcd8a08f9b837cebbe",
+"set": {
+"q": 90,
+"m": 6,
+"max": 630
+},
+"size": [
+630,
+97
 ]
 },
 "props/rug-corner.webp": {
@@ -1055,6 +1103,18 @@
 220
 ]
 },
+"props/sock-long.webp": {
+"src": "c72cb0107690c63815fe7048ed733b25fa79da2e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1272
+},
+"size": [
+1272,
+248
+]
+},
 "props/sock.webp": {
 "src": "125eb8fa38105ba79438ccba07f922c6112f1333",
 "set": {
@@ -1080,15 +1140,15 @@
 ]
 },
 "props/spice-rack.webp": {
-"src": "62cd8822966a89f4888d4f23cfcf6eb5a2fee3c1",
+"src": "f858552eb7f62077d97633171efa6a8728ae67ed",
 "set": {
 "q": 90,
 "m": 6,
-"max": null
+"max": 536
 },
 "size": [
-419,
-288
+536,
+449
 ]
 },
 "props/sponge.webp": {
@@ -1236,15 +1296,15 @@
 ]
 },
 "props/wooden-spoon.webp": {
-"src": "86f2613da736edcf03ea8e98b90429e4bea2e785",
+"src": "920bbb94605208c60391021e223b6b589bb68577",
 "set": {
 "q": 90,
 "m": 6,
-"max": null
+"max": 1080
 },
 "size": [
-478,
-139
+1080,
+266
 ]
 },
 "sprites/crickets/chip/anim/idle/00.webp": {

@@ -62,4 +62,12 @@
  "sprites/enemies/wasp/*.png":168,
  "sprites/enemies/weevil/*.png":160,
  "sprites/enemies/wolfspider/*.png":208,
- "sprites/geckos/duchess/anim/*/*.png":800}
+ "sprites/geckos/duchess/anim/*/*.png":800,
+ "props/sock-long.png":1272,
+ "props/pillow-hill.png":1350,
+ "props/book-row.png":855,
+ "props/book-tent.png":951,
+ "props/spice-rack.png":536,
+ "props/remote-side.png":630,
+ "props/wooden-spoon.png":1080
+}
