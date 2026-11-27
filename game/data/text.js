@@ -294,7 +294,7 @@ export const TEXT = {
               carrier: ['(taps hello)', '(drums softly on the bottle cap)', '(drums along with everyone)', '(the best drum solo you have ever seen)'],
               hole: ["(tap. tap-tap. Somehow you know: it's Hump, stuck by the smoke alarm. Peridot never naps.)",
                      "(tap-tap: something soft and floaty is by the dryer. Grab it, then follow my taps to me!)"],
-              holeAfter: ["(tap-tap-tap! Somehow you know he's glad. Follow his taps to the smoke alarm.)"] },
+              holeAfter: ["(tap-tap-tap! Somehow you know he's glad. Follow the alarm's beeps to him.)"] },
     jam:    { thanks: 'You came for me! Big respect, little Pip.',
               carrier: ['Walls are just floors standing up.', 'Up the wall and back. Again!', 'This lane is FAST.', 'Highest cricket in the Carrier. Literally.'],
               hole: ["Yo, it's Jam! Gargy's got me stuck in the remote. Jammed in. Ha!",

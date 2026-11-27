@@ -68,7 +68,7 @@ export function firstHole(g, m, talking = false) {
 // [issue 54] It stays up for a time set by its length (holeTalkFrames: 6-14 s, Stripe's about 12 s) and for as long as
 // you stay near (within HOLE_NEAR of where it spoke); it fades out early only once you're HOLE_FAR away or leave the
 // room. Near the hole, until its cricket is freed, a prompt ("{listen} Listen to <name>") replays it: a Listen press or
-// a ↓ press (the touch prompt's tap) brings the bubble and the chirp back (holeReplay), the lines after the pickup
+// a ↓ press while its prompt shows (the touch prompt's tap) brings the bubble and the chirp back (holeReplay, MetaRun.hear), the lines after the pickup
 // being crickets.<id>.holeAfter. Holding Listen still does what it always did (the call louder); the ear guide doesn't
 // pop out for that hold (main.js earStep reads MetaRun.atHole).
 // Once per zone per slot (meta.flags['holeTalk:<zone>'] is saved with it); a zone whose moment has passed (the item
@@ -79,7 +79,7 @@ export function firstHole(g, m, talking = false) {
 export const HOLE_TALK_R = 3 * TILE, HOLE_TALK_FRAMES = 360, HOLE_TALK_MAX = 840, HOLE_FAR = 8 * TILE, HOLE_FADE = 24;
 // [issue 54] how near counts for hearing it again and for keeping the bubble up: 4.5 tiles (the Bedroom's hole is on the
 // shaft's far wall, 4 tiles from the last floor you can stand on)
-export const HOLE_NEAR = 4.5 * TILE;
+export const HOLE_NEAR = 4.5 * TILE, HOLE_CHIRP_GAP = 45;
 // frames a bubble stays up: 1 s + 20 characters a second, at least HOLE_TALK_FRAMES (6 s), at most HOLE_TALK_MAX (14 s)
 export function holeTalkFrames(lines) {
   const n = (Array.isArray(lines) ? lines : [lines]).join(' ').length;
@@ -113,10 +113,16 @@ export function holeReplay(g) {
   const z = g.zone, p = g.player; if (!z || g.inCarrier || !(z.n >= 1 && z.n <= 9) || !p) return null;
   const zi = zoneInfo(z), id = zi.cricket; if (!id || g.rescued?.has(id)) return null;
   const h = holeSpot(g); if (!h || h.room !== g.room?.id || Math.hypot(p.cx - h.x, p.cy - h.y) > HOLE_NEAR) return null;
-  let lines = zi.item && p.has?.(zi.item) ? line(`crickets.${id}.holeAfter`) : null;
-  if (!Array.isArray(lines)) lines = line(`crickets.${id}.hole`);
-  if (!Array.isArray(lines)) return null;
-  return { id, name: CRICKETS[id]?.name || line(`npcs.${id}.name`), lines, room: h.room, x: h.x, y: h.y };
+  const after = !!(zi.item && p.has?.(zi.item)), lines = holeLines(id, after);
+  if (!lines) return null;
+  return { id, name: CRICKETS[id]?.name || line(`npcs.${id}.name`), lines, after, room: h.room, x: h.x, y: h.y };
+}
+// the hole's lines: crickets.<id>.hole, or .holeAfter once the zone's item is held (falls back to .hole)
+function holeLines(id, after) {
+  const a = after ? line(`crickets.${id}.holeAfter`) : null;
+  if (Array.isArray(a)) return a;
+  const l = line(`crickets.${id}.hole`);
+  return Array.isArray(l) ? l : null;
 }
 // [issue 49] the first time a save slot's cricket goes under in deep water without the Raft (game.fallOut
 // 'water': a heart, back on the bank), a tip says the water wants something that floats, without naming it
@@ -181,19 +187,19 @@ export class MetaRun {
       if (d > HOLE_FAR) b.until = Math.min(b.until, g.frame + HOLE_FADE);
       else if (d <= HOLE_NEAR) b.until = Math.max(b.until, g.frame + HOLE_FADE);
       if (g.frame >= b.until) this.bubble = null;
+      else if (!b.after && zoneInfo(g.zone).item && p.has?.(zoneInfo(g.zone).item)) { // the item's picked up while it talks: "Grab it..." would be stale
+        const al = holeLines(b.id, true); b.after = true; b.spots = [(b.spots || [b])[0]];
+        if (al && al !== b.lines) { b.lines = al; b.until = Math.max(b.until, g.frame + holeTalkFrames(al)); }
+      }
     }
     // [issue 54] near the hole: a Listen press, or a ↓ press while its prompt is the one showing (the touch prompt's tap), says it again
     const rp = holeReplay(g), rpLabel = rp ? `Listen to ${rp.name}` : null;
-    this.atHole = !!rp;
-    const shown = A.ui.shownPrompt;
-    const again = rp && (f.pressed?.listen || (f.pressed?.enter && (shown === undefined || shown?.[1] === rpLabel)));
-    if (again) holeTalk(g, m); // a press before it ever spoke counts as its first time (marks it)
-    let said = again ? bubbleOf(g, rp.id, rp.lines, rp.room, [{ x: rp.x, y: rp.y }]) : !this.bubble && holeTalk(g, m);
-    if (again && this.bubble && this.bubble.room === rp.room) said.f0 -= 10; // already up: no second fade-in
-    if (said) {
-      this.bubble = said;
-      const pitch = individualPitch(said.id);
-      A.sfx?.(said.id, { pitch, gain: 0.8 }); // a cricket id plays its chirp (Hump's: a knock)
+    this.atHole = !!rp && !rp.after; // main.js earStep: the ear stays in for a Listen hold here, in the hole phase only (after the pickup it shows the way)
+    let said = null;
+    if (rp && f.pressed?.listen) this.hear(g, m, rp); // (the ↓ press is taken below, once this frame's prompt is known)
+    else if (!this.bubble && (said = holeTalk(g, m))) {
+      this.bubble = said; this.chirpAt = g.frame;
+      A.sfx?.(said.id, { pitch: individualPitch(said.id), gain: 0.8 }); // a cricket id plays its chirp (Hump's: a knock)
       this.bubble.again = g.frame + 170;
     } else if (this.bubble?.again && g.frame >= this.bubble.again) { this.bubble.again = 0; A.sfx?.(this.bubble.id, { pitch: individualPitch(this.bubble.id), gain: 0.7 }); }
     firstHole(g, m, !!this.bubble); // [issue 28]
@@ -230,6 +236,9 @@ export class MetaRun {
     if (!prompt) for (const d of g.doors || []) if (!d.auto && ov(pb, d)) { prompt = ['enter', d.label || 'Go in']; break; }
     if (!prompt) for (const s of [...(g.mech?.thermostats || []), ...(g.mech?.switches || []).filter((x) => x.by === 'up' && !x.on)]) if (ov({ x: pb.x - 8, y: pb.y - 8, w: pb.w + 16, h: pb.h + 16 }, s)) { prompt = ['enter', s.target != null ? 'Read' : 'Pull']; break; }
     if (!prompt && rp) prompt = ['listen', rpLabel]; // [issue 54]
+    // a ↓ press says it again only when the hole's prompt is this frame's and was the one on screen (ui.shownPrompt: no Hide,
+    // Save, Grab, Talk or lair door took ↓ there); the touch prompt's tap is a ↓ press
+    if (rp && !f.pressed?.listen && f.pressed?.enter && prompt?.[1] === rpLabel && A.ui.shownPrompt?.[1] === rpLabel) this.hear(g, m, rp);
     if (!prompt && m.flags.firstChirp) prompt = ['chirp', 'Call out. Somebody might answer.'];
     if (!g.inCarrier) A.ui.extraPrompt = prompt;
     // the ear on the map: where this zone's beacon was first heard
@@ -237,6 +246,18 @@ export class MetaRun {
       const ind = A.indicator();
       if (ind && ind.show) m.heardAt[g.zone.id] = { room: g.room.id, x: Math.round(p.cx / TILE), y: Math.round(p.cy / TILE) };
     }
+  }
+
+  // [issue 54] say the hole's lines again (holeReplay's rp): the bubble (no second fade-in if one is up) and the chirp,
+  // at most one chirp per HOLE_CHIRP_GAP frames however fast Listen is pressed. A press before it ever spoke marks it spoken.
+  hear(g, m, rp) {
+    holeTalk(g, m);
+    const nb = bubbleOf(g, rp.id, rp.lines, rp.room, [{ x: rp.x, y: rp.y }]);
+    nb.after = rp.after;
+    if (this.bubble && this.bubble.room === rp.room) nb.f0 -= 10;
+    nb.again = g.frame + 170;
+    this.bubble = nb;
+    if (!(this.chirpAt != null && this.chirpAt <= g.frame && g.frame - this.chirpAt < HOLE_CHIRP_GAP)) { this.chirpAt = g.frame; this.A.sfx?.(rp.id, { pitch: individualPitch(rp.id), gain: 0.8 }); }
   }
 
   talk(e) {

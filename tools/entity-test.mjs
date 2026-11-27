@@ -383,14 +383,32 @@ section('meta', () => {
       ok(!runh.bubble && runh.A.ui.extraPrompt?.[0] === 'listen' && runh.A.ui.extraPrompt[1] === 'Listen to Stripe', "... by the hole the prompt is '{listen} Listen to Stripe' (it has spoken already: no bubble by itself)");
       press(runh, sh, { listen: true });
       ok(runh.bubble?.id === 'stripe' && runh.bubble.lines[0] === line('crickets.stripe.hole')[0] && chirps(gh) === 0, '... a Listen press says it again (no game chirp event)');
+      ok(runh.atHole, '... in the hole phase a Listen hold there keeps the ear guide in (MetaRun.atHole)');
       const f0 = runh.bubble.f0; for (let i = 0; i < 30; i++) press(runh, sh, {});
       press(runh, sh, { enter: true });
+      ok(runh.bubble.f0 === f0, '... a ↓ press does nothing while the prompt was never shown (ui.shownPrompt unset)');
+      runh.A.ui.shownPrompt = ['listen', 'Listen to Stripe']; press(runh, sh, { enter: true });
       ok(runh.bubble && runh.bubble.f0 > f0, '... and a ↓ press (the touch prompt tap) does too');
       const fb = runh.bubble.f0; press(runh, sh, {}); runh.A.ui.shownPrompt = ['enter', 'Hide']; press(runh, sh, { enter: true });
       ok(runh.bubble.f0 === fb, '... but not a ↓ meant for another prompt showing there');
       runh.A.ui.shownPrompt = undefined;
       const { g: gk, step: sk } = game(null, 'bed-desk', { items: ['booties'] }), runk = mk(gk); put(gk, holeSpot(gk)); press(runk, sk, { listen: true });
       ok(runk.bubble?.lines[0] === line('crickets.stripe.holeAfter')[0], '... after the pickup it says the short holeAfter line');
+      ok(!runk.atHole, '... and after the pickup a Listen hold there brings the ear guide out as usual (atHole false)');
+      { // the replay chirp: at most one per HOLE_CHIRP_GAP frames however fast Listen is pressed
+        const { g: gc, step: sc } = game(null, 'bed-desk', {}), runc = mk(gc); let n = 0; runc.A.sfx = (id) => { if (id === 'stripe') n++; };
+        ensure(gc).flags[K] = true; put(gc, holeSpot(gc)); press(runc, sc, {});
+        for (let i = 0; i < 20; i++) { press(runc, sc, { listen: true }); press(runc, sc, {}); }
+        ok(n === 1 && runc.bubble, `... mashing Listen 20 times in 40 frames chirps once (${n})`);
+        for (let i = 0; i < 50; i++) press(runc, sc, {}); press(runc, sc, { listen: true });
+        ok(n === 2, '... and again once the gap has passed');
+      }
+      { // nit b: the first bubble swaps to holeAfter when the item is picked up while it talks (no stale "Grab it")
+        const { g: gp, step: sp } = game(null, 'bed-desk', { x: 19, y: 15 }), runp = mk(gp); press(runp, sp, {});
+        ok(runp.bubble && /Grab it/.test(runp.bubble.lines.join(' ')), "... the first bubble says 'Grab it' by the Booties");
+        gp.player.items.add('booties'); press(runp, sp, {});
+        ok(runp.bubble && runp.bubble.lines[0] === line('crickets.stripe.holeAfter')[0] && runp.bubble.spots.length === 1, '... and swaps to the holeAfter line once they are picked up (it stays by the hole only)');
+      }
       const { g: gf, step: sf } = game(null, 'bed-desk', { items: ['booties'], rescued: ['stripe'] }), runf = mk(gf); put(gf, holeSpot(gf)); press(runf, sf, { listen: true });
       ok(!runf.bubble && runf.A.ui.extraPrompt?.[0] !== 'listen', '... and nothing once the cricket is freed');
       const { g: gw, step: sw } = game(null, 'bed-desk', {}), runw = mk(gw); ensure(gw).flags[K] = true; put(gw, holeSpot(gw)); press(runw, sw, { listen: true });
