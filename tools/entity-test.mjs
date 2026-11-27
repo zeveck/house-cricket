@@ -452,7 +452,21 @@ section('enemies', () => {
   // ant
   let t = one('ant', { range: [15, 25] }); const ax = t.e.x; t.step({}, 30); ok(t.e.x !== ax, 'ant patrols');
   kickAt(t, 1); ok(t.e.state === 'flipped', 'ant: kick flips it (2.webp)');
-  t.step({}, 80 + 90 + 365); ok(t.e.state === 'walk', 'ant comes back after scurrying off');
+  // [issue #53] it runs off for real: never fades in view, never through a wall; gone only once in its crack
+  const runOff = (t, max = 900) => { const r = { fade: false, wall: false, frames: 0, minY: t.e.y }; for (; r.frames < max && t.e.state !== 'gone'; r.frames++) { t.step({}); t.p.invuln = 99; if (t.e.alpha < 1) r.fade = true; if (!t.e.burrow && t.e.state !== 'gone' && (t.e.x < 0 || t.e.x + t.e.w > t.g.room.pw)) r.wall = true; r.minY = Math.min(r.minY, t.e.y); } return r; };
+  let r = runOff(t); ok(r.frames < 900 && !r.fade && !r.wall && t.e.x + t.e.w <= 0, `ant: runs off into a crack in the wall (gone after ${r.frames} f, no fade, x ${t.e.x.toFixed(0)})`);
+  t.step({}, 365); ok(t.e.state === 'walk', 'ant comes back after scurrying off');
+  // on a ledge with a floor below it drops down and runs on; between two pits it freezes and hides
+  const shelf = ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '..............######..........'];
+  t = one('ant', { x: 17, y: 14, range: [17, 18] }, { x: 3 }, [...shelf.slice(0, 15), '..............######..........', '################################', '################################']);
+  const kickBeside = (t) => { const e = t.e; e.stun = 60; t.p.x = e.x + e.w + 2; t.p.y = e.y + e.h - t.p.h; t.p.vy = 0; t.p.state = 'ground'; t.p.facing = -1; t.p.invuln = 99; t.step({ kick: true }, 2); return e.state === 'flipped'; };
+  ok(kickBeside(t), 'ant on a shelf: flipped'); r = runOff(t); ok(r.frames < 900 && !r.fade && t.e.y > 15 * TILE, `ant: drops off the ledge to the floor below and runs on (${r.frames} f)`);
+  const pits = Array.from({ length: 18 }, (_, y) => (y >= 16 ? '~~~~~~~~~~~~~~####~~~~~~~~~~~~~~' : ''));
+  t = one('ant', { x: 15, y: 15, range: [15, 16] }, { x: 15, y: 15 }, pits); t.e.stun = 60; t.p.x = t.e.x + t.e.w + 2; t.p.y = 15 * TILE + 16; t.p.state = 'ground'; t.p.facing = -1; t.p.invuln = 99; t.step({ kick: true }, 2);
+  t.step({}, 200); ok(t.e.state === 'scurry' && t.e.mode === 'hide' && t.e.alpha === 1 && t.e.y < 16 * TILE, 'ant: cornered between two pits, it freezes and hides (no fade, no running on air)');
+  // a mosquito flies up and away, into a crack at the wall
+  t = one('mosquito', { y: 12 }, { x: 3 }); ok(kickBeside(t), 'mosquito: flipped'); const my = t.e.y; t.step({}, 80); r = runOff(t);
+  ok(r.frames < 900 && !r.fade && !r.wall && r.minY < my - 2 * TILE, `mosquito: flies up and away into the wall (gone after ${r.frames} f, no fade)`);
   // chirp stun and Rin's lullaby
   t = one('ant'); t.p.x = t.e.x - 40; t.step({ chirp: true }, 1); const pipStun = t.e.stun;
   t = one('ant', {}, { party: ['rin'] }); t.p.x = t.e.x - 40; t.step({ chirp: true }, 1);

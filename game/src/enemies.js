@@ -1,6 +1,6 @@
 // Enemies, data-driven (design: "Enemies"). Two kinds:
 //  - bonkable critters: a kick flips them (2.webp), a chirp stuns them (radius and stun from the
-//    Chirp stat; Rin's Lullaby x3); they scurry off and come back to their spawn 6 s later.
+//    Chirp stat; Rin's Lullaby x3); they run off out of sight (see flee) and come back to their spawn 6 s after.
 //  - unbeatable hazards (darkling beetle, robot vacuum): kicks clonk, chirps do nothing; hide.
 // Add a type: an entry in TYPES naming a behaviour in BEHAVIOURS (or write a new one).
 // Room entity: { type:'ant', x, y, range:[x0, x1], dir, path:[[x,y],...], ...overrides } (tiles).
@@ -14,21 +14,21 @@
 // No DOM; randomness only from seeded() (deterministic replays).
 import { TILE, DT, FPS } from '../data/movement.js';
 import { solidSide, K, moveX, moveY } from './physics.js';
-import { seeded } from './world.js';
+import { seeded, SCREEN_PX_W, SCREEN_PX_H } from './world.js';
 
 const E = (name, o) => ({ bonkable: true, damage: 1, speed: 50, w: 30, h: 16, sprite: `sprites/enemies/${o.folder || name}`, kick: 'flip', chirp: 'stun', flash: 'stun', color: '#7A3B2A', dark: '#3E1E16', ...o });
 export const TYPES = {
   ant:         E('ant',         { behaviour: 'patrol', w: 30, h: 16, speed: 55, name: 'Ant' }),
-  mites:       E('mites',       { behaviour: 'drift', fly: true, w: 28, h: 24, speed: 16, chirp: 'scatter', name: 'Dust mites', color: '#C9C3CC', dark: '#6F7487' }),
+  mites:       E('mites',       { behaviour: 'drift', fly: true, w: 28, h: 24, speed: 16, chirp: 'scatter', disperse: true, name: 'Dust mites', color: '#C9C3CC', dark: '#6F7487' }),
   silverfish:  E('silverfish',  { behaviour: 'dart', w: 34, h: 12, speed: 300, dartT: 0.45, restT: 0.8, name: 'Silverfish', color: '#A9B8C2', dark: '#4F5B6E' }),
   mosquito:    E('mosquito',    { behaviour: 'dive', fly: true, w: 28, h: 20, speed: 40, diveSpeed: 380, sight: 5, tellT: 0.45, name: 'Mosquito', color: '#5A4632', dark: '#2A2220' }),
   cockroach:   E('cockroach',   { behaviour: 'roach', w: 40, h: 18, speed: 110, startle: 2.5, kick: 'stunned', name: 'Cockroach', color: '#6B3A22', dark: '#331A10' }),
-  fruitflies:  E('fruitflies',  { behaviour: 'swarm', fly: true, w: 70, h: 90, speed: 12, damage: 0, block: true, kick: 'none', chirp: 'scatter', gone: 600, drawW: 110, name: 'Fruit-fly swarm', color: '#8C6A3A', dark: '#3E2F22' }),
+  fruitflies:  E('fruitflies',  { behaviour: 'swarm', fly: true, w: 70, h: 90, speed: 12, damage: 0, block: true, kick: 'none', chirp: 'scatter', disperse: true, gone: 600, drawW: 110, name: 'Fruit-fly swarm', color: '#8C6A3A', dark: '#3E2F22' }),
   weevil:      E('weevil',      { behaviour: 'roller', w: 30, h: 18, speed: 0, every: 2.5, grainSpeed: 170, name: 'Weevil', color: '#5C3F27', dark: '#2A1C10' }),
   antsoldier:  E('antsoldier',  { behaviour: 'charger', w: 40, h: 22, speed: 45, chargeSpeed: 330, sight: 7, windT: 0.6, recoverT: 1.2, kick: 'rear', name: 'Ant soldier', color: '#8A2E1E', dark: '#3E1410' }),
   clothesmoth: E('clothesmoth', { behaviour: 'moth', fly: true, w: 34, h: 26, speed: 85, sight: 4, name: 'Clothes moth', color: '#D9CBA8', dark: '#7A6A4A' }),
   earwig:      E('earwig',      { behaviour: 'patrol', w: 44, h: 20, speed: 22, kick: 'rear', frontOnly: true, name: 'Earwig', color: '#5C2E1E', dark: '#2A140C' }),
-  dustbunny:   E('dustbunny',   { behaviour: 'roll', w: 30, h: 28, speed: 45, maxSpeed: 240, grow: 2, kick: 'push', pound: 'split', name: 'Dust bunny', color: '#B9B4AE', dark: '#6F6A66' }),
+  dustbunny:   E('dustbunny',   { behaviour: 'roll', w: 30, h: 28, speed: 45, maxSpeed: 240, grow: 2, kick: 'push', pound: 'split', disperse: true, name: 'Dust bunny', color: '#B9B4AE', dark: '#6F6A66' }),
   stinkbug:    E('stinkbug',    { behaviour: 'stinker', w: 36, h: 24, speed: 28, every: 5, cloudT: 4, name: 'Stink bug', color: '#7C8B4A', dark: '#3A4222' }),
   booklouse:   E('booklouse',   { behaviour: 'crowd', w: 20, h: 14, speed: 30, chirp: 'scatter', name: 'Booklouse', color: '#D8C9A8', dark: '#7A6A4A' }),
   wolfspider:  E('wolfspider',  { behaviour: 'pounce', w: 44, h: 26, speed: 0, sight: 7, watchT: 0.9, restT: 1.0, name: 'Wolf spider', color: '#5A4632', dark: '#2A2018' }),
@@ -313,15 +313,66 @@ function grow(e, g, n) {
 
 // Flip (kicked): lies on its back (2.webp), falls to the floor, scurries off, comes back later.
 function flip(e, g, dir) {
-  e.state = 'flipped'; e.flipT = flipFrames; e.vy = -360; e.vx = dir * 120; e.dir = dir; e.stun = 0; e.mode = 'idle';
+  e.state = 'flipped'; e.flipT = flipFrames; e.burrow = null; e.turned = false; e.vy = -360; e.vx = dir * 120; e.dir = dir; e.stun = 0; e.mode = 'idle';
   g.emit('bonk', { x: ecx(e), y: e.y, type: e.type });
   if (e.type === 'stinkbug') stink(e, g);
 }
 function scatter(e, g, fromX) {
-  e.state = 'scurry'; e.scurryT = scurryFrames; e.dir = Math.sign(ecx(e) - fromX) || e.dir; e.stun = 0;
+  e.state = 'scurry'; e.scurryT = scurryFrames; e.dir = Math.sign(ecx(e) - fromX) || e.dir; e.stun = 0; e.burrow = null; e.turned = false; e.mode = 'idle'; e.vx = 0; e.vy = 0;
   g.emit('scatter', { x: ecx(e), y: ecy(e), type: e.type });
 }
 function goneFor(e) { return e.T.gone || goneFrames; }
+// [issue #53] Running off (after a flip or a chirp scatter): a real getaway, never a fade in plain
+// view. Walkers run along the ground with physics, away from you: down off a ledge if there's a
+// floor to land on (else they turn back), into a crack where they meet a wall (drawn clipped at
+// the wall face: render.js), or out through an open room edge. Fliers fly up and away and slip
+// into a crack at a wall. Cornered between two drops it freezes and hides. It is 'gone' (and the
+// goneFor clock starts) once it is fully in its crack, out of the room, or well out of view.
+// Returns true when it is gone.
+function flee(e, g) {
+  // out of view: the camera is render-only (and differs on touch), so the sim asks for a full screen
+  // (1280 x 720, the widest view) between it and the cricket: whatever the camera does, it's off it
+  const p = g.player, m = (e.T.drawW || e.w * 1.35) / 2 + 8;
+  if (p && (Math.abs(ecx(e) - p.cx) > SCREEN_PX_W + m || Math.abs(ecy(e) - p.cy) > SCREEN_PX_H + e.h + 8)) return true;
+  const room = g.room;
+  if (room && (e.x + e.w < 0 || e.x > room.pw || e.y > room.ph + 40 || e.y + e.h < 0)) return true;
+  if (e.burrow) { // squeezing into a crack: through the wall face, then gone
+    e.x += e.dir * fleeSpeed(e) * DT;
+    return e.dir > 0 ? e.x >= e.burrow.x : e.x + e.w <= e.burrow.x;
+  }
+  if (e.mode === 'hide') return false; // cornered: stays put till it's out of view
+  if (e.T.fly) {
+    const b = body(e);
+    const rx = moveX(g.grid, b, e.dir * fleeSpeed(e) * DT);
+    moveY(g.grid, b, -fleeSpeed(e) * 0.55 * DT);
+    e.x = b.x; e.y = b.y;
+    if (rx.hit) e.burrow = { x: e.dir > 0 ? e.x + e.w : e.x };
+    return false;
+  }
+  const grounded = solidSide(g.grid.at(Math.floor(ecx(e) / TILE), Math.floor((e.y + e.h + 1) / TILE)), body(e)) || g.grid.at(Math.floor(ecx(e) / TILE), Math.floor((e.y + e.h + 1) / TILE)) === K.ONEWAY;
+  if (grounded && e.vy >= 0) {
+    if (wallAhead(g.grid, e, e.dir)) { e.burrow = { x: e.dir > 0 ? e.x + e.w : e.x }; e.vx = 0; return false; }
+    if (!floorAhead(g.grid, e, e.dir) && !landingBelow(g, e, e.dir)) {
+      if (e.turned) { e.mode = 'hide'; e.vx = 0; return false; }
+      e.dir = -e.dir; e.turned = true;
+    }
+  }
+  e.vx = e.dir * fleeSpeed(e);
+  const r = physStep(e, g);
+  if (r.hitX) e.burrow = { x: e.dir > 0 ? e.x + e.w : e.x };
+  return false;
+}
+function fleeSpeed(e) { return e.T.fly ? 170 : Math.max(e.T.speed, 80) * 3; }
+// past a ledge: is there a floor to drop onto (within 6 tiles, no water or hazard first)?
+function landingBelow(g, e, dir) {
+  const tx = Math.floor((dir > 0 ? e.x + e.w + 1 : e.x - 1) / TILE);
+  for (let ty = Math.floor((e.y + e.h + 1) / TILE), n = 0; n < 6; ty++, n++) {
+    const k = g.grid.at(tx, ty);
+    if (k === K.WATER || k === K.HAZARD || ty >= g.grid.h) return false;
+    if (solidSide(k, body(e)) || k === K.ONEWAY) return true;
+  }
+  return false;
+}
 
 export function updateEnemies(list, g) {
   const p = g.player;
@@ -337,14 +388,16 @@ export function updateEnemies(list, g) {
     if (e.state === 'flipped') {
       e.vx *= 0.92;
       physStep(e, g);
-      if (--e.flipT <= 0) { e.state = 'scurry'; e.scurryT = scurryFrames; }
+      if (--e.flipT <= 0) { e.state = 'scurry'; e.scurryT = scurryFrames; e.vx = 0; }
       continue;
     }
     if (e.state === 'scurry') {
-      const sp = e.T.fly ? 160 : Math.max(e.T.speed, 60) * 3;
-      e.x += e.dir * sp * DT; if (e.T.fly) e.y -= 40 * DT;
-      e.alpha = Math.max(0, e.alpha - 1 / scurryFrames);
-      if (--e.scurryT <= 0) { e.state = 'gone'; e.goneT = goneFor(e); }
+      if (e.T.disperse) { // a cloud (mites, fruit flies) or a split dust bunny puffs apart where it is
+        const sp = e.T.fly ? 160 : Math.max(e.T.speed, 60) * 3;
+        e.x += e.dir * sp * DT; if (e.T.fly) e.y -= 40 * DT;
+        e.alpha = Math.max(0, e.alpha - 1 / scurryFrames);
+        if (--e.scurryT <= 0) { e.state = 'gone'; e.goneT = goneFor(e); }
+      } else if (flee(e, g)) { e.state = 'gone'; e.goneT = goneFor(e); e.burrow = null; }
       continue;
     }
     if (e.stun > 0) { e.stun--; if (!e.T.fly && e.mode !== 'drop' && e.type !== 'cellarspider' && !e.path) physStep(e, g); continue; }
