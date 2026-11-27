@@ -162,6 +162,10 @@ Then, a player report: wall-jumping up a shaft with Jump taps alone, published s
 
 > --fix all --publish --no-confirm
 
+Then, five more player reports (Duchess's first fight, kicked critters that vanished, the sound holes, the robot vacuum and Chikchak's steam fight), published straight away:
+
+> --fix all --publish --no-confirm
+
 gamegen planned the game and had review agents check the design over two rounds. A shared design page with mock pictures let the idea be refined before building. Then it made the art, animation, music and sound with these plugins, built the game with a team of helpers (one for the engine, sound, rendering and menus, and four for the rooms), and play-tested it:
 
 | | |

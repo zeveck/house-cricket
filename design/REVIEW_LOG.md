@@ -205,3 +205,12 @@ One round, two reviewers (player; builder + art and sound director). No must-fix
 - hammock: placement clear of the crack/post/tray/spawn, its own press zone, crack first, Katy hops out; reuse the art split into two layers.
 - picker note: touch-focus only, measured, "swap for <first>" when full.
 - cup: the 32 px kick window and the 2.8-tile height; widen the accepted kick, leave the block and cup.
+
+## Request 27 (#52, #54, #55, #56): one design review round (player + builder in one), 2026-11-27
+
+Full findings: .gamegen/req27/design-review.md (52a-d, 54a-d, 55a-d, 56a-d). Taken:
+- Duchess: the bite box follows her height and bites only ahead of where her nose started; no ramp exists: the way up is berm, her back, then the rock: cue her back and name the three steps; phase 1 stuck 4 s; tilt her drawing at the rock edge (she hung in the air). Stripe hid in the feeder cup and the lid snapped shut (text).
+- Sound holes: the bubble stays for a time set by its length and while you're near; pressing Listen at the hole replays it (and ↓, so the touch prompt works), until the cricket is freed, with a short line after the item.
+- Vacuum: its hum shoved you away before it could ever catch you (catching only worked with the Earplugs, which come later): the Rug vacuum loses the hum and gets a short visible suck (reach under 2 tiles); it sits on the floor; the tip names the real hiding spots (rug corner, fringe, magazine).
+- Chikchak: a long tiled mirror shelf she stays on, and on the floor after she drops; line of sight and strikes stop at tiles; steam drawn over the cricket, the flood where she stands, the last cloud clears, a strike in flight misses in steam.
+- 56d decided: reaching Katy early counts (a clean sneak is the best outcome of a stealth fight), with a surprised line from Chikchak.
