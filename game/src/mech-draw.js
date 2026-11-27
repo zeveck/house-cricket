@@ -68,7 +68,7 @@ export function drawMech(c, game, t) {
   }
   for (const e of game.enemies || []) {
     if (e.state === 'gone') continue;
-    if (e.type === 'cellarspider') { c.strokeStyle = 'rgba(233,241,238,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(e.x + e.w / 2, e.topY - TILE * 0.6); c.lineTo(e.x + e.w / 2, e.y + 4); c.stroke(); }
+    if (e.type === 'cellarspider' && e.state === 'walk') { /* [issue #53] not while it runs off */ c.strokeStyle = 'rgba(233,241,238,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(e.x + e.w / 2, e.topY - TILE * 0.6); c.lineTo(e.x + e.w / 2, e.y + 4); c.stroke(); }
     if (e.T.loud && e.state === 'walk') { const r = e.T.loud * TILE; c.strokeStyle = `rgba(200,86,75,${0.25 + 0.15 * Math.sin(t / 5)})`; c.lineWidth = 2; c.setLineDash([6, 8]); c.strokeRect(e.x - r, e.y + e.h / 2 - r * 0.6, e.w + 2 * r, r * 1.2); c.setLineDash([]); }
     if (e.mode === 'tell' || e.mode === 'wind' || e.mode === 'watch') { c.fillStyle = '#C8564B'; c.font = 'bold 20px sans-serif'; c.fillText('!', e.x + e.w / 2 - 4, e.y - 8); }
   }

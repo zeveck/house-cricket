@@ -323,12 +323,13 @@ function scatter(e, g, fromX) {
 }
 function goneFor(e) { return e.T.gone || goneFrames; }
 // [issue #53] Running off (after a flip or a chirp scatter): a real getaway, never a fade in plain
-// view. Walkers run along the ground with physics, away from you: down off a ledge if there's a
-// floor to land on (else they turn back), into a crack where they meet a wall (drawn clipped at
-// the wall face: render.js), or out through an open room edge. Fliers fly up and away and slip
-// into a crack at a wall. Cornered between two drops it freezes and hides. It is 'gone' (and the
-// goneFor clock starts) once it is fully in its crack, out of the room, or well out of view.
-// Returns true when it is gone.
+// view. Walkers run along the ground with physics, away from you: off a ledge if the fall lands on
+// a floor (any height; not into water, onto a hazard or down a pit), else they turn back; never
+// into water or across hazards; into a crack where they meet a wall (drawn clipped at the wall
+// face: render.js), or out through an open room edge. Cornered (blocked both ways, or flipped into
+// water or onto a hazard) it ducks into a gap in the floor (clipped at the floor). Fliers fly up and
+// away and slip into a crack at a wall. It is 'gone' (and the goneFor clock starts) once it is fully
+// in its crack, out of the room, or well out of view. Returns true when it is gone.
 function flee(e, g) {
   // out of view: the camera is render-only (and differs on touch), so the sim asks for a full screen
   // (1280 x 720, the widest view) between it and the cricket: whatever the camera does, it's off it
@@ -336,11 +337,11 @@ function flee(e, g) {
   if (p && (Math.abs(ecx(e) - p.cx) > SCREEN_PX_W + m || Math.abs(ecy(e) - p.cy) > SCREEN_PX_H + e.h + 8)) return true;
   const room = g.room;
   if (room && (e.x + e.w < 0 || e.x > room.pw || e.y > room.ph + 40 || e.y + e.h < 0)) return true;
-  if (e.burrow) { // squeezing into a crack: through the wall face, then gone
+  if (e.burrow) { // squeezing into a crack: through the wall face (x) or down into the floor (y), then gone
+    if (e.burrow.y != null) { e.y += 60 * DT; return e.y >= e.burrow.y; }
     e.x += e.dir * fleeSpeed(e) * DT;
     return e.dir > 0 ? e.x >= e.burrow.x : e.x + e.w <= e.burrow.x;
   }
-  if (e.mode === 'hide') return false; // cornered: stays put till it's out of view
   if (e.T.fly) {
     const b = body(e);
     const rx = moveX(g.grid, b, e.dir * fleeSpeed(e) * DT);
@@ -349,11 +350,14 @@ function flee(e, g) {
     if (rx.hit) e.burrow = { x: e.dir > 0 ? e.x + e.w : e.x };
     return false;
   }
-  const grounded = solidSide(g.grid.at(Math.floor(ecx(e) / TILE), Math.floor((e.y + e.h + 1) / TILE)), body(e)) || g.grid.at(Math.floor(ecx(e) / TILE), Math.floor((e.y + e.h + 1) / TILE)) === K.ONEWAY;
+  const under = g.grid.at(Math.floor(ecx(e) / TILE), Math.floor((e.y + e.h + 1) / TILE));
+  const grounded = solidSide(under, body(e)) || under === K.ONEWAY;
+  if (wetOrSharp(g, e, ecx(e))) { duck(e); return false; } // flipped into a pool or onto tacks
   if (grounded && e.vy >= 0) {
     if (wallAhead(g.grid, e, e.dir)) { e.burrow = { x: e.dir > 0 ? e.x + e.w : e.x }; e.vx = 0; return false; }
-    if (!floorAhead(g.grid, e, e.dir) && !landingBelow(g, e, e.dir)) {
-      if (e.turned) { e.mode = 'hide'; e.vx = 0; return false; }
+    const edge = e.dir > 0 ? e.x + e.w + 1 : e.x - 1;
+    if (wetOrSharp(g, e, edge) || (!floorAhead(g.grid, e, e.dir) && !safeDrop(g, e, e.dir))) {
+      if (e.turned) { duck(e); return false; }
       e.dir = -e.dir; e.turned = true;
     }
   }
@@ -363,13 +367,29 @@ function flee(e, g) {
   return false;
 }
 function fleeSpeed(e) { return e.T.fly ? 170 : Math.max(e.T.speed, 80) * 3; }
-// past a ledge: is there a floor to drop onto (within 6 tiles, no water or hazard first)?
-function landingBelow(g, e, dir) {
-  const tx = Math.floor((dir > 0 ? e.x + e.w + 1 : e.x - 1) / TILE);
-  for (let ty = Math.floor((e.y + e.h + 1) / TILE), n = 0; n < 6; ty++, n++) {
-    const k = g.grid.at(tx, ty);
-    if (k === K.WATER || k === K.HAZARD || ty >= g.grid.h) return false;
-    if (solidSide(k, body(e)) || k === K.ONEWAY) return true;
+// cornered: it ducks into a gap in the floor where it stands
+function duck(e) { e.vx = 0; e.vy = 0; e.burrow = { y: e.y + e.h }; }
+// water or a hazard at body height in column x?
+function wetOrSharp(g, e, x) {
+  const tx = Math.floor(x / TILE);
+  for (const y of [e.y + 2, e.y + e.h / 2, e.y + e.h - 2]) { const k = g.grid.at(tx, Math.floor(y / TILE)); if (k === K.WATER || k === K.HAZARD) return true; }
+  return false;
+}
+// off a ledge: does the fall (run speed, gravity, as physStep moves it) land on a floor, or leave by a
+// room side, without passing water or a hazard or dropping out of the room's bottom?
+function safeDrop(g, e, dir) {
+  const b = body(e), vx = dir * fleeSpeed(e);
+  let vy = 0;
+  for (let i = 0; i < 240; i++) { // (still on its own ledge till its feet drop below it)
+    vy = Math.min(vy + 1800 * DT, 900);
+    if (moveX(g.grid, b, vx * DT).hit) return true; // it slips into that wall's crack (flee)
+    const ry = moveY(g.grid, b, vy * DT);
+    if (ry.landed) vy = 0;
+    const c = g.grid.at(Math.floor((b.x + b.w / 2) / TILE), Math.floor((b.y + b.h / 2) / TILE));
+    if (c === K.WATER || c === K.HAZARD) return false;
+    if (b.y > g.room.ph) return false;
+    if (b.x + b.w < 0 || b.x > g.room.pw) return true;
+    if (ry.landed && b.y > e.y + 1) { const f = g.grid.at(Math.floor((b.x + b.w / 2) / TILE), Math.floor((b.y + b.h + 1) / TILE)); return f !== K.WATER && f !== K.HAZARD; }
   }
   return false;
 }

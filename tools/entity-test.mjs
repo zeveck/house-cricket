@@ -456,14 +456,18 @@ section('enemies', () => {
   const runOff = (t, max = 900) => { const r = { fade: false, wall: false, frames: 0, minY: t.e.y }; for (; r.frames < max && t.e.state !== 'gone'; r.frames++) { t.step({}); t.p.invuln = 99; if (t.e.alpha < 1) r.fade = true; if (!t.e.burrow && t.e.state !== 'gone' && (t.e.x < 0 || t.e.x + t.e.w > t.g.room.pw)) r.wall = true; r.minY = Math.min(r.minY, t.e.y); } return r; };
   let r = runOff(t); ok(r.frames < 900 && !r.fade && !r.wall && t.e.x + t.e.w <= 0, `ant: runs off into a crack in the wall (gone after ${r.frames} f, no fade, x ${t.e.x.toFixed(0)})`);
   t.step({}, 365); ok(t.e.state === 'walk', 'ant comes back after scurrying off');
-  // on a ledge with a floor below it drops down and runs on; between two pits it freezes and hides
-  const shelf = ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '..............######..........'];
-  t = one('ant', { x: 17, y: 14, range: [17, 18] }, { x: 3 }, [...shelf.slice(0, 15), '..............######..........', '################################', '################################']);
+  // on a ledge it drops to any floor below (a tall shelf too) and runs on; between two pools it turns
+  // back once, then ducks into a gap in the floor (no freeze in view, never into the water)
   const kickBeside = (t) => { const e = t.e; e.stun = 60; t.p.x = e.x + e.w + 2; t.p.y = e.y + e.h - t.p.h; t.p.vy = 0; t.p.state = 'ground'; t.p.facing = -1; t.p.invuln = 99; t.step({ kick: true }, 2); return e.state === 'flipped'; };
-  ok(kickBeside(t), 'ant on a shelf: flipped'); r = runOff(t); ok(r.frames < 900 && !r.fade && t.e.y > 15 * TILE, `ant: drops off the ledge to the floor below and runs on (${r.frames} f)`);
+  const shelfAt = (row) => Array.from({ length: 18 }, (_, y) => (y === row ? '..............######..........' : y >= 16 ? '#'.repeat(32) : ''));
+  for (const row of [15, 5]) {
+    t = one('ant', { x: 17, y: row - 1, range: [17, 18] }, { x: 3 }, shelfAt(row));
+    ok(kickBeside(t), `ant on a shelf (row ${row}): flipped`); r = runOff(t); ok(r.frames < 900 && !r.fade && t.e.y > 15 * TILE, `ant: drops ${16 - row} tiles off the shelf to the floor and runs on (${r.frames} f)`);
+  }
   const pits = Array.from({ length: 18 }, (_, y) => (y >= 16 ? '~~~~~~~~~~~~~~####~~~~~~~~~~~~~~' : ''));
-  t = one('ant', { x: 15, y: 15, range: [15, 16] }, { x: 15, y: 15 }, pits); t.e.stun = 60; t.p.x = t.e.x + t.e.w + 2; t.p.y = 15 * TILE + 16; t.p.state = 'ground'; t.p.facing = -1; t.p.invuln = 99; t.step({ kick: true }, 2);
-  t.step({}, 200); ok(t.e.state === 'scurry' && t.e.mode === 'hide' && t.e.alpha === 1 && t.e.y < 16 * TILE, 'ant: cornered between two pits, it freezes and hides (no fade, no running on air)');
+  t = one('ant', { x: 15, y: 15, range: [15, 16] }, { x: 15, y: 15 }, pits); ok(kickBeside(t), 'ant between two pools: flipped');
+  let wet = false; for (let i = 0; i < 400 && t.e.state !== 'gone'; i++) { t.step({}); t.p.invuln = 99; if (t.e.alpha < 1 || t.g.grid.at(Math.floor((t.e.x + t.e.w / 2) / TILE), Math.floor((t.e.y + t.e.h / 2) / TILE)) === K.WATER) wet = true; }
+  ok(t.e.state === 'gone' && !wet, 'ant: cornered between two pools, it ducks into a gap in the floor (no fade, never in the water)');
   // a mosquito flies up and away, into a crack at the wall
   t = one('mosquito', { y: 12 }, { x: 3 }); ok(kickBeside(t), 'mosquito: flipped'); const my = t.e.y; t.step({}, 80); r = runOff(t);
   ok(r.frames < 900 && !r.fade && !r.wall && r.minY < my - 2 * TILE, `mosquito: flies up and away into the wall (gone after ${r.frames} f, no fade)`);

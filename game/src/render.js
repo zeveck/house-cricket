@@ -1104,10 +1104,10 @@ export class Renderer {
       c.save();
       c.globalAlpha = e.alpha;
       const cx = e.x + e.w / 2, by = e.y + e.h;
-      if (e.burrow) { const B = e.burrow.x; c.beginPath(); if (e.dir > 0) c.rect(B - 4000, e.y - 4000, 4000, 8000); else c.rect(B, e.y - 4000, 4000, 8000); c.clip(); } // [issue #53] slipping into a crack at the wall face
+      if (e.burrow) { const B = e.burrow.x; c.beginPath(); if (e.burrow.y != null) c.rect(e.x - 4000, e.burrow.y - 8000, 8000, 8000); else if (e.dir > 0) c.rect(B - 4000, e.y - 4000, 4000, 8000); else c.rect(B, e.y - 4000, 4000, 8000); c.clip(); } // [issue #53] slipping into a crack at the wall face, or a gap in the floor
       c.translate(cx, by);
       const flipped = e.state === 'flipped';
-      const rate = e.state === 'scurry' ? (e.mode === 'hide' ? 9999 : 4) : e.stun > 0 ? 9999 : (e.T.frameRate || 9);
+      const rate = e.state === 'scurry' ? 4 : e.stun > 0 ? 9999 : (e.T.frameRate || 9);
       const fr = Math.floor(e.t / rate) % 2;
       const art = enemyFrames(e.T.sprite);
       let img = null, upside = false;
