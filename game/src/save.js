@@ -45,11 +45,13 @@ export const SETTINGS_DEFAULTS = {
   ear: 'helps',                // [issue 10] the Ear guide: 'helps' | 'always' (out) | 'listen' (only when I listen)
   vibration: true, gentle: false, ripples: false, easyPitch: false, shake: true,
   textSpeed: 'normal',         // 'slow' | 'normal' | 'fast' | 'instant'
+  touchControls: 'auto',       // [issue 60] the on-screen controls: 'auto' (after a touch, until a key / mouse / pad) | 'on' | 'off'
 };
 /** Stored settings -> today's. [issue 10] Issue #3's `indicator` (true or false) becomes Ear guide "When it helps". */
 export function migrateSettings(stored) {
   const s = { ...SETTINGS_DEFAULTS, ...(stored && typeof stored === 'object' ? stored : {}) };
   if (!['helps', 'always', 'listen'].includes(s.ear)) s.ear = 'helps';
+  if (!['auto', 'on', 'off'].includes(s.touchControls)) s.touchControls = 'auto'; // [issue 60] older saves have none
   delete s.indicator;
   return s;
 }

@@ -52,6 +52,14 @@ export const STICK_DIRS = { up: 'up', down: 'down', enter: 'down', cloak: 'up', 
 export const STICK_WORDS = 'the joystick (bottom left)';
 const stickLabel = (dir) => `${STICK_WORDS}, ${dir === 'move' ? 'left or right' : dir}`;
 
+// [issue 60] a phone or tablet: a coarse (finger) pointer and no fine one (mouse, trackpad) at all. Touch-screen
+// laptops and some desktops report a coarse pointer too, but they also have a fine one: they get the desktop layout,
+// and the on-screen controls only after a real touch (main.js). index.html's boot fit uses the same rule.
+export function phoneDevice() {
+  if (typeof matchMedia === 'undefined') return false;
+  return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+}
+
 // Standard-mapping gamepad buttons -> actions.
 export const PADMAP = {
   0: ['jump', 'confirm'], 1: ['listen', 'back'], 2: ['kick'], 3: ['chirp'],

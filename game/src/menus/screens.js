@@ -8,6 +8,7 @@ import { line } from '../lines.js';
 import { MapView, itemTally } from '../map.js';
 import { completionOf, rescueCount, voiceOf, voicesCovered, suggestVoiceTrio, canChirp, ensure, RESCUABLE } from '../meta.js';
 import * as S from '../sprites.js';
+import { phoneDevice } from '../input.js';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -33,7 +34,7 @@ const zoneOfCricket = (id) => Object.values(ZONE_INFO).find((z) => z.cricket ===
 export function title(A) {
   A.ui.showTitleArt(true);
   if (!A.titleReady) {
-    A.ui.menu('press', [], { title: 'House Cricket', big: true, sub: 'Bought as gecko food. Escaped. Coming back for everyone.', note: matchMedia('(pointer: coarse)').matches ? 'Tap to start' : 'Press any key or button', class: 'panel-title' }); // [final-S] same words as index.html's boot title
+    A.ui.menu('press', [], { title: 'House Cricket', big: true, sub: 'Bought as gecko food. Escaped. Coming back for everyone.', note: phoneDevice() ? 'Tap to start' : 'Press any key or button', class: 'panel-title' }); // [final-S] same words as index.html's boot title
     return;
   }
   const latest = A.Save.latestSlot();
@@ -119,6 +120,7 @@ export function settings(A, back, focus) {
     { kind: 'toggle', label: 'Gentle Mode', id: 'gentle', get: () => st.gentle, set: set('gentle') },
     { kind: 'toggle', label: 'Vibration', id: 'vibration', get: () => st.vibration, set: set('vibration') },
     { kind: 'toggle', label: 'Screen shake', id: 'shake', get: () => st.shake, set: set('shake') },
+    { kind: 'choice', label: 'On-screen controls', id: 'touchControls', get: () => st.touchControls, set: set('touchControls'), options: [{ v: 'auto', label: 'Auto' }, { v: 'on', label: 'On' }, { v: 'off', label: 'Off' }] }, // [issue 60] Auto: after a touch, until a key, click or controller
     { kind: 'choice', label: 'Text speed', id: 'textSpeed', get: () => st.textSpeed, set: set('textSpeed'), options: [{ v: 'slow', label: 'Slow' }, { v: 'normal', label: 'Normal' }, { v: 'fast', label: 'Fast' }, { v: 'instant', label: 'Instant' }] },
   ];
   if (A.showReport()) items.push({ label: 'Report a bug', id: 'report', action: () => A.openReport() });

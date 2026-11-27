@@ -55,16 +55,19 @@
   // fonts, show the title, and only then load the game (src/main.js and everything it imports).
   (function () {
     var stage = document.getElementById('stage');
+    // [issue 60] input.js phoneDevice(): a coarse pointer and no fine one (a touch-screen laptop is not a phone)
+    var phone = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
+    document.body.classList.toggle('phone', phone);
     function fit() {
       // [final-2] main.js resize()'s rule: a touch screen wider than 16:9 is filled edge to edge
-      var vw = innerWidth, vh = innerHeight, fill = matchMedia('(pointer: coarse)').matches && vw / vh > 16 / 9;
+      var vw = innerWidth, vh = innerHeight, fill = phone && vw / vh > 16 / 9;
       var w = fill ? vw : Math.min(vw, vh * 16 / 9), hh = fill ? vh : w * 9 / 16;
       stage.style.width = w + 'px'; stage.style.height = hh + 'px';
       stage.style.setProperty('--ui', Math.max(0.75, Math.min(1.4, hh / 600)).toFixed(3));
     }
     fit(); addEventListener('resize', fit);
     window.__bootFit = fit;
-    if (matchMedia('(pointer: coarse)').matches) document.querySelector('.panel-press[data-boot] .note').textContent = 'Tap to start';
+    if (phone) document.querySelector('.panel-press[data-boot] .note').textContent = 'Tap to start';
     // a press on the title before the game has loaded still counts
     function pressed(e) {
       if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey)) return;

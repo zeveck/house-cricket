@@ -12,6 +12,7 @@ import { ITEMS } from '../data/items.js';
 import { K } from './physics.js';
 import { seeded } from './world.js';
 import * as S from './sprites.js';
+import { phoneDevice } from './input.js';
 import { FX } from './fx.js';
 import { drawCricket, drawCricketShape } from './cricket-art.js';
 import { CRICKETS } from '../data/crickets.js';
@@ -164,7 +165,7 @@ export class Renderer {
     this.scale = this.canvas.width / VW;
     this.cacheScale = Math.max(0.5, Math.min(2, (cssW / VW) * Math.min(dpr, 2)));
     this.cache.clear(); this.cacheKey = ''; this.bgBake = null;
-    const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+    const coarse = phoneDevice(); // [issue 60] a phone or tablet, not a touch-screen laptop
     const phone = (coarse && Math.min(cssW, cssH) < 500) || cssW * Math.min(dpr, 2) < 1600;
     if (phone !== S.isPhone()) { S.setPhone(phone); this.zoneKey = null; }
     this.fx.touch = coarse;

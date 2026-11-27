@@ -6,7 +6,7 @@ import { ITEMS, USE_ITEMS } from '../data/items.js';
 import { ZONES } from '../data/rooms/index.js';
 import { ZONE_INFO } from '../data/zones.js';
 import { Game } from './game.js';
-import { Input, attachKeyboard, attachTouch } from './input.js';
+import { Input, attachKeyboard, attachTouch, phoneDevice } from './input.js';
 import { Renderer } from './render.js';
 import { UI } from './ui.js';
 import * as S from './sprites.js';
@@ -71,7 +71,7 @@ let heldOver = null; // [issue 16] 'story' | 'title': that screen stays up while
 
 function newGameObject() {
   const g = new Game([...ZONES, HUB_ZONE], { onSave: (gm) => { Save.writeSlot(slot, slotData(gm)); } }); // [meta] + the Carrier's rooms
-  g.camera.touchBias = isTouch; g.camera.zoom = phoneZoom(); g.camera.hFrac = viewFrac; // [final-G] hFrac
+  g.camera.touchBias = touchOn; g.camera.zoom = phoneZoom(); g.camera.hFrac = viewFrac; // [final-G] hFrac
   g.camera.game = g; g.camera.avoid = avoidRects; // [polish-V] arena framing reads game.boss; the HUD/button rects
   Meta.ensure(g); g.gentle = !!settings.gentle; // [meta] crumbs, secrets, arrivals...; Gentle Mode for bosses
   g.homeCrack = Meta.homeCrack(g.world); g.returnCrack = null; // [final-S] the Carrier's way out when nothing else is known
@@ -79,12 +79,15 @@ function newGameObject() {
 }
 
 // ---- sizes ----
-let isTouch = matchMedia('(pointer: coarse)').matches;
-function phoneZoom() { return isTouch && Math.min(innerWidth, innerHeight) < 500 ? 1.1 : 1; } // [final-G] 1.1 on top of filling the width (~1.2x the letterboxed view)
+// [issue 60] two different things: isPhone, the phone layout (fill a wide screen, the 1.1 zoom, the turn-your-phone
+// note), goes by the device (input.js phoneDevice(), or a touch on a small screen); touchOn, the on-screen controls
+// showing, goes by what the player last used (touchCtl below) and the Settings choice.
+let isPhone = phoneDevice(), touchOn = false;
+function phoneZoom() { return isPhone && Math.min(innerWidth, innerHeight) < 500 ? 1.1 : 1; } // [final-G] 1.1 on top of filling the width (~1.2x the letterboxed view)
 let viewFrac = 1; // [final-G] a touch screen wider than 16:9 is filled edge to edge: the view shows 1280 x (720 * viewFrac)
 function resize() {
   const vw = innerWidth, vh = innerHeight;
-  const fill = isTouch && vw / vh > 16 / 9; // [final-G]
+  const fill = isPhone && vw / vh > 16 / 9; // [final-G]
   const w = fill ? vw : Math.min(vw, (vh * 16) / 9), hh = fill ? vh : (w * 9) / 16;
   viewFrac = fill ? (hh / w) * (16 / 9) : 1; // [final-G]
   stage.style.width = w + 'px'; stage.style.height = hh + 'px';
@@ -92,7 +95,7 @@ function resize() {
   renderer.resize(w, hh, Math.min(devicePixelRatio || 1, 3));
   if (game) { game.camera.zoom = phoneZoom(); game.camera.hFrac = viewFrac; } // [final-G]
   // [final-S] a phone turned to portrait shows the rotate note (CSS): pause the game under it
-  if (matchMedia('(orientation: portrait) and (pointer: coarse)').matches && screen === 'play' && !ui.screen && !story.active && !frozen) pause();
+  if (isPhone && matchMedia('(orientation: portrait)').matches && screen === 'play' && !ui.screen && !story.active && !frozen) pause();
 }
 // [polish-V] the HUD and thumb-button rects as fractions of the stage (the camera keeps the cricket clear of
 // them; the beacon ear stays out of them). The buttons count as one block (Use appears in its gap).
@@ -101,7 +104,7 @@ function measureAvoid() {
   const sr = stage.getBoundingClientRect(); if (!sr.width || !sr.height) return avoidRects;
   const out = [], fr = (r, kind) => { if (r && r.width > 0 && r.height > 0) out.push({ kind, x0: (r.left - sr.left) / sr.width, y0: (r.top - sr.top) / sr.height, x1: (r.right - sr.left) / sr.width, y1: (r.bottom - sr.top) / sr.height }); };
   for (const sel of ['.hud .hud-left .hud-row', '.hud .hud-left .trio', '.hud .hud-right', '.hud .crumbs'] /* [issue 3] the crumbs sit under the icon row on phones */) for (const e of document.querySelectorAll(sel)) fr(e.getBoundingClientRect(), 'hud');
-  if (isTouch && document.querySelector('.touch-layer.on')) {
+  if (touchOn && document.querySelector('.touch-layer.on')) {
     let u = null;
     for (const b of document.querySelectorAll('.touch-layer .touch-btn')) { const r = b.getBoundingClientRect(); if (!r.width) continue; u = u ? { left: Math.min(u.left, r.left), top: Math.min(u.top, r.top), right: Math.max(u.right, r.right), bottom: Math.max(u.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; }
     if (u) fr({ ...u, width: u.right - u.left, height: u.bottom - u.top }, 'btn');
@@ -118,13 +121,39 @@ addEventListener('orientationchange', () => setTimeout(resize, 100));
 // ---- input wiring ----
 attachKeyboard(input, window);
 const touch = attachTouch(input, document.body); // full viewport: buttons may sit over the letterbox bars
-function enableTouch() { isTouch = true; input.touchUI = true; /* [polish-T] input.scheme() */ if (input.last === 'keyboard' && !input.keys.size) input.last = 'touch'; document.body.classList.add('touch'); touch.show(screen === 'play' && !paused); if (game) { game.camera.touchBias = true; game.camera.zoom = phoneZoom(); } setTimeout(resize, 0); } // [final-G] resize: fill a wide touch screen
-if (isTouch) enableTouch();
-addEventListener('touchstart', () => { if (!document.body.classList.contains('touch')) enableTouch(); }, { passive: true });
+// [issue 60] the on-screen controls. Auto (the default): shown from the start on a phone or tablet and after any real
+// touch; hidden again when a key, a mouse click or a controller is used (a touch brings them back). On / Off: always
+// / never. touchWant is whether the game wants them now (playing, no menu); they show only when touchOn too.
+let touchWant = false, touchAuto = isPhone;
+function showTouch(v) { touchWant = v; touch.show(v && touchOn); }
+function applyTouch() {
+  const mode = settings.touchControls || 'auto';
+  const on = mode === 'on' || (mode === 'auto' && touchAuto);
+  const phoneNow = document.body.classList.contains('phone') !== isPhone;
+  document.body.classList.toggle('phone', isPhone);
+  if (phoneNow) setTimeout(resize, 0);
+  if (on === touchOn && document.body.classList.contains('touch') === on) return;
+  touchOn = on; input.touchUI = on; // [polish-T] input.scheme()
+  if (on && input.last === 'keyboard' && !input.keys.size) input.last = 'touch';
+  if (!on) { if (input.last === 'touch') input.last = 'keyboard'; for (const a in input.touch) input.setTouch(a, false); input.setTouchStick(0, 0); }
+  document.body.classList.toggle('touch', on);
+  touch.show(touchWant && on);
+  if (game) { game.camera.touchBias = on; game.camera.zoom = phoneZoom(); }
+  avoidAt = -1e9; // the thumb-button rects come and go
+}
+function touchCtl(used) { // 'touch' | 'other'
+  if (used === 'touch' && !isPhone && Math.min(window.screen.width, window.screen.height) < 600) isPhone = true; // a small touch screen the media queries missed
+  touchAuto = used === 'touch';
+  applyTouch();
+}
+applyTouch();
+addEventListener('touchstart', () => { if (!touchAuto) touchCtl('touch'); }, { passive: true, capture: true });
+addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && touchAuto) touchCtl('other'); }, { passive: true, capture: true });
 input.onAny = (src) => {
   Audio.unlock();
   if (src === 'keyboard') document.body.classList.remove('pad');
   if (src === 'gamepad') document.body.classList.add('pad');
+  if ((src === 'keyboard' || src === 'gamepad') && touchAuto) touchCtl('other'); // [issue 60]
 };
 addEventListener('gamepadconnected', () => { input.padConnected = true; padNote = ''; });
 addEventListener('gamepaddisconnected', () => {
@@ -168,7 +197,7 @@ function toggleMute() { settings.muted = !settings.muted; Audio.setMuted(setting
 
 // ---- screens (meta and UI: src/menus/screens.js, story.js, dialog.js, hub.js, meta-run.js) ----
 const overlayEl = document.getElementById('overlay');
-const dialog = new Dialog(overlayEl, { settings, ui, onOpen: () => { touch.show(false); input.releaseAll(); }, onClose: () => { if (screen === 'play' && !ui.screen && !story.active) touch.show(isTouch); } });
+const dialog = new Dialog(overlayEl, { settings, ui, onOpen: () => { showTouch(false); input.releaseAll(); }, onClose: () => { if (screen === 'play' && !ui.screen && !story.active) showTouch(true); } });
 const story = new Story(overlayEl, { ui });
 const fbk = setupFeedback({ canvas, input, getState: () => window.__game.state(), pause: () => { if (screen === 'play' && !ui.screen) pause(); } });
 const house = HOUSE; // data/house.js: the dollhouse (room cells, the Carrier's room)
@@ -188,7 +217,7 @@ const A = {
   padNote: () => padNote,
   sfx: (n, o) => { try { Audio.play(n, o); } catch { /* not loaded */ } }, // o: Audio.play's opts (issue 42: a cricket's chirp at its own pitch)
   toast: (t) => game && game.toast(t, 150),
-  setSetting: (k, v) => { if (Audio.setSetting) Audio.setSetting(k, v); else { settings[k] = v; Save.saveSettings(settings); } if (k === 'gentle' && game) game.gentle = v; },
+  setSetting: (k, v) => { if (Audio.setSetting) Audio.setSetting(k, v); else { settings[k] = v; Save.saveSettings(settings); } if (k === 'gentle' && game) game.gentle = v; if (k === 'touchControls') applyTouch(); },
   setMuted: (v) => { settings.muted = v; Audio.setMuted(v); ui.muted = v; Save.saveSettings(settings); },
   showReport: () => fbk.showReport(),
   openReport: () => fbk.open(),
@@ -227,11 +256,11 @@ overlayEl.addEventListener('pointerdown', () => {
 
 // [final-2] on touch (or with a mouse) a tap anywhere on the game advances the dialog, not only on its box
 stage.addEventListener('pointerdown', () => { if (dialog.active && !ui.screen && !story.active) dialog.tapped = true; });
-function openModal() { touch.show(false); input.releaseAll(); }
-function afterModal() { if (screen === 'play' && !ui.screen && !dialog.active && !story.active) { touch.show(isTouch); fbk.clearShot(); } }
+function openModal() { showTouch(false); input.releaseAll(); }
+function afterModal() { if (screen === 'play' && !ui.screen && !dialog.active && !story.active) { showTouch(true); fbk.clearShot(); } }
 function showTitle() {
   screen = 'title'; paused = false;
-  ui.showHUD(false); touch.show(false); hub.active = false;
+  ui.showHUD(false); showTouch(false); hub.active = false;
   Screens.title(A);
   warmTitle();
 }
@@ -263,7 +292,7 @@ function warmTitle() {
 // up (story.holdOpen) until it's in, instead of the ink cover (tick releases it); then the fade.
 function releaseHeld() {
   if (heldOver === 'story') story.release();
-  else if (heldOver === 'title') { ui.titleArt.classList.remove('leaving'); if (screen === 'play') { ui.showTitleArt(false); ui.showHUD(true); touch.show(isTouch); } }
+  else if (heldOver === 'title') { ui.titleArt.classList.remove('leaving'); if (screen === 'play') { ui.showTitleArt(false); ui.showHUD(true); showTouch(true); } }
   heldOver = null;
 }
 function foldIntoStory() {
@@ -278,7 +307,7 @@ function newGame(n) {
   game = newGameObject();
   metaRun.reset();
   ui.closeMenu(); ui.showTitleArt(false);
-  screen = 'play'; paused = false; ui.showHUD(false); touch.show(false);
+  screen = 'play'; paused = false; ui.showHUD(false); showTouch(false);
   const tank = ZONES.find((z) => z.n === 0);
   const first = tank || ZONES.find((z) => z.n === 1) || ZONES.find((z) => z.n === 99) || ZONES[0];
   game.startAt(first.start.room, undefined, undefined, { party: ['pip'], items: [] });
@@ -297,7 +326,7 @@ function startTank(skipped) {
   foldIntoStory(); // [issue 16]
 }
 function afterEscape(skipPanel) {
-  ui.showHUD(false); touch.show(false);
+  ui.showHUD(false); showTouch(false);
   const begin = () => {
     const first = ZONES.find((z) => z.n === 1) || ZONES.find((z) => z.n === 99) || ZONES[0];
     const keep = game.meta; keep.flags.inTank = false; keep.opened = true;
@@ -320,7 +349,7 @@ function storyEvent(name) {
 function playEnding() {
   const m = game.meta; m.won = true; game.gameWon = true;
   A.playMusic(null); // [polish-T] was nana.js after() (the ending now starts as her last line closes)
-  ui.closeMenu(); ui.showHUD(false); touch.show(false);
+  ui.closeMenu(); ui.showHUD(false); showTouch(false);
   const crack = Meta.ensure(game).lairCrack || game.saveCrack || A.here(); // [final-S] back from the Carrier to Nana's door crack
   Save.writeSlot(slot, slotData(game));
   story.play(line('ending.panels'), { id: 'ending', onDone: () => story.credits({ onDone: () => story.thanks({ onDone: () => goCarrier(crack) }) }) });
@@ -346,12 +375,12 @@ function continueGame(latest) {
   game.trans = { f: 0, dur: 24, kind: 'fade' }; // [issue 16] the Continue fade
   // [issue 16] the save's room still loading (its load started at boot, warmTitle): the title stays
   // up, dimming, until it's in; then the fade
-  if (!latest.data.carrier && gate.check(game)) { ui.showTitleArt(true); ui.titleArt.classList.add('leaving'); ui.showHUD(false); touch.show(false); heldOver = 'title'; }
+  if (!latest.data.carrier && gate.check(game)) { ui.showTitleArt(true); ui.titleArt.classList.add('leaving'); ui.showHUD(false); showTouch(false); heldOver = 'title'; }
   if (latest.data.carrier) goCarrier(latest.data.returnCrack || latest.data.crack || game.saveCrack, true);
 }
 function startPlay() {
   screen = 'play'; paused = false;
-  ui.closeMenu(); ui.showTitleArt(false); ui.showHUD(true); touch.show(isTouch);
+  ui.closeMenu(); ui.showTitleArt(false); ui.showHUD(true); showTouch(true);
   updateTouchButtons();
 }
 function pause(msg, tab) {

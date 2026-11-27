@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Drives the meta screens by touch only on a phone (iPhone 15, 844x390 landscape): title, new
 // game, the opening (tap / long-press), HUD pause and map icons, pause tabs, a card, the Carrier
-// facility prompt, settings. Prints where each tap led; screenshots m4-touch-*.png.
+// facility prompt, settings ([issue 60] the controls show in play; the On-screen controls choice). Prints where each tap led; screenshots m4-touch-*.png.
 //   node tools/meta-touch.mjs [--url http://127.0.0.1:8157/]
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -37,6 +37,7 @@ const code = `async page => {
   await wait(500); await where('long press');
   if ((await ev(() => window.__game.meta().story))) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 420, y: 200 }] }); await wait(1300); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await wait(500); }
   await where('play');
+  log.push(['[issue 60] controls in play', await ev(() => document.body.classList.contains('phone') + ' phone, ' + document.body.classList.contains('touch') + ' touch, layer ' + document.querySelector('.touch-layer').className)]);
   await page.locator('button[aria-label=pause]').tap(); await wait(250); await where('pause icon');
   await tapText('.tab', 'Map'); await where('map tab');
   await page.screenshot({ path: shots + '/m4-touch-map.png' });
@@ -59,6 +60,10 @@ const code = `async page => {
   log.push(['shake toggle by tap', before, after]);
   await page.locator('[data-id=music] .slider').tap({ position: { x: 10, y: 5 } }); await wait(150);
   log.push(['music slider tap', await ev(() => JSON.parse(localStorage.getItem('housecricket.v1.settings')).music)]);
+  // [issue 60] On-screen controls: Auto -> On -> Off -> Auto by taps, saved with the settings
+  const tc = [];
+  for (let i = 0; i < 3; i++) { await page.locator('[data-id=touchControls]').tap(); await wait(150); tc.push(await ev(() => document.querySelector('[data-id=touchControls] .mb-val').textContent + '/' + JSON.parse(localStorage.getItem('housecricket.v1.settings')).touchControls)); }
+  log.push(['on-screen controls taps', tc.join(' ')]);
   await page.screenshot({ path: shots + '/m4-touch-settings.png' });
   await tapText('.menu-btn', 'Back'); await tapText('.menu-btn', 'Resume'); await where('resume');
   return JSON.stringify(log);
