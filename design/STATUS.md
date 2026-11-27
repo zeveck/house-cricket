@@ -29,6 +29,7 @@
 25. `--fix all --publish --no-confirm` (open: #50, #51). #50: Wall jumping (https://github.com/zeveck/house-cricket/issues/50). #51: Wall jumping (https://github.com/zeveck/house-cricket/issues/51), the same report filed twice: left out as a duplicate.
 26. `--art-sheet`
 27. `--fix all --publish --no-confirm` (open: #51-#56; #51 is the duplicate of #50, left out). #52: First gecko fight (https://github.com/zeveck/house-cricket/issues/52); #53: Ant flip (https://github.com/zeveck/house-cricket/issues/53); #54: Sound holes (https://github.com/zeveck/house-cricket/issues/54); #55: Robot vacuum (https://github.com/zeveck/house-cricket/issues/55); #56: Chickchak (https://github.com/zeveck/house-cricket/issues/56).
+28. `--fix all --publich --no-confirm` (read as --publish; open: #51, #57-#61; #51 is the duplicate of #50, left out). #57: The hook here is confusing (https://github.com/zeveck/house-cricket/issues/57); #58: The Hall: a parked vacuum that does nothing, and a tiny dehumidifier making the noise (https://github.com/zeveck/house-cricket/issues/58); #59: Decorations are sized to the cricket, not to the house (https://github.com/zeveck/house-cricket/issues/59); #60: On-screen phone controls show on desktop (https://github.com/zeveck/house-cricket/issues/60); #61: Weird platform (https://github.com/zeveck/house-cricket/issues/61).
 ## Settings
 
 - Platform: both (default)

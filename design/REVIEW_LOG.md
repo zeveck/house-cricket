@@ -214,3 +214,22 @@ Full findings: .gamegen/req27/design-review.md (52a-d, 54a-d, 55a-d, 56a-d). Tak
 - Vacuum: its hum shoved you away before it could ever catch you (catching only worked with the Earplugs, which come later): the Rug vacuum loses the hum and gets a short visible suck (reach under 2 tiles); it sits on the floor; the tip names the real hiding spots (rug corner, fringe, magazine).
 - Chikchak: a long tiled mirror shelf she stays on, and on the floor after she drops; line of sight and strikes stop at tiles; steam drawn over the cricket, the flood where she stands, the last cloud clears, a strike in flight misses in steam.
 - 56d decided: reaching Katy early counts (a clean sneak is the best outcome of a stealth fight), with a surprised line from Chikchak.
+
+## Request 28 (#57-#59) design review: one round (one reviewer), 2026-11-27
+
+Plan: design/changes/req28-decor.md. Each finding's facts were checked in the code (node sims for reach) before acting. Taken:
+- must (#1): `TEXT.signs.earplugs` is shared by the Hall and two Attic signs (and typed into the Sunroom's). Verified. The Hall gets its own key `signs.earplugsHall`; the others are unchanged and get their own source through the loud zone's `what` toast.
+- must (#2): imagegen2 refuses sizes over 3:1 (generate.cjs `validateSize`). Verified. remote-side and wooden-spoon are generated at 2304x768 and cropped.
+- should (#3): grown floor props (a 2.2-tile spool) become hop-height flat-topped blocks. New rule 3: 1.2-2.5-tile floor props go to the back layer with haze 0.15 and stay 6+ tiles from anything standable; the sponge and soap dish are capped at 1.2; the Hall spool is dropped; decor-check enforces it; a "cricket beside a spool" screenshot is added.
+- should (#4): the dehumidifier's flat top across the wall-jump shaft. Vertical haze 0.1 → 0.45 above the shelf; h 19 → 18 (its top 3 rows under the row-13 frame); rounded shoulders and a handle hump crossing the shaft; air lines; a mid-climb screenshot with the Booties.
+- should (#5): "can't change reach" was wrong. Simulated: a Band super-jump from the lid lands on the row-24 frame, and from there you can climb to hall-top. Accepted as a new way up, not a sequence break (Booties, zone 1, always precede the Band, zone 4). Text fixed; check-world and gen-reach must agree, with a fallback (move the vacuum right).
+- should (#6): the Hall pieces broke the plan's own rules (the dehumidifier over the wall-jump sign; the lid row through the dock). `behind` now also exempts sign and doorway overlap; the dock is `behind`; the sign-check SPOT entries are updated. **Not taken:** "the dock needs flip". Its tower is the art's right half (opaque x 259-549 of 556) and the vacuum's rear is its right end, so no flip.
+- should (#7): rooms left bare and density ignoring height. New rule 4: one piece per 16x18 area or shelf bay; every screen that had dressing keeps a cluster, refilled with true-scale small kinds; `decor-check --report` gives per-room and per-screen before/after counts; the bare-risk rooms get screenshots.
+- should (#8): style clash. Prompts ask for background pieces (thin ink, looser wash, less saturation) with the zone's far painting as a second reference; a sock-long pilot at medium and high settles settings; the dehumidifier is in 3/4 front view; the old dehumidifier prop is retired.
+- should (#9): 120 Hz hum inaudible on laptops. The loop asks for a mid-range whoosh and a 1-2 kHz rattle; Earplugs = low-pass plus -12 to -14 dB; checked on laptop speakers.
+- should (#10): a known follow-up note on the 17 play-size sock and cushion hiding spots, in the plan and GAME_DESIGN.
+- nit (#11): contact shadow and lid edge added; the landing dip is 1 px and moves the cricket too.
+- nit (#12): haze is baked at the largest drawn size; max-size caps are raised for the props that grow with their own art.
+- nit (#13): **not taken**: the shoe rack is cols 40-46 in the grid (links.js row 32), as the plan says. The real cost is logged after the first painting.
+
+The plan's build is split into three parts (A #57 data only, B #58 Hall, C #59 set pieces and decor-check), each with its assets and proofs. Estimate: about $6.80.
