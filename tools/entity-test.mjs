@@ -623,6 +623,29 @@ section('enemies', () => {
   for (let i = 0; i < 300 && t.p.x - (t.g.enemies[0].x + t.g.enemies[0].w) > 2.5 * TILE; i++) t.step({});
   let clk = 0, pulledCloaked = false; for (let i = 0; i < 200; i++) { const was = t.p.cloakT > 1; t.step({ cloak: true }); if (t.p.cloakT > 0 && overlapX(t.g.enemies[0], t.p)) clk++; if (was && t.g.suck) pulledCloaked = true; }
   ok(clk > 30 && !pulledCloaked, `cloaked as it rolls over you: never pulled in (${clk} frames under it)`);
+  // [issue #55 review] ... standing still with the Cloak: it runs out (3 s) under the vacuum (about 3.3 s to pass): still not
+  // pulled in mid-body; it rolls on over you (e.passing) and only its next run can catch you
+  { t = game(vz4, vz4.rooms[0].id, { x: 20, y: 15, items: ['cloak'] }); t.step({}, 5); const v = t.g.enemies[0];
+    for (let i = 0; i < 300 && t.p.x - (v.x + v.w) > 1.5 * TILE; i++) t.step({});
+    let ranOut = false, suckF = null, turnF = null;
+    for (let i = 0; i < 400 && suckF == null; i++) { t.step({ cloak: true }); if (t.p.cloakT === 0 && overlapX(v, t.p)) ranOut = true; if (t.g.suck) suckF = t.g.frame; if (turnF == null && t.g.fx.some((e) => e.type === 'vacuumTurn' && e.f === t.g.frame)) turnF = t.g.frame; }
+    ok(ranOut && (suckF == null || (turnF != null && suckF > turnF)), `the Cloak running out under it: not pulled in until it has passed and turned (ran out under it ${ranOut}, pulled ${suckF}, turned ${turnF})`); }
+  // ... hidden under the magazine, then stick drift out of the spot while it's over you: it rolls on over you
+  { t = game(null, 'liv-rug', { x: 20, y: 15 }); t.step({}, 3); t.step({ enter: true }, 2); const v = t.g.enemies.find((e) => e.type === 'vacuum');
+    for (let i = 0; i < 600 && !(overlapX(v, t.p) && v.x < t.p.x - 3 * TILE); i++) t.step({});
+    t.step({ right: true }, 4); const out = !t.p.hidden && overlapX(v, t.p);
+    let suckF = null, turnF = null;
+    for (let i = 0; i < 400 && suckF == null; i++) { t.step({}); if (t.g.suck) suckF = t.g.frame; if (turnF == null && t.g.fx.some((e) => e.type === 'vacuumTurn' && e.f === t.g.frame)) turnF = t.g.frame; }
+    ok(out && (suckF == null || (turnF != null && suckF > turnF)), `drifting out of the hiding spot while it's over you: not pulled in as it passes (out under it ${out}, pulled ${suckF}, turned ${turnF})`); }
+  // ... following it: when it turns at the end of its run its nose swings round onto you, but its intake stays off a moment
+  { const vz5 = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 10, y: 15, dir: 1, range: [4, 20] }, { type: 'checkpoint', x: 1, y: 15 }])]);
+    t = game(vz5, vz5.rooms[0].id, { x: 2, y: 15 }); t.step({}, 3); const v = t.g.enemies[0];
+    let turnF = null; for (let i = 0; i < 400 && turnF == null; i++) { t.p.x = v.x - t.p.w - 12; t.step({}); if (t.g.fx.some((e) => e.type === 'vacuumTurn' && e.f === t.g.frame)) turnF = t.g.frame; }
+    let suckF = null; for (let i = 0; i < 120 && suckF == null; i++) { t.step({}); if (t.g.suck) suckF = t.g.frame; }
+    ok(turnF != null && suckF != null && suckF - turnF >= 30 && suckF - turnF <= 45, `trailing it 12 px when it turns: a bump and a puff, and its intake waits ${suckF - turnF} frames (30-45) before it pulls you in`); }
+  // ... another critter's hit (invuln) doesn't let you stand inside its body
+  { t = game(vz4, vz4.rooms[0].id, { x: 2, y: 15 }); t.step({}, 3); const v = t.g.enemies[0]; t.p.x = v.x + v.w / 2; t.p.invuln = 50; t.step({}, 3);
+    ok(!!t.g.suck, 'invulnerable from another hit, inside its body: pulled in all the same'); }
   // [request 24] caught by the mid checkpoint while the vacuum covers it: back to the other (left) one, not into its lap
   const vz2 = zoneOf([mkRoom(`vz${cellX}`, [], [{ type: 'vacuum', x: 20, y: 15, range: [20, 20] }, { type: 'checkpoint', x: 2, y: 15 }, { type: 'checkpoint', x: 14, y: 15 }])]);
   t = game(vz2, vz2.rooms[0].id, { x: 12, y: 15, items: ['earplugs'] }); t.step({ right: true }, 10);

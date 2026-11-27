@@ -1,5 +1,5 @@
 // Render-only drawing for the engine mechanics (src/mechanics.js) and enemy extras (projectiles,
-// silk, the vacuum's hum). Installed by main.js as renderer.drawMech; render.js calls it after
+// silk, the vacuum's intake). Installed by main.js as renderer.drawMech; render.js calls it after
 // the enemies (one commented hook). Reads the sim, never writes it. Uses props when present
 // (cushion, steam-vent, steam-puff, mister-nozzle, dryer-vent, piano-key, thermostat-lock,
 // pull-chain, damper, smoke-alarm-wall), else ink-and-wash shapes.
@@ -14,32 +14,43 @@ const INK = '#5A4632';
 function drawIntake(c, game, e, t) {
   const nose = e.dir < 0 ? e.x : e.x + e.w, d = e.dir, by = e.y + e.h, reach = e.T.suck * TILE;
   const su = game.suck && game.suck.e === e ? game.suck : null;
-  c.save();
-  // the draught: a few dust motes and streaks curling in along the floor
-  for (let i = 0; i < 6; i++) {
-    const k = ((t / 34 + i / 6) % 1); // 0 = far, 1 = at the nose
-    const x = nose + d * reach * 1.1 * (1 - k), y = by - 6 - ((i * 37) % 19) * (1 - k);
-    c.globalAlpha = 0.45 * Math.sin(k * Math.PI);
-    c.strokeStyle = '#8F8274'; c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(x, y); c.lineTo(x + d * 9, y + 1); c.stroke();
-    if (i % 2 === 0) { c.fillStyle = '#A39686'; c.beginPath(); c.arc(x, y, 2, 0, 7); c.fill(); }
+  c.save(); c.lineCap = 'round';
+  // the draught: dust streaks curling in along the floor over its reach (not just after it turns: its intake is off)
+  if (!(e.turnT > 0)) for (let i = 0; i < 9; i++) {
+    const k = ((t / 30 + i / 9) % 1); // 0 = far, 1 = at the nose
+    const x = nose + d * reach * 1.15 * (1 - k), y = by - 5 - ((i * 37) % 26) * (1 - k);
+    c.globalAlpha = 0.7 * Math.sin(k * Math.PI);
+    c.strokeStyle = '#5E5246'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x + d * 12, y + 1); c.stroke();
+    if (i % 3 === 0) { c.fillStyle = '#6E6254'; c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill(); }
   }
   if (su) { // pulled in: a funnel of dust from around the cricket into the nose (or its back, caught from behind)
-    const nose = su.side < 0 ? e.x : e.x + e.w, p = game.player, k0 = Math.min(1, su.f / 8), px = p.cx, py = p.cy;
-    for (let i = 0; i < 16; i++) {
-      const k = ((t / 10 + i / 16) % 1), ang = i * 2.4;
-      const sx = px + Math.cos(ang) * 50 * (1 - k), sy = py + Math.sin(ang) * 36 * (1 - k);
-      const x = sx + (nose - sx) * k * k, y = sy + (by - 22 - sy) * k * k;
-      c.globalAlpha = 0.8 * k0 * Math.sin(k * Math.PI);
-      c.strokeStyle = '#7E7264'; c.lineWidth = 2.5;
-      c.beginPath(); c.moveTo(x, y); c.lineTo(x - (nose - x) * 0.15 - su.side * 6, y - (by - 22 - y) * 0.15); c.stroke();
-      if (i % 3 === 0) { c.fillStyle = '#B5A897'; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); }
+    const nose = su.side < 0 ? e.x : e.x + e.w, p = game.player, k0 = Math.min(1, su.f / 6), px = p.cx, py = p.cy, my = by - 22;
+    for (let i = 0; i < 18; i++) {
+      const k = ((t / 10 + i / 18) % 1), ang = i * 2.4;
+      const sx = px + Math.cos(ang) * 56 * (1 - k), sy = py + Math.sin(ang) * 40 * (1 - k);
+      const x = sx + (nose - sx) * k * k, y = sy + (my - sy) * k * k;
+      const tx = x - (nose - x) * 0.3 - su.side * 10, ty = y - (my - y) * 0.3;
+      c.globalAlpha = 0.9 * k0 * Math.sin(k * Math.PI);
+      c.strokeStyle = 'rgba(250,244,234,0.9)'; c.lineWidth = 5.5; c.beginPath(); c.moveTo(x, y); c.lineTo(tx, ty); c.stroke(); // light edge: reads on pink
+      c.strokeStyle = '#5E5246'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y); c.lineTo(tx, ty); c.stroke();
+      if (i % 3 === 0) { c.fillStyle = '#9C8F7F'; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); }
     }
-    if (su.f < su.dur * 0.6) { c.globalAlpha = 1; c.fillStyle = '#C8564B'; c.font = 'bold 22px sans-serif'; c.fillText('!', p.cx - 4, p.y - 10); } // caught!
     // the intake's mouth: a dark breath at the nose
-    const gr = c.createRadialGradient(nose, by - 20, 2, nose, by - 20, 34);
-    gr.addColorStop(0, `rgba(40,32,28,${0.45 * k0})`); gr.addColorStop(1, 'rgba(40,32,28,0)');
-    c.globalAlpha = 1; c.fillStyle = gr; c.fillRect(nose - 34, by - 54, 68, 68);
+    const gr = c.createRadialGradient(nose, my, 2, nose, my, 38);
+    gr.addColorStop(0, `rgba(40,32,28,${0.5 * k0})`); gr.addColorStop(1, 'rgba(40,32,28,0)');
+    c.globalAlpha = 1; c.fillStyle = gr; c.fillRect(nose - 38, my - 38, 76, 76);
+    c.textAlign = 'center'; c.lineJoin = 'round';
+    if (su.f < su.dur * 0.7) { // caught! over the cricket's head, clear of it
+      c.font = 'bold 30px sans-serif'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 5; c.fillStyle = '#C8564B';
+      const hy = Math.min(p.y, su.y0) - 18; c.strokeText('!', px, hy); c.fillText('!', px, hy);
+    }
+    if (su.f >= su.dur * 0.6) { // SLURP! pops out of the nose as it swallows
+      const q = (su.f - su.dur * 0.6) / (su.dur * 0.4), sc = 0.7 + 0.5 * Math.min(1, q * 2);
+      c.save(); c.translate(nose - su.side * 18, my - 46 - q * 10); c.scale(sc, sc); c.rotate(-0.12 * su.side);
+      c.font = 'bold 22px sans-serif'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 5; c.fillStyle = '#5E5246';
+      c.strokeText('SLURP!', 0, 0); c.fillText('SLURP!', 0, 0); c.restore();
+    }
   }
   c.restore();
 }
@@ -104,7 +115,6 @@ export function drawMech(c, game, t) {
     if (e.state === 'gone') continue;
     if (e.type === 'cellarspider' && e.state === 'walk') { /* [issue #53] not while it runs off */ c.strokeStyle = 'rgba(233,241,238,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(e.x + e.w / 2, e.topY - TILE * 0.6); c.lineTo(e.x + e.w / 2, e.y + 4); c.stroke(); }
     if (e.T.suck && e.state === 'walk') drawIntake(c, game, e, t); // [issue #55]
-    if (e.T.loud && e.state === 'walk') { const r = e.T.loud * TILE; c.strokeStyle = `rgba(200,86,75,${0.25 + 0.15 * Math.sin(t / 5)})`; c.lineWidth = 2; c.setLineDash([6, 8]); c.strokeRect(e.x - r, e.y + e.h / 2 - r * 0.6, e.w + 2 * r, r * 1.2); c.setLineDash([]); }
     if (e.mode === 'tell' || e.mode === 'wind' || e.mode === 'watch') { c.fillStyle = '#C8564B'; c.font = 'bold 20px sans-serif'; c.fillText('!', e.x + e.w / 2 - 4, e.y - 8); }
   }
   for (const q of game.projectiles || []) {

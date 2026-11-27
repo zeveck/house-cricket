@@ -277,6 +277,7 @@ export class Game {
     p.reset(); p.facing = Math.sign(e.x + e.w / 2 - p.cx) || 1;
     this.suck = { e, f: 0, dur: SUCK_FRAMES, x0: p.x, y0: p.y, side: Math.sign(p.cx - (e.x + e.w / 2)) || e.dir }; // side: the end you're at (its nose, or caught from behind: its back)
     this.emit('suck', { x: p.cx, y: p.cy, type: e.type });
+    this.camera.shake = Math.max(this.camera.shake || 0, 8); // a jolt as it grabs you
   }
   suckAim(e, side = e.dir) { const p = this.player; return { x: side < 0 ? e.x - p.w * 0.2 : e.x + e.w - p.w * 0.8, y: e.y + e.h - p.h - 14 }; }
   stepSuck() {
@@ -311,7 +312,7 @@ export class Game {
       at = near(this.checkpoints.filter((c) => c.seen).map(spot)) || near([this.entrySafe, this.entry]) || near(this.checkpoints.map(spot)) || at;
     }
     this.emit('sentBack', { why, x: p.cx, y: p.cy });
-    p.reset(); p.x = at.x; p.y = at.y; p.state = 'air'; p.invuln = 60;
+    p.reset(); p.x = at.x; p.y = at.y; p.state = 'air'; p.invuln = 60; this.spatUntil = this.frame + 60; // [issue #55] the vacuum's pull ignores invuln, but not right after this
     this.hold = 30; this.trans = { f: 0, dur: 30, kind: 'fade' };
     this.camera.snap(p, this.room);
   }

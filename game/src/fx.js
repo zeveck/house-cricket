@@ -67,6 +67,7 @@ export class FX {
         case 'crumble': this.dots(d.x, d.y, 4, '#C48A3E', 150, 900, 4, 40); this.puff(d.x, d.y, 2, 0.8); break;
         case 'pound': this.puff(d.x, d.y, 9, 1.5); this.shake(10); break;
         case 'sucked': this.puff(d.x, d.y, 5, 1.0); break; // [request 24] the vacuum takes a dust bunny
+        case 'vacuumTurn': this.puff(d.x, d.y, 6, 1.1); break; // [issue #55] its bumper hits the end of its run
         case 'item': this.spotlight(d.x, d.y, 100); this.petals(d.x, d.y, 10); break;
         case 'rescue': this.petals(d.x, d.y, 34); this.spotlight(d.x, d.y, 70); break;
         case 'bob': this.dots(d.x, d.y, 5, '#A9C8E0', 150, 900, 3, 24); break; // [issue 20] the Raft bobs up: a small splash

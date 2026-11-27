@@ -8,7 +8,7 @@
 // harmless), block (pushes you out like a wall), frontOnly (only its front hurts; its back
 // blocks), kick: 'flip' | 'rear' (only from behind or while recovering) | 'stunned' (only
 // while stunned) | 'push' | 'none', chirp: 'stun' | 'scatter' | 'none', flash: 'stun' | 'none',
-// pound: 'split', spring (tiles: landing on it bounces you), loud (tiles: a moving loud zone),
+// pound: 'split', spring (tiles: landing on it bounces you), suck (tiles: the vacuum's intake reach, issue #55),
 // caught: 'checkpoint' (sends you to the room checkpoint instead of hurting), gone (frames away
 // after a flip/scatter). Entity fields override the type's numbers (e.g. every, speed, sight).
 // No DOM; randomness only from seeded() (deterministic replays).
@@ -17,6 +17,7 @@ import { solidSide, K, moveX, moveY } from './physics.js';
 import { seeded, SCREEN_PX_W, SCREEN_PX_H } from './world.js';
 
 const E = (name, o) => ({ bonkable: true, damage: 1, speed: 50, w: 30, h: 16, sprite: `sprites/enemies/${o.folder || name}`, kick: 'flip', chirp: 'stun', flash: 'stun', color: '#7A3B2A', dark: '#3E1E16', ...o });
+const TURN_QUIET = 36; // [issue #55] frames the vacuum's intake stays off after it turns
 export const TYPES = {
   ant:         E('ant',         { behaviour: 'patrol', w: 30, h: 16, speed: 55, name: 'Ant' }),
   mites:       E('mites',       { behaviour: 'drift', fly: true, w: 28, h: 24, speed: 16, chirp: 'scatter', disperse: true, name: 'Dust mites', color: '#C9C3CC', dark: '#6F7487' }),
@@ -52,7 +53,7 @@ export function spawnEnemy(def, idx, roomId = '') {
   const T0 = TYPES[type];
   if (!T0) throw new Error(`unknown enemy type ${def.type}`);
   const T = { ...T0 };
-  for (const k of ['speed', 'every', 'sight', 'diveSpeed', 'chargeSpeed', 'spring', 'loud', 'damage', 'grainSpeed', 'upT', 'downT', 'watchT', 'restT', 'tellT', 'cloudT', 'maxSpeed', 'block', 'knock']) if (def[k] != null) T[k] = def[k]; // [fixer] block, knock
+  for (const k of ['speed', 'every', 'sight', 'diveSpeed', 'chargeSpeed', 'spring', 'damage', 'grainSpeed', 'upT', 'downT', 'watchT', 'restT', 'tellT', 'cloudT', 'maxSpeed', 'block', 'knock']) if (def[k] != null) T[k] = def[k]; // [fixer] block, knock
   const e = {
     id: `${type}-${idx}`, type, T, def,
     w: T.w, h: T.h,
@@ -288,7 +289,14 @@ export const BEHAVIOURS = {
   vacuum(e, g) {
     if (e.path) { const w = e.path[e.wp]; if (toward(e, w.x, w.y, e.T.speed)) e.wp = (e.wp + 1) % e.path.length; return; }
     const nx = e.x + e.dir * e.T.speed * DT;
-    if (!inRange(e, nx) || wallAhead(g.grid, e, e.dir) || !floorAhead(g.grid, e, e.dir)) e.dir = -e.dir; else e.x = nx;
+    if (e.turnT > 0) e.turnT--;
+    if (!inRange(e, nx) || wallAhead(g.grid, e, e.dir) || !floorAhead(g.grid, e, e.dir)) {
+      e.dir = -e.dir;
+      // [issue #55] a bump and a puff as it turns; its intake stays off for TURN_QUIET frames (a cricket trailing
+      // it isn't pulled in the instant its nose swings round: time to back off or duck)
+      if (e.T.suck && Math.abs(e.x - (e.turnX ?? -1e9)) > TILE) { e.turnT = TURN_QUIET; g.emit('vacuumTurn', { x: e.dir > 0 ? e.x : e.x + e.w, y: e.y + e.h - 16, dir: e.dir }); } // (not one parked in a 1-tile range)
+      e.turnX = e.x;
+    } else e.x = nx;
     // [request 24] a dust bunny in its way gets sucked up (it comes back to its spot once the vacuum has gone)
     for (const b of g.enemies || []) if (b.type === 'dustbunny' && b.state === 'walk' && b.alpha > 0.5 && overlap(e, b)) {
       b.state = 'gone'; b.goneT = goneFor(b); b.sucked = true; g.emit('sucked', { x: ecx(b), y: ecy(b), type: b.type });
@@ -425,16 +433,18 @@ export function updateEnemies(list, g) {
     if (e.stun > 0) { e.stun--; if (!e.T.fly && e.mode !== 'drop' && e.type !== 'cellarspider' && !e.path) physStep(e, g); continue; }
     BEHAVIOURS[e.T.behaviour](e, g);
     if (e.alpha <= 0.5) continue;
-    // the vacuum's hum: a loud zone that moves with it (no type has one now: issue #55 took the vacuum's off)
-    if (e.T.loud && !p.has('earplugs')) {
-      const L = e.T.loud * TILE;
-      if (!p.hidden && Math.abs(p.cx - ecx(e)) < e.w / 2 + L && Math.abs(p.cy - ecy(e)) < e.h / 2 + L * 0.6 && !overlap(e, p)) p.daze(Math.sign(p.cx - ecx(e)) || 1, g.ctx);
-    }
+    // [issue #55] passing: it reached you hidden or cloaked; it rolls on over you until it has passed (your cloak
+    // running out under it, or stick drift out of the spot, doesn't get you pulled in mid-body)
+    if (e.T.suck) { if (overlap(e, p)) { if (p.hidden) e.passing = true; } else e.passing = false; }
     if (p.hidden || g.suck) continue; // [issue #55] nothing else touches you while the vacuum pulls you in
-    // [issue #55] the vacuum's intake: in the open within e.T.suck tiles ahead of its nose (level with it), it pulls you in
-    if (e.T.suck && p.invuln === 0 && p.y + p.h > e.y + 8 && p.y < e.y + e.h) {
-      const ahead = e.dir < 0 ? e.x - (p.x + p.w) : p.x - (e.x + e.w);
-      if (ahead > -p.w && ahead <= e.T.suck * TILE) { g.suckIn(e); continue; }
+    if (e.T.suck) {
+      if (e.passing || g.frame < (g.spatUntil || 0)) continue; // rolling on over you; or just spat out (sendBack's grace)
+      // the intake: in the open within e.T.suck tiles ahead of its nose (level with it), it pulls you in; not just after a
+      // turn (turnT). Touching its body pulls you in too (below), whatever invuln another critter's hit left you
+      if (!(e.turnT > 0) && p.y + p.h > e.y + 8 && p.y < e.y + e.h) {
+        const ahead = e.dir < 0 ? e.x - (p.x + p.w) : p.x - (e.x + e.w);
+        if (ahead > -p.w && ahead <= e.T.suck * TILE) { g.suckIn(e); continue; }
+      }
     }
     // aphids and other springs: landing on top bounces you
     if (e.T.spring && p.vy > 0 && p.state === 'air' && p.x + p.w > e.x + 2 && p.x < e.x + e.w - 2 && p.y + p.h >= e.y - 4 && p.y + p.h <= e.y + 14) {
@@ -443,7 +453,7 @@ export function updateEnemies(list, g) {
     // ground-pound splits a dust bunny
     if (e.T.pound === 'split' && p.state === 'pound' && overlap({ x: e.x - 12, y: e.y - 16, w: e.w + 24, h: e.h + 16 }, p)) { scatter(e, g, p.cx); g.emit('split', { x: ecx(e), y: ecy(e) }); continue; } // [fixer] a forgiving pound
     if (!overlap(e, shrink(p, 4))) continue;
-    if (e.T.caught === 'checkpoint') { if (p.invuln === 0) { if (e.T.suck) g.suckIn(e); else g.sendBack(e.type); } continue; }
+    if (e.T.caught === 'checkpoint') { if (e.T.suck && e.turnT > 0) pushOut(p, e); else if (e.T.suck) g.suckIn(e); else if (p.invuln === 0) g.sendBack(e.type); continue; } // just turned: its bumper nudges you ahead of it
     const front = e.T.frontOnly ? Math.sign(p.cx - ecx(e)) === e.dir : true;
     if (e.T.block || (e.T.frontOnly && !front)) { pushOut(p, e); if (!e.T.damage || !front) continue; }
     if (!e.T.damage || p.invuln > 0) continue;
