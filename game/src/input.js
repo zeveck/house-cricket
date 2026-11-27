@@ -59,6 +59,9 @@ export function phoneDevice() {
   if (typeof matchMedia === 'undefined') return false;
   return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches;
 }
+// [issue 60] the phone layout as main.js decided it (body.phone: phoneDevice() at boot, then corrected by a touch on a
+// small screen or by a real mouse); render.js and the title note follow this, so they agree with main.js
+export function phoneLayout() { return typeof document !== 'undefined' && !!document.body?.classList.contains('phone'); }
 
 // Standard-mapping gamepad buttons -> actions.
 export const PADMAP = {
@@ -235,7 +238,9 @@ export function attachKeyboard(input, win) {
 // [issue 35] The joystick shows at rest, faint, in the bottom-left corner (.rest, style.css) whenever the
 // touch controls show; a thumb anywhere in the left third grabs it there (it follows the thumb, as before),
 // and when the thumb lifts it goes back to rest.
-export function attachTouch(input, root) {
+export function attachTouch(input, root, opts = {}) {
+  // [issue 60] opts.mouse(): whether a mouse may press the controls (Settings On); in Auto a click only hides them
+  const mouseOk = (e) => e.pointerType !== 'mouse' || !!opts.mouse?.();
   const el = (tag, cls, parent = root) => { const e = document.createElement(tag); e.className = cls; parent.appendChild(e); return e; };
   const layer = el('div', 'touch-layer');
   const stickZone = el('div', 'touch-stick-zone', layer);
@@ -245,7 +250,7 @@ export function attachTouch(input, root) {
   const R = 70;
   let stickId = null, sx = 0, sy = 0;
   stickZone.addEventListener('pointerdown', (e) => {
-    if (stickId !== null) return;
+    if (stickId !== null || !mouseOk(e)) return;
     e.preventDefault();
     stickId = e.pointerId; stickZone.setPointerCapture(e.pointerId);
     const r = layer.getBoundingClientRect();
@@ -275,7 +280,7 @@ export function attachTouch(input, root) {
     b.setAttribute('role', 'button');
     b.setAttribute('aria-label', label);
     b.textContent = label;
-    const on = (e) => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('down'); input.setTouch(action, true); };
+    const on = (e) => { if (!mouseOk(e)) return; e.preventDefault(); b.setPointerCapture?.(e.pointerId); b.classList.add('down'); input.setTouch(action, true); };
     const off = (e) => { e.preventDefault(); b.classList.remove('down'); input.setTouch(action, false); };
     b.addEventListener('pointerdown', on);
     b.addEventListener('pointerup', off);
@@ -292,6 +297,7 @@ export function attachTouch(input, root) {
   return {
     layer, buttons,
     show(v) { layer.classList.toggle('on', v); },
+    reset() { for (const b of Object.values(buttons)) b.classList.remove('down'); if (stickId !== null) endStick({ pointerId: stickId }); }, // [issue 60] hidden mid-press
     setVisible(action, v) { if (buttons[action]) buttons[action].hidden = !v; },
   };
 }

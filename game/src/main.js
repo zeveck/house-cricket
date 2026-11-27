@@ -120,40 +120,57 @@ addEventListener('orientationchange', () => setTimeout(resize, 100));
 
 // ---- input wiring ----
 attachKeyboard(input, window);
-const touch = attachTouch(input, document.body); // full viewport: buttons may sit over the letterbox bars
+const touch = attachTouch(input, document.body, { mouse: () => settings.touchControls === 'on' }); // full viewport: buttons may sit over the letterbox bars
 // [issue 60] the on-screen controls. Auto (the default): shown from the start on a phone or tablet and after any real
-// touch; hidden again when a key, a mouse click or a controller is used (a touch brings them back). On / Off: always
-// / never. touchWant is whether the game wants them now (playing, no menu); they show only when touchOn too.
+// touch; hidden again when a game key, a mouse click or a controller is used (a touch brings them back). On / Off:
+// always / never. touchWant is whether the game wants them now (playing, no menu); they show only when touchOn too.
 let touchWant = false, touchAuto = isPhone;
 function showTouch(v) { touchWant = v; touch.show(v && touchOn); }
 function applyTouch() {
   const mode = settings.touchControls || 'auto';
   const on = mode === 'on' || (mode === 'auto' && touchAuto);
-  const phoneNow = document.body.classList.contains('phone') !== isPhone;
-  document.body.classList.toggle('phone', isPhone);
-  if (phoneNow) setTimeout(resize, 0);
+  if (document.body.classList.contains('phone') !== isPhone) { // the layout changed: refit, and the title's words
+    document.body.classList.toggle('phone', isPhone);
+    const note = document.querySelector('.panel-press .note');
+    if (note && /^(Tap to start|Press any key or button)$/.test(note.textContent)) note.textContent = isPhone ? 'Tap to start' : 'Press any key or button';
+    if (game) game.camera.zoom = phoneZoom();
+    setTimeout(resize, 0);
+  }
   if (on === touchOn && document.body.classList.contains('touch') === on) return;
   touchOn = on; input.touchUI = on; // [polish-T] input.scheme()
   if (on && input.last === 'keyboard' && !input.keys.size) input.last = 'touch';
-  if (!on) { if (input.last === 'touch') input.last = 'keyboard'; for (const a in input.touch) input.setTouch(a, false); input.setTouchStick(0, 0); }
+  if (!on) { if (input.last === 'touch') input.last = 'keyboard'; touch.reset(); for (const a in input.touch) input.setTouch(a, false); input.setTouchStick(0, 0); }
   document.body.classList.toggle('touch', on);
   touch.show(touchWant && on);
   if (game) { game.camera.touchBias = on; game.camera.zoom = phoneZoom(); }
   avoidAt = -1e9; // the thumb-button rects come and go
 }
-function touchCtl(used) { // 'touch' | 'other'
+function touchCtl(used) { // 'touch' | 'other' | 'mouse'
   if (used === 'touch' && !isPhone && Math.min(window.screen.width, window.screen.height) < 600) isPhone = true; // a small touch screen the media queries missed
+  if (used === 'mouse') isPhone = false; // a real mouse: not a phone, whatever the media queries said
   touchAuto = used === 'touch';
   applyTouch();
 }
 applyTouch();
-addEventListener('touchstart', () => { if (!touchAuto) touchCtl('touch'); }, { passive: true, capture: true });
-addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && touchAuto) touchCtl('other'); }, { passive: true, capture: true });
-input.onAny = (src) => {
+// A touch shows the controls. The pointerdown comes first and was hit-tested while they were hidden: if it landed
+// where a control now is, hand it to that control, so the tap that brings them back also presses what it touched.
+addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') { if (touchAuto || isPhone) touchCtl('mouse'); return; }
+  if (e.pointerType !== 'touch' || touchAuto) return;
+  touchCtl('touch');
+  if (!touchOn || !touch.layer.classList.contains('on') || !e.isTrusted) return;
+  const hit = document.elementFromPoint(e.clientX, e.clientY);
+  if (!hit || hit === e.target || !touch.layer.contains(hit)) return;
+  e.stopPropagation(); e.preventDefault(); // (no mouse events for it on the element it first hit)
+  hit.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: 'touch', isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY, button: e.button, buttons: e.buttons }));
+}, { capture: true });
+addEventListener('touchstart', () => { if (!touchAuto) touchCtl('touch'); }, { passive: true, capture: true }); // (no pointer events)
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && isPhone && (e.movementX || e.movementY)) touchCtl('mouse'); }, { passive: true, capture: true });
+input.onAny = (src, actions) => {
   Audio.unlock();
   if (src === 'keyboard') document.body.classList.remove('pad');
   if (src === 'gamepad') document.body.classList.add('pad');
-  if ((src === 'keyboard' || src === 'gamepad') && touchAuto) touchCtl('other'); // [issue 60]
+  if ((src === 'keyboard' || src === 'gamepad') && touchAuto && actions?.length) touchCtl('other'); // [issue 60] game keys only (not a volume key)
 };
 addEventListener('gamepadconnected', () => { input.padConnected = true; padNote = ''; });
 addEventListener('gamepaddisconnected', () => {

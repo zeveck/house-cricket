@@ -8,7 +8,7 @@ import { line } from '../lines.js';
 import { MapView, itemTally } from '../map.js';
 import { completionOf, rescueCount, voiceOf, voicesCovered, suggestVoiceTrio, canChirp, ensure, RESCUABLE } from '../meta.js';
 import * as S from '../sprites.js';
-import { phoneDevice } from '../input.js';
+import { phoneLayout } from '../input.js';
 
 const h = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -34,7 +34,7 @@ const zoneOfCricket = (id) => Object.values(ZONE_INFO).find((z) => z.cricket ===
 export function title(A) {
   A.ui.showTitleArt(true);
   if (!A.titleReady) {
-    A.ui.menu('press', [], { title: 'House Cricket', big: true, sub: 'Bought as gecko food. Escaped. Coming back for everyone.', note: phoneDevice() ? 'Tap to start' : 'Press any key or button', class: 'panel-title' }); // [final-S] same words as index.html's boot title
+    A.ui.menu('press', [], { title: 'House Cricket', big: true, sub: 'Bought as gecko food. Escaped. Coming back for everyone.', note: phoneLayout() ? 'Tap to start' : 'Press any key or button', class: 'panel-title' }); // [final-S] same words as index.html's boot title
     return;
   }
   const latest = A.Save.latestSlot();
