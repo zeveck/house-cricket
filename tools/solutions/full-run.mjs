@@ -337,11 +337,11 @@ chapter('living', () => {
   // "Jam is safe!": Not now; back out over the rug and the armchair to the stair foot, its crack, the Carrier
   a.until((g) => !a.sim.meta.pendingCard, 200, 'the card').log('card closed');
   const hp0 = a.p.health, emit0 = a.g.emit; let caught = 0;   // [request 24] no catches or dazes on the way back either
-  a.g.emit = function (t, d) { if (t === 'sentBack' || t === 'dazed') { caught++; console.log('  ' + t, a.f, JSON.stringify(a.state())); } return emit0.call(this, t, d); };
+  a.g.emit = function (t, d) { if (t === 'sentBack' || t === 'dazed' || t === 'suck') { caught++; console.log('  ' + t, a.f, JSON.stringify(a.state())); } return emit0.call(this, t, d); };
   travel(a, -1, (g) => g.room.id === 'liv-rug' && tx(g) < 62.5 && ground(g), 600, 'out of the lair').log('liv-rug');
   const vac = (g) => g.enemies.find((e) => e.type === 'vacuum');
   const bun = (g) => g.enemies.find((e) => e.type === 'dustbunny' && e.state === 'walk');
-  const passed = (g) => vac(g).x > g.player.x + g.player.w + vac(g).T.loud * T + 10;   // behind us, its hum too ([request 24]): it is slower than a cricket
+  const passed = (g) => vac(g).x > g.player.x + g.player.w + 1.5 * T + 10;   // behind us, clear of its intake ([issue #55]: no hum; suck 1 tile, kept 1.5 as the hum was): it is slower than a cricket
   const legOk = (g, s) => {   // the vacuum can't meet us on the way to column s
     if (passed(g)) return true;
     // [request 24] 9 tiles wide now: going away from us it counts 3/4 of the way it rolls on meanwhile (t: our time
