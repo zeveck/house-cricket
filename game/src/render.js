@@ -1114,6 +1114,7 @@ export class Renderer {
       let img = null, upside = false;
       if (flipped) { img = S.get(art[2]); if (!img) { img = S.get(art[0]); upside = !!img; } }
       else img = S.get(art[fr]) || S.get(art[0]);
+      if (e.T.suck && e.turnT > 24) { const k = (e.turnT - 24) / 12; c.translate(-e.dir * 5 * k, 0); c.rotate(e.dir * 0.035 * k * Math.sin(this.t * 1.3)); } // [issue #55] the bump as it turns: a jolt back and a wobble
       if (e.dir > 0) c.scale(-1, 1); // sprites face LEFT
       if (upside || (flipped && !img)) { c.translate(0, -e.h / 2); c.scale(1, -1); c.translate(0, e.h / 2); }
       if (img) {

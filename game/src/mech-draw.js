@@ -42,13 +42,13 @@ function drawIntake(c, game, e, t) {
     c.globalAlpha = 1; c.fillStyle = gr; c.fillRect(nose - 38, my - 38, 76, 76);
     c.textAlign = 'center'; c.lineJoin = 'round';
     if (su.f < su.dur * 0.7) { // caught! over the cricket's head, clear of it
-      c.font = 'bold 30px sans-serif'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 5; c.fillStyle = '#C8564B';
-      const hy = Math.min(p.y, su.y0) - 18; c.strokeText('!', px, hy); c.fillText('!', px, hy);
+      c.font = 'bold 36px sans-serif'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 6; c.fillStyle = '#C8564B';
+      const hy = Math.min(p.y, su.y0) - 20; c.strokeText('!', px, hy); c.fillText('!', px, hy);
     }
     if (su.f >= su.dur * 0.6) { // SLURP! pops out of the nose as it swallows
       const q = (su.f - su.dur * 0.6) / (su.dur * 0.4), sc = 0.7 + 0.5 * Math.min(1, q * 2);
-      c.save(); c.translate(nose - su.side * 18, my - 46 - q * 10); c.scale(sc, sc); c.rotate(-0.12 * su.side);
-      c.font = 'bold 22px sans-serif'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 5; c.fillStyle = '#5E5246';
+      c.save(); c.translate(nose - su.side * 24, my - 50 - q * 10); c.scale(sc, sc); c.rotate(-0.12 * su.side);
+      c.font = 'bold 28px sans-serif'; c.strokeStyle = '#FFFFFF'; c.lineWidth = 6; c.fillStyle = '#5E5246';
       c.strokeText('SLURP!', 0, 0); c.fillText('SLURP!', 0, 0); c.restore();
     }
   }
