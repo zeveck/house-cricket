@@ -78,7 +78,7 @@ const sulkPh = (b) => b.mt % 150; // 0-44 a shake, 60-90 a blink, 105-125 a snee
 function tilt(b) {
   if (b.mode === 'sulk' && !b.early && sulkPh(b) < 44) return { x: b.x, y: b.y, a: Math.sin(b.mt * 1.3) * 0.07 };
   if (b.mode === 'sulk' && !b.early && sulkPh(b) >= 105 && sulkPh(b) < 125) return { x: b.x, y: b.y, a: -b.facing * 0.06 * Math.sin((sulkPh(b) - 105) / 20 * Math.PI) };
-  if (b.mode === 'lost') return { x: b.x, y: b.y, a: Math.sin(b.mt / 7) * 0.08 };
+  if (b.mode === 'lost') return { x: b.x, y: b.y, a: Math.sin(b.mt / 7) * (b.wall ? 0.03 : 0.08) }; // on the shelf a smaller sway keeps her nose and tail on the plank
   return null;
 }
 
@@ -258,10 +258,8 @@ export default makeBoss('chikchak', { postLines: true, // [playtest] base.rescue
       if (ph < 44 && !b.early) { // shaking water off: drops fly from her back
         c.fillStyle = 'rgba(140,201,196,0.9)'; c.strokeStyle = 'rgba(70,120,118,0.7)'; c.lineWidth = 1;
         for (let i = 0; i < 7; i++) { const k = ((ph / 22) + i / 7) % 1, side = i % 2 ? 1 : -1, x = b.x + (i - 3) * 30 + side * k * 30, y = b.y - 40 - k * 46 + k * k * 40; c.beginPath(); c.ellipse(x, y, 6, 9, side * 0.5, 0, 7); c.fill(); c.stroke(); }
-      } else if (ph >= 60 && ph < 90) { // flustered: blinking, sweat marks
-        mark(ph % 12 < 6 ? '~ ~' : '- -', hx - b.facing * 50, hy, '#5A4632'); // blinking, flustered
-        c.strokeStyle = 'rgba(90,70,50,0.8)'; c.lineWidth = 2;
-        
+      } else if (ph >= 60 && ph < 90) { // flustered: blinking
+        mark(ph % 12 < 6 ? '~ ~' : '- -', hx - b.facing * 50, hy, '#5A4632');
       } else if (ph >= 105 && ph < 125 && !b.early) { // a sneeze
         const k = (ph - 105) / 20;
         c.globalAlpha = 1 - k; c.fillStyle = 'rgba(244,247,246,0.9)';
