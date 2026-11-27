@@ -673,6 +673,7 @@ export class Renderer {
     if (game.boss?.draw) game.boss.draw(c, this);
     if (game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] over a set piece drawn on the floor (the feeder cup)
     this.drawPlayer(c, game);
+    if (game.boss?.drawFront) game.boss.drawFront(c, this, game); // [issue 56] a boss's room-px layer over the cricket (Chikchak's steam on you)
     this.drawDecor(c, game, 'front');
     this.fx.draw(c);
     if (view.glint) this.drawGlint(c, view.glint); // [issue 10] the ear guide's doorway

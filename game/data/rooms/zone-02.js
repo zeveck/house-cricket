@@ -96,7 +96,7 @@ function lair() {
   g.clear(2, 1, 60, 15);
   g.clear(0, 12, 2, 4).clear(62, 12, 2, 4);    // from the sink; on to the landing (rescue gate)
   g.box(2, 1, 2, 11, 'G');
-  g.row(4, 6, 8, 'G');                         // the mirror ledge (Chikchak's perch)
+  g.row(4, 6, 24, '=');                        // [issue 56] the long shelf under the mirror (Chikchak's perch: planks she sees past and drops through; was 8 glass tiles, she walked on air past them)
   g.box(42, 6, 2, 8, '#');                    // the shower riser: tiled pillars around a 3-wide shaft (crawl in under the left one)
   g.box(47, 6, 3, 10, '#');
   for (const r of [14, 12, 10, 8, 6]) g.row(50, r, 2, '='); // [issue #4] ledges up the pillar's far side: back out from behind the riser (before the rescue the gate is shut)

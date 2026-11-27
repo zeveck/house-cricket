@@ -197,6 +197,11 @@ export const TEXT = {
         'chik-chak-chak! (help, I am a cricket in great distress)',
         '(would a cricket say "sweetie"? hmm. forget I said that)',
         'Peekaboo! Oh, it\'s just steam. Pity.'],
+      // [issue 56] the fight's own lines: losing you in a crack; the first time steam hides you; the flood; reaching Katy before the shower (it counts)
+      lostCrack: 'Chak? Where did it go? It was RIGHT there.',
+      steamTip: 'Katy: "She can\'t see you in the steam! Stay in it till she gives up."',
+      floodTip: 'Katy: "The shower flooded the rim! She\'s busy shaking off. Swing over, quick!"',
+      early: ['Chak?! I was watching the TAPS!', 'Sneaky little thing. Nobody gets past me. Except, apparently, you.', 'Tell your katydid I\'m sorry about the soap dish. Mostly.'],
       dozing: 'chik... zzz... chak...' },
     bigtok: { name: 'Big Tok', species: 'Tokay gecko',
       hint: "Jump his TO-KAY! shockwave. Kick a snack into the sink: he chews and can't bite.", // [final-G] one line on the Ready card

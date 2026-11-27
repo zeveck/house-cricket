@@ -60,6 +60,7 @@ export class BossBase {
   get drawDark() { return this.spec.drawDark ? (c, r, g) => this.spec.drawDark(this, c, r, g) : undefined; }
   get drawOver() { return this.spec.drawOver ? (c, r, g) => this.spec.drawOver(this, c, r, g) : undefined; }
   get drawBack() { return this.spec.drawBack ? (c, r, g) => this.spec.drawBack(this, c, r, g) : undefined; }
+  get drawFront() { return this.spec.drawFront ? (c, r, g) => this.spec.drawFront(this, c, r, g) : undefined; } // [issue 56] room px, over the cricket
   get tellFrames() { return Math.round((this.game.gentle ? TELL.gentle : this.tellS) * FPS); }
   get telling() { return this.game.frame < this.tellUntil; }
 
@@ -116,7 +117,7 @@ export class BossBase {
     if (this.cricket) g.rescue(this.cricket);
     g.levelComplete = true;
     g.emit('rescue', { cricket: this.cricket, x: this.x, y: this.y - 40, boss: this.name });
-    if (this.spec.postLines) g.emit('dialog', { key: `geckos.${this.name}.post` }); // [playtest] their after-fight lines never played
+    if (this.spec.postLines) g.emit('dialog', { key: `geckos.${this.name}.${this.postKey || 'post'}` }); // [issue 56] postKey: other after-fight lines (Chikchak's early rescue) // [playtest] their after-fight lines never played
   }
   ready() { this.game.emit('ready', { boss: this.name }); }
   // [polish-V] render-only: the rect (room px) the arena camera frames with the cricket, or null.

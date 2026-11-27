@@ -130,7 +130,6 @@ export default {
   'bath-lair': { // Chikchak's arena
     paint: [
       { obj: 'porcelain', x: 57, y: 9, w: 3, h: 1, color: '#D8B4B0' },           // the soap dish (Katy)
-      { obj: 'porcelain', x: 4, y: 6, w: 8, h: 1, color: '#DCE4E4' },            // the mirror ledge (Chikchak's perch)
       { obj: 'porcelain', x: 2, y: 1, w: 2, h: 11, color: '#86B9B3' },           // slick tiles (left)
       { obj: 'porcelain', x: 60, y: 1, w: 2, h: 11, color: '#86B9B3' },          // slick tiles (right)
       { obj: 'metal', x: 38, y: 6, w: 4, h: 1, color: '#B9C2C8', axis: 'h' },    // the riser's top shelf (faucet 3)

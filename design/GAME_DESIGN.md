@@ -343,10 +343,10 @@ None of them involves hurting the gecko. Each is a single arena with 3 phases. T
    - Only her snout bites, where it's drawn (up on the rock when she is) and only ahead of where it started the lunge: a cricket above or behind her is never hit. At the rock's edge she's drawn tipped over it.
    - Phase 3: she lunges twice in a row.
 2. **Chikchak, common house gecko (Bathroom): stealth.**
-   - She hunts by sight and chirps decoy calls from the mirror ledge.
-   - Steam bursts from the tub fill the room in timed clouds. She can't see you inside a cloud.
-   - Use the clouds to cross and turn three faucet handles, which flood her ledge so she retreats to dry tile.
-   - Then swing (floss) to Katy's soap dish.
+   - She hunts by sight and chirps decoy calls from a long shelf under the mirror. She only sees along a clear line (tiles block it) and can't strike more than 2 tiles above where she stands; her strike stops at walls. After a strike she stays down on the rim.
+   - Steam bursts from the tub fill the room in timed clouds. She can't see you inside a cloud: a mist covers you, a closed-eye badge shows you're hidden, and when she loses you she searches visibly ("?", head swings, a sniff). Even a strike in flight misses you once you're in steam.
+   - Use the clouds to cross and turn three faucet handles. The last floods the rim: she skitters to dry tile by the door and stays there shaking off, flustered.
+   - Then swing (floss) to Katy's soap dish. Getting there unseen before all three taps are on counts too: Katy is freed at once and Chikchak can't believe it (issue 56).
 3. **Big Tok, tokay gecko (Kitchen): distract.**
    - His "TO-KAY!" bellow is a shockwave you jump over. He bites anything that moves.
    - Kick (or Duo-shove) three decoys off the counter (a cork, a wooden spoon, a sponge). He chomps each and has to work his jaw free.
