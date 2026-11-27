@@ -21,7 +21,7 @@ import { ensure, RECRUITS, NOT_CRICKETS, canChirp, secretKind, lairCrack, rescue
 import { SECRETS } from '../data/house.js';
 const secretCrumbs = (id) => SECRETS.find((x) => x.id === id)?.crumbs || 0; // [fixer] house.js crumbs: n
 import { line } from './lines.js';
-import { beaconSpec, info as zoneInfo } from './beacon.js';
+import { beaconSpec, holeSpot, info as zoneInfo } from './beacon.js';
 import { individualPitch } from './chirps.js';
 
 const CARD_DELAY = 75;   // frames from a rescue to the "is safe!" card (the cricket hops off first)
@@ -64,13 +64,28 @@ export function firstHole(g, m, talking = false) {
 }
 // [issue 42] Sound holes talk back. The first time a save slot's cricket comes within HOLE_TALK_R of the zone's
 // call target while it's in its hole phase (the zone's item not held, its cricket not freed), the trapped cricket
-// speaks through it: a speech bubble with their portrait and two lines (data/text.js crickets.<id>.hole), about 6 s.
+// speaks through it: a speech bubble with their portrait and two lines (data/text.js crickets.<id>.hole).
+// [issue 54] It stays up for a time set by its length (holeTalkFrames: 6-14 s, Stripe's about 12 s) and for as long as
+// you stay near (within HOLE_NEAR of where it spoke); it fades out early only once you're HOLE_FAR away or leave the
+// room. Near the hole, until its cricket is freed, a prompt ("{listen} Listen to <name>") replays it: a Listen press or
+// a ↓ press (the touch prompt's tap) brings the bubble and the chirp back (holeReplay), the lines after the pickup
+// being crickets.<id>.holeAfter. Holding Listen still does what it always did (the call louder); the ear guide doesn't
+// pop out for that hold (main.js earStep reads MetaRun.atHole).
 // Once per zone per slot (meta.flags['holeTalk:<zone>'] is saved with it); a zone whose moment has passed (the item
 // held, the cricket freed) is marked silently. Zones 1-9 (the Attic has no item). Replays and recordings are untouched:
 // it runs from MetaRun.step, isn't a trigger, npc, dialog or story event (tools/sim.mjs MetaLite opens those as
 // modals), takes no input, and its chirp plays through the sfx player only (never emit('chirp'): mechanics.js onChirp
 // would flip chirp switches and answer decoys). main.js draws it (drawHoleTalk, the Carrier's hub.drawBubble).
-export const HOLE_TALK_R = 3 * TILE, HOLE_TALK_FRAMES = 360;
+export const HOLE_TALK_R = 3 * TILE, HOLE_TALK_FRAMES = 360, HOLE_TALK_MAX = 840, HOLE_FAR = 8 * TILE, HOLE_FADE = 24;
+// [issue 54] how near counts for hearing it again and for keeping the bubble up: 4.5 tiles (the Bedroom's hole is on the
+// shaft's far wall, 4 tiles from the last floor you can stand on)
+export const HOLE_NEAR = 4.5 * TILE;
+// frames a bubble stays up: 1 s + 20 characters a second, at least HOLE_TALK_FRAMES (6 s), at most HOLE_TALK_MAX (14 s)
+export function holeTalkFrames(lines) {
+  const n = (Array.isArray(lines) ? lines : [lines]).join(' ').length;
+  return Math.max(HOLE_TALK_FRAMES, Math.min(HOLE_TALK_MAX, Math.round(60 * (1 + n / 20))));
+}
+const bubbleOf = (g, id, lines, room, spots) => ({ id, lines, room, x: spots[0].x, y: spots[0].y, spots, f0: g.frame, until: g.frame + holeTalkFrames(lines) });
 function holePending(g, m) {
   const z = g.zone; if (!z || g.inCarrier || !(z.n >= 1 && z.n <= 9)) return null;
   const key = `holeTalk:${z.id}`; if (m.flags[key]) return null;
@@ -89,7 +104,19 @@ export function holeTalk(g, m) {
   const lines = line(`crickets.${h.id}.hole`);
   if (!Array.isArray(lines)) return null;
   m.flags[h.key] = true;
-  return { id: h.id, lines, room: h.room, x: h.x, y: h.y, f0: g.frame };
+  const spots = [{ x: h.x, y: h.y }]; if (it) spots.push({ x: it.x + it.w / 2, y: it.y + it.h / 2 }); // it stays while you're near either
+  return bubbleOf(g, h.id, lines, h.room, spots);
+}
+// [issue 54] The hole you can hear again: in this room, within HOLE_NEAR, its cricket not freed yet (zones 1-9, not in
+// the Carrier). Returns {id, name, lines, room, x, y} (lines: crickets.<id>.hole, or .holeAfter once the item is held), or null.
+export function holeReplay(g) {
+  const z = g.zone, p = g.player; if (!z || g.inCarrier || !(z.n >= 1 && z.n <= 9) || !p) return null;
+  const zi = zoneInfo(z), id = zi.cricket; if (!id || g.rescued?.has(id)) return null;
+  const h = holeSpot(g); if (!h || h.room !== g.room?.id || Math.hypot(p.cx - h.x, p.cy - h.y) > HOLE_NEAR) return null;
+  let lines = zi.item && p.has?.(zi.item) ? line(`crickets.${id}.holeAfter`) : null;
+  if (!Array.isArray(lines)) lines = line(`crickets.${id}.hole`);
+  if (!Array.isArray(lines)) return null;
+  return { id, name: CRICKETS[id]?.name || line(`npcs.${id}.name`), lines, room: h.room, x: h.x, y: h.y };
 }
 // [issue 49] the first time a save slot's cricket goes under in deep water without the Raft (game.fallOut
 // 'water': a heart, back on the bank), a tip says the water wants something that floats, without naming it
@@ -121,7 +148,7 @@ const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.
 
 export class MetaRun {
   constructor(A) { this.A = A; this.lastFx = -1; this.pendingCard = null; }
-  reset() { this.lastFx = -1; this.pendingCard = null; this.nextScreen = null; this.bubble = null; }
+  reset() { this.lastFx = -1; this.pendingCard = null; this.nextScreen = null; this.bubble = null; this.atHole = false; }
   // [polish-T] the dialog -> next screen handoff (main.js calls it as any dialog closes): the screen that
   // follows a dialog starts on the frame it closes, so the arena never shows between them. A dialog
   // event's `then` (Nana's lines: the ending) or a pending rescue card (a gecko's post-fight lines) opens
@@ -146,8 +173,23 @@ export class MetaRun {
     if (this.pendingCard && g.frame >= this.pendingCard.at) { const c = this.pendingCard; this.pendingCard = null; A.zoneComplete(c.id); return; }
     if (A.ui.screen || A.dialog.active) return;
     // [issue 42] the trapped cricket talks through the sound hole (a bubble; main.js draws this.bubble)
-    if (this.bubble && (g.frame < this.bubble.f0 || g.frame - this.bubble.f0 >= HOLE_TALK_FRAMES || g.room?.id !== this.bubble.room)) this.bubble = null;
-    const said = !this.bubble && holeTalk(g, m);
+    // [issue 54] it stays while you're near and fades (HOLE_FADE) once its time is up and you've moved off, or at once when you're far
+    const b = this.bubble;
+    if (b && (g.frame < b.f0 || g.room?.id !== b.room || !b.until)) this.bubble = null;
+    else if (b) {
+      const d = Math.min(...(b.spots || [b]).map((q) => Math.hypot(p.cx - q.x, p.cy - q.y)));
+      if (d > HOLE_FAR) b.until = Math.min(b.until, g.frame + HOLE_FADE);
+      else if (d <= HOLE_NEAR) b.until = Math.max(b.until, g.frame + HOLE_FADE);
+      if (g.frame >= b.until) this.bubble = null;
+    }
+    // [issue 54] near the hole: a Listen press, or a ↓ press while its prompt is the one showing (the touch prompt's tap), says it again
+    const rp = holeReplay(g), rpLabel = rp ? `Listen to ${rp.name}` : null;
+    this.atHole = !!rp;
+    const shown = A.ui.shownPrompt;
+    const again = rp && (f.pressed?.listen || (f.pressed?.enter && (shown === undefined || shown?.[1] === rpLabel)));
+    if (again) holeTalk(g, m); // a press before it ever spoke counts as its first time (marks it)
+    let said = again ? bubbleOf(g, rp.id, rp.lines, rp.room, [{ x: rp.x, y: rp.y }]) : !this.bubble && holeTalk(g, m);
+    if (again && this.bubble && this.bubble.room === rp.room) said.f0 -= 10; // already up: no second fade-in
     if (said) {
       this.bubble = said;
       const pitch = individualPitch(said.id);
@@ -187,6 +229,7 @@ export class MetaRun {
     // [mech] door entities (Enter to go through) and switches/thermostats you use with Enter ([issue #27] ↓) get a prompt too
     if (!prompt) for (const d of g.doors || []) if (!d.auto && ov(pb, d)) { prompt = ['enter', d.label || 'Go in']; break; }
     if (!prompt) for (const s of [...(g.mech?.thermostats || []), ...(g.mech?.switches || []).filter((x) => x.by === 'up' && !x.on)]) if (ov({ x: pb.x - 8, y: pb.y - 8, w: pb.w + 16, h: pb.h + 16 }, s)) { prompt = ['enter', s.target != null ? 'Read' : 'Pull']; break; }
+    if (!prompt && rp) prompt = ['listen', rpLabel]; // [issue 54]
     if (!prompt && m.flags.firstChirp) prompt = ['chirp', 'Call out. Somebody might answer.'];
     if (!g.inCarrier) A.ui.extraPrompt = prompt;
     // the ear on the map: where this zone's beacon was first heard

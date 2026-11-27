@@ -11,7 +11,7 @@ import { TILE, FPS } from '../game/data/movement.js';
 import { K } from '../game/src/physics.js';
 import { TYPES } from '../game/src/enemies.js';
 import { songInterval } from '../game/src/chirps.js';
-import { MetaRun } from '../game/src/meta-run.js';
+import { MetaRun, holeTalkFrames, HOLE_FADE } from '../game/src/meta-run.js';
 import { ensure } from '../game/src/meta.js';
 import * as Save from '../game/src/save.js';
 import { line } from '../game/src/lines.js';
@@ -19,7 +19,7 @@ import { ITEMS } from '../game/data/items.js';
 import { BOSSES } from '../game/src/bosses/index.js';
 import { ASSET_FILES as ASSETS } from '../game/data/assets.js';
 import * as Mech from '../game/src/mechanics.js';
-import { listenReach, listenGainDb, beaconSpec } from '../game/src/beacon.js';
+import { listenReach, listenGainDb, beaconSpec, holeSpot } from '../game/src/beacon.js';
 
 const only = process.argv[2] || '';
 let pass = 0, fail = 0;
@@ -347,9 +347,13 @@ section('meta', () => {
     ok(runa.bubble && runa.bubble.id === 'stripe' && runa.bubble.lines.length === 2 && ensure(ga).flags[K], 'hole talk: Stripe speaks within 3 tiles of the Booties beside her hole');
     ok(/follow my call to me/.test(runa.bubble.lines[1]), "... line 2 carries 'follow my call to me'");
     ok(chirps(ga) === 0, '... her chirp is never a game chirp event');
-    for (let i = 0; i < 100; i++) { sa({}); runa.step({ pressed: {} }); }
-    ok(runa.bubble && tips(ga) === 0, '... the bubble stays about 6 s; the tip waits while it is up');
-    for (let i = 0; i < 300; i++) { sa({}); runa.step({ pressed: {} }); }
+    const dur = holeTalkFrames(runa.bubble.lines);
+    ok(dur >= 600 && dur <= 840 && runa.bubble.until - runa.bubble.f0 === dur, `... [issue 54] it's up for a time set by its length (Stripe's ${(dur / 60).toFixed(1)} s, 10-14 s)`);
+    for (let i = 0; i < dur + 200; i++) { sa({}); runa.step({ pressed: {} }); }
+    ok(runa.bubble && tips(ga) === 0, '... and stays past that while you stay near; the tip waits while it is up');
+    at(ga.player, 14, 15); for (let i = 0; i < HOLE_FADE - 2; i++) { sa({}); runa.step({ pressed: {} }); }
+    ok(runa.bubble, '... a few tiles off, it fades over a moment');
+    for (let i = 0; i < 4; i++) { sa({}); runa.step({ pressed: {} }); }
     ok(!runa.bubble && tips(ga) === 1, '... then it ends and the first-hole tip follows');
     at(ga.player, 20, 15); for (let i = 0; i < 30; i++) { sa({}); runa.step({ pressed: {} }); }
     ok(!runa.bubble, '... once per zone per slot');
@@ -365,6 +369,33 @@ section('meta', () => {
       const { g: gz, step: sz } = game(null, rid, {}), runz = mk(gz), tg = beaconSpec(gz).target;
       gz.player.x = tg.x - gz.player.w / 2; gz.player.y = tg.y - gz.player.h / 2; sz({}); runz.step({ pressed: {} });
       ok(runz.bubble?.id === who && /follow my (call|taps) to me/.test(runz.bubble.lines[1]), `hole talk: ${who} speaks at ${rid}`);
+      const aft = line(`crickets.${who}.holeAfter`);
+      ok(Array.isArray(aft) && aft.length >= 1 && aft.every((l) => typeof l === 'string' && l.length <= 90), `... [issue 54] ${who} has a short holeAfter line`);
+    }
+    { // [issue 54] hear it again: Listen (or ↓ while its prompt shows) by the hole replays it, until the cricket is freed
+      const press = (run, s, pr) => { s({}); run.step({ pressed: pr }); };
+      const put = (gg, h) => { gg.player.x = h.x - gg.player.w / 2; gg.player.y = h.y - gg.player.h / 2; };
+      const { g: gh, step: sh } = game(null, 'bed-desk', {}), runh = mk(gh), h = holeSpot(gh);
+      ok(h && h.room === 'bed-desk', 'hole replay: the Bedroom hole is found from the zone (holeSpot)');
+      { const { g: ge, step: se } = game(null, 'bed-desk', { x: 25, y: 15 }), rune = mk(ge); ensure(ge).flags[K] = true; for (let i = 0; i < 20; i++) press(rune, se, {});
+        ok(rune.A.ui.extraPrompt?.[1] === 'Listen to Stripe', "... the prompt shows on the desk's last floor tile, 4 tiles from the vent on the shaft's far wall"); }
+      ensure(gh).flags[K] = true; put(gh, h); press(runh, sh, {});
+      ok(!runh.bubble && runh.A.ui.extraPrompt?.[0] === 'listen' && runh.A.ui.extraPrompt[1] === 'Listen to Stripe', "... by the hole the prompt is '{listen} Listen to Stripe' (it has spoken already: no bubble by itself)");
+      press(runh, sh, { listen: true });
+      ok(runh.bubble?.id === 'stripe' && runh.bubble.lines[0] === line('crickets.stripe.hole')[0] && chirps(gh) === 0, '... a Listen press says it again (no game chirp event)');
+      const f0 = runh.bubble.f0; for (let i = 0; i < 30; i++) press(runh, sh, {});
+      press(runh, sh, { enter: true });
+      ok(runh.bubble && runh.bubble.f0 > f0, '... and a ↓ press (the touch prompt tap) does too');
+      const fb = runh.bubble.f0; press(runh, sh, {}); runh.A.ui.shownPrompt = ['enter', 'Hide']; press(runh, sh, { enter: true });
+      ok(runh.bubble.f0 === fb, '... but not a ↓ meant for another prompt showing there');
+      runh.A.ui.shownPrompt = undefined;
+      const { g: gk, step: sk } = game(null, 'bed-desk', { items: ['booties'] }), runk = mk(gk); put(gk, holeSpot(gk)); press(runk, sk, { listen: true });
+      ok(runk.bubble?.lines[0] === line('crickets.stripe.holeAfter')[0], '... after the pickup it says the short holeAfter line');
+      const { g: gf, step: sf } = game(null, 'bed-desk', { items: ['booties'], rescued: ['stripe'] }), runf = mk(gf); put(gf, holeSpot(gf)); press(runf, sf, { listen: true });
+      ok(!runf.bubble && runf.A.ui.extraPrompt?.[0] !== 'listen', '... and nothing once the cricket is freed');
+      const { g: gw, step: sw } = game(null, 'bed-desk', {}), runw = mk(gw); ensure(gw).flags[K] = true; put(gw, holeSpot(gw)); press(runw, sw, { listen: true });
+      at(gw.player, 14, 15); press(runw, sw, {});
+      ok(runw.bubble && runw.bubble.until <= gw.frame + HOLE_FADE, '... walking well away fades it at once');
     }
   }
   { // [issue 39] the first chirp says what the chirp meter's notes are: once per save slot

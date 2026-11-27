@@ -47,6 +47,17 @@ function findEnt(world, zone, pred) {
 }
 const asVoices = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 
+// [issue 54] The zone's sound hole (where the call comes from in the hole phase), whatever the phase is now: the
+// trapped cricket can be heard again there until they're freed. {room, x, y} in room pixels (the tile's centre), or null.
+export function holeSpot(game) {
+  const zone = game.zone, world = game.world;
+  if (!zone || !world) return null;
+  const zi = info(zone), item = zi.item || null;
+  if (!item) return null;
+  const h = zi.soundHole || findEnt(world, zone, (e) => e.type === 'beacon' && !e.after) || zi.beacon || findEnt(world, zone, (e) => e.type === 'item' && e.item === item);
+  return h && world.rooms[h.room] ? { room: h.room, x: (h.x + 0.5) * TILE, y: (h.y + 0.5) * TILE } : null;
+}
+
 /** What the beacon is right now (cached per zone/item/rescue state). */
 export function beaconSpec(game) {
   const zone = game.zone, world = game.world;

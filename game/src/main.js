@@ -17,7 +17,7 @@ import * as Meta from './meta.js';
 import { Dialog } from './dialog.js';
 import { Story } from './story.js';
 import { Hub, HUB_ZONE, hubRoomFor, isHubRoom } from './hub.js';
-import { MetaRun, HOLE_TALK_FRAMES } from './meta-run.js';
+import { MetaRun, HOLE_FADE } from './meta-run.js';
 import { setupFeedback } from './feedback.js';
 import { line } from './lines.js';
 import { tempAt, beaconSpec, measure, route } from './beacon.js';
@@ -563,7 +563,7 @@ function drawMetaWorld() {
 function drawHoleTalk() {
   const t = metaRun.bubble;
   if (!t || !game || game.inCarrier || game.room?.id !== t.room || ui.screen || dialog.active || story.active) return;
-  const age = game.frame - t.f0, alpha = Math.max(0, Math.min(1, age / 10, (HOLE_TALK_FRAMES - age) / 24));
+  const age = game.frame - t.f0, alpha = Math.max(0, Math.min(1, age / 10, (t.until - game.frame) / HOLE_FADE)); // [issue 54] its own time (meta-run.js holeTalkFrames), kept while you're near
   if (alpha <= 0) return;
   const c = renderer.ctx, cam = game.camera, cssPer = (stage.clientWidth || 1280) / cam.vw;
   const k = Math.max(1, Math.min(1.6, 15 / (17 * cssPer)));
@@ -594,7 +594,7 @@ function earStep(inControl) {
   earVia = r?.via ?? null; earAim = r ? { ...r.aim, room: game.room.id, target: r.target, door: r.door } : null;
   const ind = Audio.indicator ? Audio.indicator(game) : null;
   earAnswerAt = ind?.answerFrame ?? null;
-  ear = Ear.step(ear, { followable: earShow, key: spec ? `${spec.zone}|${spec.phase}` : null, pathDist: earDist, inControl, listening: !!game.player.listening, frame: game.frame, answerAt: earAnswerAt, mode: Ear.earMode(settings), lostFrames: EAR_LOST });
+  ear = Ear.step(ear, { followable: earShow, key: spec ? `${spec.zone}|${spec.phase}` : null, pathDist: earDist, inControl, listening: !!game.player.listening && !metaRun.atHole, frame: game.frame, answerAt: earAnswerAt, mode: Ear.earMode(settings), lostFrames: EAR_LOST });
   if (ear.cameOut) {
     earSnap++;
     if (!settings.earTold) { A.setSetting('earTold', true); game.toast(line('ui.earFirst'), 300); } // the first time it ever comes out

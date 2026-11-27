@@ -403,6 +403,7 @@ export class UI {
     if (p.has('floss') && p.state !== 'swing') for (const k of game.hooks || []) if (Math.hypot(k.x - p.cx, k.y - p.cy) < 70) prompt = ['use', 'Grab'];
     if (p.state === 'swing') prompt = (this.input.scheme ? this.input.scheme() : this.input.last) === 'keyboard' ? ['upJump', 'Climb · {lineOff} Jump off'] : ['jump', 'Fling']; // [issue #37] on the keyboard ↑ climbs a line; ← or → with it jumps off
     if (this.extraPrompt && !prompt) prompt = this.extraPrompt;   // meta: Carrier facilities, talkers, lair doors
+    this.shownPrompt = prompt; // [issue 54] meta-run.js: a ↓ press replays a sound hole only while its prompt is the one showing
     const pk = prompt ? prompt.join(':') + this.capKey() : ''; // [polish-T]
     if (pk !== this._pk) {
       this._pk = pk; this.prompt.innerHTML = '';
