@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) = **about $32.95**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -179,3 +179,17 @@ All nanogen (gemini-nano-banana-2.1, 1K, `--transparent` on the #ff00ff key, the
 | rug-fringe | props/rug-fringe (800x285) | nanogen 2.1 1K, ref: the rug-corner take | a stretch of the same rug's edge, rippled, a dense row of cream tassels | 2 (take 1: no image returned) | $0.14 |
 
 Request 24 item 2 total: about $0.63 (9 calls).
+
+
+## Request 28, part B: the Hall's dehumidifier at true size (#58) (2026-11-27)
+
+Request 28 budget $20; part B estimate $1.45; spent **about $0.52**. Candidates in `.gamegen/candidates/req28b/`. Not wired in yet (part B's code).
+
+| ID | File | Tool | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| dehumidifier-big | art/props/dehumidifier-big.png (1275x2276, cropped to its alpha box) -> props/dehumidifier-big.webp (908x1620; `art/max-size.json` 1620 = 1.5x its 1080 px drawn height at 1920x1080) | imagegen2 gpt-image-2.6-flare high 1536x2304, native alpha; refs: take 1 old `props/dehumidifier.png` + a crop of `bg/z01-bedroom/far-b` (the rocket and kite, the Hall's far painting); take 2 take 1 + the same crop | tall cream dehumidifier, 3/4 front, rounded shoulders, carry-handle hump, top louvres, wide slatted intake grille low front-left, tank window right, green light, 4 casters; background piece: thin light sepia ink, loose wet wash, lavender shadow side; no text | 2 (take 1: right shape but dark, clean foreground-style ink; take 2, a loose repaint of it, kept) | $0.16 (2095 out + 1472/2272 image in each) |
+| dehumidifier-hum | game/assets/audio/sfx/dehumidifier-hum.mp3 (6.0 s, 128 kbps stereo, like dryer-hum) | audiogen sfx 6 s `--loop`, influence 0.6 | a home dehumidifier: soft airy mid-range fan whoosh, faint even plastic buzz, no low rumble, no knocks | 3 (take 1: steady but 41% of its energy under 100 Hz; take 2: a +20 dB knock at 3.85 s) | $0.36 |
+
+Drawn size: decor `dehumidifier-big` at h 18 tiles (720 px at 1280x720); at the cropped aspect (0.560) that is about **10.1 tiles wide**, not the 12 the plan took from the 2:3 canvas. The grille's slats sit at about 4-59% of the width and 5-20% of the height up from the bottom (about 0.9-3.6 tiles above the floor, the casters below them), so nudge x by screenshot to line it up with the loud zone (cols 6-12).
+
+The hum, measured from the decoded MP3 (miniaudio, no ffmpeg here): peak -27.6 dBFS, RMS -41.1 dBFS (dryer-hum is -44.5), 50 ms RMS steady within ±0.7 dB; energy 0-100 Hz 19%, 100-300 Hz 26%, **300 Hz-1 kHz 42%, 1-2 kHz 9%, 2-4 kHz 3%** (dryer-hum: 89% at 100-300 Hz). Loop seam: no step or 5 kHz+ burst at the wrap (5 ms RMS above 5 kHz at the seam -68.7 dB, median -69.1). LUFS in Chromium and the in-game `loopDb` are left for the part B build, by ear.

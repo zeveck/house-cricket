@@ -611,6 +611,18 @@
 197
 ]
 },
+"props/dehumidifier-big.webp": {
+"src": "b890bc53e9a214f092bbd6d3d78bc97c3b62e3dc",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1620
+},
+"size": [
+908,
+1620
+]
+},
 "props/dehumidifier.webp": {
 "src": "99be1855a8a5c47478ac35bcae0efbe21561b7f8",
 "set": {
