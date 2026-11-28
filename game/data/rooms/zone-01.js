@@ -173,9 +173,9 @@ export default {
         { prop: 'sock', x: 31, y: 15, h: 1.4, layer: 'back' },
         { prop: 'marble', x: 37, y: 15, h: 0.65 },
         { prop: 'cork', x: 22.5, y: 15, h: 0.9 },
-        { prop: 'spool', x: 43, y: 15, h: 2.2, haze: 0.15 }, // [issue 40] was a die hidden behind the block
+        { prop: 'spool', x: 35.5, y: 15, h: 2.2, haze: 0.3 }, // [issue 40] was a die hidden behind the block
         { prop: 'marble', x: 6, y: 12, h: 0.65 },
-        { prop: 'spool', x: 48.5, y: 11, h: 2.2, haze: 0.15 },
+        { prop: 'spool', x: 48.5, y: 11, h: 2.2, haze: 0.3 },
       ],
       fx: [{ kind: 'dust', x: 2, y: 6, w: 60, h: 8 }],
       entities: [
@@ -192,9 +192,9 @@ export default {
       bg: { v: 'a', mirror: true, x: 0.4, y: 0.72 },
       decor: [
         { prop: 'marble', x: 31.5, y: 13, h: 0.65 }, // [issue 40] a marble on the toy block, not a die
-        { prop: 'spool', x: 37.5, y: 13, h: 2.2, haze: 0.15 }, // [issue 40]
+        { prop: 'spool', x: 37.5, y: 13, h: 2.2, haze: 0.3 }, // [issue 40]
         { prop: 'bottle-cap', x: 46.5, y: 15, h: 0.75 },
-        { prop: 'sock-long', x: 54, y: 15, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'spool', x: 56, y: 15, h: 2.2, layer: 'back', haze: 0.3 },
         { prop: 'marble', x: 15.5, y: 1, h: 0.65 }, // [issue 40] on the plank, not hung on the room's top edge
         { prop: 'marble', x: 26, y: 15, h: 0.65 },
       ],
@@ -217,8 +217,8 @@ export default {
         { prop: 'drawer-pull', x: 12, y: 21.9, h: 1.5 },
         { prop: 'cork', x: 5.5, y: 35, h: 0.9, layer: 'mid' }, // [request 28 #59] on the block (the book here was cricket-sized)
         { prop: 'pin', x: 4.5, y: 31.6, h: 0.6, rot: 0.3 },
-        { prop: 'spool', x: 7, y: 27.2, h: 2.2, haze: 0.15 },
-        { prop: 'spool', x: 21, y: 15, h: 2.2, haze: 0.15 },
+        { prop: 'spool', x: 7, y: 27.2, h: 2.2, haze: 0.3 },
+        { prop: 'spool', x: 24.5, y: 15, h: 2.2, haze: 0.3 },
         { prop: 'book-tent', x: 17, y: 51, h: 2.6, layer: 'back', haze: 0.25 },
       ],
       entities: [
@@ -274,7 +274,7 @@ export default {
       decor: [
         { prop: 'drawer-pull', x: 47, y: 19.75, h: 1.5 }, { prop: 'drawer-pull', x: 47, y: 24.75, h: 1.5 },
         { prop: 'mesh-lid', x: 12.5, y: 1.4, h: 1.2, rot: -0.1 },
-        { prop: 'spool', x: 20, y: 33, h: 2.2, haze: 0.15 },
+        { prop: 'spool', x: 17, y: 33, h: 2.2, haze: 0.3 },
       ],
       entities: [
         { type: 'lair', boss: 'duchess', x: 52, y: 15, w: 2, h: 3, to: 'bed-lair', at: [6, 15] },

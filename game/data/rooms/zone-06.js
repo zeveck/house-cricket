@@ -135,7 +135,7 @@ export default {
       decor: [
         { prop: 'marble', x: 22, y: 43, h: 0.65, layer: 'mid' },
         { prop: 'fake-plant', x: 46, y: 51, h: 5, layer: 'back' },
-        { prop: 'book-row', x: 44.5, y: 21, h: 9, layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] },
+        { prop: 'book-tent', x: 39.5, y: 30, h: 2.6, layer: 'back', haze: 0.25 },
         { gecko: 'gargy', x: 14, y: 46, len: 300, layer: 'mid', after: 'jam' },
       ],
       entities: [
@@ -180,9 +180,9 @@ export default {
       grid: bs.rows(),
       bg: { v: 'a', mirror: true, x: 0.5, y: 0.3 },
       decor: [
-        { prop: 'spool', x: 16, y: 13, h: 2.2, layer: 'back', haze: 0.15 },
+        { prop: 'spool', x: 22.5, y: 15, h: 2.2, layer: 'back', haze: 0.3 },
         { prop: 'pin', x: 10, y: 13, h: 0.6, layer: 'back', rot: 0.3 },
-        { prop: 'spool', x: 15, y: 19, h: 2.2, layer: 'back', haze: 0.15 }, // [request 28 review] on the basket floor (was on the cracker floor at 22, which a pound breaks)
+        { prop: 'spool', x: 15, y: 19, h: 2.2, layer: 'back', haze: 0.3 }, // [request 28 review] on the basket floor (was on the cracker floor at 22, which a pound breaks)
       ],
       entities: [
         { type: 'item', item: 'thimble', x: 13, y: 13 },
@@ -200,7 +200,7 @@ export default {
       bg: { v: 'b', x: 0.2, y: 0.4 },
       decor: [
         { prop: 'marble', x: 55, y: 28, h: 0.65, layer: 'mid' },
-        { prop: 'remote-side', x: 38, y: 33, h: 1.08, layer: 'back', haze: 0.15 },
+        { prop: 'remote-side', x: 27, y: 33, h: 1.08, layer: 'back', haze: 0.3 },
       ],
       entities: [
         { type: 'piano', id: 'liv-keys', x: 13, y: 24, kw: 2, keys: 5, melody: [0, 4, 2] },

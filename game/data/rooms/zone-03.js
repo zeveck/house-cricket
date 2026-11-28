@@ -174,8 +174,8 @@ export default {
       grid: stove(),
       bg: { v: 'a', x: 0.8, y: 0.6 },
       decor: [
-        { prop: 'wooden-spoon', x: 40, y: 5, h: 2.96, layer: 'back', haze: 0.25 },
-        { prop: 'grape', x: 9, y: 5, h: 0.75, layer: 'mid' }, { prop: 'bottle-cap', x: 17, y: 5, h: 0.6, layer: 'mid' }, // [issue 57] refill (req28 rule 4) for the stove's 3 faucet handles
+        { prop: 'wooden-spoon', x: 16.5, y: 5, h: 1.8, layer: 'back', haze: 0.25 }, { prop: 'marble', x: 44, y: 5, h: 0.65, layer: 'mid' },
+        { prop: 'grape', x: 9, y: 5, h: 0.75, layer: 'mid' }, { prop: 'bottle-cap', x: 25, y: 5, h: 0.6, layer: 'mid' }, // [issue 57] refill (req28 rule 4) for the stove's 3 faucet handles
       ],
       entities: [
         { type: 'gate', id: 'kit-crawl', x: 13, y: 23, w: 1, h: 2, opens: { item: 'glow' }, msg: TEXT.gates.dark },
@@ -210,7 +210,7 @@ export default {
       grid: sink(),
       bg: { v: 'a', mirror: true, x: 0.3, y: 0.3 },
       decor: [
-        { prop: 'faucet-handle', x: 22.5, y: 29, h: 1.6, layer: 'back', haze: 0.15 }, // [issue 40] on the counter at the basin's edge, its spout over the water (it hung in mid-air)
+        { prop: 'faucet-handle', x: 22.5, y: 29, h: 1.6, layer: 'back', haze: 0.3 }, // [issue 40] on the counter at the basin's edge, its spout over the water (it hung in mid-air)
         { prop: 'spice-rack', x: 18, y: 29, h: 4.2, layer: 'back', haze: 0.25 },
         { prop: 'pebble-chip', x: 6, y: 17, h: 0.6, layer: 'mid' },
         { prop: 'grape', x: 6, y: 9, h: 0.8, layer: 'mid' },
@@ -244,7 +244,7 @@ export default {
       decor: [
         { prop: 'fake-plant', x: 41, y: 9.8, h: 3, layer: 'back' },
         { prop: 'fake-plant', x: 71.5, y: 9.8, h: 3, layer: 'back', flip: true },
-        { prop: 'wooden-spoon', x: 62, y: 15, h: 2.96, layer: 'back', haze: 0.25 }, // [request 28 #59] at house scale (12 long) it lies on the table; the sill under the plank had no room
+        { prop: 'wooden-spoon', x: 62, y: 15, h: 1.8, layer: 'back', haze: 0.25 }, // [request 28 #59] at house scale (12 long) it lies on the table; the sill under the plank had no room
       ],
       entities: [
         { type: 'fruitflies', x: 60, y: 8 },

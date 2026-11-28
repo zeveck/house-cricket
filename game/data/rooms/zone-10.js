@@ -18,7 +18,7 @@ export const attic = {
       x: 22,
       y: 1,
       bg: {"v":"a","x":0.8,"y":0.3},
-      decor: [{"prop":"sprites/npcs/velvet.webp","x":22,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":26,"y":11,"h":1.1,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":31,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":35,"y":11,"h":0.8,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":39,"y":11,"h":1,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":43,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"spool","x":54,"y":33,"h":2.2,"layer":"back","haze":0.15},{"prop":"book-row","x":59.5,"y":33,"h":9,"layer":"back","haze":0.3,"hazeTop":[0.5,0.4,0.95]},{"prop":"marble","x":40,"y":33,"h":0.65,"layer":"mid"},{"prop":"spool","x":28,"y":33,"h":2.2,"haze":0.15}],
+      decor: [{"prop":"sprites/npcs/velvet.webp","x":22,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":26,"y":11,"h":1.1,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":31,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":35,"y":11,"h":0.8,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":39,"y":11,"h":1,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":43,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"spool","x":54,"y":33,"h":2.2,"layer":"back","haze":0.3},{"prop":"book-row","x":45,"y":33,"h":9,"layer":"back","haze":0.4,"hazeTop":[0.6,0.2,0.9]},{"prop":"marble","x":40,"y":33,"h":0.65,"layer":"mid"},{"prop":"spool","x":28,"y":33,"h":2.2,"haze":0.3}],
       fx: [{"kind":"motes","x":46,"y":2,"w":16,"h":10},{"kind":"dust","x":2,"y":18,"w":60,"h":14}],
       grid: [
         '################################################################',
@@ -72,7 +72,7 @@ export const attic = {
       x: 18,
       y: 0,
       bg: {"v":"b","x":0.5,"y":0.3},
-      decor: [{"prop":"spool","x":116,"y":31,"h":2.2,"layer":"back","haze":0.15},{"prop":"pin","x":92,"y":32,"h":0.6,"layer":"mid"},{"prop":"book-row","x":43,"y":17,"h":9,"layer":"back","haze":0.3,"hazeTop":[0.5,0.4,0.95]},{"prop":"marble","x":42,"y":17,"h":0.65,"layer":"mid"}],
+      decor: [{"prop":"spool","x":116,"y":31,"h":2.2,"layer":"back","haze":0.3},{"prop":"pin","x":92,"y":32,"h":0.6,"layer":"mid"},{"prop":"book-row","x":43,"y":17,"h":9,"layer":"back","haze":0.4,"hazeTop":[0.6,0.2,0.9]},{"prop":"marble","x":42,"y":17,"h":0.65,"layer":"mid"}],
       fx: [{"kind":"motes","x":14,"y":2,"w":14,"h":30},{"kind":"motes","x":60,"y":2,"w":12,"h":12},{"kind":"motes","x":100,"y":2,"w":14,"h":28}],
       grid: [
         '################################################################################################################################',
@@ -126,7 +126,7 @@ export const attic = {
       x: 18,
       y: 2,
       bg: {"v":"a","x":0.2,"y":0.8},
-      decor: [{"prop":"drawer-pull","x":98,"y":13,"h":1.5,"layer":"mid"},{"prop":"drawer-pull","x":73,"y":13,"h":1.5,"layer":"mid"},{"prop":"drawer-pull","x":47,"y":13,"h":1.5,"layer":"mid"},{"prop":"drawer-pull","x":20,"y":13,"h":1.5,"layer":"mid"},{"prop":"spool","x":12,"y":7,"h":2.2,"layer":"back","haze":0.15}],
+      decor: [{"prop":"drawer-pull","x":98,"y":13,"h":1.5,"layer":"mid"},{"prop":"drawer-pull","x":73,"y":13,"h":1.5,"layer":"mid"},{"prop":"drawer-pull","x":47,"y":13,"h":1.5,"layer":"mid"},{"prop":"drawer-pull","x":20,"y":13,"h":1.5,"layer":"mid"},{"prop":"spool","x":13.5,"y":7,"h":2.2,"layer":"back","haze":0.3}],
       fx: [{"kind":"dust","x":2,"y":2,"w":120,"h":12}],
       grid: [
         '#...............................################################################################################################',
@@ -175,7 +175,7 @@ export const attic = {
       x: 14,
       y: 1,
       bg: {"v":"b","x":0.2,"y":0.6},
-      decor: [{"prop":"dryer-vent","x":8,"y":29,"h":3.2,"layer":"mid"},{"prop":"spool","x":120,"y":13,"h":2.2,"layer":"back","haze":0.15},{"prop":"marble","x":52,"y":19,"h":0.65,"layer":"mid"},{"prop":"marble","x":90,"y":13,"h":0.65,"layer":"mid"}],
+      decor: [{"prop":"dryer-vent","x":8,"y":29,"h":3.2,"layer":"mid"},{"prop":"spool","x":120,"y":13,"h":2.2,"layer":"back","haze":0.3},{"prop":"marble","x":52,"y":19,"h":0.65,"layer":"mid"},{"prop":"marble","x":90,"y":13,"h":0.65,"layer":"mid"}],
       fx: [{"kind":"dust","x":1,"y":30,"w":14,"h":4},{"kind":"motes","x":50,"y":2,"w":20,"h":16}],
       grid: [
         '################################################################################################################################',
@@ -232,7 +232,7 @@ export const attic = {
       x: 10,
       y: 1,
       bg: {"v":"a","x":0.3,"y":0.4},
-      decor: [{"prop":"marble","x":88,"y":27,"h":0.65,"layer":"mid"},{"prop":"marble","x":84,"y":27,"h":0.65,"layer":"mid"},{"prop":"marble","x":86,"y":27,"h":0.65,"layer":"mid"},{"prop":"spool","x":76,"y":27,"h":2.2,"layer":"back","haze":0.15},{"prop":"pin","x":99,"y":22,"h":0.6},{"prop":"pin","x":93,"y":23,"h":0.6},{"prop":"marble","x":40,"y":23,"h":0.65,"layer":"mid"},{"prop":"music-stone-bell","x":22,"y":15,"h":1.2,"layer":"mid","alpha":0.8},{"prop":"book-row","x":120,"y":33,"h":9,"layer":"back","haze":0.3,"hazeTop":[0.5,0.4,0.95]}],
+      decor: [{"prop":"marble","x":88,"y":27,"h":0.65,"layer":"mid"},{"prop":"marble","x":84,"y":27,"h":0.65,"layer":"mid"},{"prop":"marble","x":86,"y":27,"h":0.65,"layer":"mid"},{"prop":"spool","x":76,"y":27,"h":2.2,"layer":"back","haze":0.3},{"prop":"pin","x":99,"y":22,"h":0.6},{"prop":"pin","x":93,"y":23,"h":0.6},{"prop":"marble","x":40,"y":23,"h":0.65,"layer":"mid"},{"prop":"music-stone-bell","x":22,"y":15,"h":1.2,"layer":"mid","alpha":0.8},{"prop":"book-row","x":120,"y":33,"h":9,"layer":"back","haze":0.4,"hazeTop":[0.6,0.2,0.9]}],
       fx: [{"kind":"motes","x":30,"y":2,"w":40,"h":14}],
       grid: [
         '################################################################################################################################',
@@ -289,7 +289,7 @@ export const attic = {
       y: 2,
       bg: {"v":"b","x":0.7,"y":0.8},
       terrainKinds: {"C":"plaster"},
-      decor: [{"prop":"cork","x":44,"y":15,"h":0.8,"layer":"mid"},{"prop":"bottle-cap","x":20,"y":15,"h":0.6,"layer":"mid"},{"prop":"marble","x":26,"y":15,"h":0.65,"layer":"mid"},{"prop":"spool","x":12,"y":15,"h":2.2,"layer":"back","haze":0.15},{"prop":"book-row","x":7,"y":15,"h":9,"layer":"back","haze":0.3,"hazeTop":[0.5,0.4,0.95]},{"prop":"remote-side","x":56,"y":15,"h":1.08,"layer":"back","haze":0.15}],
+      decor: [{"prop":"cork","x":44,"y":15,"h":0.8,"layer":"mid"},{"prop":"bottle-cap","x":20,"y":15,"h":0.6,"layer":"mid"},{"prop":"marble","x":26,"y":15,"h":0.65,"layer":"mid"},{"prop":"spool","x":12,"y":15,"h":2.2,"layer":"back","haze":0.3},{"prop":"book-row","x":7,"y":15,"h":9,"layer":"back","haze":0.4,"hazeTop":[0.6,0.2,0.9]},{"prop":"remote-side","x":56,"y":15,"h":1.08,"layer":"back","haze":0.3}],
       grid: [
         '################################################################',
         '#..............................................................#',
@@ -322,7 +322,7 @@ export const attic = {
       y: 0,
       bg: {"v":"a","x":0.5,"y":0.2},
       near: false,
-      decor: [{"prop":"spool","x":90,"y":33,"h":2.2,"layer":"back","haze":0.15},{"prop":"cork","x":84,"y":25,"h":0.9,"layer":"mid"}],
+      decor: [{"prop":"spool","x":90,"y":33,"h":2.2,"layer":"back","haze":0.3},{"prop":"cork","x":84,"y":25,"h":0.9,"layer":"mid"}],
       fx: [{"kind":"motes","x":30,"y":2,"w":50,"h":18}],
       grid: [
         'GGGGGGGGGGGG####################################################################################',

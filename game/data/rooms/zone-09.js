@@ -23,13 +23,13 @@ export default {
       fx: [{"kind": "dust", "x": 8, "y": 2, "w": 50, "h": 48}],
       decor: [
         {"prop": "pull-chain", "x": 20, "y": 3, "h": 3.5, "layer": "back"},
-        {"prop": "spool", "x": 4, "y": 3, "h": 2.2, "layer": "back", "haze": 0.15},
+        {"prop": "spool", "x": 4, "y": 3, "h": 2.2, "layer": "back", "haze": 0.3},
         {"prop": "pebble", "x": 58, "y": 15, "h": 0.9, "layer": "back"},
         {"prop": "pebble-chip", "x": 6, "y": 34, "h": 0.6, "layer": "mid"},
         {"prop": "sock-long", "x": 20, "y": 51, "h": 2.1, "layer": "back", "haze": 0.25},
         {"prop": "bottle-cap", "x": 30, "y": 51, "h": 0.75, "layer": "mid"},
         {"prop": "pebble", "x": 50, "y": 51, "h": 0.9, "layer": "mid"},
-        {"prop": "spool", "x": 58, "y": 51, "h": 2.2, "layer": "back", "flip": true, "haze": 0.15},
+        {"prop": "spool", "x": 58, "y": 51, "h": 2.2, "layer": "back", "flip": true, "haze": 0.3},
       ],
       grid: [
         '############==....##############################################',
@@ -105,8 +105,8 @@ export default {
       bg: {"v": "b", "x": 0.5},
       fx: [{"kind": "dust", "x": 2, "y": 17, "w": 90, "h": 16}],
       decor: [
-        {"prop": "spool", "x": 16, "y": 31, "h": 1.8, "layer": "back", "haze": 0.15},
-        {"prop": "spool", "x": 38, "y": 31, "h": 2.2, "layer": "back", "haze": 0.15},
+        {"prop": "spool", "x": 15.5, "y": 31, "h": 1.8, "layer": "back", "haze": 0.3},
+        {"prop": "spool", "x": 38, "y": 31, "h": 2.2, "layer": "back", "haze": 0.3},
         {"prop": "cork", "x": 62, "y": 31, "h": 0.9, "layer": "mid"},
         {"prop": "pebble-chip", "x": 77, "y": 31, "h": 0.6, "layer": "mid"},
         {"prop": "cork", "x": 27, "y": 33, "h": 0.9, "layer": "back"},
@@ -179,7 +179,7 @@ export default {
       fx: [{"kind": "dust", "x": 4, "y": 6, "w": 88, "h": 26}],
       decor: [
         {"prop": "pull-chain", "x": 47, "y": 22, "h": 2.6, "layer": "back"},
-        {"prop": "spool", "x": 60, "y": 17, "h": 2.2, "layer": "back", "haze": 0.15},
+        {"prop": "spool", "x": 60, "y": 17, "h": 2.2, "layer": "back", "haze": 0.3},
         {"prop": "bottle-cap", "x": 72, "y": 17, "h": 0.7, "layer": "mid"},
         {"prop": "cork", "x": 24, "y": 17, "h": 1.0, "layer": "mid"},
         {"prop": "bottle-cap", "x": 10, "y": 33, "h": 0.75, "layer": "mid"},
@@ -303,7 +303,7 @@ export default {
         {"prop": "pebble", "x": 36, "y": 17, "h": 1.2, "layer": "mid", "flip": true},
         {"prop": "pebble-chip", "x": 24.5, "y": 21, "h": 0.7, "layer": "mid"},
         {"prop": "pebble", "x": 70, "y": 33, "h": 1.0, "layer": "back"},
-        {"prop": "spool", "x": 85, "y": 33, "h": 2.2, "layer": "back", "haze": 0.15},
+        {"prop": "spool", "x": 85, "y": 33, "h": 2.2, "layer": "back", "haze": 0.3},
       ],
       grid: [
         '###########################################G....GGGG############################################',
@@ -360,7 +360,7 @@ export default {
         {"gecko": "ember", "x": 24, "y": 51, "len": 260, "pose": "sleep", "layer": "mid", "after": "mote"},
         {"prop": "furnace-grate", "x": 38, "y": 46, "h": 3.2, "layer": "mid"},
         {"prop": "furnace-grate", "x": 60, "y": 51, "h": 1.6, "layer": "back", "alpha": 0.8},
-        {"prop": "spool", "x": 6, "y": 51, "h": 2.2, "layer": "back", "haze": 0.15},
+        {"prop": "spool", "x": 6, "y": 51, "h": 2.2, "layer": "back", "haze": 0.3},
       ],
       grid: [
         '################################################################',

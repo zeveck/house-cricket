@@ -42,7 +42,7 @@ r.ent('sign', x=2, y=11, w=5, text=T_SIGN['hinge'])
 r.ent('sign', x=7, y=33, w=6, text=T_SIGN['listen'])
 r.ent('booklouse', x=14, y=33)
 r.ent('booklouse', x=29, y=33)
-r.deco('drawer-pull', 6, 11.3, 1.5, layer='back')   # the brass hinge on the door frame
+r.deco('drawer-pull', 6, 12.3, 1.5, layer='mid')   # the brass hinge on the door frame
 r.deco('pebble-chip', 26, 31, 0.6, layer='mid')
 r.deco('marble', 20, 33, 0.65, layer='mid')
 r.deco('cork', 11, 33, 0.8, layer='mid')
@@ -77,8 +77,7 @@ r.ent('silverfish', x=24, y=33, range=[12, 28])
 r.deco('dryer-vent', 62, 20, 1.2, layer='back', flip=True)
 r.deco('furnace-grate', 30, 33.4, 1.0, layer='back')
 r.deco('bottle-cap', 30, 23, 0.6, layer='mid')        # [request 28 #59] in the cubby (books there were cricket-sized)
-r.deco('book-row', 35.5, 20, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])   # books at house scale: a row standing on the cubby top
-r.deco('book-tent', 17, 33, 2.6, layer='back', haze=0.25)  # and an open one face-down under the desk
+r.deco('book-tent', 27, 23, 2.6, layer='back', haze=0.25)  # [request 28 #59] books at house scale: an open one face-down on the desk
 r.deco('drawer-pull', 45, 27, 1.5, layer='mid'); r.deco('drawer-pull', 45, 29.35, 1.5, layer='mid')
 r.deco('pin', 11, 23, 0.6, layer='mid')
 r.deco('bottle-cap', 26, 23, 0.6, layer='mid')  # [issue 40] a bottle cap, not a die
@@ -105,8 +104,8 @@ r.ent('sign', x=34, y=15, w=4, text=T_SIGN['hide'])
 r.ent('sign', x=13, y=15, w=4, text=T_SIGN['musicbox'])
 r.ent('duet', id='stu-duet', x=15, y=15, hear=6, window=2, then=[['secret', {'id': 'stu-duet'}]])  # [fixer] Chip's Duet (post-game)
 r.deco('marble', 9, 12, 0.65, layer='mid'); r.deco('cork', 10.5, 12, 0.9, layer='mid')  # [request 28 #59] on the block
-r.deco('book-row', 51.5, 15, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])   # books at house scale, standing on the floor
-r.deco('spool', 58, 15, 2.2, layer='back', haze=0.15)
+r.deco('book-row', 51.5, 15, 9, layer='back', haze=0.4, hazeTop=[0.6, 0.2, 0.9])   # books at house scale, standing on the floor
+r.deco('spool', 58, 15, 2.2, layer='back', haze=0.3)
 
 # ---------------------------------------------------------------- stu-nook (18,3) 1x1, dark
 r = z.room('stu-nook', 'The Reading Nook', 18, 3, 1, 1, dark=True, needs='glow', needsMsg=T_SIGN['dark'], bg={'v': 'b', 'x': 0.1, 'y': 0.3})
@@ -193,15 +192,15 @@ r.ent('sign', x=13, y=24, w=4, text=T_SIGN['radio'])
 r.ent('sign', x=24, y=24, w=4, text=T_SIGN['frog'])
 r.ent('crumbs', x=3, y=24, n=5); r.ent('crumbs', x=14, y=24, n=5); r.ent('crumbs', x=25, y=24, n=5)
 r.put(4, 51, 'k'); r.put(3, 33, 'k'); r.put(22, 6, 'k')
-# [request 28 #59] books at house scale: a hardback is 9 tiles tall. Two book towers (book-row) stand on the
-# right-hand ledge and the low block by the floss sign, a third on the floor by the den; an open book lies
-# face-down on the top floor. The cubby bays and the rails are too short for them: a marble keeps the middle dressed.
+# [request 28 #59] books at house scale: a hardback is 9 tiles tall. The terrain here is painted as book spines, so a
+# standing row beside it would read as more books to climb: one row stands on the plain floor by the den, and two open
+# books lie face-down on the top floor. The cubby bays and rails are too short for books: small things dress them.
 r.deco('book-tent', 12, 6, 2.6, layer='back', haze=0.25)
-r.deco('book-row', 57.5, 13, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])
-r.deco('book-row', 10, 49, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])
-r.deco('book-row', 57, 51, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])
+r.deco('book-tent', 36.5, 6, 2.6, layer='back', haze=0.25)
+r.deco('book-row', 57, 51, 9, layer='back', haze=0.4, hazeTop=[0.6, 0.2, 0.9])
+r.deco('marble', 10, 49, 0.65, layer='mid')
 r.deco('marble', 37, 33, 0.65, layer='mid')
-r.deco('drawer-pull', 4.5, 24, 1.5, layer='back')      # cubby 1: a door hinge  [issue 40] these three sit on their cubby's shelf, not over it
+r.deco('drawer-pull', 4.5, 24, 0.9, layer='back')      # cubby 1: a door hinge  [issue 40] these three sit on their cubby's shelf, not over it
 r.deco('smoke-alarm-wall', 15.5, 24, 1.2, layer='back') # cubby 2: the clock radio (the alarm decoy's picture; its sign names it)
 r.deco('dryer-vent', 26.5, 24, 1.2, layer='back')       # cubby 3: the vent (the peeper decoy's picture; "Peep... from down the vent")
 r.deco('pin', 15, 46, 0.5, layer='back'); r.deco('pin', 31, 41, 0.5, layer='back')

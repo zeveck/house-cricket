@@ -138,7 +138,7 @@ export default {
       grid: door(),
       bg: { v: 'a', x: 0.1, y: 0.8 },
       decor: [
-        { prop: 'drawer-pull', x: 24, y: 16.95, h: 1.5, layer: 'back' },
+        { prop: 'drawer-pull', x: 24, y: 16.6, h: 0.9, layer: 'back' },
       ],
       fx: [{ kind: 'steam', x: 8, y: 14, every: 6 }],
       entities: [
@@ -154,7 +154,7 @@ export default {
       grid: steam(),
       bg: { v: 'b', x: 0.85, y: 0.4 },
       decor: [
-        { prop: 'faucet-handle', x: 13, y: 23, h: 2.5, haze: 0.15 },
+        { prop: 'faucet-handle', x: 12.75, y: 23, h: 2.5, haze: 0.3 },
       ],
       fx: [{ kind: 'steam', x: 20, y: 22, every: 3 }, { kind: 'steam', x: 6, y: 33, every: 7 }],
       entities: [
@@ -169,7 +169,7 @@ export default {
       grid: toilet(),
       bg: { v: 'b', mirror: true, x: 0.5, y: 0.5 },
       decor: [
-        { prop: 'spool', x: 48, y: 13, h: 2.2, layer: 'back', haze: 0.15 }, // [issue 40] on the ledge, not under it
+        { prop: 'spool', x: 48, y: 13, h: 2.2, layer: 'back', haze: 0.3 }, // [issue 40] on the ledge, not under it
         { prop: 'steam-puff', x: 34, y: 12.5, h: 1.2, alpha: 0.5, layer: 'back' },
       ],
       paint: [],
@@ -201,7 +201,7 @@ export default {
       grid: sink(),
       bg: { v: 'a', mirror: true, x: 0.7, y: 0.5 },
       decor: [
-        { prop: 'faucet-handle', x: 9, y: 15, h: 2.5, haze: 0.15 },
+        { prop: 'faucet-handle', x: 7.8, y: 15, h: 1.6, haze: 0.3 },
         { prop: 'soap-dish', x: 16, y: 13, h: 0.9 }, // [issue 40] on the plank, not under it
         { prop: 'drawer-pull', x: 13, y: 30.25, h: 1.5 },
         { prop: 'sponge', x: 27, y: 51, h: 1.0 },

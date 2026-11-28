@@ -89,8 +89,7 @@ export default {
       paint: [{ kind: 'sand', x: 8, y: 34, w: 23, h: 1 }],
       fx: [{ kind: 'dust', x: 6, y: 24, w: 22, h: 9 }],
       decor: [
-        { prop: 'spice-rack', x: 21, y: 19, h: 5, layer: 'back', haze: 0.25 },
-        { prop: 'wooden-spoon', x: 14.5, y: 33, h: 2.96, layer: 'back', haze: 0.25 },
+        { prop: 'wooden-spoon', x: 20.5, y: 19, h: 1.6, layer: 'back', haze: 0.25 },
         { prop: 'cork', x: 11, y: 33, h: 1.0, layer: 'mid' },
         { prop: 'grape', x: 15, y: 5, h: 0.8, layer: 'mid' },
         { prop: 'jam-blob', x: 16, y: 19, h: 0.6, layer: 'mid' },
@@ -109,7 +108,6 @@ export default {
       grid: high.rows(),
       bg: { v: 'b', x: 0.3, y: 0.2 },
       decor: [
-        { prop: 'spice-rack', x: 27.5, y: 12, h: 5, layer: 'back', haze: 0.25 }, // [request 28 #59] on the jar, not the breakable cereal box
         { prop: 'cork', x: 24, y: 16, h: 1.1, layer: 'mid' },
         { prop: 'cork', x: 17, y: 16, h: 0.8, layer: 'mid' }, // [issue 40] a cork, not a die
       ],
@@ -126,7 +124,7 @@ export default {
       paint: [{ kind: 'sand', x: 15, y: 16, w: 48, h: 1 }],
       decor: [
         { prop: 'bottle-cap', x: 25, y: 11, h: 0.75, layer: 'mid' },
-        { prop: 'spice-rack', x: 40, y: 11, h: 5, layer: 'back', haze: 0.25 },
+        { prop: 'spice-rack', x: 19, y: 11, h: 5, layer: 'back', haze: 0.25 }, { prop: 'pebble-chip', x: 42, y: 11, h: 0.6, layer: 'mid' },
         { prop: 'cork', x: 3, y: 15, h: 1.2, layer: 'mid' },
       ],
       entities: [

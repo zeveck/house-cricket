@@ -198,7 +198,7 @@ function stairFlight() {
     id: 'stair-flight', name: 'The Stairs', x: 16, y: 5,
     bg: { v: 'b', x: 0.5, y: 0.5 },
     decor: [
-      deco('spool', 40, 31, 2.2, { layer: 'back', haze: 0.15 }),
+      deco('spool', 36.5, 31, 2.2, { layer: 'back', haze: 0.3 }),
       deco('cork', 41, 31, 0.9, { layer: 'mid' }),
       deco('fake-plant', 60, 35, 3.0, { alpha: 0.8 }),
     ],
@@ -343,8 +343,8 @@ function attEntry() {
     bg: { v: 'a', x: 0.8, y: 0.3 },
     decor: [
       bat(22, 11), bat(26, 11, 1.1, true), bat(31, 11), bat(35, 11, 0.8, true), bat(39, 11, 1.0), bat(43, 11, 0.9, true),
-      deco('spool', 54, 33, 2.2, { layer: 'back', haze: 0.15 }), deco('book-row', 59.5, 33, 9, { layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] }), deco('marble', 40, 33, 0.65, { layer: 'mid' }),
-      deco('spool', 28, 33, 2.2, { haze: 0.15 }), // [issue 40] was Duo's dice stack (it belongs in the Carrier)
+      deco('spool', 54, 33, 2.2, { layer: 'back', haze: 0.3 }), deco('book-row', 45, 33, 9, { layer: 'back', haze: 0.4, hazeTop: [0.6, 0.2, 0.9] }), deco('marble', 40, 33, 0.65, { layer: 'mid' }),
+      deco('spool', 28, 33, 2.2, { haze: 0.3 }), // [issue 40] was Duo's dice stack (it belongs in the Carrier)
     ],
     fx: [{ kind: 'motes', x: 46, y: 2, w: 16, h: 10 }, { kind: 'dust', x: 2, y: 18, w: 60, h: 14 }],
     grid: g,
@@ -379,8 +379,8 @@ function attRafters() {
     id: 'att-rafters', name: 'The Rafters', x: 18, y: 0,
     bg: { v: 'b', x: 0.5, y: 0.3 },
     decor: [
-      deco('spool', 116, 31, 2.2, { layer: 'back', haze: 0.15 }), deco('pin', 92, 32, 0.6, { layer: 'mid' }),
-      deco('book-row', 43, 17, 9, { layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] }), deco('marble', 42, 17, 0.65, { layer: 'mid' }),
+      deco('spool', 116, 31, 2.2, { layer: 'back', haze: 0.3 }), deco('pin', 92, 32, 0.6, { layer: 'mid' }),
+      deco('book-row', 43, 17, 9, { layer: 'back', haze: 0.4, hazeTop: [0.6, 0.2, 0.9] }), deco('marble', 42, 17, 0.65, { layer: 'mid' }),
     ],
     fx: [{ kind: 'motes', x: 14, y: 2, w: 14, h: 30 }, { kind: 'motes', x: 60, y: 2, w: 12, h: 12 }, { kind: 'motes', x: 100, y: 2, w: 14, h: 28 }],
     grid: g,
@@ -407,7 +407,7 @@ function attTrunks() {
     id: 'att-trunks', name: 'The Trunks', x: 18, y: 2,
     bg: { v: 'a', x: 0.2, y: 0.8 },
     decor: [deco('drawer-pull', 98, 13, 1.5, { layer: 'mid' }), deco('drawer-pull', 73, 13, 1.5, { layer: 'mid' }), deco('drawer-pull', 47, 13, 1.5, { layer: 'mid' }), deco('drawer-pull', 20, 13, 1.5, { layer: 'mid' }),
-      deco('spool', 12, 7, 2.2, { layer: 'back', haze: 0.15 })],
+      deco('spool', 13.5, 7, 2.2, { layer: 'back', haze: 0.3 })],
     fx: [{ kind: 'dust', x: 2, y: 2, w: 120, h: 12 }],
     grid: g,
     entities: [
@@ -445,7 +445,7 @@ function attInsulation() {
     bg: { v: 'b', x: 0.2, y: 0.6 },
     decor: [
       deco('dryer-vent', 8, 29, 3.2, { layer: 'mid' }),
-      deco('spool', 120, 13, 2.2, { layer: 'back', haze: 0.15 }), deco('marble', 52, 19, 0.65, { layer: 'mid' }),
+      deco('spool', 120, 13, 2.2, { layer: 'back', haze: 0.3 }), deco('marble', 52, 19, 0.65, { layer: 'mid' }),
       deco('marble', 90, 13, 0.65, { layer: 'mid' }), // [issue 57] refill (req28 rule 4): the screen of the two floss hooks
     ],
     fx: [{ kind: 'dust', x: 1, y: 30, w: 14, h: 4 }, { kind: 'motes', x: 50, y: 2, w: 20, h: 16 }],
@@ -488,10 +488,10 @@ function attBoxes() {
     decor: [
       // [issue 40] the marbles were over the tacks and on the box's face, the spool in mid-air: all on the box top now
       deco('marble', 88, 27, 0.65, { layer: 'mid' }), deco('marble', 84, 27, 0.65, { layer: 'mid' }), deco('marble', 86, 27, 0.65, { layer: 'mid' }),
-      deco('spool', 76, 27, 2.2, { layer: 'back', haze: 0.15 }), deco('pin', 99, 22, 0.6), deco('pin', 93, 23, 0.6),
+      deco('spool', 76, 27, 2.2, { layer: 'back', haze: 0.3 }), deco('pin', 99, 22, 0.6), deco('pin', 93, 23, 0.6),
       deco('marble', 40, 23, 0.65, { layer: 'mid' }), // [issue 40] was a die in mid-air
       deco('music-stone-bell', 22, 15, 1.2, { layer: 'mid', alpha: 0.8 }),
-      deco('book-row', 120, 33, 9, { layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] }), // [issue 40] was Duo's dice stack
+      deco('book-row', 120, 33, 9, { layer: 'back', haze: 0.4, hazeTop: [0.6, 0.2, 0.9] }), // [issue 40] was Duo's dice stack
     ],
     fx: [{ kind: 'motes', x: 30, y: 2, w: 40, h: 14 }],
     grid: g,
@@ -518,8 +518,8 @@ function attHatch() {
     bg: { v: 'b', x: 0.7, y: 0.8 }, terrainKinds: { C: 'plaster' },
     decor: [deco('cork', 44, 15, 0.8, { layer: 'mid' }), deco('bottle-cap', 20, 15, 0.6, { layer: 'mid' }), // [issue 40] a cork (req28 review: off the latch's cereal, which a pound breaks) (was a pull chain standing on the floor), a bottle cap (was a die)
       deco('marble', 26, 15, 0.65, { layer: 'mid' }),
-      deco('spool', 12, 15, 2.2, { layer: 'back', haze: 0.15 }), deco('book-row', 7, 15, 9, { layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] }), // [issue 40] was Duo's dice stack
-      deco('remote-side', 56, 15, 1.08, { layer: 'back', haze: 0.15 })],
+      deco('spool', 12, 15, 2.2, { layer: 'back', haze: 0.3 }), deco('book-row', 7, 15, 9, { layer: 'back', haze: 0.4, hazeTop: [0.6, 0.2, 0.9] }), // [issue 40] was Duo's dice stack
+      deco('remote-side', 56, 15, 1.08, { layer: 'back', haze: 0.3 })],
     grid: g,
     entities: [sign(32, 15, 12, TEXT.signs.hatch), { type: 'crumbs', x: 16, y: 15, n: 5 }],
   };
@@ -535,7 +535,7 @@ function attLair() {
   return {
     id: 'att-lair', name: 'Nana\'s Nest', x: 7, y: 0,
     bg: { v: 'a', x: 0.5, y: 0.2 }, near: false,
-    decor: [deco('spool', 90, 33, 2.2, { layer: 'back', haze: 0.15 }), deco('cork', 84, 25, 0.9, { layer: 'mid' })],
+    decor: [deco('spool', 90, 33, 2.2, { layer: 'back', haze: 0.3 }), deco('cork', 84, 25, 0.9, { layer: 'mid' })],
     fx: [{ kind: 'motes', x: 30, y: 2, w: 50, h: 18 }],
     grid: g,
     entities: [

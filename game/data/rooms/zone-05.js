@@ -103,8 +103,8 @@ export default {
       grid: st.rows(),
       bg: { v: 'b', x: 0.3, y: 0.4 },
       decor: [
-        { prop: 'sock-long', x: 33, y: 6, h: 2.1, layer: 'back', haze: 0.25 },
-        { prop: 'spool', x: 9, y: 15, h: 2.2, layer: 'back', haze: 0.15 },
+        { prop: 'sock-long', x: 36, y: 6, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'cork', x: 8, y: 15, h: 0.9, layer: 'mid' },
         { prop: 'marble', x: 38, y: 6, h: 0.65, layer: 'mid' }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
@@ -129,7 +129,7 @@ export default {
       bg: { v: 'a', x: 0.2, y: 0.6 },
       fx: [{ kind: 'steam', x: 48, y: 6, every: 6 }],
       decor: [
-        { prop: 'faucet-handle', x: 16, y: 9, h: 2.5, layer: 'back', haze: 0.15 },
+        { prop: 'faucet-handle', x: 16, y: 9, h: 2.5, layer: 'back', haze: 0.3 },
         { prop: 'sponge', x: 19, y: 9, h: 0.6, layer: 'mid' },
         { gecko: 'peridot', x: 25, y: 15, len: 280, layer: 'mid', after: 'hump' },
       ],
@@ -152,9 +152,9 @@ export default {
       fx: [{ kind: 'dust', x: 52, y: 6, w: 10, h: 26 }, { kind: 'motes', x: 2, y: 2, w: 26, h: 10 }],
       decor: [
         { prop: 'dryer-vent', x: 50, y: 8, h: 1.6, layer: 'back' },
-        { prop: 'sock-long', x: 8, y: 11, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'sock-long', x: 35.5, y: 8, h: 2.1, layer: 'back', haze: 0.25 }, { prop: 'cork', x: 8, y: 11, h: 0.9, layer: 'mid' },
         { prop: 'sock-long', x: 12, y: 33, h: 2.1, layer: 'back', haze: 0.25, flip: true },
-        { prop: 'spool', x: 4, y: 33, h: 2.2, layer: 'back', haze: 0.15 },
+        { prop: 'spool', x: 4, y: 33, h: 2.2, layer: 'back', haze: 0.3 },
       ],
       entities: [
         { type: 'item', item: 'glider', x: 44, y: 8 },

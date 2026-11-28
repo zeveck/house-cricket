@@ -168,7 +168,7 @@ export const stairwell = {
       x: 16,
       y: 5,
       bg: {"v":"b","x":0.5,"y":0.5},
-      decor: [{"prop":"spool","x":40,"y":31,"h":2.2,"layer":"back","haze":0.15},{"prop":"cork","x":41,"y":31,"h":0.9,"layer":"mid"},{"prop":"fake-plant","x":60,"y":35,"h":3,"alpha":0.8}],
+      decor: [{"prop":"spool","x":36.5,"y":31,"h":2.2,"layer":"back","haze":0.3},{"prop":"cork","x":41,"y":31,"h":0.9,"layer":"mid"},{"prop":"fake-plant","x":60,"y":35,"h":3,"alpha":0.8}],
       fx: [{"kind":"dust","x":30,"y":4,"w":30,"h":26}],
       grid: [
         '##############################.................................G',
