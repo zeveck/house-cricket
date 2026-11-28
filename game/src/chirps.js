@@ -64,6 +64,7 @@ export const VOICES = {
   ring:    { kind: 'tone', f: 2200, durS: 0.6, slide: 1, wave: 'sine', trem: 9, level: 0.18 },
   chime:   { kind: 'arp', notes: [784, 988, 1175, 1568], stepMs: 70, noteS: 0.35, level: 0.25 },
   sting:   { kind: 'arp', notes: [523, 659, 784, 1046, 1318], stepMs: 110, noteS: 0.6, level: 0.28 },
+  bloop:   { kind: 'arp', notes: [587, 440], stepMs: 150, noteS: 0.32, level: 0.12 }, // [request 28 #58] the sleeping vacuum, landed on
 };
 
 // ---- helpers ----

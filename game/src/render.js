@@ -149,6 +149,7 @@ export class Renderer {
     this.t = 0;
     this.zoneKey = null;
     this.nearCache = new Map();
+    this.hazeCache = new Map(); // [request 28] decor haze bakes, per (prop, haze, size): cleared on a zone change
     this.pa = { state: null, since: 0, chirpF: -999, look: 'idle' }; // player anim tracking
     this.perf = { paint: 0, frame: 0 };
     this.grain = makeGrain();
@@ -177,7 +178,9 @@ export class Renderer {
     const folder = bgFolder(game.zone);
     if (folder === this.zoneKey) return;
     this.zoneKey = folder;
+    this.zoneRef = game.zone;
     this.nearCache.clear();
+    this.hazeCache.clear();
   }
 
   // [issue 16] a held transition: the frame before the room change (snapshot(), taken before the
@@ -289,6 +292,10 @@ export class Renderer {
     // slats between two wooden uprights (the Rug room's ladder)
     const racks = look.racks || [];
     const rackAt = (tx, ty) => racks.find((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);
+    // [request 28 #58] bare (look.bare: [{x, y, w, h}]): one-way tiles inside are not painted as planks; a prop
+    // drawn there is the surface (the Hall's sleeping vacuum's lid)
+    const bare = look.bare || [];
+    const bareAt = (tx, ty) => bare.some((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);
     for (const r of racks) this.paintRackPosts(g, r, x0, y0);
     // one-way planks, tacks, cracks (drawn over)
     for (let ty = -1; ty <= SCREEN_H; ty++) for (let tx = -1; tx <= SCREEN_W; tx++) {
@@ -296,6 +303,7 @@ export class Renderer {
       const px = tx * TILE, py = ty * TILE;
       const rk = k === K.ONEWAY && racks.length ? rackAt(x0 + tx, y0 + ty) : null;
       if (rk) this.paintRackSlat(g, px, py, at(x0 + tx - 1, y0 + ty) !== K.ONEWAY, at(x0 + tx + 1, y0 + ty) !== K.ONEWAY, rk, x0 + tx, y0 + ty);
+      else if (k === K.ONEWAY && bare.length && bareAt(x0 + tx, y0 + ty)) { /* drawn by its prop */ }
       else if (k === K.ONEWAY) this.paintPlank(g, px, py, at(x0 + tx - 1, y0 + ty) !== K.ONEWAY, at(x0 + tx + 1, y0 + ty) !== K.ONEWAY, col, tex, ox, oy, rnd);
       else if (k === K.HAZARD && burner(x0 + tx, y0 + ty)) { if (at(x0 + tx - 1, y0 + ty) !== K.HAZARD || tx === -1) this.paintBurner(g, game, x0, y0, tx, ty); }
       else if (k === K.HAZARD) {
@@ -658,6 +666,7 @@ export class Renderer {
     c.translate(-Math.round(cam.x) + shx, -Math.round(cam.y) + shy);
     const s0 = Math.max(0, Math.floor(cam.x / VW)), s1 = Math.min(room.sw - 1, Math.floor((cam.x + cam.vw) / VW));
     const r0 = Math.max(0, Math.floor(cam.y / VH)), r1 = Math.min(room.sh - 1, Math.floor((cam.y + cam.vh) / VH));
+    this.lidState(game);
     this.drawDecor(c, game, 'back');
     if (game.boss?.drawBack) game.boss.drawBack(c, this, game); // [polish] a boss behind the platforms (Nana on the far wall)
     for (let yy = r0; yy <= r1; yy++) for (let xx = s0; xx <= s1; xx++) {
@@ -666,6 +675,7 @@ export class Renderer {
     }
     if (cam.y + cam.vh > room.ph || cam.y < 0) this.drawOverscroll(c, game, cam, s0, s1); // [final-G] touch camera past the floor/top
     if (cam.x < 0 || cam.x + cam.vw > room.pw) this.drawOverscrollSides(c, game, cam, r0, r1); // [polish-V] past a side (touch: clear of the buttons)
+    this.drawDecorShadows(c, game);
     this.drawWater(c, game, cam);
     this.drawEntities(c, game);
     this.drawEnemies(c, game);
@@ -673,7 +683,9 @@ export class Renderer {
     if (this.drawMech) this.drawMech(c, game, this.t); // [mech] lifts, springs, gates, levers, keys, projectiles (src/mech-draw.js, set by main.js)
     if (game.boss?.draw) game.boss.draw(c, this);
     if (game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] over a set piece drawn on the floor (the feeder cup)
+    if (this.lidDip) { c.save(); c.translate(0, this.lidDip); } // [request 28 #58] the lid gives under you: the cricket dips with it
     this.drawPlayer(c, game);
+    if (this.lidDip) c.restore();
     if (game.boss?.drawFront) game.boss.drawFront(c, this, game); // [issue 56] a boss's room-px layer over the cricket (Chikchak's steam on you)
     this.drawDecor(c, game, 'front');
     this.fx.draw(c);
@@ -816,22 +828,140 @@ export class Renderer {
     }
   }
 
+  // [request 28 #58] a loud zone with lint (the Hall's dehumidifier intake): grey fluff tufts on the floor quiver
+  // (+-1 px) and creep in toward the grille at its middle, fading as they go in, and faint rattle strokes shake on
+  // the floor under it. Render only (z: game.loud's room-px box).
+  drawLint(c, z, t) {
+    const cx = z.x + z.w / 2, fy = z.y + z.h;
+    c.save();
+    for (let i = 0; i < 3; i++) {
+      const per = 300 + i * 70, u = ((t + i * 131) % per) / per, side = i % 2 ? 1 : -1;
+      const x0 = cx + side * z.w * (0.42 - 0.08 * i), x = x0 + (cx - x0) * u * 0.85 + (((t >> 2) + i) % 3 - 1);
+      const y = fy - 4 - Math.abs(Math.sin(t / 7 + i)) * 1.2, r = 7 - 2.5 * u;
+      c.globalAlpha = 0.95 * Math.min(1, u * 6) * (1 - u * u);
+      c.fillStyle = i === 1 ? '#7E7872' : '#8C8680';
+      for (let j = 0; j < 5; j++) { c.beginPath(); c.arc(x + Math.cos(j * 1.3 + i) * r * 0.7, y - Math.abs(Math.sin(j * 1.9 + i)) * r * 0.6, r * 0.55, 0, 7); c.fill(); }
+      c.strokeStyle = '#6E6A66'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - r, y); c.lineTo(x - r - 3, y - 2); c.moveTo(x + r, y - 1); c.lineTo(x + r + 3, y - 3); c.stroke();
+    }
+    c.globalAlpha = 0.35; c.strokeStyle = '#5A4A44'; c.lineWidth = 1.5;
+    for (let i = 0; i < 6; i++) {
+      const x = z.x + z.w * (0.12 + 0.15 * i) + ((t + i) % 2), dy = ((t >> 1) + i) % 2;
+      c.beginPath(); c.moveTo(x, fy - 2 - dy); c.lineTo(x + 7, fy - 2 - dy); c.stroke();
+    }
+    c.restore();
+  }
+
   // ---- props / decor ----
   // Room data: decor: [{ prop: 'spool', x, y, h?: tiles tall (default: 1.5), flip?, rot?, alpha?,
   //   layer?: 'back' (default, behind platforms) | 'mid' (in front of platforms, behind actors)
   //   | 'front' (in front of the cricket) }]. x = centre column, y = the row it stands in.
   // `prop` may be any assets path ('carrier/lamp.webp') or a props/ name.
+  //   [request 28] haze: 0..1 (washed toward the paper colour, so set pieces stay lighter than the platforms);
+  //   hazeTop: [value, from, to] (a vertical gradient: haze at the foot up to `from`, rising to `value` at `to`, as
+  //   fractions of the height); behind: true (drawn behind terrain on purpose: only the checks read it);
+  //   air: [x0, x1, y] (faint air lines rising from the top, fractions of the picture); light / breathe / lid /
+  //   edge / shadow: see drawDecorLight, drawLid, drawDecorShadows.
   drawDecor(c, game, layer) {
     const list = roomLook(game.room).decor;
     if (!list.length) return;
+    const cam = game.camera, pad = 12;
+    const vx0 = cam.x - pad, vx1 = cam.x + (cam.vw || VW) + pad, vy0 = cam.y - pad, vy1 = cam.y + (cam.vh || VH) + pad;
     for (const d of list) {
       if ((d.layer || 'back') !== layer) continue;
       if (d.after && !game.rescued.has(d.after)) continue; // [builder B] shown only once that cricket is home
       if (d.gecko) { this.drawGeckoDecor(c, d); continue; }  // [builder B] a dozing gecko (the rig, curled tail, breathing)
-      this.drawProp(c, d.prop, (d.x + 0.5) * TILE, (d.y + 1) * TILE, (d.h || 1.5) * TILE, d);
+      if (this.decorOff(d, vx0, vx1, vy0, vy1)) continue;    // [request 28] cull: off screen
+      const dip = d.lid && this.lidDip ? this.lidDip : 0;
+      this.drawProp(c, d.prop, (d.x + 0.5) * TILE, (d.y + 1) * TILE + dip, (d.h || 1.5) * TILE, d);
       if (d.light) this.drawDecorLight(c, d);
+      if (d.lid || d.breathe) this.drawLid(c, game, d, dip);
+      if (d.air) this.drawDecorAir(c, d);
       if (d.prop === 'carrier-keeper') this.drawCarrierGrowth(c, game, d); // [final-G]
     }
+  }
+  // [request 28] a decor's box is wholly outside the view (room px): skip it. Unloaded art draws nothing anyway.
+  decorOff(d, vx0, vx1, vy0, vy1) {
+    const img = S.get(propPath(d.prop)); if (!img) return false;
+    const h = (d.h || 1.5) * TILE, w = h * img.width / img.height, cx = (d.x + 0.5) * TILE, fy = (d.y + 1) * TILE;
+    const r = d.rot ? Math.hypot(w / 2, h) : 0;
+    const x0 = cx - (r || w / 2), x1 = cx + (r || w / 2), y0 = fy - (r || h) - (d.air ? 3 * TILE : 0), y1 = fy + (r || 2);
+    return x1 < vx0 || x0 > vx1 || y1 < vy0 || y0 > vy1;
+  }
+  // [request 28 #58] a prop you can stand on (decor lid: [x, y, w], tiles: the hidden one-way row that is its top,
+  // look.bare). Landing on it dips the lid (and the cricket) 1 px for 6 frames and brightens its breathing light for a
+  // second (the sleepy "bloop" is audio.js's). Read from the sim on its clock; never written.
+  lidState(game) {
+    const d = roomLook(game.room).decor.find((q) => q.lid);
+    const p = game.player;
+    let on = false;
+    if (d && p) {
+      const [lx, ly, lw] = d.lid;
+      on = p.grounded && Math.abs(p.y + p.h - ly * TILE) < 1.5 && p.cx >= lx * TILE - p.w / 2 && p.cx <= (lx + lw) * TILE + p.w / 2;
+    }
+    if (on && !this.lidOn) this.lidLand = game.frame;
+    if (!d || game.room !== this.lidRoom) { this.lidRoom = game.room; this.lidLand = on ? game.frame : -1e9; }
+    this.lidOn = on;
+    const since = game.frame - (this.lidLand ?? -1e9);
+    this.lidDip = since >= 0 && since < 6 ? 1 : 0;
+    this.lidGlow = since >= 0 && since < 60 ? 1 - since / 60 : 0;
+  }
+  // the lid's darker top edge (edge: [y, x0, x1], fractions of the picture) and its breathing ring light
+  // (breathe: [y, x0, x1, color, period frames]: a slow glow that rises and falls; brighter just after a landing)
+  drawLid(c, game, d, dip = 0) {
+    const img = S.get(propPath(d.prop)); if (!img) return;
+    const h = (d.h || 1.5) * TILE, w = h * img.width / img.height;
+    const X = (d.x + 0.5) * TILE - w / 2, Y = (d.y + 1) * TILE - h + dip;
+    const fx = (f) => X + (d.flip ? 1 - f : f) * w;
+    c.save();
+    if (d.edge) {
+      const [ey, e0, e1] = d.edge;
+      c.strokeStyle = 'rgba(52,34,22,0.55)'; c.lineWidth = 2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(fx(e0), Y + ey * h + 1); c.quadraticCurveTo((fx(e0) + fx(e1)) / 2, Y + ey * h - 0.5, fx(e1), Y + ey * h + 1); c.stroke();
+    }
+    if (d.breathe) {
+      const [by, b0, b1, color = '#7FD6E8', period = 240] = d.breathe;
+      const k = 0.5 - 0.5 * Math.cos((2 * Math.PI * (game.frame % period)) / period);
+      const a = Math.min(1, 0.12 + 0.38 * k + 0.6 * (this.lidGlow || 0));
+      c.globalCompositeOperation = 'lighter';
+      c.strokeStyle = color; c.lineCap = 'round';
+      const y = Y + by * h;
+      c.globalAlpha = a * 0.35; c.lineWidth = 7; c.beginPath(); c.moveTo(fx(b0), y); c.lineTo(fx(b1), y); c.stroke();
+      c.globalAlpha = a * 0.8; c.lineWidth = 2; c.beginPath(); c.moveTo(fx(b0), y); c.lineTo(fx(b1), y); c.stroke();
+    }
+    c.restore();
+  }
+  // [request 28 #58] a soft contact shadow under a prop standing on the floor (decor shadow: [width fraction,
+  // x offset fraction]): drawn over the platforms (so it lies on the runner) and under the actors
+  drawDecorShadows(c, game) {
+    for (const d of roomLook(game.room).decor) {
+      if (!d.shadow) continue;
+      const img = S.get(propPath(d.prop)); if (!img) continue;
+      const h = (d.h || 1.5) * TILE, w = h * img.width / img.height;
+      const [wf = 0.9, of = 0] = d.shadow;
+      const cx = (d.x + 0.5) * TILE + of * w, y = Math.round((d.y + 1) * TILE / TILE) * TILE, rx = w * wf / 2;
+      c.save();
+      const g = c.createRadialGradient(cx, y, 0, cx, y, rx);
+      g.addColorStop(0, 'rgba(40,20,16,0.2)'); g.addColorStop(0.7, 'rgba(40,20,16,0.12)'); g.addColorStop(1, 'rgba(40,20,16,0)');
+      c.translate(cx, y); c.scale(1, 7 / rx); c.translate(-cx, -y);
+      c.fillStyle = g; c.beginPath(); c.arc(cx, y, rx, 0, 7); c.fill();
+      c.restore();
+    }
+  }
+  // [request 28 #58] faint wavy air lines rising from a prop's top (air: [x0, x1, y] fractions): it breathes out
+  drawDecorAir(c, d) {
+    const img = S.get(propPath(d.prop)); if (!img) return;
+    const h = (d.h || 1.5) * TILE, w = h * img.width / img.height;
+    const X = (d.x + 0.5) * TILE - w / 2, Y = (d.y + 1) * TILE - h;
+    const [a0, a1, ay] = d.air, t = this.t;
+    c.save(); c.strokeStyle = '#FFFFFF'; c.lineWidth = 2; c.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const u = ((t / 150 + i / 3) % 1), x = X + (a0 + (a1 - a0) * (i + 0.5) / 3) * w, y0 = Y + ay * h - u * 2.4 * TILE;
+      c.globalAlpha = 0.2 * Math.sin(u * Math.PI);
+      c.beginPath();
+      for (let j = 0; j <= 12; j++) { const yy = y0 - j * 4, xx = x + Math.sin(j * 0.7 + t / 25 + i * 2) * 3; if (j) c.lineTo(xx, yy); else c.moveTo(xx, yy); }
+      c.stroke();
+    }
+    c.restore();
   }
   // [request 24] a small blinking light on a prop (the Hall's vacuum dock): light [x, y] as fractions of the
   // picture, color, period (frames); lit for the first 70% of it, with a soft glow
@@ -925,9 +1055,10 @@ export class Renderer {
     }
   }
   drawProp(c, prop, x, y, h, o = {}) {
-    const img = S.get(propPath(prop));
+    let img = S.get(propPath(prop));
     if (!img) return false;
     const w = h * img.width / img.height;
+    if (o.haze || o.hazeTop) img = this.hazed(prop, img, o, h, c) || img; // [request 28] washed toward the paper
     c.save(); c.translate(x, y);
     if (o.rot) c.rotate(o.rot);
     if (o.flip) c.scale(-1, 1);
@@ -935,6 +1066,31 @@ export class Renderer {
     c.drawImage(img, -w / 2, -h, w, h);
     c.restore();
     return true;
+  }
+  // [request 28] A prop washed toward the paper colour (haze, and hazeTop's vertical gradient), baked once per
+  // (prop, haze, size) at the size it is drawn times the render scale (never above the source size).
+  hazed(prop, img, o, h, c) {
+    const tr = c.getTransform(), k = Math.min(Math.hypot(tr.a, tr.b) || 1, img.height / h);
+    const H = Math.max(2, Math.round(h * k / 8) * 8), W = Math.max(2, Math.round(H * img.width / img.height));
+    const key = `${prop}|${o.haze || 0}|${o.hazeTop || ''}|${H}`;
+    let cv = this.hazeCache.get(key);
+    if (cv) return cv;
+    if (this.hazeCache.size > 24) this.hazeCache.clear();
+    cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0, W, H);
+    const pp = zoneColors(this.zoneRef).paper, base = o.haze || 0;
+    const col = (a) => `rgba(${pp[0]},${pp[1]},${pp[2]},${a})`;
+    g.globalCompositeOperation = 'source-atop';
+    if (o.hazeTop) {
+      const [top, from, to] = o.hazeTop;
+      const gr = g.createLinearGradient(0, H, 0, 0); // foot to top
+      gr.addColorStop(0, col(base)); gr.addColorStop(Math.min(1, from), col(base)); gr.addColorStop(Math.min(1, Math.max(from, to)), col(top)); gr.addColorStop(1, col(top));
+      g.fillStyle = gr;
+    } else g.fillStyle = col(base);
+    g.fillRect(0, 0, W, H);
+    this.hazeCache.set(key, cv);
+    return cv;
   }
 
   // hiding-spot art: entity { type: 'hide', x, y, w, art?: 'sock' | 'props/x.webp' | 'none' }
@@ -981,6 +1137,7 @@ export class Renderer {
         c.beginPath(); c.arc(z.x + z.w / 2, z.y + z.h / 2, r, Math.PI - 0.7, Math.PI + 0.7); c.stroke();
       }
       c.fillStyle = 'rgba(200,86,75,0.08)'; c.fillRect(z.x, z.y, z.w, z.h);
+      if (z.lint) this.drawLint(c, z, t);
     }
     this.drawDecor(c, game, 'mid');
     // [issue 28] one sound hole per B marker (the rooms' decor no longer draws a second one beside it); the

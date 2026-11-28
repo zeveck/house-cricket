@@ -75,6 +75,7 @@ export const TEXT = {
     thimble: 'Press {down} + {jump} in the air to ground-pound. Cereal, plaster and piano keys give way.',
     glow: 'The Glow Bead lights the dark. Tap {use} to flash: night creatures hate it.',
     earplugs: 'Loud places make your legs ring. The Earplugs keep you steady.',
+    earplugsHall: 'That dehumidifier is so loud your legs ring. Cotton Earplugs keep you steady.', // [request 28 #58] the Hall's sign only
     feather: 'Press {jump} again in the air to flutter.',
     swap: '{swapPrev} {swapNext} swap crickets. A swap in the air waits until you land.',
     map: '{map} opens the map. Ledges you couldn\'t reach are marked.',
@@ -102,6 +103,7 @@ export const TEXT = {
     cereal: 'Packed solid. A good hard pound from above might break it.',
     dark: 'Too dark to go in without a light. (Glow Bead)',
     loud: 'Too loud! Your legs ring. (Cotton Earplugs)',
+    loudWhat: '{what} is too loud! Your legs ring. (Cotton Earplugs)', // [request 28 #58] a loud zone's `what` names its source
     chimney: 'The bricks are slick with soot. You\'d need to flutter.',
     crack: 'A tiny crack. Someone very small could squeeze in.',
     damper: 'The damper is stuck. Only a proper chorus will shake it.',

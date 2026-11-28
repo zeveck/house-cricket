@@ -14,6 +14,7 @@ import { LAIRS } from '../data/house.js'; // [final-2] bossBeaten
 const SUCK_FRAMES = 40; // [issue #55] the vacuum's pull, frames (two thirds of a second)
 import { targetInRoom as beaconTargetInRoom } from './beacon.js'; // [audio] beacon target
 import { makeSign, floorProps, markerObstacles } from './notes.js'; // [issue 9] tutorial notes on the path
+import { TEXT } from '../data/text.js'; // [request 28 #58] the daze toast names the loud zone's source
 
 // [issue #27] The player's view of the input: the keyboard's ↑ / W ('upJump') is Jump, except on a hanging
 // line, where it climbs (it is 'up' too) and never lets go. Its hold counts as Jump (variable height,
@@ -74,7 +75,8 @@ export class Game {
       case 'enter': if (!Mech.onEnter(this)) this.interact(); break; // [issue #27] a ↓ press (Enter) with no hiding spot near
       case 'tap': this.toast(d.msg, 120); break;
       case 'useNothing': break;
-      case 'dazed': this.toast('Too loud! Your legs ring. (Cotton Earplugs)', 150); break;
+      // [request 28 #58] a loud zone's `what` ("The dehumidifier") names what's loud; without one, the old line
+      case 'dazed': { const w = this.loudHit?.what; this.toast(w ? TEXT.gates.loudWhat.replace('{what}', w) : TEXT.gates.loud, 150); break; }
       default: break;
     }
   }
@@ -146,7 +148,7 @@ export class Game {
         case 'hook': this.hooks.push({ x: (e.x + 0.5) * T, y: (e.y + 0.5) * T }); break;
         case 'hide': case 'hideSmall': this.hideSpots.push({ x: e.x * T, y: (e.y + 1) * T - 24, w: (e.w || 1) * T, h: 24, small: e.type === 'hideSmall' || !!e.small }); break;
         case 'current': this.currents.push({ x: e.x * T, y: e.y * T, w: e.w * T, h: e.h * T, vx: e.vx * T }); break;
-        case 'loud': this.loud.push({ x: e.x * T, y: e.y * T, w: e.w * T, h: e.h * T }); break;
+        case 'loud': this.loud.push({ x: e.x * T, y: e.y * T, w: e.w * T, h: e.h * T, ...(e.what ? { what: e.what } : {}), ...(e.lint ? { lint: true } : {}) }); break; // [request 28] what: the toast; lint: render only
         case 'checkpoint': this.checkpoints.push({ x: e.x * T, y: e.y * T - T, w: T, h: 2 * T, tx: e.x, ty: e.y, on: false }); break;
         case 'save': this.saves.push({ x: e.x * T, y: e.y * T, w: T, h: T, tx: e.x, ty: e.y }); break;
         case 'beacon': this.beacons.push({ x: (e.x + 0.5) * T, y: (e.y + 0.5) * T }); break;
@@ -235,6 +237,7 @@ export class Game {
     for (const d of this.doors) if (d.auto && overlap(pb, d)) { if (this.useDoor(d)) return; }
     // loud zones
     if (!p.has('earplugs')) for (const z of this.loud) if (p.cx > z.x && p.cx < z.x + z.w && p.cy > z.y && p.cy < z.y + z.h) {
+      this.loudHit = z; // [request 28 #58] which zone dazed you, for the toast's text (nothing else reads it)
       p.daze(p.cx < z.x + z.w / 2 ? -1 : 1, this.ctx);
     }
   }

@@ -25,19 +25,24 @@
 //   music(nameOrNull) (override), setCarrierVoices(ids), setLoops(names),
 //   tick(game), frame({screen, paused, game}), indicator(), audioState(), beacon(), renderChirp(v),
 //   warm(track), needSfx(names), sfxFirst(), fxSound(event)
+import { TILE } from '../data/movement.js'; // [request 28] positional loops (tiles)
 import * as Chirps from './chirps.js';
 import { beaconSpec, measure, FLOOR_DB, info as zoneInfo, listenGainDb } from './beacon.js';
 
 const MUSIC_DIR = 'assets/audio/music/', SFX_DIR = 'assets/audio/sfx/';
-export const SFX_NAMES = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'bonk', 'crinkle', 'crumb', 'dialog-blip', 'dragon-hiss', 'dryer-hum', 'floss-swing', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'glide-whoosh', 'glow-flash', 'ground-pound', 'gulp', 'hinge-creak', 'hop', 'hurt', 'item-get', 'kick', 'land', 'menu-back', 'menu-move', 'menu-select', 'pillow-bonk', 'pounce-land', 'raft-splash', 'rain-roof', 'relief-sting', 'rubber-band-twang', 'save-crack', 'seed-heart', 'splat', 'squeak-toy', 'swap-puff', 'swift-chitter', 'unlock', 'vacuum', 'wall-cling', 'wall-jump'];
+export const SFX_NAMES = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'bonk', 'crinkle', 'crumb', 'dehumidifier-hum', 'dialog-blip', 'dragon-hiss', 'dryer-hum', 'floss-swing', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'glide-whoosh', 'glow-flash', 'ground-pound', 'gulp', 'hinge-creak', 'hop', 'hurt', 'item-get', 'kick', 'land', 'menu-back', 'menu-move', 'menu-select', 'pillow-bonk', 'pounce-land', 'raft-splash', 'rain-roof', 'relief-sting', 'rubber-band-twang', 'save-crack', 'seed-heart', 'splat', 'squeak-toy', 'swap-puff', 'swift-chitter', 'unlock', 'vacuum', 'wall-cling', 'wall-jump'];
 // [issue 14] Effects only some zones use (src/zone-sfx.js asks for them; beetle-plod is unused). Every
 // other effect is in sfxFirst(), loaded right after the title music. [issue 25] The opening chase's
 // gecko-skitter, pounce-land, gulp and relief-sting load with the tank (src/zone-sfx.js).
-export const ZONED_SFX = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'dragon-hiss', 'dryer-hum', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'gulp', 'pounce-land', 'rain-roof', 'relief-sting', 'squeak-toy', 'swift-chitter', 'vacuum'];
+export const ZONED_SFX = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'dehumidifier-hum', 'dragon-hiss', 'dryer-hum', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'gulp', 'pounce-land', 'rain-roof', 'relief-sting', 'squeak-toy', 'swift-chitter', 'vacuum'];
 export const sfxFirst = () => SFX_NAMES.filter((n) => !ZONED_SFX.includes(n));
 // Loop gains from design/ASSETS.md (the files are quiet on purpose).
 // [issue 25] gecko-skitter (Duchess's feet, -32.5 LUFS as made): +12 puts it with the others (~-20.5).
-const LOOP_DB = { vacuum: 12, 'dryer-hum': 25, 'rain-roof': 18, furnace: 16, 'gecko-skitter': 12 };
+// [request 28 #58] dehumidifier-hum (RMS -41.1 dBFS as made, 3.4 dB hotter than dryer-hum): the Hall plays it
+// positionally (room `loopAt`); 16 is its level where no loopAt says otherwise.
+const LOOP_DB = { vacuum: 12, 'dryer-hum': 25, 'rain-roof': 18, furnace: 16, 'gecko-skitter': 12, 'dehumidifier-hum': 16 };
+// [request 28 #58] a positional loop heard with the Cotton Earplugs: low-passed (Hz) and quieter (dB)
+const PLUGS_LPF = 500, PLUGS_DB = -13;
 const AMBIENCE_LEVEL = 0.35;
 // Per-sound trim (dB) on top of the automatic loudness levelling done at decode.
 const TRIM_DB = { hop: -5, land: -6, 'wall-cling': -6, 'wall-jump': -4, kick: -2, 'menu-move': -9, 'menu-back': -7, 'menu-select': -5, 'dialog-blip': -10, crumb: -4, 'item-get': 0, crinkle: -8, 'swap-puff': -4, 'glide-whoosh': -5, 'floss-swing': -4, 'raft-splash': -4, 'save-crack': -2, 'glow-flash': -3, 'ground-pound': -1, 'gecko-snore': -6,
@@ -370,8 +375,10 @@ async function startTrack(name, instant = false) {
 // ---------------------------------------------------------------- ambience loops
 /** Ambience loops from the zone/room (zone.loops / room def `loops`), e.g. ['dryer-hum']. */
 // [request 24] dbs: a room's own levels for its loops (room def `loopDb`, e.g. the Hall's dehumidifier: the dryer hum, lower)
-export function setLoops(names, dbs = {}) { st.loopsWanted = [...(names || [])]; st.loopDb = { ...dbs }; applyLoops(); }
-const loopDb = (name) => db(st.loopDb?.[name] ?? LOOP_DB[name] ?? 0);
+// [request 28 #58] at: positional loops (room def `loopAt`: {name: {x, y, near, far, r}}, tiles and dB): the gain eases
+// from `near` dB within 4 tiles of (x, y) to `far` dB at r tiles, following the cricket (placeLoops, every step)
+export function setLoops(names, dbs = {}, at = null) { st.loopsWanted = [...(names || [])]; st.loopDb = { ...dbs }; st.loopAt = at || {}; st.loopPos = {}; applyLoops(); }
+const loopDb = (name) => db(st.loopPos?.[name] ?? st.loopDb?.[name] ?? LOOP_DB[name] ?? 0);
 function applyLoops() {
   if (!N) return;
   const t = now();
@@ -381,9 +388,40 @@ function applyLoops() {
     const buf = sfx.buf.get(name); if (!buf) { lateSfx(name); continue; }
     const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
     const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(loopDb(name), t, 0.4);
-    src.connect(g); g.connect(N.amb); src.start(t);
-    loops.set(name, { src, g });
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = st.loopLpf?.[name] || 20000; // [request 28] the Earplugs' muffle
+    src.connect(lp); lp.connect(g); g.connect(N.amb); src.start(t);
+    loops.set(name, { src, g, lp });
   }
+}
+
+// [request 28 #58] Positional loops follow the cricket (every fixed step): the gain from its distance to the source,
+// and with the Cotton Earplugs a low-pass and PLUGS_DB (the rattle and whoosh drop away).
+function placeLoops(game) {
+  const at = st.loopAt; if (!at) return;
+  const p = game.player, plugs = p?.has?.('earplugs');
+  for (const [name, a] of Object.entries(at)) {
+    const dx = (p.cx - (a.x + 0.5) * TILE) / TILE, dy = (p.cy - (a.y + 0.5) * TILE) / TILE, d = Math.hypot(dx, dy);
+    const k = Math.min(1, Math.max(0, (d - 4) / Math.max(1, (a.r || 30) - 4)));
+    const want = (a.near ?? 16) + ((a.far ?? 4) - (a.near ?? 16)) * Math.sqrt(k) + (plugs ? PLUGS_DB : 0);
+    const hz = plugs ? PLUGS_LPF : 20000;
+    (st.loopLpf ||= {})[name] = hz;
+    if (st.loopPos[name] != null && Math.abs(st.loopPos[name] - want) < 0.05 && st.loopPlugs?.[name] === plugs) continue;
+    st.loopPos[name] = want; (st.loopPlugs ||= {})[name] = plugs;
+    const l = loops.get(name); if (!l || !ac) continue;
+    const t = now();
+    l.g.gain.setTargetAtTime(loopDb(name), t, 0.15);
+    l.lp.frequency.setTargetAtTime(hz, t, 0.2);
+  }
+}
+// [request 28 #58] The Hall's sleeping vacuum: landing on its lid (decor lid: [x, y, w], tiles) gives a soft, sleepy
+// two-note "bloop" (chirps.js 'bloop'). Read from the sim; never written (no emit: recordings are unchanged).
+function lidBloop(game) {
+  const room = game.room, p = game.player;
+  const d = (room?.def?.decor || []).find((q) => q.lid);
+  let on = false;
+  if (d && p) { const [lx, ly, lw] = d.lid; on = p.grounded && Math.abs(p.y + p.h - ly * TILE) < 1.5 && p.cx >= lx * TILE - p.w / 2 && p.cx <= (lx + lw) * TILE + p.w / 2; }
+  if (on && !st.onLid && st.lidRoom === room) play('bloop', { gain: 0.8 });
+  st.onLid = on; st.lidRoom = room;
 }
 
 // ---------------------------------------------------------------- the Carrier's layered songs
@@ -475,7 +513,7 @@ function roomChanged(game) {
   const room = game.room, zone = zoneInfo(game.zone);
   const loops = [...(room?.def?.loops || zone?.loops || [])];
   if ((game.enemies || []).some((e) => e.type === 'vacuum') && !loops.includes('vacuum')) loops.push('vacuum'); // [mech] the robot vacuum hums
-  setLoops(loops, room?.def?.loopDb);
+  setLoops(loops, room?.def?.loopDb, room?.def?.loopAt);
   warmTrack(game.boss?.warmMusic || null); // [issue 25] the tank's chase cue, warm before she wakes
   // decoys moved to the sim (src/mechanics.js emits 'decoy' events on the game clock)
 }
@@ -500,6 +538,7 @@ export function tick(game) {
   if (p.gliding && !st.glide) play('glide-whoosh'); st.glide = !!p.gliding;
   if (p.onRaft && !st.raft) play('raft-splash'); st.raft = !!p.onRaft;
   setListen(p.listening);
+  placeLoops(game); lidBloop(game); // [request 28 #58]
   bossLoop(game.boss?.loopName || null, game.boss?.loopRate || 1); // [issue 25]
   wantTrack(trackFor(game));
   updateBeacon(game);
@@ -659,7 +698,7 @@ export function audioState() {
     track: mus.cur?.name || null, wantTrack: st.want, decoded: mus.decoded.size, decodedTracks: [...mus.decoded.keys()],
     listenDuck: st.listen, duckDb: (st.listen ? LISTEN_DUCK_DB : 0) + (st.paused ? PAUSE_DUCK_DB : 0), paused: st.paused,
     cutHz: st.cutHz ? Math.round(st.cutHz) : null, cutDb: st.cutHz ? CUT_DB : 0, cutQ: CUT_Q,
-    loops: [...loops.keys()], sfxLoaded: sfx.buf.size, sfxAsked: sfx.asked.size, sfxLate: [...sfx.late], cues: cues.length,
+    loops: [...loops.keys()], loopPos: { ...(st.loopPos || {}) }, loopLpf: { ...(st.loopLpf || {}) }, loopGain: Object.fromEntries([...loops].map(([k, l]) => [k, +(20 * Math.log10(Math.max(1e-6, l.g.gain.value))).toFixed(1)])), sfxLoaded: sfx.buf.size, sfxAsked: sfx.asked.size, sfxLate: [...sfx.late], cues: cues.length,
   };
 }
 export function beaconState() {
