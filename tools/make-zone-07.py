@@ -42,11 +42,9 @@ r.ent('sign', x=2, y=11, w=5, text=T_SIGN['hinge'])
 r.ent('sign', x=7, y=33, w=6, text=T_SIGN['listen'])
 r.ent('booklouse', x=14, y=33)
 r.ent('booklouse', x=29, y=33)
-r.deco('book-spine', 2, 33, 3.2, layer='back', rot=-0.08)
-r.deco('book-spine', 3, 33, 3.0, layer='back')
-r.deco('drawer-pull', 6, 11, 0.9, layer='back')   # the brass hinge on the door frame
-r.deco('book-spine', 26, 31, 1.6, layer='back', rot=0.12)
-r.deco('marble', 20, 33, 0.7, layer='mid')
+r.deco('drawer-pull', 6, 11.3, 1.5, layer='back')   # the brass hinge on the door frame
+r.deco('pebble-chip', 26, 31, 0.6, layer='mid')
+r.deco('marble', 20, 33, 0.65, layer='mid')
 r.deco('cork', 11, 33, 0.8, layer='mid')
 r.deco('pin', 15, 19, 0.6, layer='back')
 
@@ -78,12 +76,14 @@ r.ent('silverfish', x=24, y=33, range=[12, 28])
 # it) and the floor register at the floor's edge (Peeper, downstairs), each on its decoy (the zone's decoys above)
 r.deco('dryer-vent', 62, 20, 1.2, layer='back', flip=True)
 r.deco('furnace-grate', 30, 33.4, 1.0, layer='back')
-r.deco('book-spine', 30, 23, 2.6, layer='back'); r.deco('book-spine', 31, 23, 2.3, layer='back', rot=0.1)
-r.deco('drawer-pull', 45, 27, 0.8, layer='mid'); r.deco('drawer-pull', 45, 29, 0.8, layer='mid')
+r.deco('bottle-cap', 30, 23, 0.6, layer='mid')        # [request 28 #59] in the cubby (books there were cricket-sized)
+r.deco('book-row', 35.5, 20, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])   # books at house scale: a row standing on the cubby top
+r.deco('book-tent', 17, 33, 2.6, layer='back', haze=0.25)  # and an open one face-down under the desk
+r.deco('drawer-pull', 45, 27, 1.5, layer='mid'); r.deco('drawer-pull', 45, 29.35, 1.5, layer='mid')
 r.deco('pin', 11, 23, 0.6, layer='mid')
 r.deco('bottle-cap', 26, 23, 0.6, layer='mid')  # [issue 40] a bottle cap, not a die
-r.deco('book-spine', 19, 4, 1.6, layer='back'); r.deco('book-spine', 26, 10, 1.6, layer='back', rot=0.1)  # [issue 40] on the shelves, not under them
-r.deco('marble', 6, 33, 0.7, layer='mid')
+r.deco('marble', 19, 4, 0.65, layer='mid'); r.deco('cork', 25, 10, 0.9, layer='mid')  # [issue 40] on the shelves, not under them
+r.deco('marble', 6, 33, 0.65, layer='mid')
 
 r.decor.append({'gecko': 'mossy', 'x': 25, 'y': 23, 'len': 220, 'pose': 'sleep', 'layer': 'mid', 'after': 'rin'})  # dozing after his game
 
@@ -95,7 +95,7 @@ r.clear(0, 12, 1, 4)                                   # the dark nook (stu-nook
 r.clear(63, 8, 1, 8)                                   # the bookcase (stu-shelves)
 r.fill(40, 8, 6, 7, 'G')                               # the mantel clock: 8 glass tiles up (Rubber Band), on little feet:
                                                        # [issue #4] a 1-tile crawl under it (row 15), the way back from the hutch top
-r.deco('pin', 40.5, 15.25, 0.8, layer='mid', rot=-1.5708); r.deco('pin', 45.5, 15.25, 0.8, layer='mid', rot=-1.5708)  # the clock's feet (push-pin heads); [issue 40] down to the floor
+r.deco('pin', 40.5, 14.55, 0.6, layer='mid', rot=-1.571); r.deco('pin', 45.5, 14.55, 0.6, layer='mid', rot=-1.571)  # the clock's feet (push-pin heads); [issue 40] down to the floor
 r.ent('secret', id='stu-crumbs-clock', x=42, y=7)
 r.fill(8, 13, 4, 3)                                    # a stack of books
 r.ent('hide', x=33, y=15, w=1, art='bottle-cap')       # the pen cup
@@ -104,8 +104,9 @@ r.ent('wolfspider', x=26, y=15, sight=6)
 r.ent('sign', x=34, y=15, w=4, text=T_SIGN['hide'])
 r.ent('sign', x=13, y=15, w=4, text=T_SIGN['musicbox'])
 r.ent('duet', id='stu-duet', x=15, y=15, hear=6, window=2, then=[['secret', {'id': 'stu-duet'}]])  # [fixer] Chip's Duet (post-game)
-r.deco('book-spine', 9, 12, 2.0, layer='back'); r.deco('book-spine', 10, 12, 1.8, layer='back', rot=0.1)
-r.deco('spool', 58, 15, 1.3, layer='mid')
+r.deco('marble', 9, 12, 0.65, layer='mid'); r.deco('cork', 10.5, 12, 0.9, layer='mid')  # [request 28 #59] on the block
+r.deco('book-row', 51.5, 15, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])   # books at house scale, standing on the floor
+r.deco('spool', 58, 15, 2.2, layer='back', haze=0.15)
 
 # ---------------------------------------------------------------- stu-nook (18,3) 1x1, dark
 r = z.room('stu-nook', 'The Reading Nook', 18, 3, 1, 1, dark=True, needs='glow', needsMsg=T_SIGN['dark'], bg={'v': 'b', 'x': 0.1, 'y': 0.3})
@@ -115,8 +116,8 @@ r.fill(4, 12, 9, 4)                                    # the big dictionary
 r.plat(14, 14, 4); r.plat(19, 12, 4); r.plat(24, 10, 4)
 r.ent('npc', who='page', x=8, y=11, recruit='page')
 r.ent('crumbs', x=25, y=9, n=10)
-r.deco('book-spine', 5, 11, 2.2, layer='back'); r.deco('book-spine', 12, 11, 2.0, layer='back', rot=-0.1)  # [issue 40] on the stack, not over the gaps
-r.deco('book-spine', 27, 15, 2.4, layer='back')
+r.deco('cork', 11, 11, 0.9, layer='mid')    # [request 28 #59] the dictionary's books were cricket-sized
+r.deco('book-tent', 23, 15, 2.6, layer='back', haze=0.25)  # an open book on the floor, at house scale
 
 # ---------------------------------------------------------------- stu-shelves (21,3) 2x3
 # Carved out of solid books. Bottom screen: pillars and shelf pins (Floss) up to the junction
@@ -192,11 +193,15 @@ r.ent('sign', x=13, y=24, w=4, text=T_SIGN['radio'])
 r.ent('sign', x=24, y=24, w=4, text=T_SIGN['frog'])
 r.ent('crumbs', x=3, y=24, n=5); r.ent('crumbs', x=14, y=24, n=5); r.ent('crumbs', x=25, y=24, n=5)
 r.put(4, 51, 'k'); r.put(3, 33, 'k'); r.put(22, 6, 'k')
-for x, y, h in [(2, 51, 2.8), (3, 51, 2.4), (10, 49, 1.6), (22, 46, 1.8), (37, 41, 1.6),
-                (6, 6, 2.6), (7, 6, 2.2), (30, 6, 2.4), (31, 6, 2.0), (38, 6, 2.6),
-                (2, 33, 2.4), (20, 33, 2.0), (33, 33, 1.8), (58, 13, 2.0), (60, 13, 2.4)]:
-    r.deco('book-spine', x, y, h, layer='back', rot=((x * 7) % 5 - 2) * 0.04)
-r.deco('drawer-pull', 4.5, 24, 0.9, layer='back')      # cubby 1: a door hinge  [issue 40] these three sit on their cubby's shelf, not over it
+# [request 28 #59] books at house scale: a hardback is 9 tiles tall. Two book towers (book-row) stand on the
+# right-hand ledge and the low block by the floss sign, a third on the floor by the den; an open book lies
+# face-down on the top floor. The cubby bays and the rails are too short for them: a marble keeps the middle dressed.
+r.deco('book-tent', 12, 6, 2.6, layer='back', haze=0.25)
+r.deco('book-row', 57.5, 13, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])
+r.deco('book-row', 10, 49, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])
+r.deco('book-row', 57, 51, 9, layer='back', haze=0.3, hazeTop=[0.5, 0.4, 0.95])
+r.deco('marble', 37, 33, 0.65, layer='mid')
+r.deco('drawer-pull', 4.5, 24, 1.5, layer='back')      # cubby 1: a door hinge  [issue 40] these three sit on their cubby's shelf, not over it
 r.deco('smoke-alarm-wall', 15.5, 24, 1.2, layer='back') # cubby 2: the clock radio (the alarm decoy's picture; its sign names it)
 r.deco('dryer-vent', 26.5, 24, 1.2, layer='back')       # cubby 3: the vent (the peeper decoy's picture; "Peep... from down the vent")
 r.deco('pin', 15, 46, 0.5, layer='back'); r.deco('pin', 31, 41, 0.5, layer='back')
@@ -210,7 +215,7 @@ r.plat(20, 4, 9)                                       # the curtain rod
 r.ent('secret', id='stu-songseed-window', x=25, y=3)
 r.ent('sign', x=4, y=13, w=6, text='Down there: the Sunroom\'s glass roof. Someone is peeping.')
 # [issue 57] mechanic art is not decoration: no stray tank lid
-r.deco('book-spine', 3, 13, 2.2, layer='back'); r.deco('book-spine', 5, 13, 2.0, layer='back', rot=0.1)
+r.deco('book-tent', 23, 8, 2.6, layer='back', haze=0.25)  # [request 28 #59] an open book left on the sill
 
 # ---------------------------------------------------------------- stu-lair (23,4) 1x2: Mossy's shelves
 r = z.room('stu-lair', 'The Shelves of Mossy', 23, 4, 1, 2, music='boss', bg={'v': 'a', 'x': 0.85, 'y': 0.6})
@@ -231,9 +236,11 @@ r.ent('boss', boss='mossy', x=15, y=33, cricket='rin',
              [28, 23, -1], [13, 21, 1], [5, 19, 1], [26, 19, -1], [18, 17, -1], [25, 15, -1], [12, 13, 1],
              [6, 11, 1], [25, 11, -1], [16, 9, 1]],
       cage=[16, 2])
-for x, y, h in [(3, 31, 1.8), (28, 31, 1.6), (10, 29, 1.6), (21, 29, 1.8), (2, 23, 2.0), (29, 23, 2.0),
-                (10, 21, 1.6), (21, 21, 1.8), (10, 9, 1.6), (21, 9, 1.6), (10, 13, 1.4), (21, 13, 1.4)]:
-    r.deco('book-spine', x, y, h, layer='back', rot=((x * 3) % 5 - 2) * 0.05)
+# [request 28 #59] no set pieces in Mossy's arena (a book tower behind a camouflaged gecko changes the fight):
+# true-scale small things at the shelf ends, clear of his hiding places
+for prop, x, y, h in [('marble', 3, 31, 0.65), ('cork', 28, 31, 0.9), ('pebble-chip', 2, 23, 0.6), ('marble', 29, 23, 0.65),
+                      ('cork', 10, 9, 0.9), ('marble', 21, 13, 0.65)]:
+    r.deco(prop, x, y, h, layer='mid')
 r.deco('fake-plant', 27, 33, 2.6, layer='back')        # the fern frond
 r.deco('fake-plant', 4, 33, 2.2, layer='back', flip=True)
 
