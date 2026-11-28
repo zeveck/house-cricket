@@ -91,7 +91,7 @@ r.deco('cork', 62, 31, 0.9, layer='mid')  # [issue 40] was a tilted die
 r.deco('sock', 77, 31, 1.3, layer='mid')
 r.deco('cork', 27, 33, 0.9, layer='back')
 r.deco('pull-chain', 52, 17, 3.0, layer='back')
-r.deco('hide-log', 88, 33, 1.0, layer='back', alpha=0.7)
+# [issue 57] mechanic art is not decoration: no hide-log that is not a hiding spot
 r.deco('marble', 58, 33, 0.7, layer='mid')
 r.o['fx'] = [{'kind': 'dust', 'x': 2, 'y': 17, 'w': 90, 'h': 16}]
 
@@ -143,7 +143,7 @@ r.ent('centipede', x=16, y=21, path=[[16, 21], [40, 21], [40, 32], [43, 32], [43
 r.ent('secret', id='bas-mote', x=86, y=33)
 r.ent('sign', x=6, y=33, w=6, nx=11, text='Walk onto water with the Raft. Currents carry you along.')  # [issue 34] the marker clear of the bottle cap
 r.put(48, 33, 'k')
-r.deco('steam-vent', 86, 31, 2.4, layer='back', alpha=0.85)
+# [issue 57] mechanic art is not decoration: no steam vent without its lift
 r.deco('bottle-cap', 8, 33, 1.0, layer='mid')
 r.deco('pebble', 91, 33, 0.9, layer='mid')
 r.o['fx'] = [{'kind': 'dust', 'x': 4, 'y': 20, 'w': 88, 'h': 12}]

@@ -74,8 +74,7 @@ r.ent('sign', x=2, y=33, w=6, text=T_SIGN['maze'])
 r.ent('sign', x=55, y=33, w=6, text=T_SIGN['strip'])
 r.ent('booklouse', x=20, y=33)
 r.ent('silverfish', x=24, y=33, range=[12, 28])
-r.deco('dryer-vent', 58, 20, 1.6, layer='back')       # the air vent: the hallway alarm comes through it
-r.deco('furnace-grate', 30, 34, 0.7, layer='back')    # the floor register: Peeper, downstairs
+# [issue 57] mechanic art is not decoration: no vent (it read as an updraft lift) or floor grate here
 r.deco('book-spine', 30, 23, 2.6, layer='back'); r.deco('book-spine', 31, 23, 2.3, layer='back', rot=0.1)
 r.deco('drawer-pull', 45, 27, 0.8, layer='mid'); r.deco('drawer-pull', 45, 29, 0.8, layer='mid')
 r.deco('pin', 11, 23, 0.6, layer='mid')
@@ -195,8 +194,8 @@ for x, y, h in [(2, 51, 2.8), (3, 51, 2.4), (10, 49, 1.6), (22, 46, 1.8), (37, 4
                 (2, 33, 2.4), (20, 33, 2.0), (33, 33, 1.8), (58, 13, 2.0), (60, 13, 2.4)]:
     r.deco('book-spine', x, y, h, layer='back', rot=((x * 7) % 5 - 2) * 0.04)
 r.deco('drawer-pull', 4.5, 24, 0.9, layer='back')      # cubby 1: a door hinge  [issue 40] these three sit on their cubby's shelf, not over it
-r.deco('smoke-alarm-wall', 15.5, 24, 1.2, layer='back') # cubby 2: the clock radio
-r.deco('dryer-vent', 26.5, 24, 1.2, layer='back')       # cubby 3: the vent
+r.deco('smoke-alarm-wall', 15.5, 24, 1.2, layer='back') # cubby 2: the clock radio (the alarm decoy's picture; its sign names it)
+r.deco('dryer-vent', 26.5, 24, 1.2, layer='back')       # cubby 3: the vent (the peeper decoy's picture; "Peep... from down the vent")
 r.deco('pin', 15, 46, 0.5, layer='back'); r.deco('pin', 31, 41, 0.5, layer='back')
 
 # ---------------------------------------------------------------- stu-window (23,3) 1x1
@@ -207,7 +206,7 @@ r.fill(18, 9, 12, 5, 'G')                              # the window sill: glass 
 r.plat(20, 4, 9)                                       # the curtain rod
 r.ent('secret', id='stu-songseed-window', x=25, y=3)
 r.ent('sign', x=4, y=13, w=6, text='Down there: the Sunroom\'s glass roof. Someone is peeping.')
-r.deco('mesh-lid', 24, 8, 0.5, layer='back')
+# [issue 57] mechanic art is not decoration: no stray tank lid
 r.deco('book-spine', 3, 13, 2.2, layer='back'); r.deco('book-spine', 5, 13, 2.0, layer='back', rot=0.1)
 
 # ---------------------------------------------------------------- stu-lair (23,4) 1x2: Mossy's shelves

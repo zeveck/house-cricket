@@ -92,7 +92,7 @@ export const ROOMS = [
     brief: 'You arrive on top of the bedroom door frame (a ledge at row 14 on the left). The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).',
     notCricket: 'hallAlarm', props: ['smoke-alarm-wall'] }),
   R('hall-floor', 'hall', 'The Hall', 8, 4, 2, 2, { purpose: ['link', 'loud', 'secret'],
-    brief: 'Drop from the door frame down picture frames and a coat hook (one-way ledges, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps parked on its dock mid-hall (decor: harmless, it never moves; its wheels on the floor). The dehumidifier in the linen-closet nook (left, y 5) hums: a loud zone with a low ceiling; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.',
+    brief: 'Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps parked on its dock mid-hall (decor: harmless, it never moves; its wheels on the floor). The dehumidifier in the linen-closet nook (left, y 5) hums: a loud zone with a low ceiling; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.',
     loud: true, secrets: ['hall-songseed-closet'], enemies: [], props: [] }),
 
   // ===== z02 Bathroom (x 10-15, y 3-5) =====

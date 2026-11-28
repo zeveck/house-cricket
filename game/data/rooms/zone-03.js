@@ -155,7 +155,6 @@ export default {
       bg: { v: 'b', x: 0.4, y: 0.6 },
       decor: [
         { prop: 'save-crack', x: 57, y: 51, h: 1.2, layer: 'back' },
-        { prop: 'thermostat-lock', x: 49.5, y: 47.5, h: 1.4, layer: 'back' },
         { prop: 'cork', x: 24, y: 1, h: 0.9 },
       ],
       entities: [
@@ -176,8 +175,8 @@ export default {
       grid: stove(),
       bg: { v: 'a', x: 0.8, y: 0.6 },
       decor: [
-        { prop: 'faucet-handle', x: 22, y: 5, h: 1.1 }, { prop: 'faucet-handle', x: 30, y: 5, h: 1.1 }, { prop: 'faucet-handle', x: 38, y: 5, h: 1.1 },
         { prop: 'wooden-spoon', x: 44, y: 5, h: 2.4, rot: 1.3 },
+        { prop: 'grape', x: 9, y: 5, h: 0.75, layer: 'mid' }, { prop: 'bottle-cap', x: 17, y: 5, h: 0.6, layer: 'mid' }, // [issue 57] refill (req28 rule 4) for the stove's 3 faucet handles
       ],
       entities: [
         { type: 'gate', id: 'kit-crawl', x: 13, y: 23, w: 1, h: 2, opens: { item: 'glow' }, msg: TEXT.gates.dark },

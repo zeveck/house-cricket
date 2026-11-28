@@ -81,7 +81,7 @@ r.deco('fake-plant', 5, 25, 3.0, layer='back')
 r.deco('leaf-glider', 14, 27, 1.0, layer='mid')  # [issue 40] fallen on the plank, not hanging in the air
 r.deco('fake-plant', 27, 21, 2.4, layer='back', flip=True)
 r.deco('fake-plant', 23, 15, 2.2, layer='back')
-r.deco('mister-nozzle', 6, 3, 1.2, layer='back')
+# [issue 57] mechanic art is not decoration: no mister nozzle without its lift
 
 # ------------------------------------------------------------------ sun-canopy (26,5) 4x2
 r = z.room('sun-canopy', 'The Canopy', 26, 5, 4, 2, loops=['rain-roof'], bg={'v': 'a', 'x': 0.5, 'y': 0.2})
@@ -125,8 +125,7 @@ for x, y, h in [(10, 33, 3.0), (30, 33, 4.0), (48, 33, 3.4), (110, 33, 3.6), (12
     r.deco('fake-plant', x, y, h, layer='back', flip=x % 2 == 0)
 r.deco('mister-nozzle', 15, 33, 1.0, layer='mid')
 r.deco('mister-nozzle', 101, 21, 1.0, layer='mid')
-r.deco('hook', 20, 3, 1.0, layer='back')
-r.deco('hook', 50, 3, 1.0, layer='back')
+# [issue 57] mechanic art is not decoration: no hooks under the glass roof
 r.paint_box('soil', 1, 34, 61, 1)
 r.paint_box('soil', 94, 34, 33, 1)
 

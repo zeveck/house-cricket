@@ -75,8 +75,6 @@ export default {
       x: 19, y: 4,
       bg: {"v": "a", "x": 0.5, "y": 0.5},
       decor: [
-        {"prop": "dryer-vent", "x": 58, "y": 20, "h": 1.6, "layer": "back"},
-        {"prop": "furnace-grate", "x": 30, "y": 34, "h": 0.7, "layer": "back"},
         {"prop": "book-spine", "x": 30, "y": 23, "h": 2.6, "layer": "back"},
         {"prop": "book-spine", "x": 31, "y": 23, "h": 2.3, "layer": "back", "rot": 0.1},
         {"prop": "drawer-pull", "x": 45, "y": 27, "h": 0.8, "layer": "mid"},
@@ -320,7 +318,6 @@ export default {
       x: 23, y: 3,
       bg: {"v": "b", "x": 0.9, "y": 0.1},
       decor: [
-        {"prop": "mesh-lid", "x": 24, "y": 8, "h": 0.5, "layer": "back"},
         {"prop": "book-spine", "x": 3, "y": 13, "h": 2.2, "layer": "back"},
         {"prop": "book-spine", "x": 5, "y": 13, "h": 2.0, "layer": "back", "rot": 0.1},
       ],

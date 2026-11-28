@@ -71,7 +71,7 @@ Exits:
 
 Cell 8,4, 2x2 screens (64x36 tiles). Purpose: link, loud, secret.
 
-Drop from the door frame down picture frames and a coat hook (one-way ledges, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps parked on its dock mid-hall (decor: harmless, it never moves; its wheels on the floor). The dehumidifier in the linen-closet nook (left, y 5) hums: a loud zone with a low ceiling; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.
+Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps parked on its dock mid-hall (decor: harmless, it never moves; its wheels on the floor). The dehumidifier in the linen-closet nook (left, y 5) hums: a loud zone with a low ceiling; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.
 
 - loud zone(s): `{type:'loud'}` with a low ceiling across the passage
 

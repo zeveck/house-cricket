@@ -105,7 +105,7 @@ export default {
       decor: [
         { prop: 'sock', x: 30, y: 6, h: 1.1, layer: 'mid' },
         { prop: 'spool', x: 9, y: 15, h: 1.2, layer: 'back' },
-        { prop: 'smoke-alarm-wall', x: 61, y: 2, h: 1.0, layer: 'back' },
+        { prop: 'marble', x: 38, y: 6, h: 0.65, layer: 'mid' }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
         { type: 'start', x: 10, y: 15 },
@@ -223,7 +223,7 @@ export default {
       bg: { v: 'b', mirror: true, x: 0.6, y: 0.2 },
       decor: [
         { prop: 'smoke-alarm-wall', x: 92, y: 12, h: 1.2, layer: 'back' },
-        { prop: 'dryer-vent', x: 4, y: 4, h: 1.4, layer: 'back' },
+        { prop: 'cork', x: 13, y: 15, h: 0.9, layer: 'mid', rot: 0.2 }, { prop: 'pebble-chip', x: 15, y: 15, h: 0.5, layer: 'mid' }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
         // [playtest] the lair's only way out was the 10-tile glide in (uphill on the way back): climb the hose to the stair head

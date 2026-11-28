@@ -51,7 +51,7 @@ export const hall = {
       bg: {"v":"b","x":0.4,"y":0.6},
       loops: ["dryer-hum"],
       loopDb: {"dryer-hum":14},
-      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.2},{"prop":"hook","x":16,"y":12,"h":1.4,"layer":"mid"},{"prop":"sock","x":17,"y":12,"h":1,"layer":"mid","rot":0.3},{"prop":"dehumidifier","x":9,"y":33,"h":1.9,"layer":"mid"},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.17,"h":1.9,"layer":"back","alpha":0.78},{"prop":"vacuum-dock","x":34.45,"y":33.06,"h":2.3,"layer":"back","alpha":0.78,"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sock","x":4,"y":33,"h":0.8,"layer":"mid"},{"prop":"spool","x":13,"y":33,"h":0.9,"layer":"mid"},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
+      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.2},{"prop":"sock","x":17,"y":12,"h":1,"layer":"mid","rot":0.3},{"prop":"dehumidifier","x":9,"y":33,"h":1.9,"layer":"mid"},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.17,"h":1.9,"layer":"back","alpha":0.78},{"prop":"vacuum-dock","x":34.45,"y":33.06,"h":2.3,"layer":"back","alpha":0.78,"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sock","x":4,"y":33,"h":0.8,"layer":"mid"},{"prop":"spool","x":13,"y":33,"h":0.9,"layer":"mid"},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
       paint: [{"kind":"plaster","x":7,"y":30,"w":9,"h":2}],
       grid: [
         '#######...##...................................................#',
@@ -94,7 +94,7 @@ export const hall = {
       entities: [
         {"type":"loud","x":6,"y":32,"w":6,"h":2},
         {"type":"secret","id":"hall-songseed-closet","x":2,"y":33},
-        {"type":"sign","x":7,"y":29,"w":4,"text":"Jump at a wall to stick, {jump} again to kick off. Glass and porcelain are too slick."},
+        {"type":"sign","x":7,"y":29,"w":4,"text":"Jump at a wall to stick; tap {jump} to kick wall to wall. Glass and porcelain slip."},
         {"type":"sign","x":18,"y":33,"w":6,"text":"Loud places make your legs ring. The Earplugs keep you steady."},
       ],
     },

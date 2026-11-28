@@ -110,7 +110,6 @@ export default {
         {"prop": "sock", "x": 77, "y": 31, "h": 1.3, "layer": "mid"},
         {"prop": "cork", "x": 27, "y": 33, "h": 0.9, "layer": "back"},
         {"prop": "pull-chain", "x": 52, "y": 17, "h": 3.0, "layer": "back"},
-        {"prop": "hide-log", "x": 88, "y": 33, "h": 1.0, "layer": "back", "alpha": 0.7},
         {"prop": "marble", "x": 58, "y": 33, "h": 0.7, "layer": "mid"},
       ],
       grid: [
@@ -241,7 +240,6 @@ export default {
       bg: {"v": "b", "x": 0.3, "y": 0.7},
       fx: [{"kind": "dust", "x": 4, "y": 20, "w": 88, "h": 12}],
       decor: [
-        {"prop": "steam-vent", "x": 86, "y": 31, "h": 2.4, "layer": "back", "alpha": 0.85},
         {"prop": "bottle-cap", "x": 8, "y": 33, "h": 1.0, "layer": "mid"},
         {"prop": "pebble", "x": 91, "y": 33, "h": 0.9, "layer": "mid"},
       ],

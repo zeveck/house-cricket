@@ -84,7 +84,7 @@ function hallTop() {
   };
 }
 function hallFloor() {
-  // 64x36. Drop down picture frames and a coat hook to the runner rug; the Bathroom door is right
+  // 64x36. Drop down picture-frame ledges to the runner rug; the Bathroom door is right
   // (rows 30-33); the linen-closet nook (left, low) has a humming dehumidifier (its loud zone guards the song-seed);
   // [request 24] the robot vacuum (the Rug's, 9 tiles wide) sits quiet on its charging dock out on the hall floor.
   const g = new G(2, 2).border('#');
@@ -95,7 +95,8 @@ function hallFloor() {
   g.box(7, 30, 9, 2, '#');                               // the linen shelf: the nook's low ceiling
   g.box(1, 32, 15, 2, '.');                              // the nook (2 tiles high)
   g.box(16, 32, 3, 1, '=');                              // a folded-towel step up to the shelf top
-  // picture frames and the coat hook: one-way ledges, all downhill from the door frame
+  // picture-frame ledges (one-way), all downhill from the door frame. [issue 57] The row-13 ledge was a
+  // "coat hook" with a hook drawn on it: hooks are the floss mechanic, so it is a plain ledge now
   g.box(14, 3, 6, 1, '=').box(21, 8, 6, 1, '=').box(15, 13, 4, 1, '=').box(23, 18, 6, 1, '=').box(30, 24, 6, 1, '=');
   g.box(40, 32, 7, 1, '=');                              // a low shoe rack (walk under it)
   g.mark(30, 33, 'P').mark(22, 33, 'k').mark(24, 7, 'k').mark(48, 33, 'k');
@@ -104,12 +105,11 @@ function hallFloor() {
     bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dryer-hum'], loopDb: { 'dryer-hum': 14 }, // [request 24] the dehumidifier: the dryer's hum, lower
     decor: [
       deco('drawer-pull', 4, 20, 1.2),                     // the bedroom door's knob
-      deco('hook', 16, 12, 1.4, { layer: 'mid' }),        // the coat hook
       deco('sock', 17, 12, 1.0, { layer: 'mid', rot: 0.3 }),
       deco('dehumidifier', 9, 33, 1.9, { layer: 'mid' }),  // [request 24] the nook's hum
       // parked, its back against the dock, further back along the wall: smaller and hazier than the Rug's, so you pass in front of it
-      deco('sprites/enemies/vacuum/0.webp', 31, 32.75, 1.9, { layer: 'back', alpha: 0.78 }),
-      deco('vacuum-dock', 34.45, 32.75, 2.3, { layer: 'back', alpha: 0.78, light: [0.497, 0.181, '#7CE08A', 150] }), // a blinking charge light
+      deco('sprites/enemies/vacuum/0.webp', 31, 33.17, 1.9, { layer: 'back', alpha: 0.78 }),
+      deco('vacuum-dock', 34.45, 33.06, 2.3, { layer: 'back', alpha: 0.78, light: [0.497, 0.181, '#7CE08A', 150] }), // a blinking charge light
       deco('sock', 4, 33, 0.8, { layer: 'mid' }),
       deco('spool', 13, 33, 0.9, { layer: 'mid' }),
       deco('bottle-cap', 44, 31, 0.6, { layer: 'mid' }), // [issue 40] was a die
@@ -368,7 +368,6 @@ function attRafters() {
     decor: [
       deco('spool', 116, 31, 1.2, { layer: 'mid' }), deco('pin', 92, 32, 1.0, { layer: 'mid' }),
       deco('book-spine', 33, 17, 1.2, { layer: 'mid' }), deco('marble', 42, 17, 0.6, { layer: 'mid' }),
-      deco('hook', 55, 10, 0.9), deco('hook', 49, 11, 0.9),
     ],
     fx: [{ kind: 'motes', x: 14, y: 2, w: 14, h: 30 }, { kind: 'motes', x: 60, y: 2, w: 12, h: 12 }, { kind: 'motes', x: 100, y: 2, w: 14, h: 28 }],
     grid: g,
@@ -433,9 +432,8 @@ function attInsulation() {
     bg: { v: 'b', x: 0.2, y: 0.6 },
     decor: [
       deco('dryer-vent', 8, 29, 3.2, { layer: 'mid' }),
-      deco('cushion', 28, 33, 1.0, { layer: 'mid', alpha: 0.9 }),
       deco('spool', 120, 13, 1.0, { layer: 'mid' }), deco('marble', 52, 19, 0.6, { layer: 'mid' }),
-      deco('hook', 76, 10, 0.9), deco('hook', 70, 11, 0.9),
+      deco('marble', 90, 13, 0.65, { layer: 'mid' }), // [issue 57] refill (req28 rule 4): the screen of the two floss hooks
     ],
     fx: [{ kind: 'dust', x: 1, y: 30, w: 14, h: 4 }, { kind: 'motes', x: 50, y: 2, w: 20, h: 16 }],
     grid: g,

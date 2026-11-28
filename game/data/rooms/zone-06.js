@@ -133,7 +133,6 @@ export default {
       bg: { v: 'a', x: 0.3, y: 0.5 },
       fx: [{ kind: 'motes', x: 6, y: 10, w: 30, h: 20 }],
       decor: [
-        { prop: 'cushion', x: 13, y: 46, h: 1.4, layer: 'mid' },
         { prop: 'throw-pillow', x: 22, y: 43, h: 1.6, layer: 'back', rot: 0.2 },
         { prop: 'fake-plant', x: 46, y: 51, h: 5, layer: 'back' },
         { prop: 'book-spine', x: 44, y: 21, h: 2, layer: 'back' },
@@ -156,7 +155,7 @@ export default {
       bg: { v: 'b', x: 0.5, y: 0.7 },
       decor: [
         { prop: 'bottle-cap', x: 31, y: 9, h: 0.6, layer: 'mid' }, // [issue 40] a bottle cap, not a die
-        { prop: 'cushion', x: 58, y: 15, h: 1.0, layer: 'back' },
+        { prop: 'marble', x: 36, y: 15, h: 0.65, layer: 'mid' }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
         { type: 'checkpoint', x: 2, y: 15 },
@@ -235,7 +234,7 @@ export default {
       fx: [{ kind: 'dust', x: 12, y: 18, w: 8, h: 14 }],
       decor: [
         { prop: 'steam-puff', x: 15, y: 33, h: 1.4, layer: 'back', alpha: 0.6 },
-        { prop: 'candy-wrapper', x: 6, y: 13, h: 0.7, layer: 'mid' },
+        { prop: 'cork', x: 6, y: 13, h: 0.9, layer: 'mid', rot: -0.15 }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
         { type: 'secret', id: 'liv-mote', x: 1, y: 33 },

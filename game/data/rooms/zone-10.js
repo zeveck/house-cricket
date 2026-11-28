@@ -72,7 +72,7 @@ export const attic = {
       x: 18,
       y: 0,
       bg: {"v":"b","x":0.5,"y":0.3},
-      decor: [{"prop":"spool","x":116,"y":31,"h":1.2,"layer":"mid"},{"prop":"pin","x":92,"y":32,"h":1,"layer":"mid"},{"prop":"book-spine","x":33,"y":17,"h":1.2,"layer":"mid"},{"prop":"marble","x":42,"y":17,"h":0.6,"layer":"mid"},{"prop":"hook","x":55,"y":10,"h":0.9},{"prop":"hook","x":49,"y":11,"h":0.9}],
+      decor: [{"prop":"spool","x":116,"y":31,"h":1.2,"layer":"mid"},{"prop":"pin","x":92,"y":32,"h":1,"layer":"mid"},{"prop":"book-spine","x":33,"y":17,"h":1.2,"layer":"mid"},{"prop":"marble","x":42,"y":17,"h":0.6,"layer":"mid"}],
       fx: [{"kind":"motes","x":14,"y":2,"w":14,"h":30},{"kind":"motes","x":60,"y":2,"w":12,"h":12},{"kind":"motes","x":100,"y":2,"w":14,"h":28}],
       grid: [
         '################################################################################################################################',
@@ -175,7 +175,7 @@ export const attic = {
       x: 14,
       y: 1,
       bg: {"v":"b","x":0.2,"y":0.6},
-      decor: [{"prop":"dryer-vent","x":8,"y":29,"h":3.2,"layer":"mid"},{"prop":"cushion","x":28,"y":33,"h":1,"layer":"mid","alpha":0.9},{"prop":"spool","x":120,"y":13,"h":1,"layer":"mid"},{"prop":"marble","x":52,"y":19,"h":0.6,"layer":"mid"},{"prop":"hook","x":76,"y":10,"h":0.9},{"prop":"hook","x":70,"y":11,"h":0.9}],
+      decor: [{"prop":"dryer-vent","x":8,"y":29,"h":3.2,"layer":"mid"},{"prop":"spool","x":120,"y":13,"h":1,"layer":"mid"},{"prop":"marble","x":52,"y":19,"h":0.6,"layer":"mid"},{"prop":"marble","x":90,"y":13,"h":0.65,"layer":"mid"}],
       fx: [{"kind":"dust","x":1,"y":30,"w":14,"h":4},{"kind":"motes","x":50,"y":2,"w":20,"h":16}],
       grid: [
         '################################################################################################################################',

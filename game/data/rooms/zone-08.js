@@ -77,7 +77,6 @@ export default {
         {"prop": "leaf-glider", "x": 14, "y": 27, "h": 1.0, "layer": "mid"},
         {"prop": "fake-plant", "x": 27, "y": 21, "h": 2.4, "layer": "back", "flip": true},
         {"prop": "fake-plant", "x": 23, "y": 15, "h": 2.2, "layer": "back"},
-        {"prop": "mister-nozzle", "x": 6, "y": 3, "h": 1.2, "layer": "back"},
       ],
       grid: [
         '################################',
@@ -146,8 +145,6 @@ export default {
         {"prop": "fake-plant", "x": 117, "y": 21, "h": 1.4, "layer": "back", "flip": false},
         {"prop": "mister-nozzle", "x": 15, "y": 33, "h": 1.0, "layer": "mid"},
         {"prop": "mister-nozzle", "x": 101, "y": 21, "h": 1.0, "layer": "mid"},
-        {"prop": "hook", "x": 20, "y": 3, "h": 1.0, "layer": "back"},
-        {"prop": "hook", "x": 50, "y": 3, "h": 1.0, "layer": "back"},
       ],
       paint: [{"kind": "soil", "x": 1, "y": 34, "w": 61, "h": 1}, {"kind": "soil", "x": 94, "y": 34, "w": 33, "h": 1}],
       grid: [

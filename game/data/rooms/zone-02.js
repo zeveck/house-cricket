@@ -139,7 +139,6 @@ export default {
       bg: { v: 'a', x: 0.1, y: 0.8 },
       decor: [
         { prop: 'save-crack', x: 16, y: 15, h: 1.2, layer: 'back' },
-        { prop: 'steam-vent', x: 8, y: 15, h: 1.2, layer: 'back' },
         { prop: 'drawer-pull', x: 24, y: 16.6, h: 0.8, layer: 'back' },
       ],
       fx: [{ kind: 'steam', x: 8, y: 14, every: 6 }],
