@@ -38,7 +38,7 @@ export default {
   'bed-rug': {
     bg: { v: 'c', x: 0.35, y: 0.75 },   // [final-G] its own painting (the rug, the shoe rack, the toy chest)
     racks: [{ x: 10, y: 0, w: 12, h: 16 }], // [final-G] the plank ladder is the shoe rack's slats, between two uprights
-    decor: [{ prop: 'sock', x: 18.5, y: 9.1, h: 0.9, layer: 'mid' }, { prop: 'sock', x: 12.5, y: 3.1, h: 0.8, layer: 'mid', flip: true }],
+    // [request 28 #59] no cricket-sized socks on the rack: a sock is a 10-tile set piece now (on the floor, zone-01.js)
     paint: [
       { obj: 'wood', x: 30, y: 14, w: 3, h: 2, color: '#D9A441' },                 // toy blocks
       { obj: 'wood', x: 33, y: 12, w: 3, h: 4, color: '#5C8FB8' },

@@ -154,7 +154,7 @@ export default {
       decor: [
         { prop: 'carrier-keeper', x: 17.5, y: 14, h: 4.2, layer: 'back' },
         { prop: 'bottle-cap', x: 29, y: 15, h: 0.6 }, // [issue 40] was a die hanging over the step's edge
-        { prop: 'marble', x: 3, y: 15, h: 0.8 },
+        { prop: 'marble', x: 3, y: 15, h: 0.65 },
       ],
       fx: [{ kind: 'dust', x: 2, y: 2, w: 28, h: 10 }],
       entities: [
@@ -171,11 +171,11 @@ export default {
       bg: { v: 'a-clear', x: 0.15, y: 0.75 }, // [request 24] far-a without the tank (see Beside the Carrier)
       decor: [
         { prop: 'sock', x: 31, y: 15, h: 1.4, layer: 'back' },
-        { prop: 'marble', x: 37, y: 15, h: 0.9 },
-        { prop: 'book-spine', x: 22.5, y: 15, h: 2, rot: 1.57 },
-        { prop: 'spool', x: 43, y: 15, h: 1.5 }, // [issue 40] was a die hidden behind the block
-        { prop: 'throw-pillow', x: 6, y: 12, h: 1.4, layer: 'back' },
-        { prop: 'spool', x: 48.5, y: 11, h: 1.2 },
+        { prop: 'marble', x: 37, y: 15, h: 0.65 },
+        { prop: 'cork', x: 22.5, y: 15, h: 0.9 },
+        { prop: 'spool', x: 43, y: 15, h: 2.2, haze: 0.15 }, // [issue 40] was a die hidden behind the block
+        { prop: 'marble', x: 6, y: 12, h: 0.65 },
+        { prop: 'spool', x: 48.5, y: 11, h: 2.2, haze: 0.15 },
       ],
       fx: [{ kind: 'dust', x: 2, y: 6, w: 60, h: 8 }],
       entities: [
@@ -191,12 +191,12 @@ export default {
       grid: rug(),
       bg: { v: 'a', mirror: true, x: 0.4, y: 0.72 },
       decor: [
-        { prop: 'marble', x: 31.5, y: 13, h: 0.7 }, // [issue 40] a marble on the toy block, not a die
-        { prop: 'spool', x: 37.5, y: 13, h: 1.2 }, // [issue 40]
-        { prop: 'bottle-cap', x: 46.5, y: 15, h: 1.0 },
-        { prop: 'spool', x: 56, y: 15, h: 1.6, layer: 'back' },
-        { prop: 'sock', x: 15.5, y: 1, h: 1.2, layer: 'back' }, // [issue 40] on the plank, not hung on the room's top edge
-        { prop: 'marble', x: 26, y: 15, h: 0.8 },
+        { prop: 'marble', x: 31.5, y: 13, h: 0.65 }, // [issue 40] a marble on the toy block, not a die
+        { prop: 'spool', x: 37.5, y: 13, h: 2.2, haze: 0.15 }, // [issue 40]
+        { prop: 'bottle-cap', x: 46.5, y: 15, h: 0.75 },
+        { prop: 'sock-long', x: 54, y: 15, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'marble', x: 15.5, y: 1, h: 0.65 }, // [issue 40] on the plank, not hung on the room's top edge
+        { prop: 'marble', x: 26, y: 15, h: 0.65 },
       ],
       entities: [
         { type: 'sign', x: 3, y: 15, w: 6, text: S.kick },
@@ -211,15 +211,15 @@ export default {
       grid: desk(),
       bg: { v: 'b', x: 0.6 },
       decor: [
-        { prop: 'drawer-pull', x: 12, y: 45.6, h: 0.9 }, { prop: 'drawer-pull', x: 12, y: 41.6, h: 0.9 },
-        { prop: 'drawer-pull', x: 12, y: 37.6, h: 0.9 }, { prop: 'drawer-pull', x: 12, y: 33.6, h: 0.9 },
-        { prop: 'drawer-pull', x: 12, y: 29.6, h: 0.9 }, { prop: 'drawer-pull', x: 12, y: 25.6, h: 0.9 },
-        { prop: 'drawer-pull', x: 12, y: 21.6, h: 0.9 },
-        { prop: 'book-spine', x: 5.5, y: 34.7, h: 1.2, rot: 1.57, layer: 'mid' }, // [issue 40] lying on the block (turned about its foot), not under it
-        { prop: 'pin', x: 4.5, y: 31.6, h: 1.6, rot: 0.3 },
-        { prop: 'spool', x: 7, y: 27.2, h: 1.0 },
-        { prop: 'spool', x: 21, y: 15, h: 1.5 },
-        { prop: 'book-spine', x: 4, y: 13.4, h: 1.6, layer: 'back' },
+        { prop: 'drawer-pull', x: 12, y: 45.9, h: 1.5 }, { prop: 'drawer-pull', x: 12, y: 41.9, h: 1.5 },
+        { prop: 'drawer-pull', x: 12, y: 37.9, h: 1.5 }, { prop: 'drawer-pull', x: 12, y: 33.9, h: 1.5 },
+        { prop: 'drawer-pull', x: 12, y: 29.9, h: 1.5 }, { prop: 'drawer-pull', x: 12, y: 25.9, h: 1.5 },
+        { prop: 'drawer-pull', x: 12, y: 21.9, h: 1.5 },
+        { prop: 'cork', x: 5.5, y: 35, h: 0.9, layer: 'mid' }, // [request 28 #59] on the block (the book here was cricket-sized)
+        { prop: 'pin', x: 4.5, y: 31.6, h: 0.6, rot: 0.3 },
+        { prop: 'spool', x: 7, y: 27.2, h: 2.2, haze: 0.15 },
+        { prop: 'spool', x: 21, y: 15, h: 2.2, haze: 0.15 },
+        { prop: 'book-tent', x: 17, y: 51, h: 2.6, layer: 'back', haze: 0.25 },
       ],
       entities: [
         { type: 'sign', x: 2, y: 51, w: 6, text: S.jumpHold },
@@ -236,9 +236,9 @@ export default {
       bg: { v: 'b', mirror: true, x: 0.2 },
       decor: [
         { prop: 'sock', x: 58.5, y: 33, h: 1.4, layer: 'back' },
-        { prop: 'throw-pillow', x: 74, y: 1.2, h: 1.2 },
-        { prop: 'sock', x: 29.5, y: 29, h: 1 }, // [issue 40] was a die in mid-air beside the box: a sock on the box
-        { prop: 'book-spine', x: 6, y: 10.2, h: 1.0, rot: 1.57 },
+        { prop: 'sock-long', x: 74.5, y: 9, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'marble', x: 29.5, y: 29, h: 0.65 }, // [issue 40] was a die in mid-air beside the box: a sock on the box
+        { prop: 'marble', x: 6.5, y: 10, h: 0.65 },
       ],
       entities: [
         { type: 'npc', who: 'weft', x: 43, y: 9, recruit: 'weft' },
@@ -254,10 +254,10 @@ export default {
       bg: { v: 'b', x: 0.3, y: 0.4 },
       motes: true,
       decor: [
-        { prop: 'throw-pillow', x: 39, y: 23, h: 2.2 },
-        { prop: 'throw-pillow', x: 47.5, y: 19, h: 2.0, flip: true },
-        { prop: 'throw-pillow', x: 52, y: 17, h: 1.6 },
-        { prop: 'sock', x: 16.5, y: 21, h: 1.4 },
+        { prop: 'marble', x: 39, y: 23, h: 0.65 },
+        { prop: 'bottle-cap', x: 47.5, y: 19, h: 0.7 },
+        { prop: 'marble', x: 55, y: 15, h: 0.65 },
+        { prop: 'book-tent', x: 24, y: 25, h: 2.6, layer: 'back', haze: 0.25 },
       ],
       fx: [{ kind: 'motes', x: 40, y: 1, w: 20, h: 14 }],
       entities: [
@@ -272,9 +272,9 @@ export default {
       grid: dresser(),
       bg: { v: 'a', x: 0.85, y: 0.6 },
       decor: [
-        { prop: 'drawer-pull', x: 47, y: 19.5, h: 1.0 }, { prop: 'drawer-pull', x: 47, y: 24.5, h: 1.0 },
+        { prop: 'drawer-pull', x: 47, y: 19.75, h: 1.5 }, { prop: 'drawer-pull', x: 47, y: 24.75, h: 1.5 },
         { prop: 'mesh-lid', x: 12.5, y: 1.4, h: 1.2, rot: -0.1 },
-        { prop: 'spool', x: 20, y: 33, h: 1.5 },
+        { prop: 'spool', x: 20, y: 33, h: 2.2, haze: 0.15 },
       ],
       entities: [
         { type: 'lair', boss: 'duchess', x: 52, y: 15, w: 2, h: 3, to: 'bed-lair', at: [6, 15] },
