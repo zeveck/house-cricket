@@ -4,7 +4,7 @@
 // Part A (issue #57) fills in `role` for the kinds that rule 5 is about:
 //   mechanic: the picture of a mechanic (`of` names it).
 //             `self`: the game draws every one of that mechanic itself (render.js: floss hooks, save cracks, sound
-//             holes; mech-draw.js: springs as cushions, lift bases, thermostats, the closed damper), so the kind is
+//             holes; mech-draw.js: springs as steel coils, lift bases, thermostats, the closed damper), so the kind is
 //             never decor: a copy doubles the drawn one or fakes one.
 //             Otherwise decor is that mechanic's only picture, and it stands within 1.5 tiles of an `at` target.
 //   placed:   scenery the audit keeps only in some places: in its `zones` / `rooms`, or at an `at` target.
@@ -24,7 +24,9 @@
 //   role 'standable': gameplay drawn as decor (the Hall's sleeping vacuum: its lid is a one-way row).
 export const DECOR_KINDS = {
   hook: { role: 'mechanic', of: 'floss hook', self: true },
-  cushion: { role: 'mechanic', of: 'spring', self: true },
+  // [issue #63] a free-standing spring is a steel coil (its painted end coils); a seat spring is its own seat cushion
+  'coil-spring-bottom': { role: 'mechanic', of: 'spring', self: true },
+  'coil-spring-top': { role: 'mechanic', of: 'spring', self: true },
   'steam-vent': { role: 'mechanic', of: 'steam lift', self: true },
   'mister-nozzle': { role: 'mechanic', of: 'mister lift', self: true },
   'thermostat-lock': { role: 'mechanic', of: 'thermostat', self: true },
@@ -115,4 +117,12 @@ export const DECOR_SCALE = {
   'book-spine': { retired: 'book-row / book-tent (books at house scale), or a true-scale small thing' },
   'throw-pillow': { retired: 'pillow-hill' },
   'tv-remote': { retired: 'remote-side' },
+  // [request 29, issue #63] never a spring, a hiding spot or decor (only the Living Room's blurred near-layer silhouette)
+  cushion: { retired: 'nothing: a seat spring is its own painted seat cushion, a free-standing spring a coil' },
 };
+
+// [request 29, issue #63] look fabric that may be quilted and plump without being a seat spring's cushion (decor-check
+// spring rule 4), each with its reason (matched by room, x, y)
+export const SEAT_LOOK_EXEMPT = [
+  { room: 'bed-bedtop', x: 1, y: 26, why: 'the bed\'s bedspread: 62 x 10 tiles, a bed at house scale, nothing like a seat cushion' },
+];

@@ -858,13 +858,21 @@ check-world: any spot in or at the foot of the column reaches the column's top, 
 ### Springs (cushions, the armchair seat) and aphids
 
 ```js
-{ type: 'spring', x: 20, y: 15, w: 2, power: 9 }   // row y, columns x..x+w-1 become a cushion; bounce = power tiles
+{ type: 'spring', x: 20, y: 15, w: 2, power: 9 }   // row y, columns x..x+w-1 become springy (slick); bounce = power tiles
+{ type: 'spring', x: 10, y: 47, w: 10, power: 9, seat: true } // a seat: its look's `seat` fabric cushion paints it (no coil)
 { type: 'aphid', x: 22, y: 15, range: [21, 23] }    // an enemy: harmless, landing on it bounces 5 tiles (spring: n to change)
 ```
 
 Landing on a cushion bounces you exactly `power` tiles (every cricket; gen-reach checks 4/6/8),
 keeping your run speed; **hold Down** to land without bouncing. Cushions and crumbling floors are
 never "last safe ground" for pits. check-world adds a launch of rise `power` from spots on them.
+
+Drawing (issue #63, mech-draw.js, render only): a free-standing spring is a steel coil, one per 2 tiles of width
+(painted end coils `props/coil-spring-bottom/-top` + 3 code-drawn middle turns), its tiles left unpainted by the room
+painter; it squashes on a landing, flings and rings out (`coilHeight`), and stays squashed under a cricket standing on
+it (↓ held at the landing; the cricket is drawn lower with it). A `seat: true` spring draws no prop: its seat cushion is
+a look `fabric` object with `seat: true` over exactly its columns from its row (decor-check enforces it), and it dents
+where you land (`seatDent`). Only seats are quilted and plump.
 
 ### Terrain
 

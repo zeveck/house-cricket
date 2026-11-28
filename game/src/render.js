@@ -247,7 +247,11 @@ export class Renderer {
     const grid = game.grid, d = roomLook(game.room);
     const tk = { C: 'cereal', s: 'soil', ...(d.terrainKinds || {}) };
     const regions = this.regions(game);
+    // [issue #63] a free-standing spring's tiles stay unpainted: only its coil shows (mech-draw.js); seat springs
+    // are painted by their `seat` fabric object
+    const coils = (game.room.entities || []).filter((e) => e.type === 'spring' && !e.seat);
     return (tx, ty) => {
+      if (coils.length && coils.some((e) => ty === e.y && tx >= e.x && tx < e.x + (e.w || 2))) return null;
       const k = grid.at(tx, ty);
       let cls = null;
       if (k === K.SOLID || k === K.CRACK) cls = 'zone';
@@ -680,12 +684,13 @@ export class Renderer {
     this.drawEntities(c, game);
     this.drawEnemies(c, game);
     this.drawHiddenOver(c, game);
-    if (this.drawMech) this.drawMech(c, game, this.t); // [mech] lifts, springs, gates, levers, keys, projectiles (src/mech-draw.js, set by main.js)
+    const md = this.drawMech ? this.drawMech(c, game, this.t) : null; // [mech] lifts, springs, gates, levers, keys, projectiles (src/mech-draw.js, set by main.js)
     if (game.boss?.draw) game.boss.draw(c, this);
     if (game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] over a set piece drawn on the floor (the feeder cup)
-    if (this.lidDip) { c.save(); c.translate(0, this.lidDip); } // [request 28 #58] the lid gives under you: the cricket dips with it
+    const dip = this.lidDip || md?.dip || 0; // [issue #63] a squashed spring under you: the cricket sits on it
+    if (dip) { c.save(); c.translate(0, dip); } // [request 28 #58] the lid gives under you: the cricket dips with it
     this.drawPlayer(c, game);
-    if (this.lidDip) c.restore();
+    if (dip) c.restore();
     if (game.boss?.drawFront) game.boss.drawFront(c, this, game); // [issue 56] a boss's room-px layer over the cricket (Chikchak's steam on you)
     this.drawDecor(c, game, 'front');
     this.fx.draw(c);

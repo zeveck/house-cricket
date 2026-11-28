@@ -1,7 +1,7 @@
 // Render-only drawing for the engine mechanics (src/mechanics.js) and enemy extras (projectiles,
 // silk, the vacuum's intake). Installed by main.js as renderer.drawMech; render.js calls it after
 // the enemies (one commented hook). Reads the sim, never writes it. Uses props when present
-// (cushion, steam-vent, steam-puff, mister-nozzle, dryer-vent, piano-key, thermostat-lock,
+// (coil-spring ends, steam-vent, steam-puff, mister-nozzle, dryer-vent, piano-key, thermostat-lock,
 // pull-chain, damper, smoke-alarm-wall), else ink-and-wash shapes.
 import * as S from './sprites.js';
 import { TILE } from '../data/movement.js';
@@ -64,18 +64,131 @@ function prop(c, name, x, feetY, h, o = {}) {
   return true;
 }
 
+// ---- [issue #63] springs at house scale (design/changes/req29-hides-springs.md section 3) ----
+// f = frames since the cricket landed on it (m.t - s.t; mechanics.js springUnder sets s.t on a landing).
+// The coil's height as a fraction of its 1-tile rest height: compress, fling past it, ring out.
+export function coilHeight(f, standing) {
+  if (standing) return f === 0 ? 0.72 : f >= 1 && f < 6 ? 0.6 + ((f - 1) / 5) * 0.22 : 0.82; // ↓ held: closed up under you
+  if (f < 0 || f > 30) return 1;
+  if (f <= 3) return f === 0 ? 0.72 : 0.6;                     // compress: the turns bunch up
+  if (f === 4) return 1.05;                                     // fling...
+  return 1 + 0.3 * Math.exp(-(f - 5) / 5) * Math.cos(0.9 * (f - 5)); // ...past its height (x 1.3), then ring out
+}
+// a seat's dent (px, + down) where you landed: 6 px at f 0-3, rebounding on the same curve, settled by f 24
+export function seatDent(f, standing) {
+  if (standing) return f >= 0 && f < 6 ? 6 - Math.max(0, f - 1) * 0.75 : 3; // ↓ held: a steady 3 px under you
+  if (f < 0 || f > 24) return 0;
+  if (f <= 3) return 6;
+  return Math.max(-2, 6 * Math.exp(-(f - 4) / 4) * Math.cos(0.9 * (f - 4))) * (1 - (f - 4) / 20);
+}
+// standing on a spring's row (render only: the sim's springUnder is never called from here)
+const onSpring = (p, s) => p && p.grounded && p.state !== 'hide' && Math.abs(p.y + p.h - s.y * TILE) < 1.5 &&
+  p.x + p.w > s.x * TILE + 2 && p.x < (s.x + s.w) * TILE - 2;
+const seatHits = new WeakMap(); // spring -> { t, x }: where the last landing was (the dent stays there)
+// The steel coil: painted end coils (props/coil-spring-bottom, -top: drawn at the coil's width, their own height)
+// and the middle turns drawn in code between them, spaced by the current height, so a squash never flattens the
+// wire. No pictures: the whole coil in code. One coil per 2 tiles of a spring's width.
+// Geometry and colours from the painting (design/ASSETS.md "Request 29, part A"): the wire's centre-line ellipse rx 0.475 W,
+// ry 0.061 W (W = the coil's width), centred on each slice's middle (join 0.5); the steel core 0.036 W with sepia ink.
+const STEEL = { ink: '#432612', back: '#817163', front: '#B4ACA1', shine: '#E2DCD3', rust: '#9A5A3A' };
+export const COIL = { rx: 0.475, ry: 0.061, turns: 3, wire: 0.036, // fractions of the coil's width; open turns
+  bottom: { join: 0.5 }, top: { join: 0.5 } }; // where the code turns meet each painted end coil (fraction of its height)
+function helix(c, cx, rx, ry, y0, y1, u0, u1, side) {
+  // the wire from turn u0 to u1 (0 = the bottom of the open turns at y0, u1 at y1), the far (side 0) or near (1) half
+  const n = Math.max(12, Math.round((u1 - u0) * 28));
+  c.beginPath(); let pen = false;
+  for (let i = 0; i <= n; i++) {
+    const u = u0 + ((u1 - u0) * i) / n, a = u * Math.PI * 2 + Math.PI; // starts at the left
+    const near = Math.sin(a) > 0;
+    const x = cx + rx * Math.cos(a), y = y0 + (y1 - y0) * ((u - u0) / (u1 - u0 || 1)) + ry * Math.sin(a);
+    if (near === !!side) { if (pen) c.lineTo(x, y); else { c.moveTo(x, y); pen = true; } } else pen = false;
+  }
+}
+function wire(c, draw, w, side) {
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  draw(); c.strokeStyle = STEEL.ink; c.lineWidth = w * 1.75; c.stroke();
+  draw(); c.strokeStyle = side ? STEEL.front : STEEL.back; c.lineWidth = w; c.stroke();
+  if (side) { draw(); c.strokeStyle = STEEL.shine; c.globalAlpha *= 0.8; c.lineWidth = Math.max(0.8, w * 0.32); c.stroke(); c.globalAlpha /= 0.8; }
+}
+function ring(c, cx, cy, rx, ry, w, side) { // a flat closed end turn (code fallback)
+  const d = () => { c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, side ? 0 : Math.PI, side ? Math.PI : Math.PI * 2); };
+  wire(c, d, w, side);
+}
+function drawCoil(c, cx, floorY, W, hk, f) {
+  const H = TILE * hk, wk = 1 + Math.max(0, 1 - hk) * 0.075, rx = W * COIL.rx * wk, ry = W * COIL.ry * wk;
+  const top = floorY - H, w = W * COIL.wire;
+  const bot = S.get('props/coil-spring-bottom.webp'), tip = S.get('props/coil-spring-top.webp');
+  // the painted end coils: their own height at the coil's width (bottom on the floor, top's upper edge at the top)
+  const bw = W * wk, bh = bot ? (bw * bot.height) / bot.width : 0, th = tip ? (bw * tip.height) / tip.width : 0;
+  const y0 = bot ? floorY - bh * (1 - COIL.bottom.join) : floorY - ry - w; // where the open turns start and end
+  const y1 = tip ? top + th * (1 - COIL.top.join) : top + ry + w;
+  // a soft contact shadow on the floor
+  c.save(); c.fillStyle = 'rgba(30,24,20,0.22)'; c.beginPath(); c.ellipse(cx, floorY - 1, rx * 1.05, ry * 0.7, 0, 0, Math.PI * 2); c.fill();
+  // the far halves of the open turns, behind the end coils
+  wire(c, () => helix(c, cx, rx, ry, y0, y1, 0, COIL.turns, 0), w, 0);
+  if (bot) c.drawImage(bot, cx - bw / 2, floorY - bh, bw, bh); else { ring(c, cx, floorY - ry - w, rx, ry, w, 0); ring(c, cx, floorY - ry - w, rx, ry, w, 1); }
+  wire(c, () => helix(c, cx, rx, ry, y0, y1, 0, COIL.turns, 1), w, 1);
+  if (tip) c.drawImage(tip, cx - bw / 2, top, bw, th); else { ring(c, cx, top + ry + w, rx, ry, w, 0); ring(c, cx, top + ry + w, rx, ry, w, 1); }
+  if (!bot && !tip) { c.fillStyle = STEEL.rust; c.globalAlpha = 0.5; c.beginPath(); c.arc(cx + rx * 0.55, floorY - ry * 0.4, 1.6, 0, 7); c.fill(); c.globalAlpha = 1; }
+  // the ring-out's faint vibration lines either side (the first 10 frames after the fling)
+  if (f >= 4 && f < 14) {
+    c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 1.6; c.globalAlpha = 0.55 * (1 - (f - 4) / 10);
+    for (const sd of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const x = cx + sd * (rx + 6 + k * 5), ya = top + H * 0.2, yb = floorY - H * 0.25;
+      c.beginPath(); c.moveTo(x, ya); c.quadraticCurveTo(x + sd * 3 * (f % 2 ? 1 : -1), (ya + yb) / 2, x, yb); c.stroke();
+    }
+  }
+  c.restore();
+}
+function drawSeat(c, game, m, s, p) {
+  const f = m.t - s.t, standing = onSpring(p, s);
+  if (!standing && (f < 0 || f > 24)) return 0;
+  let hit = seatHits.get(s);
+  if (!hit || hit.t !== s.t) { hit = { t: s.t, x: p ? p.cx : (s.x + s.w / 2) * TILE }; seatHits.set(s, hit); }
+  const L = s.x * TILE, R = (s.x + s.w) * TILE, half = TILE * 1.5;
+  const cx = Math.max(L + half, Math.min(R - half, standing ? p.cx : hit.x)), y = s.y * TILE;
+  const d = seatDent(f, standing);
+  c.save();
+  if (d > 0.3) { // a soft darker crescent pressed into the seat's top, its highlight line following it
+    c.fillStyle = 'rgba(46,30,24,0.42)';
+    c.beginPath(); c.moveTo(cx - half, y + 1); c.quadraticCurveTo(cx, y + d * 2 + 1, cx + half, y + 1); c.quadraticCurveTo(cx, y - 1, cx - half, y + 1); c.fill();
+    c.lineCap = 'round';
+    c.strokeStyle = 'rgba(46,30,24,0.7)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - half, y + 1); c.quadraticCurveTo(cx, y + d * 2 + 1, cx + half, y + 1); c.stroke();
+    c.strokeStyle = 'rgba(255,246,228,0.6)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - half + 8, y + 4); c.quadraticCurveTo(cx, y + d * 2 + 4, cx + half - 8, y + 4); c.stroke();
+  } else if (d < -0.3) { // the rebound: the top puffs up a little
+    c.strokeStyle = 'rgba(255,246,228,0.6)'; c.lineWidth = 2.2; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx - half, y + 2); c.quadraticCurveTo(cx, y + d * 2 + 2, cx + half, y + 2); c.stroke();
+  }
+  if (!standing && f >= 4 && f <= 12) { // two short ink "boing" arcs off the seat's top corners
+    c.strokeStyle = INK; c.lineWidth = 2; c.lineCap = 'round'; c.globalAlpha = 0.8 * (1 - (f - 4) / 9);
+    const r = 8 + (f - 4) * 1.6;
+    for (const [x, sd] of [[L + 6, -1], [R - 6, 1]]) { c.beginPath(); c.arc(x, y + 2, r, sd < 0 ? Math.PI * 1.05 : -Math.PI * 0.45, sd < 0 ? Math.PI * 1.45 : -Math.PI * 0.05); c.stroke(); }
+  }
+  c.restore();
+  return standing ? Math.max(0, d) : 0;
+}
+// returns { dip }: px the cricket is drawn lower while it stands on a squashed spring (render.js)
+function drawSprings(c, game, m) {
+  const p = game.player;
+  let dip = 0;
+  for (const s of m.springs) {
+    if (s.def?.seat) { dip = Math.max(dip, drawSeat(c, game, m, s, p)); continue; }
+    const standing = onSpring(p, s), f = m.t - s.t, hk = coilHeight(f, standing);
+    const n = Math.max(1, Math.round(s.w / 2)), W = (s.w * TILE) / n;
+    for (let i = 0; i < n; i++) drawCoil(c, s.x * TILE + W * (i + 0.5), (s.y + 1) * TILE, W, hk, f);
+    if (standing) dip = Math.max(dip, TILE * (1 - hk));
+  }
+  return dip;
+}
+
 export function drawMech(c, game, t) {
   const m = game.mech;
+  let dip = 0;
   if (m) {
     for (const L of m.lifts) drawLift(c, L, t);
-    for (const s of m.springs) {
-      const sq = Math.max(0, 1 - (m.t - s.t) / 12) * 0.25;
-      const x = (s.x + s.w / 2) * TILE, y = (s.y + 1) * TILE;
-      if (!prop(c, 'cushion', x, y + 4, TILE * (1.2 - sq))) {
-        c.fillStyle = 'rgba(212,138,138,0.9)'; c.strokeStyle = INK; c.lineWidth = 2.5;
-        c.beginPath(); c.roundRect(s.x * TILE + 2, s.y * TILE + sq * 20, s.w * TILE - 4, TILE - sq * 20, 14); c.fill(); c.stroke();
-      }
-    }
+    dip = drawSprings(c, game, m);
     for (const g of m.gates) if (!g.open) {
       const { x, y, w, h } = g.px;
       if (g.card === 'damper') { prop(c, 'damper', x + w / 2, y + h, Math.min(h, TILE * 1.2)); continue; }
@@ -126,6 +239,7 @@ export function drawMech(c, game, t) {
       for (let i = 0; i < 5; i++) { c.fillStyle = `rgba(140,143,85,${a})`; c.beginPath(); c.arc(q.x + q.w * (0.2 + i * 0.15), q.y + q.h * (0.55 + Math.sin(t / 15 + i) * 0.15), q.h * 0.32, 0, 7); c.fill(); }
     }
   }
+  return { dip };
 }
 
 // [art] the drawing rules, shared with room-art.js through mechArt()
@@ -135,7 +249,7 @@ const pushProp = (def, kind) => def.prop || (kind === 'dice' ? 'dice' : kind ===
 // the props a mechanics entity (room data) draws, as props/ names
 export function mechArt(e) {
   switch (e.type) {
-    case 'spring': return ['cushion'];
+    case 'spring': return e.seat ? [] : ['coil-spring-bottom', 'coil-spring-top']; // [issue #63] a seat is its own spring
     case 'gate': return e.card === 'damper' ? ['damper'] : [];
     case 'piano': return ['piano-key'];
     case 'thermostat': return ['thermostat-lock'];

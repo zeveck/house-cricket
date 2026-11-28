@@ -1,6 +1,6 @@
 # Request 29: hiding spots and springs at house scale (#62, #63)
 
-One plan for two owner issues. Not built yet. Revised after one design review round (design/REVIEW_LOG.md, "Request 29 (#62, #63) design review"). Two parts, one commit each (section 6), springs first because it is smaller and frees the cushion.
+One plan for two owner issues. **Part A (#63, springs) built 2026-11-28** (see "Part A: built" in section 6); part B not built yet. Revised after one design review round (design/REVIEW_LOG.md, "Request 29 (#62, #63) design review"). Two parts, one commit each (section 6), springs first because it is smaller and frees the cushion.
 
 - **#62 "Hiding spots should make sense at the cricket's scale":** every hiding spot's picture is audited for size next to the cricket and for sense in its room. The ones that don't pass are redrawn at real size (a big thing shows only the part a cricket crawls into, like a sock's cuff), or swapped for something a cricket could plausibly get under there. Where each spot is, its hitbox and how hiding works stay the same, so no route or fight changes.
 - **#63 "Springs drawn as tiny cushions":** the one free-standing spring becomes a real steel coil spring at true size. The four springs that are furniture seats (the armchair, Gargy's sofa) lose the little cushion drawn on them: the seat itself is the spring and squashes. Every spring keeps its place and its height.
@@ -406,6 +406,14 @@ Variants alternate along a room (jar-lid 11 uses, paper-crumple 6, sock-cuff 7),
    - browser: **`node tools/replay.mjs design/solutions/zone-06-boss.json`** and **`node tools/replay.mjs design/solutions/full-run.json`** (end state equal to the recorded one, 0 console errors);
    - screenshots (section 7, springs).
 6. **Commit:** "#63: springs at house scale".
+
+**Part A: built (2026-11-28).**
+- mech-draw.js: `coilHeight(f, standing)` and `seatDent(f, standing)` (the curves of section 3; f 0 is 0.72 then 0.6 to f 3, f 4 is 1.05 and the fling peaks x 1.3 at f 5, ring-out to f 30; standing: 0.6 rising to a steady 0.82 by f 6); the coil in three slices (props/coil-spring-bottom, -top at the coil's width; 3 middle turns as a helix in code, far halves behind, near halves in front, the painting's geometry and colours from ASSETS.md; a code-only coil if the pictures are missing); a seat's dent (a dark crescent, an ink line and a highlight, 3 tiles wide, at the landing x) and two ink arcs at f 4-12. `springUnder` only runs on a landing, so "standing on it" is read by the renderer from the cricket's feet (grounded, on the spring's row); while standing, `drawMech` returns `{ dip }` and render.js draws the cricket that many px lower (the squashed coil's top, or a seat's 3 px), like the req28 lid dip. `mechArt('spring')`: `seat` → none, else the two end coils.
+- render.js classifier: tiles in a non-`seat` spring's box get no paint class (no grey slick block).
+- zone-06.js: `seat: true` on the armchair's spring and Gargy's three. look-b.js: the armchair seat split (cushion x 10 w 10 h 1 `seat`, frame and welt cols 6-9 and 20 flat-topped plain `#B86A6E`, the striped base rows 48-51); Gargy's three cushions x 15/26/37 y 14 w 10 h 2 `#A3A66B` quilt `seat` before the base, and the base (row 15) now plain.
+- decor-scale.js: `coil-spring-bottom/-top` are `self` mechanic art of `spring`; `cushion` is retired; `SEAT_LOOK_EXEMPT` (the Bedroom's 62 x 10 bedspread, quilted). decor-check.mjs: spring rules 4-6 (seat fabric exactly over its spring and what paints its tiles; `seat` fabric only on a seat spring; no other plump quilted fabric; nothing painted or decor over a coil's tiles; dryer vents 8+ tiles from a spring), negative-tested.
+- `tools/spring-shots.mjs`: the springs' screenshots (a real bounce, the sim frozen and stepped). Shots in `.gamegen/req29a/` (not committed).
+- Left for part B: Gargy's floor hides at 3 and 55 still draw the old `cushion` hide art until they become paper-crumple.
 
 ### Part B: #62, hiding spots
 1. **Assets:** pilots `sock-cuff` and `pen-cup` (fallback decided here), then the batch and variants (about $1.70).

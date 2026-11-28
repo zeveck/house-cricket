@@ -143,7 +143,11 @@ export default {
       { obj: 'fabric', x: 1, y: 50, w: 2, h: 2, color: '#E8964A', pattern: 'knit' }, // a footstool
       { obj: 'fabric', x: 3, y: 43, w: 3, h: 9, color: '#B86A6E', pattern: 'plain' }, // the armchair's back
       { obj: 'fabric', x: 21, y: 44, w: 3, h: 8, color: '#B86A6E', pattern: 'plain' }, // its arm
-      { obj: 'fabric', x: 6, y: 47, w: 15, h: 5, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8' }, // the seat cushion
+      // [issue #63] the bouncy cushion, exactly over its spring (cols 10-19, row 47); the rest of row 47 is the seat's frame
+      { obj: 'fabric', x: 10, y: 47, w: 10, h: 1, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8', seat: true, radius: 18 }, // the seat cushion
+      { obj: 'fabric', x: 6, y: 47, w: 4, h: 1, color: '#B86A6E', pattern: 'plain', round: false, folds: false, stitch: false }, // the seat's frame and welt
+      { obj: 'fabric', x: 20, y: 47, w: 1, h: 1, color: '#B86A6E', pattern: 'plain', round: false, folds: false, stitch: false },
+      { obj: 'fabric', x: 6, y: 48, w: 15, h: 4, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8' }, // the seat base
       { obj: 'wood', x: 0, y: 8, w: 7, h: 1, color: '#7A5A4A' },                    // the curtain pelmet
       shelf(40, 22, 10, 1, '#8A5E44'),                                              // a bookshelf
       { obj: 'stone', x: 0, y: 0, w: 1, h: 48, color: '#C99A9A' },                  // the papered wall by the stairs
@@ -204,7 +208,9 @@ export default {
       { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150' },               // the sofa's left arm
       { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150' },               // the right arm
       { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046' },                 // a dropped coaster
-      { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'quilt', accent: '#D48A8A' }, // the seat base
+      // [issue #63] three seat cushions, each over its spring and the seat base below it (their own springs)
+      ...[15, 26, 37].map((x) => ({ obj: 'fabric', x, y: 14, w: 10, h: 2, color: '#A3A66B', pattern: 'quilt', accent: '#D48A8A', seat: true, radius: 20 })),
+      { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain' }, // the seat base (shows between the cushions)
       { obj: 'fabric', x: 14, y: 7, w: 34, h: 1, color: '#8C8F55' },               // the sofa back's top
     ],
   },

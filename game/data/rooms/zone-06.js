@@ -141,7 +141,7 @@ export default {
       entities: [
         { type: 'start', x: 7, y: 46 },
         { type: 'save', x: 8, y: 46 },
-        { type: 'spring', x: 10, y: 47, w: 10, power: 9 },
+        { type: 'spring', x: 10, y: 47, w: 10, power: 9, seat: true }, // [issue #63] the seat cushion is the spring
         { type: 'checkpoint', x: 2, y: 7 },
         { type: 'checkpoint', x: 30, y: 51 },
         { type: 'secret', id: 'liv-songseed-rod', x: 5, y: 1 },
@@ -251,9 +251,9 @@ export default {
       bg: { v: 'a', x: 0.85, y: 0.55 },
       entities: [
         { type: 'trigger', x: 1, y: 12, w: 2, h: 4, emit: 'ready', boss: 'gargy' },
-        { type: 'spring', x: 15, y: 14, w: 10, power: 4 },
-        { type: 'spring', x: 26, y: 14, w: 10, power: 4 },
-        { type: 'spring', x: 37, y: 14, w: 10, power: 4 },
+        { type: 'spring', x: 15, y: 14, w: 10, power: 4, seat: true }, // [issue #63] seat cushions: their own springs
+        { type: 'spring', x: 26, y: 14, w: 10, power: 4, seat: true },
+        { type: 'spring', x: 37, y: 14, w: 10, power: 4, seat: true },
         { type: 'hide', x: 3, y: 15, w: 2, art: 'cushion' },
         { type: 'hide', x: 55, y: 15, w: 2, art: 'cushion' },
         { type: 'boss', boss: 'gargy', x: 31, y: 6, cricket: 'jam', checkpoints: [[5, 15], [5, 15], [5, 15]] },

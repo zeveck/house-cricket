@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // [request 28] Decor rules (design/changes/req28-decor.md section 1; GAME_DESIGN Art direction). Headless.
 // Part A (issue #57), rule 5, "mechanic art is not decoration" (the kinds' fields: game/data/decor-scale.js):
-//   - `self` kinds (hook, cushion, steam-vent, mister-nozzle, thermostat-lock, damper, save-crack, sound-hole):
+//   - `self` kinds (hook, coil-spring ends, steam-vent, mister-nozzle, thermostat-lock, damper, save-crack, sound-hole):
 //     the game draws every one of those mechanics itself (render.js, mech-draw.js), so a decor copy either doubles
 //     the drawn one or fakes one. Never decor;
 //   - other mechanic kinds stand within 1.5 tiles of one of their `at` targets: dryer-vent <-> the sound hole
@@ -46,7 +46,7 @@ import { Room } from '../game/src/world.js';
 import { LOOK } from '../game/data/look/index.js';
 import { SCREEN_W, SCREEN_H } from '../game/data/movement.js';
 import { ASSET_FILES } from '../game/data/assets.js'; // [request 28 #58] retired pictures
-import { DECOR_KINDS, DECOR_EXEMPT, DECOR_PENDING, DECOR_SCALE } from '../game/data/decor-scale.js';
+import { DECOR_KINDS, DECOR_EXEMPT, DECOR_PENDING, DECOR_SCALE, SEAT_LOOK_EXEMPT } from '../game/data/decor-scale.js';
 import { K } from '../game/src/physics.js';
 import { STANDABLE, BLOCK_KINDS } from '../game/src/notes.js';
 
@@ -379,6 +379,60 @@ if (before) for (const [id, c] of Object.entries(before)) for (const [s, n] of O
     }
   }
 }
+
+// ---- Request 29 (issue #63): springs at house scale (design/changes/req29-hides-springs.md section 5, checks 4-6) ----
+//   4. a seat spring (`seat: true`) is painted by a `seat` fabric look object over exactly its columns, from its row
+//      (it paints every one of the spring's tiles: the first region over them); every `seat` object is over a seat
+//      spring; no other fabric is quilted and plump (a `quilt` fabric box the painter rounds: it reads as a seat);
+//   5. nothing covers a free-standing spring's tiles: no look paint region, no decor (only its coil shows);
+//   6. a dryer vent (the ribbed duct, the nearest coil look-alike) keeps 8 tiles from every spring.
+{
+  const VENT_GAP = 8;
+  for (const zone of ZONES) {
+    if (typeof zone.n === 'number' && zone.n >= 98) continue;
+    for (const def of zone.rooms) {
+      const room = new Room(def, zone);
+      const springs = room.entities.filter((e) => e.type === 'spring');
+      const paint = (LOOK[def.id]?.paint || def.paint || []).map((p) => ({ ...p, w: p.w || 1, h: p.h || 1 }));
+      const decor = [...(def.decor || []), ...(LOOK[def.id]?.decor || [])].filter((d) => d.prop && !d.gecko);
+      const inSpring = (x, y) => springs.some((e) => y === e.y && x >= e.x && x < e.x + (e.w || 2));
+      const solid = (x, y) => x >= 0 && y >= 0 && x < room.tw && y < room.th && (BLOCK_KINDS.has(room.base[y * room.tw + x]) || inSpring(x, y));
+      const first = (x, y) => paint.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+      const ok = (errs) => { if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++; };
+      for (const e of springs) {
+        const w = e.w || 2, where = `${def.id} spring@${e.x},${e.y} (w ${w})`, errs = [];
+        if (e.seat) { // 4
+          const seat = paint.filter((r) => r.obj === 'fabric' && r.seat && r.y === e.y && r.x === e.x && r.w === w);
+          if (seat.length !== 1) errs.push(`${where}: a seat spring needs one \`seat\` fabric look object over exactly cols ${e.x}-${e.x + w - 1} from row ${e.y} (found ${seat.length})`);
+          else for (let x = e.x; x < e.x + w; x++) if (first(x, e.y) !== seat[0]) { errs.push(`${where}: its seat cushion is not what paints tile ${x},${e.y} (an earlier paint region covers it)`); break; }
+        } else { // 5
+          for (const r of paint) if (r.x < e.x + w && r.x + r.w > e.x && r.y <= e.y && r.y + r.h > e.y) errs.push(`${where}: look paint (${r.obj || r.kind}@${r.x},${r.y} ${r.w}x${r.h}) covers its tiles: they stay unpainted under the coil`);
+          for (const d of decor) {
+            const b = boxOf(d);
+            if (Math.min(b.x1, e.x + w) - Math.max(b.x0, e.x) > 0.05 && Math.min(b.foot, e.y + 1) - Math.max(b.top, e.y) > 0.05) errs.push(`${where}: decor ${d.prop}@${d.x},${d.y} covers its tiles`);
+          }
+        }
+        for (const d of decor) if (d.prop === 'dryer-vent' && dist(d, { ...e, w, h: 1 }) < VENT_GAP) errs.push(`${where}: a dryer vent (a coil look-alike) ${dist(d, { ...e, w, h: 1 }).toFixed(1)} tiles away at ${d.x},${d.y} (keep ${VENT_GAP}+)`); // 6
+        listed.push(`${where}: ${e.seat ? 'a seat (its own cushion)' : 'a coil, its tiles unpainted'}`);
+        ok(errs);
+      }
+      paint.forEach((r) => { // 4: seat fabric only over a seat spring; no other plump quilted fabric
+        if (r.obj !== 'fabric') return;
+        const where = `${def.id} fabric@${r.x},${r.y} ${r.w}x${r.h}`, errs = [];
+        if (r.seat && !springs.some((e) => e.seat && e.x === r.x && e.y === r.y && (e.w || 2) === r.w)) errs.push(`${where}: \`seat\` fabric that is not over a seat spring (it would look bouncy)`);
+        if (!r.seat && r.pattern === 'quilt') {
+          let full = r.round ?? true;
+          for (let y = r.y; full && y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (!solid(x, y) || first(x, y) !== r) { full = false; break; }
+          if (full && !SEAT_LOOK_EXEMPT.some((a) => a.room === def.id && a.x === r.x && a.y === r.y)) errs.push(`${where}: plump quilted fabric that is not a seat spring's cushion (only seats look bouncy: plain, knit or flat-topped)`);
+        }
+        ok(errs);
+      });
+    }
+  }
+}
+SEAT_LOOK_EXEMPT.forEach((a) => {
+  if (!(LOOK[a.room]?.paint || []).some((r) => r.x === a.x && r.y === a.y && r.obj === 'fabric' && r.pattern === 'quilt')) { fail++; failures.push(`stale SEAT_LOOK_EXEMPT entry ${a.room} ${a.x},${a.y}: no quilted fabric there`); }
+});
 DECOR_PENDING.forEach((a, i) => { if (!pendingHit.has(i)) { fail++; failures.push(`stale DECOR_PENDING entry ${a.room} ${a.prop}@${a.x},${a.y}: it no longer breaks a rule (remove it)`); } });
 DECOR_EXEMPT.forEach((a) => {
   const def = ZONES.flatMap((z) => z.rooms).find((r) => r.id === a.room);

@@ -356,7 +356,7 @@ Full plan, audit table, assets and proofs: `design/changes/req28-decor.md` (revi
 
 ## Owner changes, request 29 (#62, #63): hiding spots and springs at house scale
 
-Full plan, the spot-by-spot audit, assets and proofs: `design/changes/req29-hides-springs.md` (revised after one design review round, REVIEW_LOG.md). Not built yet. Two parts, one commit each: A (#63, springs), then B (#62, hiding spots). Art and render only: no hitbox, spring power, tile or position changes, so every recording must replay identically.
+Full plan, the spot-by-spot audit, assets and proofs: `design/changes/req29-hides-springs.md` (revised after one design review round, REVIEW_LOG.md). Part A (#63, springs) built 2026-11-28; part B not yet. Two parts, one commit each: A (#63, springs), then B (#62, hiding spots). Art and render only: no hitbox, spring power, tile or position changes, so every recording must replay identically.
 
 1. **Springs (#63).** There are 5 in the release rooms.
    - The Attic's free-standing spring (att-insulation 27,33) becomes a **steel coil spring at its real size**, 5 cm across and 2.5 cm tall: exactly its 2 x 1-tile box, three or four turns. Its own tiles are no longer painted as a grey block behind it. It reads as springy, and nothing else in the house is coil-shaped (the ribbed dryer duct lies on its side and stays 8 tiles away). A pen spring would be too small to see, an eraser too flat, and a sponge is already scenery. It is the one spring object game-wide.
