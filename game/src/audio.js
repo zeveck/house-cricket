@@ -374,7 +374,7 @@ async function startTrack(name, instant = false) {
 
 // ---------------------------------------------------------------- ambience loops
 /** Ambience loops from the zone/room (zone.loops / room def `loops`), e.g. ['dryer-hum']. */
-// [request 24] dbs: a room's own levels for its loops (room def `loopDb`, e.g. the Hall's dehumidifier: the dryer hum, lower)
+// [request 24] dbs: a room's own levels for its loops (room def `loopDb`: {name: dB})
 // [request 28 #58] at: positional loops (room def `loopAt`: {name: {x, y, near, far, r}}, tiles and dB): the gain eases
 // from `near` dB within 4 tiles of (x, y) to `far` dB at r tiles, following the cricket (placeLoops, every step)
 export function setLoops(names, dbs = {}, at = null) { st.loopsWanted = [...(names || [])]; st.loopDb = { ...dbs }; st.loopAt = at || {}; st.loopPos = {}; applyLoops(); }
@@ -417,7 +417,7 @@ function placeLoops(game) {
 // two-note "bloop" (chirps.js 'bloop'). Read from the sim; never written (no emit: recordings are unchanged).
 function lidBloop(game) {
   const room = game.room, p = game.player;
-  const d = (room?.def?.decor || []).find((q) => q.lid);
+  const d = (room?.def?.decor || []).find((q) => q.lid && q.breathe); // the sleeper, not the dock's plain lid
   let on = false;
   if (d && p) { const [lx, ly, lw] = d.lid; on = p.grounded && Math.abs(p.y + p.h - ly * TILE) < 1.5 && p.cx >= lx * TILE - p.w / 2 && p.cx <= (lx + lw) * TILE + p.w / 2; }
   if (on && !st.onLid && st.lidRoom === room) play('bloop', { gain: 0.8 });

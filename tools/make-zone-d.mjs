@@ -104,6 +104,7 @@ function hallFloor() {
   // [request 28 #58] the sleeping vacuum's lid: walk past it on the floor, jump on, Down+Jump to drop off. (A Rubber
   // Band super-jump from it reaches the row-24 frame: a second way up for Band owners, who always have the Booties.)
   g.box(28, 32, 7, 1, '=');
+  g.box(35, 31, 2, 1, '=');                              // [req28 review] the dock's tower top, a tile above the lid: a step, so it holds you
   g.mark(30, 33, 'P').mark(22, 33, 'k').mark(24, 7, 'k').mark(48, 33, 'k');
   return {
     id: 'hall-floor', name: 'The Hall', x: 8, y: 4,
@@ -116,8 +117,10 @@ function hallFloor() {
       // zone (cols 6-11); its casters sink 0.3 tile into the runner's pile so two slats show under the shelf. Hazed
       // from 0.1 at the grille to 0.45 above the shelf, so it is never a dark slab.
       deco('dehumidifier-big', 10.4, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
-      // its dock behind its rear end (drawn first), its green charge light blinking; not standable
-      deco('vacuum-dock', 34.7, 33, 3.0, { layer: 'back', behind: true, light: [0.497, 0.181, '#7CE08A', 150] }),
+      // its dock behind its rear end (drawn first), its green charge light blinking. [req28 review] Its tower top reads
+      // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`; a Band charge from it reaches
+      // only the row-24 frame, as from the lid)
+      deco('vacuum-dock', 34.76, 33, 3.0, { layer: 'back', behind: true, lid: [35, 31, 2], light: [0.497, 0.181, '#7CE08A', 150] }), // its tower top (cols 35-36) is a hidden one-way row too
       // asleep: wheels on the runner, its lid on the hidden row 32 (cols 28-34), a contact shadow, a darker lid edge,
       // the blue ring breathing every 4 s; landing on it dips it 1 px with a sleepy bloop (render.js, audio.js)
       deco('sprites/enemies/vacuum/0.webp', 31, 33.145, 2.21, { layer: 'back', lid: [28, 32, 7], shadow: [0.92, 0], edge: [0.035, 0.1, 0.9], breathe: [0.103, 0.26, 0.875, '#7FD6E8', 240] }),

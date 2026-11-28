@@ -871,7 +871,7 @@ export class Renderer {
       if (d.after && !game.rescued.has(d.after)) continue; // [builder B] shown only once that cricket is home
       if (d.gecko) { this.drawGeckoDecor(c, d); continue; }  // [builder B] a dozing gecko (the rig, curled tail, breathing)
       if (this.decorOff(d, vx0, vx1, vy0, vy1)) continue;    // [request 28] cull: off screen
-      const dip = d.lid && this.lidDip ? this.lidDip : 0;
+      const dip = d.lid && d.breathe && this.lidDip ? this.lidDip : 0;
       this.drawProp(c, d.prop, (d.x + 0.5) * TILE, (d.y + 1) * TILE + dip, (d.h || 1.5) * TILE, d);
       if (d.light) this.drawDecorLight(c, d);
       if (d.lid || d.breathe) this.drawLid(c, game, d, dip);
@@ -888,10 +888,11 @@ export class Renderer {
     return x1 < vx0 || x0 > vx1 || y1 < vy0 || y0 > vy1;
   }
   // [request 28 #58] a prop you can stand on (decor lid: [x, y, w], tiles: the hidden one-way row that is its top,
-  // look.bare). Landing on it dips the lid (and the cricket) 1 px for 6 frames and brightens its breathing light for a
-  // second (the sleepy "bloop" is audio.js's). Read from the sim on its clock; never written.
+  // look.bare). A sleeper (a lid with `breathe`: the vacuum) reacts: landing on it dips the lid (and the cricket) 1 px
+  // for 6 frames, while you stay on it, and brightens its breathing light for a second (the sleepy "bloop" is
+  // audio.js's). A plain lid (the dock's tower top) just holds you. Read from the sim on its clock; never written.
   lidState(game) {
-    const d = roomLook(game.room).decor.find((q) => q.lid);
+    const d = roomLook(game.room).decor.find((q) => q.lid && q.breathe);
     const p = game.player;
     let on = false;
     if (d && p) {
@@ -902,7 +903,7 @@ export class Renderer {
     if (!d || game.room !== this.lidRoom) { this.lidRoom = game.room; this.lidLand = on ? game.frame : -1e9; }
     this.lidOn = on;
     const since = game.frame - (this.lidLand ?? -1e9);
-    this.lidDip = since >= 0 && since < 6 ? 1 : 0;
+    this.lidDip = on && since >= 0 && since < 6 ? 1 : 0; // ends early if you hop straight off
     this.lidGlow = since >= 0 && since < 60 ? 1 - since / 60 : 0;
   }
   // the lid's darker top edge (edge: [y, x0, x1], fractions of the picture) and its breathing ring light

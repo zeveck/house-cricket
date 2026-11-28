@@ -494,8 +494,8 @@ decor: [{ prop: 'spool', x: 7, y: 15, h: 2.2, layer: 'back', flip: false, rot: 0
         // [request 28 #58] A prop you stand on: lid: [x, y, w] (tiles: the hidden one-way row that is its top; add a
         // look `bare` region so no plank is painted there), edge: [y, x0, x1] (a darker top edge), breathe: [y, x0, x1,
         // color, period frames] (a ring light that glows and fades; brighter after a landing), shadow: [width frac,
-        // x offset frac] (a soft contact shadow on the floor). Landing on the lid dips it and the cricket 1 px for 6
-        // frames, with a sleepy bloop (audio.js). Render and audio only: the sim sees the one-way row.
+        // x offset frac] (a soft contact shadow on the floor). A lid with `breathe` is a sleeper: landing on it dips it and the cricket 1 px for 6
+        // frames (ending if you leave), with a sleepy bloop (audio.js); a plain lid (the dock's tower top) just holds you. Render and audio only: the sim sees the one-way row.
 paint: [{ kind: 'plaster', x: 0, y: 10, w: 14, h: 3 }],
         // solid tiles in the box are painted as a terrain kind: cereal plaster crumbling-floor soil sand syrup
 terrainKinds: { C: 'plaster', s: 'sand' },      // what C and s tiles look like in this room (default cereal, soil)

@@ -309,6 +309,7 @@ Part B total: **about $1.45**.
   - **Loud zones' `what`:** "The dehumidifier", "The dryer drum", "The piano's hammering", "The downpipe", "The bats' squeaking", "The attic fan" (singular nouns, for "... is too loud!").
   - **decor-check** gains part B's rules: `behind` only on the two signed-off Hall pieces, every decor picture exists, haze in range, a lid has its one-way row and a `bare` region and no 1.2-2.5-tile floor prop within 6 tiles, every loud zone has a `what`.
   - The chim-top decor damper goes (mech-draw.js draws the closed damper gate itself; the decor copy doubled it and stayed after it opened), and its DECOR_PENDING entry with it.
+  - **Review follow-ups:** the dock's tower top is a one-way row too (decision 4); only the sleeper (a lid with `breathe`) dips and bloops, and the dip ends as soon as you leave it; decor-check also checks a lid row lies on its picture's top (0.15 tile) and within its width, and fails any floor prop standing mostly on breakable terrain (the liv-basket spool and the att-hatch cork moved).
   - The pillow hill stays for part C (the old pillow is in place). The full run (browser) walks the floor under the lid: its headless chain to the Bathroom is identical before and after.
 
 ### Part C: #59, set pieces, resizing and `decor-check`
@@ -401,4 +402,4 @@ Part C total: **about $5.35**.
 1. The 17 sock and cushion **hiding spots stay at play size**. This is a known follow-up (section 2); the coordinator tells the owner and offers a separate issue.
 2. **The decor pull-chains stay** (no chain switch ships in a release room). If chain switches ever ship, the decor chains go.
 3. **The dragon's hoard is exempt** from the hiding-art distance rule.
-4. **The vacuum's dock is not standable.** It is drawn behind the vacuum, `behind: true`.
+4. **The vacuum's dock is not standable.** It is drawn behind the vacuum, `behind: true`. **Changed after the part B review:** its tower top, a tile above the lid right beside it, read as a step players would try, so it is one: a hidden one-way row (row 31, cols 35-36, look `bare`). A Band charge from it peaks at row 23 and lands only on the row-24 frame, as from the lid (simulated for Pip, Hump, Jam, Duo, Katy); check-world agrees.

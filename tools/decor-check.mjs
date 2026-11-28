@@ -134,51 +134,6 @@ for (const zone of ZONES) {
     }
   }
 }
-// ---- Part B (issue #58): the Hall's set pieces, standable props and loud zones ----
-//   - `behind: true` only on the pieces signed off by screenshot (BEHIND below: the Hall's dehumidifier and dock);
-//   - every decor prop's picture exists (game/data/assets.js), so a retired prop can't linger in a room;
-//   - haze / hazeTop values lie in 0..1 (hazeTop [value, from, to] with from <= to);
-//   - a standable prop (decor `lid: [x, y, w]`) has its one-way row in the grid and a look `bare` region over it, and
-//     no 1.2-2.5-tile floor prop (a step at hop height, rule 3) stands within 6 tiles of it;
-//   - every loud zone in a release room has a `what`, so its daze toast names what's loud.
-{
-  const BEHIND = new Set(['hall-floor dehumidifier-big', 'hall-floor vacuum-dock']);
-  const WALL = new Set(['drawer-pull', 'pin', 'spice-rack', 'smoke-alarm-wall', 'furnace-grate', 'dryer-vent', 'faucet-handle', 'pull-chain', 'mesh-lid', 'save-crack', 'sound-hole', 'thermostat-lock', 'mister-nozzle', 'steam-vent', 'damper']);
-  const files = new Set(ASSET_FILES);
-  const box = (d) => { const h = d.h || 1.5; return [d.x + 0.5, d.y + 1 - h / 2]; };
-  for (const zone of ZONES) {
-    if (typeof zone.n === 'number' && zone.n >= 98) continue;
-    for (const def of zone.rooms) {
-      const look = { ...def, ...(LOOK[def.id] || {}) };
-      const decor = [...(def.decor || []), ...(LOOK[def.id]?.decor || [])].filter((d) => d.prop && !d.gecko);
-      const lids = decor.filter((d) => d.lid);
-      for (const d of decor) {
-        const where = `${def.id} ${d.prop}@${d.x},${d.y}`;
-        const errs = [];
-        if (d.behind && !BEHIND.has(`${def.id} ${d.prop}`)) errs.push(`${where}: behind: true is only for the pieces signed off by screenshot (decor-check BEHIND)`);
-        if (!files.has(d.prop.includes('/') ? d.prop : `props/${d.prop}.webp`)) errs.push(`${where}: no such picture in game/data/assets.js (a retired prop?)`);
-        const hz = [d.haze, ...(d.hazeTop || [])].filter((v) => v != null);
-        if (hz.some((v) => !(v >= 0 && v <= 1)) || (d.hazeTop && d.hazeTop[1] > d.hazeTop[2])) errs.push(`${where}: haze / hazeTop out of range`);
-        const h = d.h || 1.5;
-        if (lids.length && !d.lid && !WALL.has(d.prop) && h >= 1.2 && h < 2.5) {
-          for (const L of lids) {
-            const [px, py] = box(d), [lx, ly, lw] = L.lid;
-            const dx = Math.max(lx - px, 0, px - (lx + lw)), dy = Math.max(ly - py, 0, py - (ly + 1));
-            if (Math.hypot(dx, dy) < 6) errs.push(`${where}: a ${h}-tile floor prop ${Math.hypot(dx, dy).toFixed(1)} tiles from a standable prop (rule 3: 6+ tiles, or under 1.2 / 2.5+)`);
-          }
-        }
-        if (d.lid) {
-          const [lx, ly, lw] = d.lid;
-          for (let x = lx; x < lx + lw; x++) if (def.grid[ly]?.[x] !== '=') { errs.push(`${where}: its lid row ${ly} has no one-way tile at col ${x}`); break; }
-          const bare = look.bare || [];
-          if (!bare.some((r) => r.x <= lx && r.x + r.w >= lx + lw && r.y <= ly && r.y + r.h > ly)) errs.push(`${where}: its lid row is not inside a look \`bare\` region (a plank would be painted over it)`);
-        }
-        if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
-      }
-      for (const e of def.entities || []) if (e.type === 'loud') { if (e.what) pass++; else { fail++; failures.push(`${def.id} loud zone @${e.x},${e.y}: no \`what\` (the daze toast names what's loud)`); } }
-    }
-  }
-}
 
 // ---- Part C (issue #59): house scale, set pieces, mid-size props, density (rules 1-4) ----
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -361,6 +316,55 @@ if (before) for (const [id, c] of Object.entries(before)) for (const [s, n] of O
   else if (n > 0) pass++;
 }
 
+// ---- Part B (issue #58): the Hall's set pieces, standable props and loud zones ----
+//   - `behind: true` only on the pieces signed off by screenshot (BEHIND below: the Hall's dehumidifier and dock);
+//   - every decor prop's picture exists (game/data/assets.js), so a retired prop can't linger in a room;
+//   - haze / hazeTop values lie in 0..1 (hazeTop [value, from, to] with from <= to);
+//   - a standable prop (decor `lid: [x, y, w]`) has its one-way row in the grid and a look `bare` region over it, and
+//     no 1.2-2.5-tile floor prop (a step at hop height, rule 3) stands within 6 tiles of it;
+//   - every loud zone in a release room has a `what`, so its daze toast names what's loud.
+{
+  const BEHIND = new Set(['hall-floor dehumidifier-big', 'hall-floor vacuum-dock']);
+  const WALL = new Set(['drawer-pull', 'pin', 'spice-rack', 'smoke-alarm-wall', 'furnace-grate', 'dryer-vent', 'faucet-handle', 'pull-chain', 'mesh-lid', 'save-crack', 'sound-hole', 'thermostat-lock', 'mister-nozzle', 'steam-vent', 'damper']);
+  const files = new Set(ASSET_FILES);
+  const box = (d) => { const h = d.h || 1.5; return [d.x + 0.5, d.y + 1 - h / 2]; };
+  for (const zone of ZONES) {
+    if (typeof zone.n === 'number' && zone.n >= 98) continue;
+    for (const def of zone.rooms) {
+      const look = { ...def, ...(LOOK[def.id] || {}) };
+      const decor = [...(def.decor || []), ...(LOOK[def.id]?.decor || [])].filter((d) => d.prop && !d.gecko);
+      const lids = decor.filter((d) => d.lid);
+      for (const d of decor) {
+        const where = `${def.id} ${d.prop}@${d.x},${d.y}`;
+        const errs = [];
+        if (d.behind && !BEHIND.has(`${def.id} ${d.prop}`)) errs.push(`${where}: behind: true is only for the pieces signed off by screenshot (decor-check BEHIND)`);
+        if (!files.has(d.prop.includes('/') ? d.prop : `props/${d.prop}.webp`)) errs.push(`${where}: no such picture in game/data/assets.js (a retired prop?)`);
+        const hz = [d.haze, ...(d.hazeTop || [])].filter((v) => v != null);
+        if (hz.some((v) => !(v >= 0 && v <= 1)) || (d.hazeTop && d.hazeTop[1] > d.hazeTop[2])) errs.push(`${where}: haze / hazeTop out of range`);
+        const h = d.h || 1.5;
+        if (lids.length && !d.lid && !WALL.has(d.prop) && h >= 1.2 && h < 2.5) {
+          for (const L of lids) {
+            const [px, py] = box(d), [lx, ly, lw] = L.lid;
+            const dx = Math.max(lx - px, 0, px - (lx + lw)), dy = Math.max(ly - py, 0, py - (ly + 1));
+            if (Math.hypot(dx, dy) < 6) errs.push(`${where}: a ${h}-tile floor prop ${Math.hypot(dx, dy).toFixed(1)} tiles from a standable prop (rule 3: 6+ tiles, or under 1.2 / 2.5+)`);
+          }
+        }
+        if (d.lid) {
+          const [lx, ly, lw] = d.lid;
+          for (let x = lx; x < lx + lw; x++) if (def.grid[ly]?.[x] !== '=') { errs.push(`${where}: its lid row ${ly} has no one-way tile at col ${x}`); break; }
+          const bare = look.bare || [];
+          if (!bare.some((r) => r.x <= lx && r.x + r.w >= lx + lw && r.y <= ly && r.y + r.h > ly)) errs.push(`${where}: its lid row is not inside a look \`bare\` region (a plank would be painted over it)`);
+          // [req28 review] the row is the picture's top (within 0.15 tile) and lies within its width (0.25 tile slack)
+          const pb = boxOf(d);
+          if (Math.abs(pb.top - ly) > 0.15) errs.push(`${where}: its lid row ${ly} is ${(pb.top - ly).toFixed(2)} tiles off the picture's top (${pb.top.toFixed(2)})`);
+          if (lx < pb.x0 - 0.25 || lx + lw > pb.x1 + 0.25) errs.push(`${where}: its lid (cols ${lx}-${lx + lw - 1}) runs past the picture (${pb.x0.toFixed(1)}-${pb.x1.toFixed(1)})`);
+        }
+        if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
+      }
+      for (const e of def.entities || []) if (e.type === 'loud') { if (e.what) pass++; else { fail++; failures.push(`${def.id} loud zone @${e.x},${e.y}: no \`what\` (the daze toast names what's loud)`); } }
+    }
+  }
+}
 DECOR_PENDING.forEach((a, i) => { if (!pendingHit.has(i)) { fail++; failures.push(`stale DECOR_PENDING entry ${a.room} ${a.prop}@${a.x},${a.y}: it no longer breaks a rule (remove it)`); } });
 DECOR_EXEMPT.forEach((a) => {
   const def = ZONES.flatMap((z) => z.rooms).find((r) => r.id === a.room);
