@@ -575,6 +575,30 @@
 440
 ]
 },
+"props/coil-spring-bottom.webp": {
+"src": "5f0002441f028389ec83d3087852dc9428d7d4c4",
+"set": {
+"q": 90,
+"m": 6,
+"max": 186
+},
+"size": [
+186,
+32
+]
+},
+"props/coil-spring-top.webp": {
+"src": "588e547f9dbb8d1b3df971a3cc50e73c0e2b7657",
+"set": {
+"q": 90,
+"m": 6,
+"max": 186
+},
+"size": [
+186,
+32
+]
+},
 "props/cork.webp": {
 "src": "18e563108c3821148c2821e122e350153eb8ecca",
 "set": {
