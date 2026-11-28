@@ -170,6 +170,16 @@ Then, five more reports (the tipped cup in Duchess's tank, phone controls showin
 
 > --fix all --publich --no-confirm
 
+Then, two more of the owner's own reports, filed from a chat about scale (hiding spots and springs that were cricket-sized things, or made no sense in a house), published straight away:
+
+> we should fix this. if we need an issue for it, file it. if it's mroe than one, file them.
+
+> fix could mean resize the sock or choose other things. the logs don't make much sense either really. but it's mostly a question of scale relative to the cricket and if it makes sense
+
+> new budget is fine
+
+> --fix all --publish --no-confirm
+
 gamegen planned the game and had review agents check the design over two rounds. A shared design page with mock pictures let the idea be refined before building. Then it made the art, animation, music and sound with these plugins, built the game with a team of helpers (one for the engine, sound, rendering and menus, and four for the rooms), and play-tested it:
 
 | | |
