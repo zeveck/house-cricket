@@ -165,7 +165,7 @@ export class Renderer {
     this.canvas.style.width = cssW + 'px'; this.canvas.style.height = cssH + 'px';
     this.scale = this.canvas.width / VW;
     this.cacheScale = Math.max(0.5, Math.min(2, (cssW / VW) * Math.min(dpr, 2)));
-    this.cache.clear(); this.cacheKey = ''; this.bgBake = null;
+    this.cache.clear(); this.cacheKey = ''; this.bgBake = null; this.hazeCache.clear(); // [request 28] bakes are per drawn size: drop the old size's
     const coarse = phoneLayout(); // [issue 60] main.js's phone layout (a phone or tablet, not a touch-screen laptop)
     const phone = (coarse && Math.min(cssW, cssH) < 500) || cssW * Math.min(dpr, 2) < 1600;
     if (phone !== S.isPhone()) { S.setPhone(phone); this.zoneKey = null; }
