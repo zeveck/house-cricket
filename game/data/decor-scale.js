@@ -43,7 +43,6 @@ export const DECOR_EXEMPT = [
 // Known breaks a later part of request 28 fixes: reported, not failed. decor-check fails if one no
 // longer matches anything, so the list can't go stale. Part C removes these as it fixes them.
 export const DECOR_PENDING = [
-  { room: 'chim-top', prop: 'damper', x: 15.5, y: 53, part: 'B', why: 'doubles the damper gate mech-draw.js draws while closed, and stays after it opens: links.js / make-zone-d.mjs (the Hall helper\'s files)' },
   { room: 'laun-basket', prop: 'sock', x: 14, y: 25, part: 'C', why: 'dropped in part C (2 tiles from the sock hiding spot at 12,25)' },
   { room: 'laun-basket', prop: 'sock', x: 19, y: 25, part: 'C', why: 'dropped in part C (7 tiles from the sock hiding spot at 12,25)' },
 ];

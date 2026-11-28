@@ -373,7 +373,7 @@ export const chimney = {
       y: 0,
       bg: {"v":"a","x":0.5,"y":0.1},
       near: false,
-      decor: [{"prop":"damper","x":15.5,"y":53,"h":1.4,"layer":"mid"},{"prop":"book-spine","x":3,"y":31,"h":0.9,"layer":"mid","rot":1.57}],
+      decor: [{"prop":"book-spine","x":3,"y":31,"h":0.9,"layer":"mid","rot":1.57}],
       fx: [{"kind":"motes","x":12,"y":1,"w":8,"h":26}],
       grid: [
         'GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG',

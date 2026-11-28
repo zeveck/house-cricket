@@ -286,7 +286,7 @@ function chimTop() {
     id: 'chim-top', name: 'The Chimney Top', x: 24, y: 0,
     bg: { v: 'a', x: 0.5, y: 0.1 }, near: false,
     decor: [
-      deco('damper', 15.5, 53, 1.4, { layer: 'mid' }),
+      // [request 28] no decor damper: mech-draw.js draws the damper gate (closed) itself, and nothing once it opens
       deco('book-spine', 3, 31, 0.9, { layer: 'mid', rot: 1.57 }),
     ],
     fx: [{ kind: 'motes', x: 12, y: 1, w: 8, h: 26 }],
