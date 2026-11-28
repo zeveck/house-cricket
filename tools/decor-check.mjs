@@ -16,19 +16,37 @@
 // prop's middle ((x + 0.5, y + 1 - h/2): x is its centre column, its feet on row y + 1) to the entity's box
 // (a lift: to its base, where mech-draw.js draws it: the bottom middle, or the top for a mister).
 // Part B (issue #58): `behind` only on signed-off pieces, pictures exist, haze in range, standable props (lid) and
-// rule 3 near them, every loud zone has a `what` (the block before the output). Part C adds rules 1-4 (house scale,
-// set pieces, mid-size props, density) on the same loop.
+// rule 3 near them, every loud zone has a `what`.
+// Part C (issue #59): rules 1-4 against the scale table (game/data/decor-scale.js DECOR_SCALE):
+//   1. every decor kind has a house-scale entry and is drawn inside its h range; retired kinds are gone;
+//   2. a set piece (`piece` kinds) is on the back layer, hazed, stands on a top across 80% of its width (not a
+//      breakable one: cereal, a crack, crumbling floor; wall pieces:
+//      on a wall), has no solid tile in its body above its bottom 0.3 tile and no one-way plank through it (its top
+//      may meet the plank above), and is clear of the room's doorways, save cracks, sign notes, checkpoint flags,
+//      items, hiding spots, floss hooks, sound holes, den doors and the crickets you talk to. `behind` pieces (the Hall's two) are exempt from the geometry;
+//   3. a flat-topped floor prop over 1.2 tiles (`flat`: a spool, a tap) is on the back layer with a light haze
+//      (0.1-0.3), with nothing solid or one-way through its body; 6+ tiles from a standable prop (the part B block);
+//   4. at most one set piece per 16 x 18-tile area (a half-screen, by the piece's middle); no screen that had decor
+//      before part C is left with none (tools/decor-before.json, the counts at the start of part C).
 //   node tools/decor-check.mjs                 # the checks; exit 1 on a failure
 //   node tools/decor-check.mjs --list          # every mechanic and hide-art placement and what it stands by
 //   node tools/decor-check.mjs --screens FILE  # write decor counts per screen (JSON) to FILE
-//   node tools/decor-check.mjs --compare FILE  # fail on a screen that had decor in FILE and has none now (rule 4)
-import { readFileSync, writeFileSync } from 'node:fs';
+//   node tools/decor-check.mjs --compare FILE  # fail on a screen that had decor in FILE and has none now (rule 4;
+//                                              # default tools/decor-before.json)
+//   node tools/decor-check.mjs --report        # the set pieces' fit table and per-room / per-screen before/after counts
+//   node tools/decor-check.mjs --fit ROOM PROP H [--floor]  # every spot in ROOM where a PROP set piece of height H
+//                                              # fits (rule 2); --floor: standing on a top even if it's a wall kind
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ZONES } from '../game/data/rooms/index.js';
 import { Room } from '../game/src/world.js';
 import { LOOK } from '../game/data/look/index.js';
 import { SCREEN_W, SCREEN_H } from '../game/data/movement.js';
 import { ASSET_FILES } from '../game/data/assets.js'; // [request 28 #58] retired pictures
-import { DECOR_KINDS, DECOR_EXEMPT, DECOR_PENDING } from '../game/data/decor-scale.js';
+import { DECOR_KINDS, DECOR_EXEMPT, DECOR_PENDING, DECOR_SCALE } from '../game/data/decor-scale.js';
+import { K } from '../game/src/physics.js';
+import { STANDABLE, BLOCK_KINDS } from '../game/src/notes.js';
 
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -103,7 +121,9 @@ for (const zone of ZONES) {
         const near = ents.filter((e) => hideArt(e) === d.prop).map((e) => dist(d, e));
         const best = near.length ? Math.min(...near) : Infinity;
         if (near.length) listed.push(`${where}: hiding spot drawn with it ${best.toFixed(1)} tiles`);
-        if (kind.onSpot && best > ON_SPOT && !(kind.zones || []).includes(zone.id)) bad = `${where} is a hiding spot's art that is not on a hiding spot (${say(best)}): it reads as one`;
+        // on a spot: any hiding spot (a sock drawn over a default-art spot is that spot's picture: the Bedroom's)
+        const onAny = Math.min(Infinity, ...ents.filter((e) => e.type === 'hide' || e.type === 'hideSmall').map((e) => dist(d, e)));
+        if (kind.onSpot && onAny > ON_SPOT && !(kind.zones || []).includes(zone.id)) bad = `${where} is a hiding spot's art that is not on a hiding spot (${say(onAny)}): it reads as one`;
         else if (best > ON_SPOT && best < HIDE_GAP) bad = `${where} is a hiding spot's art ${best.toFixed(1)} tiles from such a spot (keep it on the spot or ${HIDE_GAP}+ tiles away)`;
       }
       if (!bad) { pass++; continue; }
@@ -160,6 +180,167 @@ for (const zone of ZONES) {
   }
 }
 
+// ---- Part C (issue #59): house scale, set pieces, mid-size props, density (rules 1-4) ----
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const webpSize = (file) => { // the art's real size, from the WebP header (as sign-check.mjs)
+  try {
+    const b = readFileSync(file), kind = b.toString('ascii', 12, 16);
+    if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+    if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+    if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+  } catch { /* no art */ }
+  return null;
+};
+const aspects = new Map();
+const aspectOf = (prop) => {
+  if (!aspects.has(prop)) { const sz = webpSize(path.join(ROOT, 'game/assets', prop.includes('/') ? prop : `props/${prop}.webp`)); aspects.set(prop, sz ? sz[0] / sz[1] : 0.8); }
+  return aspects.get(prop);
+};
+const BEHIND_OK = new Set(['hall-floor dehumidifier-big', 'hall-floor vacuum-dock']);
+const HAZE3 = [0.1, 0.3], AREA_W = 16, AREA_H = 18, SUPPORT = 0.8, SINK = 0.3;
+// the places a set piece must keep off (tiles: [x0, y0, x1, y1]): doorways (open cells on the room's edge, 2 tiles in),
+// save cracks, sign notes (the sign's span and 2 rows over it), checkpoint flags (3 rows over), items, hiding spots
+function keepOff(room) {
+  const out = [], at = (x, y) => room.base[y * room.tw + x];
+  const open = (k) => !BLOCK_KINDS.has(k);
+  for (let y = 0; y < room.th; y++) {
+    if (open(at(0, y))) out.push({ what: 'the left doorway', b: [0, y, 2, y + 1] });
+    if (open(at(room.tw - 1, y))) out.push({ what: 'the right doorway', b: [room.tw - 2, y, room.tw, y + 1] });
+  }
+  for (let x = 0; x < room.tw; x++) {
+    if (open(at(x, 0))) out.push({ what: 'the doorway up', b: [x, 0, x + 1, 2] });
+    if (open(at(x, room.th - 1))) out.push({ what: 'the doorway down', b: [x, room.th - 2, x + 1, room.th] });
+  }
+  for (const e of room.entities) {
+    const w = e.w || 1;
+    if (e.type === 'save') out.push({ what: `the save crack at ${e.x},${e.y}`, b: [e.x, e.y - 1, e.x + 1, e.y + 1] });
+    else if (e.type === 'checkpoint') out.push({ what: `the checkpoint flag at ${e.x},${e.y}`, b: [e.x - 0.5, e.y - 3, e.x + 1.5, e.y + 1] });
+    else if (e.type === 'item') out.push({ what: `the item at ${e.x},${e.y}`, b: [e.x, e.y - 0.5, e.x + 1, e.y + 1] });
+    else if (e.type === 'sign') out.push({ what: `the sign's note at ${e.x},${e.y}`, b: [e.x, e.y - 2, e.x + w, e.y + 1] });
+    else if (e.type === 'lair') out.push({ what: `the den door at ${e.x},${e.y}`, b: [e.x, e.y - (e.h || 3) + 1, e.x + w, e.y + 1] });
+    else if (e.type === 'npc') out.push({ what: `the cricket at ${e.x},${e.y}`, b: [e.x - 1, e.y - 1, e.x + 2, e.y + 1] });
+    else if (e.type === 'hook' || e.type === 'beacon') out.push({ what: `the ${e.type === 'hook' ? 'floss hook' : 'sound hole'} at ${e.x},${e.y}`, b: [e.x - 1, e.y - 1, e.x + 2, e.y + 2] });
+    else if (e.type === 'hide' || e.type === 'hideSmall') out.push({ what: `the hiding spot at ${e.x},${e.y}`, b: [e.x, e.y - (e.h || 1) + 1, e.x + w, e.y + 1] });
+  }
+  return out;
+}
+// a decor's box (tiles; unturned) and, for a set piece, what's wrong with where it stands
+function boxOf(d) {
+  const h = d.h || 1.5, w = h * aspectOf(d.prop), cx = d.x + 0.5, foot = d.y + 1;
+  return { h, w, x0: cx - w / 2, x1: cx + w / 2, top: foot - h, foot, cx, cy: foot - h / 2 };
+}
+function pieceFit(room, d, scale, off) {
+  const at = (x, y) => (x < 0 || x >= room.tw || y < 0 ? K.EMPTY : y >= room.th ? K.SOLID : room.base[y * room.tw + x]);
+  const b = boxOf(d), errs = [];
+  const cols = []; for (let x = Math.floor(b.x0); x < Math.ceil(b.x1); x++) cols.push([x, Math.min(x + 1, b.x1) - Math.max(x, b.x0)]);
+  // support: the top it stands on (a row whose top is within SINK above or 0.15 below its feet), across 80% of its width
+  let support = 0, row = null;
+  // breakable tops don't hold a set piece (it would hang in the air once they go): cereal, cracks, crumbling floor
+  const crumble = (room.entities || []).filter((e) => e.type === 'terrain' && e.kind === 'crumble');
+  const breaks = (x, y) => at(x, y) === K.CEREAL || at(x, y) === K.CRACK || crumble.some((e) => x >= e.x && x < e.x + (e.w || 1) && y >= e.y && y < e.y + (e.h || 1));
+  if (scale.mount !== 'wall') {
+    for (let t = Math.ceil(b.foot - SINK - 1e-6); t <= Math.floor(b.foot + 0.15); t++) {
+      let s = 0; for (const [x, f] of cols) if (STANDABLE.has(at(x, t)) && !BLOCK_KINDS.has(at(x, t - 1)) && !breaks(x, t)) s += f;
+      if (s / b.w > support) { support = s / b.w; row = t; }
+    }
+    if (support < SUPPORT) errs.push(`stands on a top across ${Math.round(support * 100)}% of its width (needs ${SUPPORT * 100}%)`);
+  }
+  // the body: no solid tile above its bottom 0.3 tile, no one-way plank through it (its top may meet the plank above)
+  const solid = [], plank = [];
+  for (let y = Math.floor(b.top); y < Math.ceil(b.foot); y++) for (const [x, f] of cols) {
+    if (f < 0.15 || y + 1 <= b.top + 0.1 || y >= b.foot - SINK) continue;
+    const k = at(x, y);
+    if (BLOCK_KINDS.has(k)) solid.push(`${x},${y}`); else if (k === K.ONEWAY) plank.push(`${x},${y}`);
+  }
+  if (solid.length) errs.push(`a solid tile inside its body (${solid.slice(0, 3).join(' ')}${solid.length > 3 ? ` +${solid.length - 3}` : ''})`);
+  if (plank.length) errs.push(`a one-way plank through its body (${plank.slice(0, 3).join(' ')}${plank.length > 3 ? ` +${plank.length - 3}` : ''})`);
+  for (const o of off) {
+    const [x0, y0, x1, y1] = o.b;
+    if (Math.min(x1, b.x1) - Math.max(x0, b.x0) > 0.05 && Math.min(y1, b.foot) - Math.max(y0, b.top) > 0.05) errs.push(`over ${o.what}`);
+  }
+  return { b, support, row, errs: [...new Set(errs)] };
+}
+
+let before = null;
+const beforeFile = opt('--compare') || path.join(ROOT, 'tools/decor-before.json');
+if (existsSync(beforeFile) && !opt('--screens')) before = JSON.parse(readFileSync(beforeFile, 'utf8'));
+const fitRows = [], roomRows = [];
+for (const zone of ZONES) {
+  if (typeof zone.n === 'number' && zone.n >= 98) continue;
+  for (const def of zone.rooms) {
+    const room = new Room(def, zone), off = keepOff(room);
+    const decor = [...(def.decor || []), ...(LOOK[def.id]?.decor || [])].filter((d) => d.prop && !d.gecko);
+    const areas = new Map();
+    for (const d of decor) {
+      const where = `${def.id} ${d.prop}@${d.x},${d.y}`;
+      const sc = DECOR_SCALE[d.prop], kind = DECOR_KINDS[d.prop];
+      const errs = [];
+      if (!sc) { if (!(kind?.self)) errs.push(`${where}: not in the house-scale table (decor-scale.js DECOR_SCALE)`); }
+      else if (sc.retired) errs.push(`${where}: ${d.prop} is retired at house scale (now ${sc.retired})`);
+      else {
+        const h = d.h || 1.5, layer = d.layer || 'back', hazy = d.haze != null || d.hazeTop;
+        // rule 1
+        if (h < sc.h[0] - 1e-6 || h > sc.h[1] + 1e-6) errs.push(`${where}: h ${h} is off its house scale (${sc.h[0]}-${sc.h[1]} tiles)`);
+        // rule 2
+        if (sc.piece) {
+          if (layer !== 'back') errs.push(`${where}: a set piece on the ${layer} layer (back only)`);
+          if (!(d.behind && BEHIND_OK.has(`${def.id} ${d.prop}`)) && (!hazy || (d.haze || 0) < 0.1 && !d.hazeTop)) errs.push(`${where}: a set piece needs haze (about 0.25) so the platforms stay darkest`);
+          if (!(d.behind && BEHIND_OK.has(`${def.id} ${d.prop}`))) {
+            const f = pieceFit(room, d, sc, off);
+            fitRows.push([def.id, d.prop, d.x, d.y, h, f.b.w.toFixed(1), sc.mount === 'wall' ? 'wall' : `${Math.round(f.support * 100)}%`, f.errs.length ? f.errs.join('; ') : 'fits']);
+            for (const e of f.errs) errs.push(`${where}: ${e}`);
+          } else fitRows.push([def.id, d.prop, d.x, d.y, h, boxOf(d).w.toFixed(1), '-', 'behind (signed off by screenshot)']);
+          const b = boxOf(d), key = `${Math.floor(b.cx / AREA_W)},${Math.floor(b.cy / AREA_H)}`;
+          if (areas.has(key)) errs.push(`${where}: a second set piece in one 16 x 18 area (with ${areas.get(key)}) (rule 4)`); else areas.set(key, `${d.prop}@${d.x},${d.y}`);
+        }
+        // rule 3
+        if (sc.flat && !sc.piece && h > 1.2 + 1e-6) {
+          if (layer !== 'back') errs.push(`${where}: a ${h}-tile flat-topped prop on the ${layer} layer reads as a step (rule 3: back)`);
+          const hz = d.haze ?? 0;
+          if (!(hz >= HAZE3[0] && hz <= HAZE3[1])) errs.push(`${where}: a ${h}-tile flat-topped prop needs a light haze (${HAZE3.join('-')}; rule 3)`);
+          // and, like a set piece, nothing solid or one-way through its body (a spool poking through a shelf)
+          if (sc.mount !== 'wall') for (const e of pieceFit(room, d, { mount: 'wall' }, []).errs) errs.push(`${where}: ${e}`);
+        }
+      }
+      const ex = DECOR_EXEMPT.find((a) => same(a, def.id, d));
+      if (ex && !ex.only) { pass++; continue; }
+      if (ex) { const kept = errs.filter((e) => !e.includes(ex.only)); errs.length = 0; errs.push(...kept); } // excused for one rule
+      const p = DECOR_PENDING.findIndex((a) => same(a, def.id, d));
+      if (p >= 0 && errs.length) { pendingHit.add(p); pending.push(...errs.map((e) => `${e} [part ${DECOR_PENDING[p].part}: ${DECOR_PENDING[p].why}]`)); continue; }
+      if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
+    }
+    if (before?.[def.id]) {
+      const b = Object.values(before[def.id]).reduce((a, n) => a + n, 0), a = Object.values(screens[def.id] || {}).reduce((q, n) => q + n, 0);
+      const scr = Object.keys(before[def.id]).map((k) => `${k}:${before[def.id][k]}->${screens[def.id]?.[k] ?? 0}`).join(' ');
+      roomRows.push(`${def.id.padEnd(16)} ${String(b).padStart(3)} -> ${String(a).padEnd(3)} ${scr}`);
+    }
+  }
+}
+if (opt('--fit')) { // a placement helper: every spot where a set piece of that height fits rule 2
+  const i = args.indexOf('--fit'), [id, prop, hs] = args.slice(i + 1, i + 4);
+  const zone = ZONES.find((z) => z.rooms.some((r) => r.id === id)), def = zone.rooms.find((r) => r.id === id);
+  const room = new Room(def, zone), off = keepOff(room), sc = args.includes('--floor') ? { mount: 'floor' } : DECOR_SCALE[prop] || { mount: 'floor' };
+  for (let y = 0; y < room.th; y++) {
+    const ok = [];
+    for (let x = 0; x < room.tw; x += 0.5) if (!pieceFit(room, { prop, x, y, h: +hs }, sc, off).errs.length) ok.push(x);
+    if (!ok.length) continue;
+    const runs = []; let s0 = ok[0], prev = ok[0];
+    for (const x of [...ok.slice(1), Infinity]) { if (x - prev > 0.5) { runs.push(s0 === prev ? `${s0}` : `${s0}-${prev}`); s0 = x; } prev = x; }
+    console.log(`  ${id} ${prop} h ${hs} (w ${(+hs * aspectOf(prop)).toFixed(1)}): y ${y}, x ${runs.join(', ')}`);
+  }
+  process.exit(0);
+}
+if (args.includes('--report')) {
+  console.log('Set pieces (rule 2 fit): room, prop, x, y, h, width, support, verdict');
+  for (const r of fitRows) console.log('  ' + r.join('  '));
+  console.log(`Decor per room before part C -> now (${path.relative(ROOT, beforeFile)}), and per screen "sx,sy:before->now":`);
+  for (const r of roomRows) console.log('  ' + r);
+}
+if (before) for (const [id, c] of Object.entries(before)) for (const [s, n] of Object.entries(c)) {
+  if (n > 0 && !(screens[id]?.[s] > 0)) { fail++; failures.push(`${id} screen ${s} had ${n} decor before part C and now has none (rule 4: refill it with true-scale small props)`); }
+  else if (n > 0) pass++;
+}
+
 DECOR_PENDING.forEach((a, i) => { if (!pendingHit.has(i)) { fail++; failures.push(`stale DECOR_PENDING entry ${a.room} ${a.prop}@${a.x},${a.y}: it no longer breaks a rule (remove it)`); } });
 DECOR_EXEMPT.forEach((a) => {
   const def = ZONES.flatMap((z) => z.rooms).find((r) => r.id === a.room);
@@ -167,13 +348,6 @@ DECOR_EXEMPT.forEach((a) => {
 });
 
 if (opt('--screens')) { writeFileSync(opt('--screens'), JSON.stringify(screens, null, 1)); console.log('wrote', opt('--screens')); }
-if (opt('--compare')) {
-  const before = JSON.parse(readFileSync(opt('--compare'), 'utf8'));
-  for (const [id, c] of Object.entries(before)) for (const [s, n] of Object.entries(c)) {
-    if (n > 0 && !(screens[id]?.[s] > 0)) { fail++; failures.push(`${id} screen ${s} had ${n} decor and now has none (rule 4: refill it with true-scale small props)`); }
-    else if (n > 0) pass++;
-  }
-}
 if (args.includes('--list')) for (const l of listed) console.log('  ' + l);
 for (const p of pending) console.log('  PENDING', p);
 for (const f of failures) console.log('  FAIL', f);

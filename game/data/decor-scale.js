@@ -10,8 +10,18 @@
 //   placed:   scenery the audit keeps only in some places: in its `zones` / `rooms`, or at an `at` target.
 //   hideArt:  a hiding spot's art. A plain copy keeps 8 tiles from a hiding spot drawn with it (the decor
 //             sitting on its own spot, within 1 tile, is that spot's picture). `onSpot`: only on a spot (or in `zones`).
-// tools/decor-check.mjs names the targets. Kinds not listed are plain scenery. Part C adds per kind
-// {realCm, h: [min, max], mount: 'floor' | 'wall'} and the 'scenery' / 'character' roles, for rules 1-4.
+// tools/decor-check.mjs names the targets. Kinds not listed are plain scenery.
+//
+// Part C (issue #59), DECOR_SCALE below: every decor kind's house scale (1 tile = 2.5 cm, a cricket's height), for
+// rules 1-4: {cm: its real size (the dimension `h` draws), h: [min, max] drawn height in tiles, mount, ...}.
+//   mount: 'floor' (stands on a top), 'wall' (fixed to a wall, door or fixture: rule 3 exempt), 'hang' (from above),
+//          'air' (steam), 'any' (characters, Carrier pieces, the hoard: their own rules);
+//   piece: a set piece (rule 2: back layer, hazed, on a surface, no flat top, clear of doors and markers, one per
+//          16 x 18-tile area); the seven paintings of part C plus the Hall's two `behind` pieces;
+//   flat:  a flat-topped floor prop: over 1.2 tiles it is a step at hop height (rule 3: back layer, light haze,
+//          6+ tiles from anything standable); lying blocks (sponge, soap dish) stay at 1.2 or under;
+//   retired: the kind is never decor now (what replaced it);
+//   role 'standable': gameplay drawn as decor (the Hall's sleeping vacuum: its lid is a one-way row).
 export const DECOR_KINDS = {
   hook: { role: 'mechanic', of: 'floss hook', self: true },
   cushion: { role: 'mechanic', of: 'spring', self: true },
@@ -30,19 +40,78 @@ export const DECOR_KINDS = {
   // a hiding spot's art (render.js hideArtOf: the default is hide-log)
   'hide-log': { role: 'hideArt', onSpot: true, zones: ['z00-tank'] }, // and the tank's own decor log
   'candy-wrapper': { role: 'hideArt', onSpot: true },                 // (the hoard's are in the lair: exempt)
-  sock: { role: 'hideArt' }, 'bottle-cap': { role: 'hideArt' }, cork: { role: 'hideArt' }, pebble: { role: 'hideArt' },
+  sock: { role: 'hideArt', onSpot: true }, // [request 28 part C] a plain sock is a sock-long set piece now
+  'bottle-cap': { role: 'hideArt' }, cork: { role: 'hideArt' }, pebble: { role: 'hideArt' },
   'banana-slice': { role: 'hideArt' }, 'hoard-coins': { role: 'hideArt' }, 'rug-corner': { role: 'hideArt' },
   'rug-fringe': { role: 'hideArt' }, magazine: { role: 'hideArt' },
 };
 
-// Placements that break a rule on purpose, each with its reason (matched by room, prop, x, y).
+// Placements that break a rule on purpose, each with its reason (matched by room, prop, x, y). `only`: excused just
+// for the part C errors containing that text.
 export const DECOR_EXEMPT = [
   { room: 'att-insulation', prop: 'dryer-vent', x: 8, y: 29, why: 'a 3-tile duct in the wall, not a floor vent: no lift reads from it (req28 audit row 26)' },
+  { room: 'hall-floor', prop: 'pillow-hill', x: 54.75, y: 33, only: 'the checkpoint flag', why: 'the plan\'s Hall table: the hill sits between the flag at 48 (in front of its left tassel) and the Bathroom door' },
+  { room: 'tank-decor', prop: 'water-dish', x: 19.5, y: 33.4, why: 'the picture of the water dish block itself (solid tiles 16-23, rows 30-33): drawn over its own terrain' },
 ];
 
 // Known breaks a later part of request 28 fixes: reported, not failed. decor-check fails if one no
 // longer matches anything, so the list can't go stale. Part C removes these as it fixes them.
 export const DECOR_PENDING = [
-  { room: 'laun-basket', prop: 'sock', x: 14, y: 25, part: 'C', why: 'dropped in part C (2 tiles from the sock hiding spot at 12,25)' },
-  { room: 'laun-basket', prop: 'sock', x: 19, y: 25, part: 'C', why: 'dropped in part C (7 tiles from the sock hiding spot at 12,25)' },
+  // (none: part C dropped the two laun-basket socks)
 ];
+
+// [request 28 part C, issue #59] Each kind at house scale (design/changes/req28-decor.md section 2, the audit table).
+// Kinds the audit keeps are pinned to the heights they are drawn at, so a new placement can't drift off scale.
+export const DECOR_SCALE = {
+  // set pieces: the part C paintings (art/props; real proportions in design/ASSETS.md) and the Hall's (part B)
+  'sock-long': { cm: 6.5, h: [2, 2.75], mount: 'floor', piece: true },        // a 25 cm sock lying slumped: 10-14 tiles long
+  'pillow-hill': { cm: 8, h: [3, 3.4], mount: 'floor', piece: true },         // a 45 cm pillow slumped: 13-15 wide
+  'book-row': { cm: 23, h: [8.5, 9.5], mount: 'floor', piece: true },         // four hardbacks standing: towers
+  'book-tent': { cm: 7, h: [2.5, 3], mount: 'floor', piece: true },           // an open hardback face-down: 9-10.5 wide
+  'spice-rack': { cm: 12, h: [3.5, 5], mount: 'wall', piece: true },          // 18 x 12 cm, on the wall
+  'remote-side': { cm: 2.7, h: [1, 1.2], mount: 'floor', piece: true },       // 18 cm long, side-on: 7 long
+  'wooden-spoon': { cm: 7, h: [2, 3], mount: 'floor', piece: true },          // 30 cm long: 12 long at h 2.96
+  'dehumidifier-big': { cm: 45, h: [18, 18], mount: 'floor', piece: true },   // part B (behind)
+  'vacuum-dock': { cm: 7.5, h: [3, 3], mount: 'floor', piece: true },         // part B (behind)
+  'sprites/enemies/vacuum/0.webp': { role: 'standable', h: [2, 2.3], mount: 'floor' }, // part B: the sleeping vacuum
+  // grown with their own art (rule 3 for the flat-topped floor ones)
+  spool: { cm: 5.5, h: [1.8, 2.2], mount: 'floor', flat: true },
+  'drawer-pull': { cm: 4, h: [1.5, 1.5], mount: 'wall' },
+  'faucet-handle': { cm: 6, h: [1.6, 2.5], mount: 'wall', flat: true },       // on taps; kit-sink's stays 1.6 (no room)
+  // kept: true-scale small things (also the refill kinds) and the rest of the audit's keeps
+  marble: { cm: 1.6, h: [0.65, 0.65], mount: 'floor' },
+  pin: { cm: 1.4, h: [0.5, 0.6], mount: 'wall' },
+  'bottle-cap': { cm: 1.8, h: [0.6, 0.75], mount: 'floor' },
+  cork: { cm: 2.4, h: [0.8, 1.25], mount: 'floor' },
+  pebble: { cm: 2, h: [0.7, 1.3], mount: 'floor' },
+  'pebble-chip': { cm: 1.5, h: [0.5, 0.8], mount: 'floor' },
+  grape: { cm: 2, h: [0.75, 0.9], mount: 'floor' },
+  'banana-slice': { cm: 2, h: [0.8, 0.8], mount: 'floor' },
+  'jam-blob': { cm: 1.5, h: [0.5, 0.8], mount: 'floor' },
+  'candy-wrapper': { cm: 2, h: [0.7, 0.8], mount: 'floor' },
+  'leaf-glider': { cm: 3, h: [1, 1.4], mount: 'floor' },
+  sponge: { cm: 3, h: [0.6, 1.2], mount: 'floor', flat: true },
+  'soap-dish': { cm: 3, h: [0.9, 1.2], mount: 'floor', flat: true },
+  'water-dish': { cm: 3, h: [0.8, 2], mount: 'floor', flat: true },           // saucers 1.2; the tank's dish is its block's picture
+  sock: { cm: 3, h: [0.8, 1.4], mount: 'floor' },                             // only on a sock hiding spot now (play size)
+  'fake-plant': { cm: 25, h: [1.4, 11], mount: 'floor' },                     // tank plants and seedlings
+  'sand-berm': { cm: 5, h: [1.6, 2.2], mount: 'floor' },
+  'hide-log': { cm: 5, h: [1.6, 2.2], mount: 'floor' },
+  'mesh-lid': { cm: 3, h: [0.9, 1.6], mount: 'hang' },
+  'pull-chain': { cm: 10, h: [2.6, 6], mount: 'hang' },
+  'sprites/npcs/velvet.webp': { role: 'character', h: [0.8, 1.1], mount: 'hang' },
+  'steam-puff': { cm: 4, h: [1.2, 2], mount: 'air' },
+  'furnace-grate': { cm: 8, h: [1, 3.2], mount: 'wall' },
+  'dryer-vent': { cm: 8, h: [1.2, 3.2], mount: 'wall' },
+  'smoke-alarm-wall': { cm: 4, h: [1.2, 1.6], mount: 'wall' },
+  'hoard-coins': { cm: 2.4, h: [1, 3.5], mount: 'any' },                      // the dragon's hoard (heaps of coins)
+  'hoard-pile': { cm: 8, h: [2, 4], mount: 'any' },
+  'hoard-buttons': { cm: 4, h: [1.6, 1.8], mount: 'any' },
+  'carrier-keeper': { role: 'character', h: [4.2, 4.2], mount: 'any' },
+  'carrier/lookout-tower.webp': { role: 'character', h: [2.6, 2.6], mount: 'any' },
+  'music-stone-bell': { cm: 3, h: [1.2, 1.2], mount: 'floor' },
+  // retired by part C: the kind is now one of the set pieces, or dropped
+  'book-spine': { retired: 'book-row / book-tent (books at house scale), or a true-scale small thing' },
+  'throw-pillow': { retired: 'pillow-hill' },
+  'tv-remote': { retired: 'remote-side' },
+};

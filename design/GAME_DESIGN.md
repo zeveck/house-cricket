@@ -331,7 +331,7 @@ Each item is built and committed on its own, then folded into the sections above
 5. **Phones: "Tap again to pick."** Shown in the picker's details panel only when the focus came from a touch tap: "Tap again to pick", "Tap again to remove", or with three already picked "Tap again to swap for <first>". Included in the panel's height measurement so nothing jumps.
 6. **The cup on the lid (issue 38 follow-up).** The kick only landed within a 32 px window and below 2.8 tiles, though the cup is drawn about 97 px wide and Pip looks like he's touching it a step earlier; a kick at the top of a jump or after turning back missed. Now, while you're out on the lid, a kick facing right lands if your right edge is within about 1.5 tiles of where the cup stops you and your feet are within about 4 tiles above the lid. The block and the cup don't move, so the recorded opening still replays. Tests for kicks at 0, 0.5, 1 and 1.5 tiles away and at the top of a jump.
 
-## Owner changes, request 28 (#57-#59): decor at house scale (planned)
+## Owner changes, request 28 (#57-#59): decor at house scale
 
 Full plan, audit table, assets and proofs: `design/changes/req28-decor.md` (revised after one design review round, REVIEW_LOG.md). Built in three parts: A (#57, data only), B (#58, the Hall), C (#59, set pieces and `decor-check`). This section replaces the request 24 Hall notes above once it's built.
 
@@ -352,6 +352,7 @@ Full plan, audit table, assets and proofs: `design/changes/req28-decor.md` (revi
    - A long-sock pilot settles the painting quality and style before the batch.
    - **Known follow-up:** the 17 hiding spots drawn as a 1-tile sock or cushion stay at play size (interactive), which the owner may want as a separate issue.
    - New assets: about $6.80 in all.
+   - **As built (part C, 2026-11-28):** 38 set pieces: 10 book rows and 7 open books lying face-down (the Study, the Attic, the Bedroom, the landing, the Living Room), 7 long socks (the Laundry, the Bedroom, the Basement stairs), 7 spice racks (the Pantry and Kitchen, each standing on a shelf, jar or counter), 3 wooden spoons lying flat, 2 pillow hills (the Hall by the Bathroom door, the foot of the stairs) and 2 remotes. Book rows fade toward their tops so they never read as ledges beside the Study's book-spine platforms. Boss arenas get no new set pieces (a book tower behind camouflaged Mossy would change the fight). Spools are 2.2 tiles and taps 2.5, both pale on the back layer; drawer pulls 1.5; marbles, pins and caps true-scale. Every screen that had dressing keeps some. `decor-check` enforces the scale table (`data/decor-scale.js`); details in the plan's part C "Built" note.
 
 ## The ten gecko encounters
 
