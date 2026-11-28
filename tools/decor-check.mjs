@@ -229,6 +229,24 @@ function boxOf(d) {
   const h = d.h || 1.5, w = h * aspectOf(d.prop), cx = d.x + 0.5, foot = d.y + 1;
   return { h, w, x0: cx - w / 2, x1: cx + w / 2, top: foot - h, foot, cx, cy: foot - h / 2 };
 }
+// [request 28 review] any floor prop: the tiles it stands on, and how much of that is breakable (cereal, a crack, a
+// crumbling floor): standing mostly on what a pound or a step takes away, it would float once that goes
+function breakableUnder(room, d) {
+  const at = (x, y) => (x < 0 || x >= room.tw || y < 0 ? K.EMPTY : y >= room.th ? K.SOLID : room.base[y * room.tw + x]);
+  const crumble = (room.entities || []).filter((e) => e.type === 'terrain' && e.kind === 'crumble');
+  const breaks = (x, y) => at(x, y) === K.CEREAL || at(x, y) === K.CRACK || crumble.some((e) => x >= e.x && x < e.x + (e.w || 1) && y >= e.y && y < e.y + (e.h || 1));
+  const b = boxOf(d);
+  let best = null;
+  for (let t = Math.ceil(b.foot - SINK - 1e-6); t <= Math.floor(b.foot + 0.15); t++) {
+    let all = 0, firm = 0;
+    for (let x = Math.floor(b.x0); x < Math.ceil(b.x1); x++) {
+      const f = Math.min(x + 1, b.x1) - Math.max(x, b.x0);
+      if (STANDABLE.has(at(x, t)) && !BLOCK_KINDS.has(at(x, t - 1))) { all += f; if (!breaks(x, t)) firm += f; }
+    }
+    if (all > 0 && (!best || all > best.all)) best = { all, firm, row: t };
+  }
+  return best && best.firm < best.all / 2 ? best : null;
+}
 function pieceFit(room, d, scale, off) {
   const at = (x, y) => (x < 0 || x >= room.tw || y < 0 ? K.EMPTY : y >= room.th ? K.SOLID : room.base[y * room.tw + x]);
   const b = boxOf(d), errs = [];
@@ -293,6 +311,8 @@ for (const zone of ZONES) {
           const b = boxOf(d), key = `${Math.floor(b.cx / AREA_W)},${Math.floor(b.cy / AREA_H)}`;
           if (areas.has(key)) errs.push(`${where}: a second set piece in one 16 x 18 area (with ${areas.get(key)}) (rule 4)`); else areas.set(key, `${d.prop}@${d.x},${d.y}`);
         }
+        // [request 28 review] no floor prop stands mostly on breakable terrain (set pieces: pieceFit's support)
+        if (!sc.piece && sc.mount !== 'wall' && d.prop !== 'steam-puff') { const bu = breakableUnder(room, d); if (bu) errs.push(`${where}: stands on breakable terrain (row ${bu.row}: ${Math.round((1 - bu.firm / bu.all) * 100)}% of its support breaks; it would float after a pound)`); }
         // rule 3
         if (sc.flat && !sc.piece && h > 1.2 + 1e-6) {
           if (layer !== 'back') errs.push(`${where}: a ${h}-tile flat-topped prop on the ${layer} layer reads as a step (rule 3: back)`);

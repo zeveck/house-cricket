@@ -182,7 +182,7 @@ export default {
       decor: [
         { prop: 'spool', x: 16, y: 13, h: 2.2, layer: 'back', haze: 0.15 },
         { prop: 'pin', x: 10, y: 13, h: 0.6, layer: 'back', rot: 0.3 },
-        { prop: 'spool', x: 22, y: 19, h: 2.2, layer: 'back', haze: 0.15 },
+        { prop: 'spool', x: 15, y: 19, h: 2.2, layer: 'back', haze: 0.15 }, // [request 28 review] on the basket floor (was on the cracker floor at 22, which a pound breaks)
       ],
       entities: [
         { type: 'item', item: 'thimble', x: 13, y: 13 },

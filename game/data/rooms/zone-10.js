@@ -289,7 +289,7 @@ export const attic = {
       y: 2,
       bg: {"v":"b","x":0.7,"y":0.8},
       terrainKinds: {"C":"plaster"},
-      decor: [{"prop":"cork","x":38,"y":15,"h":0.8,"layer":"mid"},{"prop":"bottle-cap","x":20,"y":15,"h":0.6,"layer":"mid"},{"prop":"marble","x":26,"y":15,"h":0.65,"layer":"mid"},{"prop":"spool","x":12,"y":15,"h":2.2,"layer":"back","haze":0.15},{"prop":"book-row","x":7,"y":15,"h":9,"layer":"back","haze":0.3,"hazeTop":[0.5,0.4,0.95]},{"prop":"remote-side","x":56,"y":15,"h":1.08,"layer":"back","haze":0.15}],
+      decor: [{"prop":"cork","x":44,"y":15,"h":0.8,"layer":"mid"},{"prop":"bottle-cap","x":20,"y":15,"h":0.6,"layer":"mid"},{"prop":"marble","x":26,"y":15,"h":0.65,"layer":"mid"},{"prop":"spool","x":12,"y":15,"h":2.2,"layer":"back","haze":0.15},{"prop":"book-row","x":7,"y":15,"h":9,"layer":"back","haze":0.3,"hazeTop":[0.5,0.4,0.95]},{"prop":"remote-side","x":56,"y":15,"h":1.08,"layer":"back","haze":0.15}],
       grid: [
         '################################################################',
         '#..............................................................#',

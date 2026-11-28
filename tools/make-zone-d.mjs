@@ -513,7 +513,7 @@ function attHatch() {
   return {
     id: 'att-hatch', name: 'The Hatch', x: 8, y: 2,
     bg: { v: 'b', x: 0.7, y: 0.8 }, terrainKinds: { C: 'plaster' },
-    decor: [deco('cork', 38, 15, 0.8, { layer: 'mid' }), deco('bottle-cap', 20, 15, 0.6, { layer: 'mid' }), // [issue 40] a cork (was a pull chain standing on the floor), a bottle cap (was a die)
+    decor: [deco('cork', 44, 15, 0.8, { layer: 'mid' }), deco('bottle-cap', 20, 15, 0.6, { layer: 'mid' }), // [issue 40] a cork (req28 review: off the latch's cereal, which a pound breaks) (was a pull chain standing on the floor), a bottle cap (was a die)
       deco('marble', 26, 15, 0.65, { layer: 'mid' }),
       deco('spool', 12, 15, 2.2, { layer: 'back', haze: 0.15 }), deco('book-row', 7, 15, 9, { layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] }), // [issue 40] was Duo's dice stack
       deco('remote-side', 56, 15, 1.08, { layer: 'back', haze: 0.15 })],
