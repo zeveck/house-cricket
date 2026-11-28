@@ -51,6 +51,7 @@ export const DECOR_KINDS = {
 export const DECOR_EXEMPT = [
   { room: 'att-insulation', prop: 'dryer-vent', x: 8, y: 29, why: 'a 3-tile duct in the wall, not a floor vent: no lift reads from it (req28 audit row 26)' },
   { room: 'hall-floor', prop: 'pillow-hill', x: 54.75, y: 33, only: 'the checkpoint flag', why: 'the plan\'s Hall table: the hill sits between the flag at 48 (in front of its left tassel) and the Bathroom door' },
+  { room: 'stair-foot', prop: 'pillow-hill', x: 40.5, y: 33, only: 'silverfish', why: 'the only 14-tile stretch of floor clear of the sign, save and flags; the silverfish patrols that whole floor in front of it' },
   { room: 'tank-decor', prop: 'water-dish', x: 19.5, y: 33.4, why: 'the picture of the water dish block itself (solid tiles 16-23, rows 30-33): drawn over its own terrain' },
 ];
 
@@ -68,15 +69,15 @@ export const DECOR_SCALE = {
   'pillow-hill': { cm: 8, h: [3, 3.4], mount: 'floor', piece: true },         // a 45 cm pillow slumped: 13-15 wide
   'book-row': { cm: 23, h: [8.5, 9.5], mount: 'floor', piece: true },         // four hardbacks standing: towers
   'book-tent': { cm: 7, h: [2.5, 3], mount: 'floor', piece: true },           // an open hardback face-down: 9-10.5 wide
-  'spice-rack': { cm: 12, h: [3.5, 5], mount: 'wall', piece: true },          // 18 x 12 cm, on the wall
+  'spice-rack': { cm: 12, h: [3.5, 5], mount: 'floor', piece: true },         // 18 x 12 cm, standing on a shelf, jar or counter
   'remote-side': { cm: 2.7, h: [1, 1.2], mount: 'floor', piece: true },       // 18 cm long, side-on: 7 long
-  'wooden-spoon': { cm: 7, h: [2, 3], mount: 'floor', piece: true },          // 30 cm long: 12 long at h 2.96
+  'wooden-spoon': { cm: 4.5, h: [1.6, 1.9], mount: 'floor', piece: true },   // 30 cm long, lying side-on: 12 long at h 1.87
   'dehumidifier-big': { cm: 45, h: [18, 18], mount: 'floor', piece: true },   // part B (behind)
   'vacuum-dock': { cm: 7.5, h: [3, 3], mount: 'floor', piece: true },         // part B (behind)
   'sprites/enemies/vacuum/0.webp': { role: 'standable', h: [2, 2.3], mount: 'floor' }, // part B: the sleeping vacuum
   // grown with their own art (rule 3 for the flat-topped floor ones)
   spool: { cm: 5.5, h: [1.8, 2.2], mount: 'floor', flat: true },
-  'drawer-pull': { cm: 4, h: [1.5, 1.5], mount: 'wall' },
+  'drawer-pull': { cm: 4, h: [0.9, 1.5], mount: 'wall' },                    // 1.5 on drawer fronts; 0.9 as a hinge or a small door's knob
   'faucet-handle': { cm: 6, h: [1.6, 2.5], mount: 'wall', flat: true },       // on taps; kit-sink's stays 1.6 (no room)
   // kept: true-scale small things (also the refill kinds) and the rest of the audit's keeps
   marble: { cm: 1.6, h: [0.65, 0.65], mount: 'floor' },

@@ -262,6 +262,8 @@ console.log(`${n} signs (${notes} notes, ${cards} cards), ${script.length} scrip
       }
       if (layer === 'back' && BLOCK_KINDS.has(at(cx, Math.floor(yb - 0.5)))) { said(where, 'its foot is behind a block'); continue; }
       const t = rests(x0, x1, yb, layer === 'back' ? Math.min(h / 2, 1) : 0.34);
+      // [request 28 review] a breakable top (cereal, a crack) goes with a pound: the prop would hang in the air after it
+      if (t != null && (at(cx, t) === K.CEREAL || at(cx, t) === K.CRACK) && !AIRBORNE[d.prop]) { floats.push(`${where} (h ${h}, ${layer}): stands on the ${KN[at(cx, t)]} top of row ${t}, which breaks: it would float after a pound`); continue; }
       if (t != null) { said(where, `on the ${KN[at(cx, t)]} top of row ${t}`); continue; }
       if (HANGS[d.prop]) {
         if ([Math.floor(top - 0.5), Math.floor(top)].some((ty) => REST.has(at(cx, ty)))) { said(where, HANGS[d.prop]); continue; }

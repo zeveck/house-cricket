@@ -25,8 +25,10 @@
 //      may meet the plank above), and is clear of the room's doorways, save cracks, sign notes, checkpoint flags,
 //      items, hiding spots, floss hooks, sound holes, den doors and the crickets you talk to. `behind` pieces (the Hall's two) are exempt from the geometry;
 //   3. a flat-topped floor prop over 1.2 tiles (`flat`: a spool, a tap) is on the back layer with a light haze
-//      (0.1-0.3), with nothing solid or one-way through its body; 6+ tiles from a standable prop (the part B block);
-//   4. at most one set piece per 16 x 18-tile area (a half-screen, by the piece's middle); no screen that had decor
+//      (0.25-0.35), with nothing solid or one-way through its body, clear of the same things as a set piece; 6+ tiles
+//      from a standable decor prop (a `lid`: the part B block). Standable terrain is not checked: the haze is what
+//      keeps a spool from reading as a step;
+//   4. at most one set piece per 16 x 18-tile area (no two middles within 16 across and 18 down); no screen that had decor
 //      before part C is left with none (tools/decor-before.json, the counts at the start of part C).
 //   node tools/decor-check.mjs                 # the checks; exit 1 on a failure
 //   node tools/decor-check.mjs --list          # every mechanic and hide-art placement and what it stands by
@@ -152,9 +154,13 @@ const aspectOf = (prop) => {
   return aspects.get(prop);
 };
 const BEHIND_OK = new Set(['hall-floor dehumidifier-big', 'hall-floor vacuum-dock']);
-const HAZE3 = [0.1, 0.3], AREA_W = 16, AREA_H = 18, SUPPORT = 0.8, SINK = 0.3;
+const HAZE3 = [0.25, 0.35], AREA_W = 16, AREA_H = 18, SUPPORT = 0.8, SINK = 0.3;
 // the places a set piece must keep off (tiles: [x0, y0, x1, y1]): doorways (open cells on the room's edge, 2 tiles in),
 // save cracks, sign notes (the sign's span and 2 rows over it), checkpoint flags (3 rows over), items, hiding spots
+// entity types a set piece needn't keep off: zones and scripts, the whole-arena boss, the Rug's roaming vacuum, the piano
+const KEEP_IGNORE = new Set(['loud', 'terrain', 'trigger', 'current', 'carrier', 'decoy', 'boss', 'vacuum', 'piano', 'duet', 'paint']);
+// things (not creatures): kept 0.5 tile off; anything else is a creature's start point, kept a tile off
+const KEEP_THINGS = new Set(['door', 'switch', 'lift', 'spring', 'gate', 'secret', 'thermostat', 'cage', 'push', 'light', 'crumbs', 'start']);
 function keepOff(room) {
   const out = [], at = (x, y) => room.base[y * room.tw + x];
   const open = (k) => !BLOCK_KINDS.has(k);
@@ -176,6 +182,12 @@ function keepOff(room) {
     else if (e.type === 'npc') out.push({ what: `the cricket at ${e.x},${e.y}`, b: [e.x - 1, e.y - 1, e.x + 2, e.y + 1] });
     else if (e.type === 'hook' || e.type === 'beacon') out.push({ what: `the ${e.type === 'hook' ? 'floss hook' : 'sound hole'} at ${e.x},${e.y}`, b: [e.x - 1, e.y - 1, e.x + 2, e.y + 2] });
     else if (e.type === 'hide' || e.type === 'hideSmall') out.push({ what: `the hiding spot at ${e.x},${e.y}`, b: [e.x, e.y - (e.h || 1) + 1, e.x + w, e.y + 1] });
+    // [request 28 review] everything else you meet or use: doors, switches, lifts, springs, gates, secrets, thermostats,
+    // cages, push boxes, lights, crumbs (a tile clear) and where each enemy starts (a tile clear)
+    else if (!KEEP_IGNORE.has(e.type) && e.x != null && e.y != null) {
+      const m = e.type === 'crumbs' || !KEEP_THINGS.has(e.type) ? 1 : 0.5, h = e.h || 1;
+      out.push({ what: `the ${KEEP_THINGS.has(e.type) ? e.type : `${e.type} (it starts there)`} at ${e.x},${e.y}`, b: [e.x - m, e.y - m, e.x + w + m, e.y + h + m] });
+    }
   }
   return out;
 }
@@ -200,7 +212,7 @@ function breakableUnder(room, d) {
     }
     if (all > 0 && (!best || all > best.all)) best = { all, firm, row: t };
   }
-  return best && best.firm < best.all / 2 ? best : null;
+  return best && best.firm < best.all * 0.75 ? best : null; // more than a quarter of its support breaks
 }
 function pieceFit(room, d, scale, off) {
   const at = (x, y) => (x < 0 || x >= room.tw || y < 0 ? K.EMPTY : y >= room.th ? K.SOLID : room.base[y * room.tw + x]);
@@ -257,14 +269,15 @@ for (const zone of ZONES) {
         // rule 2
         if (sc.piece) {
           if (layer !== 'back') errs.push(`${where}: a set piece on the ${layer} layer (back only)`);
-          if (!(d.behind && BEHIND_OK.has(`${def.id} ${d.prop}`)) && (!hazy || (d.haze || 0) < 0.1 && !d.hazeTop)) errs.push(`${where}: a set piece needs haze (about 0.25) so the platforms stay darkest`);
+          if (!(d.behind && BEHIND_OK.has(`${def.id} ${d.prop}`)) && (d.haze || 0) < 0.1) errs.push(`${where}: a set piece needs haze (about 0.25; a hazeTop gradient still needs it at the foot) so the platforms stay darkest`);
           if (!(d.behind && BEHIND_OK.has(`${def.id} ${d.prop}`))) {
             const f = pieceFit(room, d, sc, off);
             fitRows.push([def.id, d.prop, d.x, d.y, h, f.b.w.toFixed(1), sc.mount === 'wall' ? 'wall' : `${Math.round(f.support * 100)}%`, f.errs.length ? f.errs.join('; ') : 'fits']);
             for (const e of f.errs) errs.push(`${where}: ${e}`);
           } else fitRows.push([def.id, d.prop, d.x, d.y, h, boxOf(d).w.toFixed(1), '-', 'behind (signed off by screenshot)']);
-          const b = boxOf(d), key = `${Math.floor(b.cx / AREA_W)},${Math.floor(b.cy / AREA_H)}`;
-          if (areas.has(key)) errs.push(`${where}: a second set piece in one 16 x 18 area (with ${areas.get(key)}) (rule 4)`); else areas.set(key, `${d.prop}@${d.x},${d.y}`);
+          // one per 16 x 18 area: no two pieces' middles within 16 tiles across and 18 down of each other
+          const b = boxOf(d), near = [...areas].find(([, q]) => Math.abs(q.cx - b.cx) < AREA_W && Math.abs(q.cy - b.cy) < AREA_H);
+          if (near) errs.push(`${where}: within 16 x 18 tiles of another set piece (${near[0]}) (rule 4)`); else areas.set(`${d.prop}@${d.x},${d.y}`, b);
         }
         // [request 28 review] no floor prop stands mostly on breakable terrain (set pieces: pieceFit's support)
         if (!sc.piece && sc.mount !== 'wall' && d.prop !== 'steam-puff') { const bu = breakableUnder(room, d); if (bu) errs.push(`${where}: stands on breakable terrain (row ${bu.row}: ${Math.round((1 - bu.firm / bu.all) * 100)}% of its support breaks; it would float after a pound)`); }
@@ -273,8 +286,9 @@ for (const zone of ZONES) {
           if (layer !== 'back') errs.push(`${where}: a ${h}-tile flat-topped prop on the ${layer} layer reads as a step (rule 3: back)`);
           const hz = d.haze ?? 0;
           if (!(hz >= HAZE3[0] && hz <= HAZE3[1])) errs.push(`${where}: a ${h}-tile flat-topped prop needs a light haze (${HAZE3.join('-')}; rule 3)`);
-          // and, like a set piece, nothing solid or one-way through its body (a spool poking through a shelf)
-          if (sc.mount !== 'wall') for (const e of pieceFit(room, d, { mount: 'wall' }, []).errs) errs.push(`${where}: ${e}`);
+          // and, like a set piece, nothing solid or one-way through its body (a spool poking through a shelf), and clear
+          // of what you meet or use (an item, a sign's note, a door...): a step-sized thing on them reads as part of them
+          for (const e of pieceFit(room, d, { mount: 'wall' }, sc.mount === 'wall' ? off.filter((o) => !/doorway/.test(o.what)) : off).errs) if (sc.mount !== 'wall' || /^over /.test(e)) errs.push(`${where}: ${e}`);
         }
       }
       const ex = DECOR_EXEMPT.find((a) => same(a, def.id, d));
