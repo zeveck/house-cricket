@@ -32,7 +32,7 @@ g.ent('lair', boss='barty', x=27, y=15, w=3, h=3, to='dragon-lair', at=[3, 33])
 g.ent('sign', x=13, y=15, w=6, text='Warm air. Orange light. Somebody big is breathing in there.')
 g.ent('beacon', x=29, y=13, after=True)
 g.deco('furnace-grate', 4, 15, 3.0, layer='back', alpha=0.9)
-g.deco('save-crack', 11, 15, 1.6, layer='back')
+# [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 g.deco('pebble', 16, 15, 0.7, layer='mid')
 g.deco('marble', 22, 15, 0.8, layer='mid')
 g.deco('candy-wrapper', 25, 15, 0.7, layer='mid', rot=-0.2)

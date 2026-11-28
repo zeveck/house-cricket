@@ -123,8 +123,7 @@ for x, y in [(18, 16), (32, 17), (46, 18), (58, 20), (64, 20), (93, 23)]:     # 
     r.deco('leaf-glider', x, y - 0.7, 1.4, layer='mid')  # [issue 40] a fallen leaf in the basket (its foot a little into the basket's painted top, not over its face)
 for x, y, h in [(10, 33, 3.0), (30, 33, 4.0), (48, 33, 3.4), (110, 33, 3.6), (122, 33, 2.6), (99, 21, 1.6), (117, 21, 1.4)]:
     r.deco('fake-plant', x, y, h, layer='back', flip=x % 2 == 0)
-r.deco('mister-nozzle', 15, 33, 1.0, layer='mid')
-r.deco('mister-nozzle', 101, 21, 1.0, layer='mid')
+# [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 # [issue 57] mechanic art is not decoration: no hooks under the glass roof
 r.paint_box('soil', 1, 34, 61, 1)
 r.paint_box('soil', 94, 34, 33, 1)
@@ -234,7 +233,7 @@ r.deco('fake-plant', 30, 33, 3.2, layer='back', flip=True)
 r.deco('steam-puff', 53, 20, 2.0, layer='front', alpha=0.5)
 r.deco('fake-plant', 44, 29, 2.0, layer='back')
 r.deco('fake-plant', 11, 14, 2.0, layer='back', flip=True)
-r.deco('save-crack', 21, 2, 1.0, layer='back')
+# [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 r.ent('sign', x=7, y=2, w=6, text='Something big is gliding about up there.')
 
 # ------------------------------------------------------------------ sun-lair (30,5) 2x2
@@ -264,8 +263,7 @@ for x, y in [(10, 26), (52, 26), (5, 15), (58, 15), (33, 26)]:     # [issue 40] 
     r.deco('leaf-glider', x, y - 1, 1.3, layer='mid')
 for x, y, h in [(22, 33, 3.4), (44, 33, 3.0), (6, 33, 2.4), (58, 33, 2.6)]:
     r.deco('fake-plant', x, y, h, layer='back', flip=x > 32)
-r.deco('mister-nozzle', 2, 33, 1.0, layer='mid')
-r.deco('mister-nozzle', 62, 33, 1.0, layer='mid', flip=True)
+# [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 
 if __name__ == '__main__':
     if '--dump' in sys.argv:

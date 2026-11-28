@@ -19,7 +19,6 @@ export default {
       fx: [{"kind": "dust", "x": 10, "y": 4, "w": 20, "h": 11}, {"kind": "motes", "x": 24, "y": 9, "w": 7, "h": 6}],
       decor: [
         {"prop": "furnace-grate", "x": 4, "y": 15, "h": 3.0, "layer": "back", "alpha": 0.9},
-        {"prop": "save-crack", "x": 11, "y": 15, "h": 1.6, "layer": "back"},
         {"prop": "pebble", "x": 16, "y": 15, "h": 0.7, "layer": "mid"},
         {"prop": "marble", "x": 22, "y": 15, "h": 0.8, "layer": "mid"},
         {"prop": "candy-wrapper", "x": 25, "y": 15, "h": 0.7, "layer": "mid", "rot": -0.2},

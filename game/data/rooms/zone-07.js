@@ -10,7 +10,7 @@ export default {
   beaconVoice: "bell",
   temp: 68,
   near: ["book-spine", "spool"],
-  decoys: [{"voice": "hinge-creak", "room": "stu-door", "x": 1, "y": 9, "every": 11}, {"voice": "alarm", "room": "stu-desk", "x": 58, "y": 19, "every": 20}, {"voice": "peeper", "room": "stu-desk", "x": 30, "y": 33, "every": 1}],
+  decoys: [{"voice": "hinge-creak", "room": "stu-door", "x": 1, "y": 9, "every": 11}, {"voice": "alarm", "room": "stu-desk", "x": 62, "y": 20, "every": 20}, {"voice": "peeper", "room": "stu-desk", "x": 30, "y": 33, "every": 1}],
   rooms: [
     {
       id: "stu-door", name: "The Study Door",
@@ -75,6 +75,8 @@ export default {
       x: 19, y: 4,
       bg: {"v": "a", "x": 0.5, "y": 0.5},
       decor: [
+        {"prop": "dryer-vent", "x": 62, "y": 20, "h": 1.2, "layer": "back", "flip": true},
+        {"prop": "furnace-grate", "x": 30, "y": 33.4, "h": 1.0, "layer": "back"},
         {"prop": "book-spine", "x": 30, "y": 23, "h": 2.6, "layer": "back"},
         {"prop": "book-spine", "x": 31, "y": 23, "h": 2.3, "layer": "back", "rot": 0.1},
         {"prop": "drawer-pull", "x": 45, "y": 27, "h": 0.8, "layer": "mid"},

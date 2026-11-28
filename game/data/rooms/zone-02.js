@@ -138,7 +138,6 @@ export default {
       grid: door(),
       bg: { v: 'a', x: 0.1, y: 0.8 },
       decor: [
-        { prop: 'save-crack', x: 16, y: 15, h: 1.2, layer: 'back' },
         { prop: 'drawer-pull', x: 24, y: 16.6, h: 0.8, layer: 'back' },
       ],
       fx: [{ kind: 'steam', x: 8, y: 14, every: 6 }],
@@ -155,7 +154,6 @@ export default {
       grid: steam(),
       bg: { v: 'b', x: 0.85, y: 0.4 },
       decor: [
-        { prop: 'steam-vent', x: 20, y: 23, h: 1.3, layer: 'back' },
         { prop: 'faucet-handle', x: 13, y: 23, h: 1.2 },
       ],
       fx: [{ kind: 'steam', x: 20, y: 22, every: 3 }, { kind: 'steam', x: 6, y: 33, every: 7 }],
@@ -205,7 +203,6 @@ export default {
       decor: [
         { prop: 'faucet-handle', x: 9, y: 15, h: 1.3 },
         { prop: 'soap-dish', x: 16, y: 13, h: 0.9 }, // [issue 40] on the plank, not under it
-        { prop: 'save-crack', x: 25, y: 33, h: 1.2, layer: 'back' },
         { prop: 'drawer-pull', x: 13, y: 30, h: 1.0 },
         { prop: 'sponge', x: 27, y: 51, h: 1.0 },
       ],

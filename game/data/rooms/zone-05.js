@@ -129,7 +129,6 @@ export default {
       bg: { v: 'a', x: 0.2, y: 0.6 },
       fx: [{ kind: 'steam', x: 48, y: 6, every: 6 }],
       decor: [
-        { prop: 'thermostat-lock', x: 33, y: 13, h: 1.2, layer: 'back' },
         { prop: 'faucet-handle', x: 16, y: 9, h: 1.0, layer: 'back' },
         { prop: 'sponge', x: 19, y: 9, h: 0.6, layer: 'mid' },
         { gecko: 'peridot', x: 25, y: 15, len: 280, layer: 'mid', after: 'hump' },

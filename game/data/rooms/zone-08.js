@@ -143,8 +143,6 @@ export default {
         {"prop": "fake-plant", "x": 122, "y": 33, "h": 2.6, "layer": "back", "flip": true},
         {"prop": "fake-plant", "x": 99, "y": 21, "h": 1.6, "layer": "back", "flip": false},
         {"prop": "fake-plant", "x": 117, "y": 21, "h": 1.4, "layer": "back", "flip": false},
-        {"prop": "mister-nozzle", "x": 15, "y": 33, "h": 1.0, "layer": "mid"},
-        {"prop": "mister-nozzle", "x": 101, "y": 21, "h": 1.0, "layer": "mid"},
       ],
       paint: [{"kind": "soil", "x": 1, "y": 34, "w": 61, "h": 1}, {"kind": "soil", "x": 94, "y": 34, "w": 33, "h": 1}],
       grid: [
@@ -335,7 +333,6 @@ export default {
         {"prop": "steam-puff", "x": 53, "y": 20, "h": 2.0, "layer": "front", "alpha": 0.5},
         {"prop": "fake-plant", "x": 44, "y": 29, "h": 2.0, "layer": "back"},
         {"prop": "fake-plant", "x": 11, "y": 14, "h": 2.0, "layer": "back", "flip": true},
-        {"prop": "save-crack", "x": 21, "y": 2, "h": 1.0, "layer": "back"},
       ],
       grid: [
         '############........############################################',
@@ -403,8 +400,6 @@ export default {
         {"prop": "fake-plant", "x": 44, "y": 33, "h": 3.0, "layer": "back", "flip": true},
         {"prop": "fake-plant", "x": 6, "y": 33, "h": 2.4, "layer": "back", "flip": false},
         {"prop": "fake-plant", "x": 58, "y": 33, "h": 2.6, "layer": "back", "flip": true},
-        {"prop": "mister-nozzle", "x": 2, "y": 33, "h": 1.0, "layer": "mid"},
-        {"prop": "mister-nozzle", "x": 62, "y": 33, "h": 1.0, "layer": "mid", "flip": true},
       ],
       grid: [
         '################################################################',

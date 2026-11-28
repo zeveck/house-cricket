@@ -25,7 +25,7 @@ Glow Bead, Page in the dark nook, and Mossy's shelves.""",
          start={'room': 'stu-door'}, beaconVoice='bell', temp=68,
          near=['book-spine', 'spool'],
          decoys=[{'voice': 'hinge-creak', 'room': 'stu-door', 'x': 1, 'y': 9, 'every': 11},
-                 {'voice': 'alarm', 'room': 'stu-desk', 'x': 58, 'y': 19, 'every': 20},
+                 {'voice': 'alarm', 'room': 'stu-desk', 'x': 62, 'y': 20, 'every': 20},  # [issue 57] at the air vent on the right wall
                  {'voice': 'peeper', 'room': 'stu-desk', 'x': 30, 'y': 33, 'every': 1}])
 
 # ---------------------------------------------------------------- stu-door (18,4) 1x2
@@ -74,7 +74,10 @@ r.ent('sign', x=2, y=33, w=6, text=T_SIGN['maze'])
 r.ent('sign', x=55, y=33, w=6, text=T_SIGN['strip'])
 r.ent('booklouse', x=20, y=33)
 r.ent('silverfish', x=24, y=33, range=[12, 28])
-# [issue 57] mechanic art is not decoration: no vent (it read as an updraft lift) or floor grate here
+# [issue 57] the two decoys' pictures: the air vent (a duct out of the right wall: the hallway alarm comes through
+# it) and the floor register at the floor's edge (Peeper, downstairs), each on its decoy (the zone's decoys above)
+r.deco('dryer-vent', 62, 20, 1.2, layer='back', flip=True)
+r.deco('furnace-grate', 30, 33.4, 1.0, layer='back')
 r.deco('book-spine', 30, 23, 2.6, layer='back'); r.deco('book-spine', 31, 23, 2.3, layer='back', rot=0.1)
 r.deco('drawer-pull', 45, 27, 0.8, layer='mid'); r.deco('drawer-pull', 45, 29, 0.8, layer='mid')
 r.deco('pin', 11, 23, 0.6, layer='mid')

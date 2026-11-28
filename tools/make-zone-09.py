@@ -6,6 +6,11 @@ den (dark; the boss paints its own light). See design/zones/z09.md and game/data
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from zonegen_c import Zone
+import re
+# [issue 57 review] the shared sign texts (game/data/text.js TEXT.signs), read so the generated signs stay in step
+_TEXT = open(os.path.join(os.path.dirname(__file__), '..', 'game', 'data', 'text.js'), encoding='utf-8').read()
+def sign_text(key):
+    return re.search(r"\b" + key + r": '((?:[^'\\]|\\.)*)'", _TEXT).group(1).replace("\\'", "'")
 
 DARK = 'Too dark to go in without a light. (Glow Bead)'
 z = Zone('z09-basement', 9, 'Basement',
@@ -208,12 +213,11 @@ r.ent('thermostat', id='bas-thermo', x=8, y=30, target=60, tol=1)
 r.ent('secret', id='bas-thermo', x=2, y=30)
 r.ent('lift', kind='steam', x=31, y=12, w=3, h=18, vy=9, on=2.5, off=1)
 r.ent('sign', x=17, y=30, w=6, text='Warm air rises off the furnace. Ride it up.')
-r.ent('sign', x=19, y=51, w=8, text='Jump at a wall to stick to it. {jump} again to kick off.')
+r.ent('sign', x=19, y=51, w=8, text=sign_text('wallJump'))
 r.ent('sign', x=7, y=30, w=4, text='A thermostat lock. It wants 60°F. Someone who hears temperature could help.')
 r.put(4, 51, 'k'); r.put(22, 30, 'k'); r.put(50, 13, 'k')
 r.deco('furnace-grate', 38, 46, 3.2, layer='mid')
-r.deco('thermostat-lock', 8, 30, 1.4, layer='back')
-r.deco('steam-vent', 32, 29, 2.0, layer='back')
+# [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 r.deco('furnace-grate', 60, 51, 1.6, layer='back', alpha=0.8)
 r.deco('spool', 6, 51, 2.0, layer='back')
 r.o['fx'] = [{'kind': 'steam', 'x': 32, 'y': 29, 'every': 6}, {'kind': 'steam', 'x': 41, 'y': 15, 'every': 9},

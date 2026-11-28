@@ -154,7 +154,6 @@ export default {
       temp: { left: 58, right: 74 },
       bg: { v: 'b', x: 0.4, y: 0.6 },
       decor: [
-        { prop: 'save-crack', x: 57, y: 51, h: 1.2, layer: 'back' },
         { prop: 'cork', x: 24, y: 1, h: 0.9 },
       ],
       entities: [
@@ -193,7 +192,6 @@ export default {
       grid: counter(),
       bg: { v: 'a', x: 0.45, y: 0.55 },
       decor: [
-        { prop: 'save-crack', x: 6, y: 15, h: 1.2, layer: 'back' },
         { prop: 'grape', x: 17, y: 15, h: 0.9 },
         { gecko: 'bigtok', pose: 'sleep', x: 11, y: 15, len: 300, after: 'duo', layer: 'mid' }, { prop: 'banana-slice', x: 19, y: 15, h: 0.8 },
         { prop: 'spice-rack', x: 12, y: 7.4, h: 1.6, layer: 'back', alpha: 0.6 },

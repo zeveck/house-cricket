@@ -358,8 +358,6 @@ export default {
       decor: [
         {"gecko": "ember", "x": 24, "y": 51, "len": 260, "pose": "sleep", "layer": "mid", "after": "mote"},
         {"prop": "furnace-grate", "x": 38, "y": 46, "h": 3.2, "layer": "mid"},
-        {"prop": "thermostat-lock", "x": 8, "y": 30, "h": 1.4, "layer": "back"},
-        {"prop": "steam-vent", "x": 32, "y": 29, "h": 2.0, "layer": "back"},
         {"prop": "furnace-grate", "x": 60, "y": 51, "h": 1.6, "layer": "back", "alpha": 0.8},
         {"prop": "spool", "x": 6, "y": 51, "h": 2.0, "layer": "back"},
       ],
@@ -425,7 +423,7 @@ export default {
         {"type": "secret", "id": "bas-thermo", "x": 2, "y": 30},
         {"type": "lift", "kind": "steam", "x": 31, "y": 12, "w": 3, "h": 18, "vy": 9, "on": 2.5, "off": 1},
         {"type": "sign", "x": 17, "y": 30, "w": 6, "text": "Warm air rises off the furnace. Ride it up."},
-        {"type": "sign", "x": 19, "y": 51, "w": 8, "text": "Jump at a wall to stick to it. {jump} again to kick off."},
+        {"type": "sign", "x": 19, "y": 51, "w": 8, "text": "Jump at a wall to stick; tap {jump} to kick wall to wall. Glass and porcelain slip."},
         {"type": "sign", "x": 7, "y": 30, "w": 4, "text": "A thermostat lock. It wants 60\u00b0F. Someone who hears temperature could help."},
       ],
     },

@@ -153,7 +153,6 @@ export default {
       bg: { v: 'a-clear', x: 0.62, y: 0.7 }, // [request 24] far-a without the tank: Duchess shows only in the Dresser's painting and the Carrier's
       decor: [
         { prop: 'carrier-keeper', x: 17.5, y: 14, h: 4.2, layer: 'back' },
-        { prop: 'save-crack', x: 8, y: 14, h: 1.2, layer: 'back' },
         { prop: 'bottle-cap', x: 29, y: 15, h: 0.6 }, // [issue 40] was a die hanging over the step's edge
         { prop: 'marble', x: 3, y: 15, h: 0.8 },
       ],
@@ -274,7 +273,6 @@ export default {
       bg: { v: 'a', x: 0.85, y: 0.6 },
       decor: [
         { prop: 'drawer-pull', x: 47, y: 19.5, h: 1.0 }, { prop: 'drawer-pull', x: 47, y: 24.5, h: 1.0 },
-        { prop: 'save-crack', x: 41, y: 15, h: 1.2, layer: 'back' },
         { prop: 'mesh-lid', x: 12.5, y: 1.4, h: 1.2, rot: -0.1 },
         { prop: 'spool', x: 20, y: 33, h: 1.5 },
       ],
