@@ -1284,7 +1284,7 @@
 ]
 },
 "props/wooden-spoon.webp": {
-"src": "920bbb94605208c60391021e223b6b589bb68577",
+"src": "d4e08c069e3d8ae08af81696e87a82d12ee2ca54",
 "set": {
 "q": 90,
 "m": 6,
@@ -1292,7 +1292,7 @@
 },
 "size": [
 1080,
-266
+168
 ]
 },
 "sprites/crickets/chip/anim/idle/00.webp": {
