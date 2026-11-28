@@ -291,7 +291,7 @@ export default {
         {"type": "silverfish", "x": 20, "y": 51, "range": [14, 38]},
         {"type": "wolfspider", "x": 18, "y": 33, "sight": 6},
         {"type": "hide", "x": 10, "y": 33, "w": 1, "art": "pen-cup"},
-        {"type": "hide", "x": 26, "y": 33, "w": 1, "art": "pen-cup"},
+        {"type": "hide", "x": 26, "y": 33, "w": 1, "art": "pen-cup", "flip": true},
         {"type": "silverfish", "x": 26, "y": 6, "range": [18, 40]},
         {"type": "sign", "x": 2, "y": 51, "w": 5, "text": "{use} near a shelf pin to grab it. {left} {right} to swing. {lineOff} to jump off."},
         {"type": "sign", "x": 1, "y": 33, "w": 4, "text": "Four sounds. Only one is a cricket. Listen to the rhythm."},

@@ -34,7 +34,7 @@ export const HIDE_ART = {
   // kept (request 24 and the tank): drawn as before, centred, at the spot's artH
   'rug-corner': { h: 1.05, aspect: 2.508, mouth: [0.5, 0.8], mouthTop: 0.12, mouthBottom: 0.9, anchor: 0.5, sink: 4, top: [0.76, 0.8, 0.85, 0.9, 0.95, 0.98, 0.99, 0.94, 0.78, 0.54] },
   'rug-fringe': { h: 0.9, aspect: 2.807, mouth: [0.1, 0.9], mouthTop: 0.35, mouthBottom: 1, anchor: 0.5, sink: 4, top: [0.93, 0.96, 0.99, 0.98, 0.94, 0.95, 0.98, 0.97, 0.91, 0.93] }, // no opening: the tassels cover you
-  'hide-log': { h: 0.85, aspect: 1.969, mouth: [0.62, 0.94], mouthTop: 0.28, mouthBottom: 0.97, anchor: 0.5, sink: 4, top: [0.75, 0.89, 0.96, 0.98, 0.99, 0.99, 0.98, 0.98, 0.94, 0.8] }, // Duchess's tank only
+  'hide-log': { h: 0.85, aspect: 1.969, mouth: [0.62, 0.94], mouthTop: 0.28, mouthBottom: 0.97, sink: 4, top: [0.75, 0.89, 0.96, 0.98, 0.99, 0.99, 0.98, 0.98, 0.94, 0.8] }, // Duchess's tanks only; its mouth over the spot, so the hidden cricket (and its peek in the escape) shows in it
 };
 
 // Kinds drawn in code, with no picture file: every caller that turns a hide's art into a file skips these.

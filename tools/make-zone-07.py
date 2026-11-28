@@ -183,7 +183,7 @@ r.ent('beacon', x=61, y=31, after=True)
 r.ent('silverfish', x=20, y=51, range=[14, 38])
 r.ent('wolfspider', x=18, y=33, sight=6)
 r.ent('hide', x=10, y=33, w=1, art='pen-cup')  # [issue #62] fallen off the desk
-r.ent('hide', x=26, y=33, w=1, art='pen-cup')
+r.ent('hide', x=26, y=33, w=1, art='pen-cup', flip=True)  # (flipped: on the shelf's block, not over the plank past it)
 r.ent('silverfish', x=26, y=6, range=[18, 40])
 r.ent('sign', x=2, y=51, w=5, text=T_SIGN['floss'])
 r.ent('sign', x=1, y=33, w=4, text=T_SIGN['maze'])
