@@ -174,7 +174,7 @@ export default {
       grid: stove(),
       bg: { v: 'a', x: 0.8, y: 0.6 },
       decor: [
-        { prop: 'wooden-spoon', x: 44, y: 5, h: 2.4, rot: 1.3 },
+        { prop: 'wooden-spoon', x: 40, y: 5, h: 2.96, layer: 'back', haze: 0.25 },
         { prop: 'grape', x: 9, y: 5, h: 0.75, layer: 'mid' }, { prop: 'bottle-cap', x: 17, y: 5, h: 0.6, layer: 'mid' }, // [issue 57] refill (req28 rule 4) for the stove's 3 faucet handles
       ],
       entities: [
@@ -194,7 +194,7 @@ export default {
       decor: [
         { prop: 'grape', x: 17, y: 15, h: 0.9 },
         { gecko: 'bigtok', pose: 'sleep', x: 11, y: 15, len: 300, after: 'duo', layer: 'mid' }, { prop: 'banana-slice', x: 19, y: 15, h: 0.8 },
-        { prop: 'spice-rack', x: 12, y: 7.4, h: 1.6, layer: 'back', alpha: 0.6 },
+        { prop: 'spice-rack', x: 8, y: 7, h: 4.2, layer: 'back', haze: 0.25 },
       ],
       entities: [
         { type: 'sign', x: 40, y: 15, w: 6, text: S.heat },
@@ -210,10 +210,10 @@ export default {
       grid: sink(),
       bg: { v: 'a', mirror: true, x: 0.3, y: 0.3 },
       decor: [
-        { prop: 'faucet-handle', x: 22.5, y: 29, h: 1.6, layer: 'back' }, // [issue 40] on the counter at the basin's edge, its spout over the water (it hung in mid-air)
-        { prop: 'spice-rack', x: 6, y: 25.6, h: 1.8, layer: 'back' },
-        { prop: 'spice-rack', x: 6, y: 17.6, h: 1.8, layer: 'back' },
-        { prop: 'spice-rack', x: 6, y: 9.6, h: 1.8, layer: 'back' },
+        { prop: 'faucet-handle', x: 22.5, y: 29, h: 1.6, layer: 'back', haze: 0.15 }, // [issue 40] on the counter at the basin's edge, its spout over the water (it hung in mid-air)
+        { prop: 'spice-rack', x: 18, y: 29, h: 4.2, layer: 'back', haze: 0.25 },
+        { prop: 'pebble-chip', x: 6, y: 17, h: 0.6, layer: 'mid' },
+        { prop: 'grape', x: 6, y: 9, h: 0.8, layer: 'mid' },
       ],
       entities: [
         { type: 'boss', boss: 'bigtok', x: 31, y: 29, cricket: 'duo', checkpoints: [[58, 29], [5, 25], [5, 17]] },
@@ -244,7 +244,7 @@ export default {
       decor: [
         { prop: 'fake-plant', x: 41, y: 9.8, h: 3, layer: 'back' },
         { prop: 'fake-plant', x: 71.5, y: 9.8, h: 3, layer: 'back', flip: true },
-        { prop: 'wooden-spoon', x: 46, y: 9, h: 1.4, layer: 'back' }, // [issue 40] lying on the sill, not hanging over the swing's gap
+        { prop: 'wooden-spoon', x: 62, y: 15, h: 2.96, layer: 'back', haze: 0.25 }, // [request 28 #59] at house scale (12 long) it lies on the table; the sill under the plank had no room
       ],
       entities: [
         { type: 'fruitflies', x: 60, y: 8 },
@@ -277,7 +277,7 @@ export default {
       id: 'kit-pantrydoor', name: 'The Back Door', x: 5, y: 7,
       grid: pantryDoor(),
       bg: { v: 'b', x: 0.9, y: 0.6 },
-      decor: [{ prop: 'bottle-cap', x: 50, y: 33, h: 1.1 }],
+      decor: [{ prop: 'bottle-cap', x: 50, y: 33, h: 0.75 }],
       entities: [
         { type: 'sign', x: 54, y: 33, w: 5, text: S.raft },
         { type: 'sign', x: 42, y: 33, w: 4, nx: 43, text: 'The gap in the spill goes down to the Laundry: {down} + {jump} through the rungs.' }, // [playtest] the ladder; [issue 9] its note on the dry floor before the spill (was in the water)
