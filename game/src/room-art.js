@@ -51,7 +51,8 @@ import * as Geckos from './geckos.js';
 import { TYPES as ENEMIES, ALIAS } from './enemies.js';
 import { MECH_TYPES } from './mechanics.js';
 import { BOSSES } from './bosses/index.js';
-import { roomLook, bgFolder, bgFor, itemArt, npcFrame, terrainKinds, terrainPath, nearList, propPath, hideArtOf, enemyFrames } from './render.js';
+import { roomLook, bgFolder, bgFor, itemArt, npcFrame, terrainKinds, terrainPath, nearList, propPath, enemyFrames } from './render.js';
+import { CODE_HIDES, hidePicOf } from '../data/hide-art.js'; // [issue #62] a code-drawn crack has no file
 import { mechArt } from './mech-draw.js';
 import { lookFiles, LOOKS } from './cricket-art.js';
 import { pickupFile } from './meta.js';
@@ -100,7 +101,7 @@ export function roomArt(game, room) {
   for (const e of room.entities) {
     switch (e.type) {
       case 'hook': add(1, 'props/hook.webp'); break;
-      case 'hide': case 'hideSmall': { const art = hideArtOf(e); if (art && art !== 'none') add(1, propPath(art)); break; }
+      case 'hide': case 'hideSmall': { const art = hidePicOf(e, room.entities); if (art && !CODE_HIDES.has(art)) add(1, propPath(art)); break; }
       case 'save': add(1, 'props/save-crack.webp'); break;
       case 'beacon': add(1, 'props/sound-hole.webp'); break;
       case 'item': if (!has(e.item)) add(1, itemArt(e.item)); break;

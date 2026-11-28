@@ -20,12 +20,14 @@ import * as Geckos from './geckos.js'; // [builder B] dozing-gecko decor
 import { paintObject, OBJ_EDGE } from './objpaint.js'; // [polish] object painters
 import { LOOK } from '../data/look/index.js';
 import { noteLive, notePhase, markerSize, MARKER, flagMount } from './notes.js'; // [issue 9] tutorial notes on the path
+import { HIDE_ART, CODE_HIDES, hideArtOf, hidePicOf, hideBox } from '../data/hide-art.js'; // [issue #62] hiding spots at house scale
 import { beaconSpec } from './beacon.js'; // [issue 28] the hole the call comes through pulses
 import { rescueCount, shellStage } from './meta.js'; // [final-G] the Carrier's outside grows with its stages      // [polish] render-only per-room look overlay
 
 const VW = 1280, VH = 720;
 const TAU0 = Math.PI * 2; // [final-G]
 const PAPER = '#F4EBDD', INK = '#5A4632';
+const CRACK_SINK = 3; // [issue #62] px a cricket hidden in a floor crack sits lower (render only)
 const TEX_SCALE = 0.75;   // zone texture px -> world px
 
 // item id -> its picture in assets/items/
@@ -114,8 +116,8 @@ export function nearList(room) {
 }
 // a prop name ('spool') or any assets path ('carrier/lamp.webp') -> its file
 export const propPath = (prop) => (prop.includes('/') ? prop : `props/${prop}.webp`);
-// a hiding spot's art: entity art ('sock', a path, or 'none'); default the hide log, small spots none
-export const hideArtOf = (e, small = e?.type === 'hideSmall' || !!e?.small) => e?.art || (small ? null : 'hide-log');
+// a hiding spot's art (data/hide-art.js): its kind, 'crack' (drawn in code) when it has none; small spots none
+export { hideArtOf, CODE_HIDES };
 // an enemy's frames (drawEnemies): 0 and 1 walk, 2 flipped
 export const enemyFrames = (sprite) => [0, 1, 2].map((f) => `${sprite}/${f}.webp`);
 
@@ -689,7 +691,11 @@ export class Renderer {
     if (game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] over a set piece drawn on the floor (the feeder cup)
     const dip = this.lidDip || md?.dip || 0; // [issue #63] a squashed spring under you: the cricket sits on it
     if (dip) { c.save(); c.translate(0, dip); } // [request 28 #58] the lid gives under you: the cricket dips with it
+    const ck = this.crackHide(game); // [issue #62] hidden in a crack: squeezed down into the split (CRACK_SINK)
+    if (ck) { c.save(); c.beginPath(); c.rect(ck.x - 4 * TILE, ck.y + ck.h - 6 * TILE, 8 * TILE + ck.w, 6 * TILE); this.crackPath(c, ck); c.clip(); c.translate(0, CRACK_SINK); }
     this.drawPlayer(c, game);
+    if (ck) c.restore();
+    this.drawHideFront(c, game); // [issue #62] the spot's roof (a crack's near lip) over the hidden cricket
     if (dip) c.restore();
     if (game.boss?.drawFront) game.boss.drawFront(c, this, game); // [issue 56] a boss's room-px layer over the cricket (Chikchak's steam on you)
     this.drawDecor(c, game, 'front');
@@ -1099,30 +1105,152 @@ export class Renderer {
     return cv;
   }
 
-  // hiding-spot art: entity { type: 'hide', x, y, w, art?: 'sock' | 'props/x.webp' | 'none' }
-  drawHideSpot(c, game, s, front, o = {}) {
-    const e = game.room.entities.find((en) => (en.type === 'hide' || en.type === 'hideSmall') && en.x * TILE === s.x);
-    const art = hideArtOf(e, s.small);
-    const cx = s.x + s.w / 2, by = s.y + s.h;
-    if (art && art !== 'none') {
-      const h = e?.artH ? e.artH * TILE : s.small ? 22 : Math.max(34, s.w * 0.55); // [request 24] artH: the entity's drawn height (tiles)
-      if (this.drawProp(c, art, cx, by + 4, h * (o.sy || 1), { alpha: front ? 0.97 : 1, flip: !!e?.flip })) return;
+  // [issue #62] a hiding spot's entity: matched by x and y (a grid marker and an entity at one x no longer mix)
+  hideEnt(game, s) {
+    return game.room.entities.find((en) => (en.type === 'hide' || en.type === 'hideSmall') && en.x * TILE === s.x && (en.y + 1) * TILE - 24 === s.y);
+  }
+  // where a spot's picture goes (room px): {pic, x (its middle), foot, h, flip, box (tiles)}; pic null: code-drawn
+  hideLayout(game, s) {
+    const e = this.hideEnt(game, s);
+    const pic = e ? hidePicOf(e, game.room.entities) : hideArtOf(null, s.small);
+    if (!pic || CODE_HIDES.has(pic) || !S.get(propPath(pic))) return { e, pic: pic && S.get(propPath(pic)) ? pic : pic === null ? null : 'crack' };
+    const a = HIDE_ART[pic], by = s.y + s.h;
+    if (!a) { // not in the table (test rooms): drawn as before request 29, centred
+      const h = e?.artH ? e.artH * TILE : s.small ? 22 : Math.max(34, s.w * 0.55);
+      return { e, pic, x: s.x + s.w / 2, foot: by + 4, h, flip: !!e?.flip };
     }
-    // code fallback: a dark gap (small: a crack at floor level)
+    const b = hideBox({ x: s.x / TILE, y: (by / TILE) - 1, w: s.w / TILE, artH: e?.artH, flip: e?.flip }, pic);
+    return { e, pic, a, b, x: (b.x0 + b.w / 2) * TILE, foot: by + (a.sink ?? 3), h: b.h * TILE, flip: !!e?.flip };
+  }
+  // hiding-spot art: entity { type: 'hide', x, y, w, art?: a kind in data/hide-art.js | 'crack' | 'none', artH?, flip? }
+  drawHideSpot(c, game, s, front, o = {}) {
+    const L = this.hideLayout(game, s);
+    if (L.pic === 'crack') return this.drawCrack(c, game, s, false);
+    if (L.x != null && this.drawProp(c, L.pic, L.x, L.foot, L.h * (o.sy || 1), { alpha: front ? 0.97 : 1, flip: L.flip })) return;
+    // code fallback (Mote's small spots): a crack at floor level
+    const cx = s.x + s.w / 2, by = s.y + s.h;
     c.fillStyle = '#1E1612';
-    if (s.small) { c.beginPath(); c.moveTo(cx - 9, by); c.lineTo(cx - 3, by - 16); c.lineTo(cx + 1, by - 9); c.lineTo(cx + 5, by - 18); c.lineTo(cx + 10, by); c.closePath(); c.fill(); }
-    else { c.beginPath(); c.ellipse(cx, by, s.w * 0.45, s.h * 0.9, 0, Math.PI, 0); c.fill(); }
+    c.beginPath(); c.moveTo(cx - 9, by); c.lineTo(cx - 3, by - 16); c.lineTo(cx + 1, by - 9); c.lineTo(cx + 5, by - 18); c.lineTo(cx + 10, by); c.closePath(); c.fill();
+  }
+  // [issue #62] the picture minus its dark opening (flood-filled from the opening's darkest middle, within the mouth
+  // box): drawn again over the hidden cricket, so it shows only in the opening (the roof and sides in front of it)
+  hideFront(pic) {
+    this.hideFronts ||= new Map();
+    if (this.hideFronts.has(pic)) return this.hideFronts.get(pic);
+    const img = S.get(propPath(pic)), a = HIDE_ART[pic];
+    if (!img || !a) return null;
+    let cv = null;
+    try {
+      const w = img.width, h = img.height;
+      cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      g.drawImage(img, 0, 0);
+      const id = g.getImageData(0, 0, w, h), d = id.data;
+      const x0 = Math.floor(a.mouth[0] * w), x1 = Math.ceil(a.mouth[1] * w), y0 = Math.floor(a.mouthTop * h), y1 = Math.min(h, Math.ceil(a.mouthBottom * h));
+      const L = (i) => 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      const qx0 = x0 + ((x1 - x0) >> 2), qx1 = x1 - ((x1 - x0) >> 2), qy0 = y0 + ((y1 - y0) >> 2), qy1 = y1 - ((y1 - y0) >> 2);
+      const mid = [];
+      for (let y = qy0; y < qy1; y++) for (let x = qx0; x < qx1; x++) { const i = (y * w + x) * 4; if (d[i + 3] > 128) mid.push(L(i)); }
+      mid.sort((p, q) => p - q);
+      const med = mid.length ? mid[mid.length >> 1] : 255;
+      if (med < 100) { // an opening (the fringe has none: its tassels cover you)
+        const T = med + 40, seen = new Uint8Array(w * h), stack = [];
+        for (let y = y0 + Math.floor((y1 - y0) / 3); y < qy1; y++) for (let x = qx0; x < qx1; x++) { const k = y * w + x; if (d[k * 4 + 3] > 128 && L(k * 4) < med + 10) { seen[k] = 1; stack.push(k); } }
+        while (stack.length) {
+          const k = stack.pop(), x = k % w, y = (k - x) / w;
+          d[k * 4 + 3] = 0;
+          for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {
+            if (nx < x0 || nx >= x1 || ny < y0 || ny >= y1) continue;
+            const n = ny * w + nx;
+            if (!seen[n] && d[n * 4 + 3] > 128 && L(n * 4) < T) { seen[n] = 1; stack.push(n); }
+          }
+        }
+        g.putImageData(id, 0, 0);
+      }
+    } catch { cv = null; } // (a tainted canvas: no roof, the cricket stays drawn over the picture)
+    this.hideFronts.set(pic, cv);
+    return cv;
+  }
+  // [issue #62] the hidden cricket inside its spot: the picture's roof again over it (a crack: its near lip)
+  hiddenSpot(game) {
+    const p = game.player;
+    return p.state === 'hide' && p.hideSpot ? p.hideSpot : null;
+  }
+  drawHideFront(c, game) {
+    const s = this.hiddenSpot(game);
+    if (!s) return;
+    const L = this.hideLayout(game, s);
+    if (L.pic === 'crack') return this.drawCrack(c, game, s, true);
+    if (!L.a) return;
+    const cv = this.hideFront(L.pic);
+    if (!cv) return;
+    const h = L.h * (this.hideFlap || 1), w = h * cv.width / cv.height;
+    c.save(); c.translate(L.x, L.foot);
+    if (L.flip) c.scale(-1, 1);
+    c.drawImage(cv, -w / 2, -h, w, h);
+    c.restore();
+  }
+  // [issue #62] how deep a cricket hidden in a crack sits (room px; render only) and the clip that keeps it in the split
+  crackHide(game) {
+    const s = this.hiddenSpot(game);
+    return s && this.hideLayout(game, s).pic === 'crack' ? s : null;
+  }
+  crackPath(c, s) { // the split's outline, cut down into the floor's top edge: 1.6 tiles wide, 0.6 deep
+    const cx = s.x + s.w / 2, by = s.y + s.h, W = 0.8 * TILE, D = 0.6 * TILE;
+    const pts = [[-1, 0], [-0.78, 0.12], [-0.55, 0.2], [-0.4, 0.42], [-0.22, 0.5], [-0.08, 1], [0.06, 0.62], [0.24, 0.48], [0.42, 0.3], [0.66, 0.2], [0.84, 0.08], [1, 0]];
+    c.beginPath(); pts.forEach(([u, v], i) => (i ? c.lineTo : c.moveTo).call(c, cx + u * W, by + v * D)); c.closePath();
+  }
+  // a crack: a dark split in the floor (no glow: a save crack is a painted wall crack that glows), its lips lifted a
+  // little, a light rim on the far lip in the zone's floor (grout white, a lifted board end, chipped concrete).
+  // near: only the near lip, drawn again over a cricket squeezed into it
+  drawCrack(c, game, s, near) {
+    const cx = s.x + s.w / 2, by = s.y + s.h, W = 0.8 * TILE, col = zoneColors(game.zone);
+    const zid = game.zone?.id || '';
+    const st = /bathroom/.test(zid) ? { rim: '#F2EEE6', lip: '#DCE6E4', kind: 'grout' }
+      : /attic/.test(zid) ? { rim: '#C9A27A', lip: '#8A6A50', kind: 'board' }
+      : /basement/.test(zid) ? { rim: '#C4C2BC', lip: '#8E918F', kind: 'concrete' }
+      : { rim: rgb(mix(col.pal[3], col.paper, 0.4)), lip: rgb(mix(col.pal[1], col.paper, 0.2)), kind: 'plain' };
+    c.save();
+    if (!near) {
+      // the split
+      const gr = c.createLinearGradient(0, by - 3, 0, by + 0.6 * TILE);
+      gr.addColorStop(0, rgb(col.edge)); gr.addColorStop(1, '#050403');
+      this.crackPath(c, s); c.fillStyle = gr; c.fill();
+      // the gap seen from just above: a dark sliver over the floor line, its far lip lifted with a light rim
+      c.fillStyle = rgb(mix(col.edge, [0, 0, 0], 0.4));
+      c.beginPath(); c.moveTo(cx - W, by); c.quadraticCurveTo(cx - W * 0.2, by - 7, cx + W, by); c.closePath(); c.fill();
+      c.strokeStyle = st.rim; c.lineWidth = 2; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(cx - W * 0.92, by - 1.5); c.quadraticCurveTo(cx - W * 0.2, by - 8, cx + W * 0.9, by - 1.5); c.stroke();
+      if (st.kind === 'board') { // a lifted board end on the right lip
+        c.fillStyle = st.rim; c.strokeStyle = INK; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(cx + W * 0.35, by); c.lineTo(cx + W * 1.05, by - 4); c.lineTo(cx + W * 1.05, by - 1); c.lineTo(cx + W * 0.4, by + 2); c.closePath(); c.fill(); c.stroke();
+      } else if (st.kind === 'concrete') { // chips
+        c.fillStyle = st.rim;
+        for (const [u, r] of [[-1.15, 2], [-0.95, 1.4], [1.05, 1.8], [1.25, 1.2]]) { c.beginPath(); c.arc(cx + u * W, by - 1.5, r, 0, 7); c.fill(); }
+      }
+    }
+    // the near lip: the split's edges, lifted 2 px (over a cricket squeezed in, it hides its lower half)
+    if (near) { // the split again over the cricket's lower half: it is down in the crack
+      const gr = c.createLinearGradient(0, by + 5, 0, by + 0.6 * TILE);
+      gr.addColorStop(0, rgb(col.edge, 0.85)); gr.addColorStop(0.5, 'rgba(5,4,3,0.95)'); gr.addColorStop(1, '#050403');
+      c.save(); c.beginPath(); c.rect(cx - W - 2, by + 5, 2 * W + 4, TILE); c.clip();
+      this.crackPath(c, s); c.fillStyle = gr; c.fill(); c.restore();
+    }
+    c.strokeStyle = st.lip; c.lineWidth = 1.6; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(cx - W, by - 0.5); c.lineTo(cx - W * 0.62, by + 0.22 * 0.6 * TILE - 2); c.moveTo(cx + W, by - 0.5); c.lineTo(cx + W * 0.7, by + 0.14 * 0.6 * TILE - 2); c.stroke();
+    c.restore();
   }
 
   // [request 24] hidden while the vacuum rolls over you: your hiding spot (and you, drawn next) in front of it,
   // its edge flapping in the draught, with a puff of dust, so you can see you're safe as it passes
   drawHiddenOver(c, game) {
     const p = game.player, s = p.state === 'hide' ? p.hideSpot : null;
-    if (!s) return;
-    const v = (game.enemies || []).find((e) => e.type === 'vacuum' && e.state !== 'gone' && e.x < s.x + s.w + 20 && e.x + e.w > s.x - 20);
+    this.hideFlap = 1;
+    const v = s && (game.enemies || []).find((e) => e.type === 'vacuum' && e.state !== 'gone' && e.x < s.x + s.w + 20 && e.x + e.w > s.x - 20);
     if (!v) return;
     const t = this.t;
-    this.drawHideSpot(c, game, s, true, { sy: 1 + 0.12 * Math.sin(t / 2.2) });
+    this.hideFlap = 1 + 0.12 * Math.sin(t / 2.2); // drawHideFront flaps the roof with it
+    this.drawHideSpot(c, game, s, true, { sy: this.hideFlap });
     const cx = s.x + s.w / 2, by = s.y + s.h;
     c.save();
     for (let i = 0; i < 5; i++) {
@@ -1181,7 +1309,6 @@ export class Renderer {
       c.fillStyle = ck.on ? '#F2C46D' : 'rgba(244,235,221,0.7)'; c.strokeStyle = 'rgba(90,70,50,0.6)'; c.lineWidth = 1;
       c.beginPath(); c.moveTo(x, y - 30); c.quadraticCurveTo(x + 8 * fd, y - 28 + wv, x + 15 * fd, y - 25 + wv); c.lineTo(x, y - 20); c.closePath(); c.fill(); c.stroke();
     }
-    if (!game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] notes on the path (was a signpost)
     for (const h of game.hooks || []) {
       const near = p.has('floss') && Math.hypot(h.x - p.cx, h.y - p.cy) < TILE * 2;
       if (near) { c.fillStyle = 'rgba(242,196,109,0.35)'; c.beginPath(); c.arc(h.x, h.y, 16 + Math.sin(t / 6) * 2, 0, 7); c.fill(); }
@@ -1207,10 +1334,15 @@ export class Renderer {
       const near = Math.abs(s.x + s.w / 2 - p.cx) < 70 && Math.abs(s.y + s.h - (p.y + p.h)) < 40;
       this.drawHideSpot(c, game, s, false);
       if (near && !p.hidden) {
+        // [issue #62] round the opening (its middle is the hitbox's), at least as wide as the reach of the press
+        const L = this.hideLayout(game, s), mw = L.b ? (L.b.mouth[1] - L.b.mouth[0]) * TILE : L.pic === 'crack' ? 1.6 * TILE : s.w * 1.2;
+        const ry = L.b ? Math.max(s.h * 1.3, Math.min(1.1 * TILE, (L.b.foot - L.b.mouthTop) * TILE + 6)) : s.h * 1.3;
         c.setLineDash([5, 4]); c.strokeStyle = `rgba(244,235,221,${0.6 + 0.3 * Math.sin(t / 8)})`; c.lineWidth = 2;
-        c.beginPath(); c.ellipse(s.x + s.w / 2, s.y + s.h, s.w * 0.6, s.h * 1.3, 0, Math.PI, 0); c.stroke(); c.setLineDash([]);
+        c.beginPath(); c.ellipse(s.x + s.w / 2, s.y + s.h, Math.max(mw / 2 + 4, s.w / 2 + 14), ry, 0, Math.PI, 0); c.stroke(); c.setLineDash([]);
       }
     }
+    // [issue 9] notes on the path (was a signpost); [issue #62] over the hiding spots' pictures, which are house-scale now
+    if (!game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg);
     for (const d of game.doors || []) { c.fillStyle = '#2A1E16'; c.beginPath(); c.roundRect(d.x + 6, d.y + 10, TILE - 12, 2 * TILE - 10, [12, 12, 0, 0]); c.fill(); }
   }
 
