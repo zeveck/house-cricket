@@ -16,7 +16,7 @@ export const hall = {
       x: 8,
       y: 3,
       bg: {"v":"a","x":0.5,"y":0.15},
-      decor: [{"prop":"smoke-alarm-wall","x":22,"y":2,"h":1.6,"layer":"mid"},{"prop":"pull-chain","x":38,"y":3,"h":2.6},{"prop":"book-spine","x":2,"y":13,"h":1.1,"rot":1.57,"layer":"mid"}],
+      decor: [{"prop":"smoke-alarm-wall","x":22,"y":2,"h":1.6,"layer":"mid"},{"prop":"pull-chain","x":38,"y":3,"h":2.6},{"prop":"marble","x":2,"y":13,"h":0.65,"layer":"mid"}],
       fx: [{"kind":"dust","x":8,"y":2,"w":50,"h":12}],
       grid: [
         '##############################GGGGGG......GGGGGG###############G',
@@ -51,7 +51,7 @@ export const hall = {
       bg: {"v":"b","x":0.4,"y":0.6},
       loops: ["dehumidifier-hum"],
       loopAt: {"dehumidifier-hum":{"x":9,"y":33,"near":16,"far":4,"r":30}},
-      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.5},{"prop":"dehumidifier-big","x":10.4,"y":33.3,"h":18,"layer":"back","behind":true,"haze":0.1,"hazeTop":[0.45,0.12,0.22],"air":[0.22,0.66,0.09]},{"prop":"vacuum-dock","x":34.7,"y":33,"h":3,"layer":"back","behind":true,"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.145,"h":2.21,"layer":"back","lid":[28,32,7],"shadow":[0.92,0],"edge":[0.035,0.1,0.9],"breathe":[0.103,0.26,0.875,"#7FD6E8",240]},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"throw-pillow","x":56,"y":33,"h":1.2,"layer":"mid"}],
+      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.5},{"prop":"dehumidifier-big","x":10.4,"y":33.3,"h":18,"layer":"back","behind":true,"haze":0.1,"hazeTop":[0.45,0.12,0.22],"air":[0.22,0.66,0.09]},{"prop":"vacuum-dock","x":34.7,"y":33,"h":3,"layer":"back","behind":true,"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.145,"h":2.21,"layer":"back","lid":[28,32,7],"shadow":[0.92,0],"edge":[0.035,0.1,0.9],"breathe":[0.103,0.26,0.875,"#7FD6E8",240]},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"pillow-hill","x":54.75,"y":33,"h":3,"layer":"back","haze":0.3}],
       paint: [{"kind":"plaster","x":7,"y":30,"w":9,"h":2}],
       grid: [
         '#######...##...................................................#',
@@ -117,7 +117,7 @@ export const stairwell = {
       x: 16,
       y: 3,
       bg: {"v":"a","x":0.3,"y":0.5},
-      decor: [{"prop":"book-spine","x":8,"y":31,"h":1.2,"layer":"mid"},{"prop":"book-spine","x":12,"y":29,"h":1,"layer":"mid","flip":true},{"prop":"book-spine","x":8,"y":27,"h":1.1,"layer":"mid"},{"prop":"marble","x":12,"y":25,"h":0.6,"layer":"mid"},{"prop":"pin","x":37,"y":23,"h":1,"layer":"mid"},{"prop":"fake-plant","x":3,"y":33,"h":2.2}],
+      decor: [{"prop":"book-tent","x":28,"y":23,"h":2.6,"layer":"back","haze":0.25},{"prop":"marble","x":12,"y":25,"h":0.65,"layer":"mid"},{"prop":"pin","x":37,"y":23,"h":0.6,"layer":"mid"},{"prop":"fake-plant","x":3,"y":33,"h":2.2}],
       fx: [{"kind":"motes","x":30,"y":4,"w":30,"h":18}],
       grid: [
         '###############################################################G',
@@ -168,7 +168,7 @@ export const stairwell = {
       x: 16,
       y: 5,
       bg: {"v":"b","x":0.5,"y":0.5},
-      decor: [{"prop":"spool","x":40,"y":31,"h":1,"layer":"mid"},{"prop":"book-spine","x":41,"y":31,"h":1.2,"layer":"mid","flip":true},{"prop":"fake-plant","x":60,"y":35,"h":3,"alpha":0.8}],
+      decor: [{"prop":"spool","x":40,"y":31,"h":2.2,"layer":"back","haze":0.15},{"prop":"cork","x":41,"y":31,"h":0.9,"layer":"mid"},{"prop":"fake-plant","x":60,"y":35,"h":3,"alpha":0.8}],
       fx: [{"kind":"dust","x":30,"y":4,"w":30,"h":26}],
       grid: [
         '##############################.................................G',
@@ -218,7 +218,7 @@ export const stairwell = {
       x: 16,
       y: 7,
       bg: {"v":"a","x":0.6,"y":0.8},
-      decor: [{"prop":"throw-pillow","x":22,"y":33,"h":1.3,"layer":"mid"},{"prop":"sock","x":58,"y":33,"h":1,"layer":"mid"},{"prop":"marble","x":44,"y":33,"h":0.6,"layer":"mid"},{"prop":"book-spine","x":3,"y":33,"h":1.6}],
+      decor: [{"prop":"marble","x":22,"y":33,"h":0.65,"layer":"mid"},{"prop":"pillow-hill","x":40.5,"y":33,"h":3.2,"layer":"back","haze":0.3},{"prop":"sock","x":58,"y":33,"h":1,"layer":"mid"},{"prop":"marble","x":44,"y":33,"h":0.65,"layer":"mid"},{"prop":"cork","x":3,"y":33,"h":0.9,"layer":"mid"}],
       grid: [
         '#...........................................##.................G',
         '#..............................................................G',
@@ -373,7 +373,7 @@ export const chimney = {
       y: 0,
       bg: {"v":"a","x":0.5,"y":0.1},
       near: false,
-      decor: [{"prop":"book-spine","x":3,"y":31,"h":0.9,"layer":"mid","rot":1.57}],
+      decor: [{"prop":"pebble-chip","x":3,"y":31,"h":0.6,"layer":"mid"}],
       fx: [{"kind":"motes","x":12,"y":1,"w":8,"h":26}],
       grid: [
         'GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG',
