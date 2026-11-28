@@ -22,6 +22,7 @@ node tools/list-assets.mjs      # re-scan game/assets after adding art (see Spri
 node tools/entity-test.mjs      # every mechanic, enemy and the boss plumbing, headless (see Entities and mechanics)
 node tools/replay-headless.mjs  # every recorded solution through the node sim (quick check before the browser replay)
 node tools/controls-test.mjs    # [issue #27] real key codes, both layouts: ↑/W/Z/Space jump, ↓ Enter, Shift cloak, the labels per scheme
+node tools/decor-check.mjs      # [issue #57] decor rules (req28): mechanic art only on its mechanic, hide art off its spots; --list, --compare
 ```
 
 `playwright-cli` must run from the project root (it reads `.playwright/cli.config.json`).

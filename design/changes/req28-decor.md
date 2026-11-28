@@ -1,6 +1,6 @@
 # Request 28: decor at house scale (#57, #58, #59)
 
-One plan for three owner issues. Revised after one design review round (design/REVIEW_LOG.md, "Request 28 (#57-#59) design review"). **Nothing here changes yet:** no code, data or art has been touched.
+One plan for three owner issues. Revised after one design review round (design/REVIEW_LOG.md, "Request 28 (#57-#59) design review"). **Part A is built** (see its "Built" note in section 5); parts B and C are not.
 
 - **#57 "The hook here is confusing":** hooks are a mechanic (floss swings), so no hook is ever drawn as decoration. The same goes for any prop the game uses as the picture of a mechanic.
 - **#58 "The Hall: a parked vacuum that does nothing, and a tiny dehumidifier making the noise":** you can stand on the parked vacuum's lid, and it is clearly asleep on its dock. The dehumidifier becomes a knee-high machine (18 tiles tall) whose intake grille is the loud zone, with its own hum, and the Earplugs messages name it.
@@ -262,6 +262,11 @@ The pillow hill is painted in part C and placed in part B once it exists; until 
 - **First version of `decor-check`** (the mechanic and hide-art rules).
 - **Proof:** `replay-headless` (49, no sim change expected), `sign-check` and `--floats`, `decor-check`. Screenshots: att-rafters and att-insulation (each floss hook drawn once), sun-canopy, liv-armchair and att-insulation (springs drawn once), liv-rug.
 - **Assets: none. $0.**
+- **Built (2026-11-27).** 24 placements removed: the 7 hooks, the 3 cushions, 11 of the 13 lookalikes, the 3 stove faucets, in the generators (make-zone-d.mjs, make-zone-07/08/09.py) and the hand-written zones (02, 03, 05, 06), regenerated and diffed.
+  - **Kept, against the audit:** the stu-shelves clock radio (`smoke-alarm-wall`@15.5,24) and vent (`dryer-vent`@26.5,24). They are the pictures of the room's own alarm and peeper decoys (room `decoys`, which the audit missed), and their signs name them ("A clock radio", "from down the vent"). That is rule 5's "where that mechanic is". The stu-desk vent and grate are dropped as planned: the grate was sunk in the floor, and the vent read as a floating duct.
+  - **Refills (rule 4)** on the 6 screens left with no decor: kit-stove (a grape and a bottle cap), laun-stairs (a marble), laun-lair (a cork and a pebble chip), liv-rug (a marble), liv-hearth (a cork), att-insulation (a marble).
+  - **Generator drift fixed:** make-zone-d.mjs now has the vacuum's and the dock's y from links.js (33.17 / 33.06). The regenerated Hall takes the wall-jump sign's issue #50 wording from `TEXT.signs.wallJump`; links.js still had the old text.
+  - **`tools/decor-check.mjs` v1** with `game/data/decor-scale.js`. The table gives each kind a `role` and `of`. `self` (hook, cushion) means the game draws every one itself, so that kind is never decor. `DECOR_EXEMPT` lists the attic wall duct. `DECOR_PENDING` lists the two laun-basket socks part C drops; the tool fails once an entry goes stale. It checks room decor plus data/look decor. `--compare FILE` (counts written by `--screens FILE`) fails on a screen that had decor and now has none. Part C adds rules 1-4 on the same loop and the `--report` table.
 
 ### Part B: #58, the Hall
 - Grid row 32 cols 28-34 `=`, look `bare`, the vacuum and dock decor (section 3), contact shadow, `breathe`, the landing dip and bloop, the SPOT update.
