@@ -80,7 +80,7 @@ for x0, w in [(15, 2), (37, 3), (61, 2)]:
     r.fill(x0, 32, w, 2, '#')
 r.fill(76, 32, 3, 2, '#')
 for x in (20, 31, 44, 55, 67, 72):
-    r.ent('hide', x=x, y=33, w=1, art='bottle-cap' if x in (20, 44, 67) else 'none')
+    r.ent('hide', x=x, y=33, w=1, art='paint-lid' if x in (20, 44, 67) else 'crack')  # [issue #62] paint-tin lids, cracks in the concrete
 r.ent('beetle', x=24, y=33, range=[18, 35])
 r.ent('beetle', x=50, y=33, range=[41, 59])
 r.ent('beetle', x=70, y=33, range=[64, 74])
@@ -256,11 +256,9 @@ r.fill(48, 9, 47, 7, '#')                  # right: the den floor's bulk
 r.fill(6, 9, 42, 2, '#')                   # the den floor over the coal tunnel
 r.plat(3, 14, 3); r.plat(1, 12, 3); r.plat(3, 10, 3)  # coal steps up at the far left
 r.fill(95, 6, 1, 3, '%')                   # Mote's crack in the far wall (kick it)
-r.ent('hide', x=30, y=8, w=1, art='pebble'); r.ent('hide', x=66, y=8, w=1, art='pebble')   # two coal lumps
+r.ent('hide', x=30, y=8, w=1, art='coal-lumps'); r.ent('hide', x=66, y=8, w=1, art='coal-lumps')   # [issue #62] coal lumps fallen together
 r.ent('boss', boss='ember', x=60, y=8, cricket='mote', checkpoints=[[7, 8], [46, 8], [84, 8]])
 r.deco('furnace-grate', 88, 4, 2.4, layer='back')
-r.deco('pebble', 30, 8, 1.3, layer='mid')
-r.deco('pebble', 66, 8, 1.3, layer='mid', flip=True)
 r.deco('pebble-chip', 20, 15, 0.8, layer='mid')
 r.deco('pebble-chip', 12, 8, 0.8, layer='mid')
 r.deco('pull-chain', 46, 3, 3.0, layer='back', alpha=0.6)

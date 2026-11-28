@@ -43,7 +43,6 @@ function stove() {
     .forEach(([r, a, b]) => g.row(a, r, b - a + 1, '='));
   [[14, 52, 55], [12, 48, 51], [10, 52, 55], [8, 48, 51], [6, 52, 55], [4, 48, 51], [2, 48, 51], [0, 48, 51]]
     .forEach(([r, a, b]) => g.row(a, r, b - a + 1, '='));
-  g.put(30, 33, 'h');
   g.put(8, 33, 'k').put(40, 33, 'k').put(30, 5, 'k').put(58, 15, 'k');
   return g.rows();
 }
@@ -178,6 +177,7 @@ export default {
         { prop: 'grape', x: 9, y: 5, h: 0.75, layer: 'mid' }, { prop: 'bottle-cap', x: 25, y: 5, h: 0.6, layer: 'mid' }, // [issue 57] refill (req28 rule 4) for the stove's 3 faucet handles
       ],
       entities: [
+        { type: 'hide', x: 30, y: 33, w: 1, art: 'bread-crust' }, // [issue #62] a curled crust (was a grid marker: a log)
         { type: 'gate', id: 'kit-crawl', x: 13, y: 23, w: 1, h: 2, opens: { item: 'glow' }, msg: TEXT.gates.dark },
         { type: 'secret', id: 'kit-crumbs-crawl', x: 4, y: 24 },
         { type: 'cockroach', x: 24, y: 33, range: [4, 46] },
@@ -261,7 +261,9 @@ export default {
       entities: [
         { type: 'sign', x: 14, y: 15, w: 6, text: S.sneak },
         { type: 'sign', x: 4, y: 33, w: 4, text: S.hide },
-        ...[8, 18, 28, 38, 46, 54, 64, 72].map((x, i) => ({ type: 'hide', x, y: 33, w: 1, art: ['candy-wrapper', 'bottle-cap', 'banana-slice', 'cork'][i % 4] })),  // a napkin, a cap, a crumb...
+        // [issue #62] a napkin, a bread crust, a jar lid (true size: what a cricket gets under)
+        ...[[8, 'paper-crumple', 1.5], [18, 'jar-lid'], [28, 'bread-crust'], [38, 'paper-crumple-b'], [46, 'jar-lid'], [54, 'bread-crust'], [64, 'paper-crumple'], [72, 'jar-lid', 1]]
+          .map(([x, art, artH]) => ({ type: 'hide', x, y: 33, w: 1, art, ...(artH ? { artH } : {}) })), // (artH: smaller, clear of the flags at 10 and 70)
         { type: 'beetle', x: 30, y: 33, range: [3, 74] },
         { type: 'beetle', x: 66, y: 33, range: [3, 74], dir: -1 },
         { type: 'crumbs', x: 13, y: 25, n: 5 },

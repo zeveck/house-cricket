@@ -128,11 +128,11 @@ export default {
         { prop: 'cork', x: 3, y: 15, h: 1.2, layer: 'mid' },
       ],
       entities: [
-        { type: 'hide', x: 58, y: 15, w: 2, art: 'bottle-cap' },
-        { type: 'hide', x: 47, y: 15, w: 1, art: 'cork' },
-        { type: 'hide', x: 37, y: 15, w: 2, art: 'bottle-cap' },
-        { type: 'hide', x: 26, y: 15, w: 1, art: 'candy-wrapper' },
-        { type: 'hide', x: 16, y: 15, w: 1, art: 'cork' },
+        { type: 'hide', x: 58, y: 15, w: 2, art: 'jar-lid' },
+        { type: 'hide', x: 47, y: 15, w: 1, art: 'pasta-shell' },
+        { type: 'hide', x: 37, y: 15, w: 2, art: 'jar-lid' },
+        { type: 'hide', x: 26, y: 15, w: 1, art: 'pasta-shell' },
+        { type: 'hide', x: 16, y: 15, w: 1, art: 'pasta-shell' },
         { type: 'beetle', x: 50, y: 15, range: [40, 55] },
         { type: 'beetle', x: 20, y: 15, range: [18, 33] },
         { type: 'weevil', x: 12, y: 13, dir: -1, every: 3.5 },
@@ -141,7 +141,7 @@ export default {
         { type: 'terrain', kind: 'crumble', x: 50, y: 12, w: 5, h: 1, delay: 0.4, respawn: 3 },
         { type: 'secret', id: 'pan-dash', x: 59, y: 11 },
         { type: 'crumbs', x: 40, y: 11, n: 5 },
-        { type: 'sign', x: 56, y: 15, w: 6, text: 'Beetles plod the same way every time. Wait under a bottle cap ({enter}).' },
+        { type: 'sign', x: 56, y: 15, w: 6, text: 'Beetles plod the same way every time. Wait under a jar lid ({enter}).' },
       ],
     },
     {
@@ -202,8 +202,8 @@ export default {
         { prop: 'cork', x: 44, y: 16, h: 1.1, layer: 'mid' }, // [issue 40] on the floor
       ],
       entities: [
-        { type: 'hide', x: 52, y: 10, w: 2, art: 'bottle-cap' },
-        { type: 'hide', x: 3, y: 10, w: 2, art: 'bottle-cap' },
+        { type: 'hide', x: 52, y: 10, w: 2, art: 'jar-lid' },
+        { type: 'hide', x: 3, y: 10, w: 2, art: 'jar-lid' },
         { type: 'fruitflies', x: 8, y: 3 },
         { type: 'gate', id: 'lashes-stairs', x: 57, y: 1, w: 2, h: 4, opens: { switch: 'lashes-stairs' }, msg: 'A jar of pickles. Lashes nudges it aside when he\'s ready.' },
         { type: 'boss', boss: 'lashes', x: 38, y: 10, cricket: 'frost', checkpoints: [[61, 13], [7, 10], [57, 8]] },

@@ -97,8 +97,8 @@ r.fill(40, 8, 6, 7, 'G')                               # the mantel clock: 8 gla
 r.deco('pin', 40.5, 14.55, 0.6, layer='mid', rot=-1.571); r.deco('pin', 45.5, 14.55, 0.6, layer='mid', rot=-1.571)  # the clock's feet (push-pin heads); [issue 40] down to the floor
 r.ent('secret', id='stu-crumbs-clock', x=42, y=7)
 r.fill(8, 13, 4, 3)                                    # a stack of books
-r.ent('hide', x=33, y=15, w=1, art='bottle-cap')       # the pen cup
-r.ent('hide', x=4, y=15, w=1, art='bottle-cap')
+r.ent('hide', x=33, y=15, w=1, art='pen-cup', flip=True)  # [issue #62] the pen cup, tipped over (flipped: the pot lies left of the sign)
+r.ent('hide', x=4, y=15, w=1, art='pen-cup')
 r.ent('wolfspider', x=26, y=15, sight=6)
 r.ent('sign', x=34, y=15, w=4, text=T_SIGN['hide'])
 r.ent('sign', x=13, y=15, w=4, text=T_SIGN['musicbox'])
@@ -182,8 +182,8 @@ r.ent('beacon', x=61, y=31, after=True)
 # enemies, hides, signs, crumbs
 r.ent('silverfish', x=20, y=51, range=[14, 38])
 r.ent('wolfspider', x=18, y=33, sight=6)
-r.ent('hide', x=10, y=33, w=1, art='bottle-cap')
-r.ent('hide', x=26, y=33, w=1, art='bottle-cap')
+r.ent('hide', x=10, y=33, w=1, art='pen-cup')  # [issue #62] fallen off the desk
+r.ent('hide', x=26, y=33, w=1, art='pen-cup')
 r.ent('silverfish', x=26, y=6, range=[18, 40])
 r.ent('sign', x=2, y=51, w=5, text=T_SIGN['floss'])
 r.ent('sign', x=1, y=33, w=4, text=T_SIGN['maze'])

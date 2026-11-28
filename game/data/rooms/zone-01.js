@@ -1,5 +1,5 @@
 // Zone 1: the Bedroom (builder A). Indigo night, nightlight gold, toy clutter.
-// Teaches one thing at a time: chirp (mites), kick (ants), hide (the bottle cap), Listen, the
+// Teaches one thing at a time: chirp (mites), kick (ants), hide (the crumpled paper), Listen, the
 // Tape Booties and the wall-jump. Grids are drawn with grid-a.js; every room is plain data.
 import { grid } from './grid-a.js';
 import { TEXT } from '../text.js';
@@ -24,7 +24,6 @@ function underbed() {
   g.box(20, 14, 5, 2, '#');         // a fallen picture book
   g.box(40, 14, 2, 2, '#');         // the block letter
   g.row(46, 12, 5, '=');            // a toy shelf plank
-  g.put(31, 15, 'h');               // the sock
   g.put(14, 15, 'k').put(56, 15, 'k');
   return g.rows();
 }
@@ -37,7 +36,6 @@ function rug() {
   g.box(30, 14, 3, 2, '#');         // toy blocks: 2-tile steps
   g.box(33, 12, 3, 4, '#');
   g.box(36, 14, 3, 2, '#');
-  g.put(46, 15, 'h');               // the bottle cap
   g.put(4, 15, 'k').put(40, 13, 'k');
   return g.rows();
 }
@@ -82,7 +80,6 @@ function closet() {
   g.row(40, 10, 10, '=');                     // the far end of the rail (Weft)
   g.put(61, 7, 'H').put(55, 8, 'H');          // hanger hooks
   g.row(70, 2, 9, 'G');                       // the top shelf (Rubber Band)
-  g.put(58, 33, 'h');
   g.put(40, 33, 'k').put(78, 15, 'k').put(20, 33, 'k').put(10, 15, 'k').put(86, 33, 'k');
   return g.rows();
 }
@@ -134,7 +131,6 @@ function lair() {
   // fake-plant leaves up to the right rim (the way on after the rescue)
   g.row(50, 13, 4, '=').row(54, 11, 4, '=').row(50, 9, 4, '=').row(54, 7, 4, '=');
   g.row(54, 14, 3, '='); // [playtest] a low leaf: the row-13 leaf was a 3-tile rise from the floor (Pip peaked 0.002 px short; Jump 2 crickets were stuck in the lair)
-  g.put(6, 15, 'h');                          // the hide log
   return g.rows();
 }
 export default {
@@ -170,7 +166,6 @@ export default {
       grid: underbed(),
       bg: { v: 'a-clear', x: 0.15, y: 0.75 }, // [request 24] far-a without the tank (see Beside the Carrier)
       decor: [
-        { prop: 'sock', x: 31, y: 15, h: 1.4, layer: 'back' },
         { prop: 'marble', x: 37, y: 15, h: 0.65 },
         { prop: 'cork', x: 22.5, y: 15, h: 0.9 },
         { prop: 'spool', x: 35.5, y: 15, h: 2.2, haze: 0.3 }, // [issue 40] was a die hidden behind the block
@@ -179,6 +174,7 @@ export default {
       ],
       fx: [{ kind: 'dust', x: 2, y: 6, w: 60, h: 8 }],
       entities: [
+        { type: 'hide', x: 31, y: 15, w: 1, art: 'sock-cuff' }, // [issue #62] a dropped sock's cuff (was a grid marker: a log over a decor sock)
         { type: 'sign', x: 54, y: 15, w: 6, text: 'Dust mites! Tiny, but itchy. {chirp} sends them scattering.' },
         { type: 'mites', x: 44, y: 12, range: [36, 54] },
         { type: 'mites', x: 26, y: 12, range: [16, 34] },
@@ -193,14 +189,14 @@ export default {
       decor: [
         { prop: 'marble', x: 31.5, y: 13, h: 0.65 }, // [issue 40] a marble on the toy block, not a die
         { prop: 'spool', x: 37.5, y: 13, h: 2.2, haze: 0.3 }, // [issue 40]
-        { prop: 'bottle-cap', x: 46.5, y: 15, h: 0.75 },
         { prop: 'spool', x: 56, y: 15, h: 2.2, layer: 'back', haze: 0.3 },
         { prop: 'marble', x: 15.5, y: 1, h: 0.65 }, // [issue 40] on the plank, not hung on the room's top edge
         { prop: 'marble', x: 26, y: 15, h: 0.65 },
       ],
       entities: [
+        { type: 'hide', x: 46, y: 15, w: 1, art: 'paper-crumple-b', artH: 1.4 }, // [issue #62] a crumpled drawing among the toys (was a grid marker: a log over a decor cap)
         { type: 'sign', x: 3, y: 15, w: 6, text: S.kick },
-        { type: 'sign', x: 42, y: 15, w: 6, text: S.hide },
+        { type: 'sign', x: 42, y: 15, w: 6, nx: 43, text: S.hide }, // [issue #62] nx: the note's badge clear of the crumpled paper at 46
         { type: 'ant', x: 22, y: 15, range: [3, 28] },
         { type: 'ant', x: 52, y: 15, range: [41, 61] },
         { type: 'crumbs', x: 34, y: 11, n: 5 },
@@ -235,12 +231,13 @@ export default {
       grid: closet(),
       bg: { v: 'b', mirror: true, x: 0.2 },
       decor: [
-        { prop: 'sock', x: 58.5, y: 33, h: 1.4, layer: 'back' },
         { prop: 'sock-long', x: 74.5, y: 9, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'marble', x: 51, y: 33, h: 0.65 }, // [issue #62] refill (req28 rule 4): the decor sock went with the log
         { prop: 'marble', x: 29.5, y: 29, h: 0.65 }, // [issue 40] was a die in mid-air beside the box: a sock on the box
         { prop: 'marble', x: 6.5, y: 10, h: 0.65 },
       ],
       entities: [
+        { type: 'hide', x: 58, y: 33, w: 1, art: 'sock-cuff' }, // [issue #62] a dropped sock's cuff (was a grid marker: a log over a decor sock)
         { type: 'npc', who: 'weft', x: 43, y: 9, recruit: 'weft' },
         { type: 'secret', id: 'bed-crumbs-shelf', x: 74, y: 1 },
         { type: 'secret', id: 'bed-hump', x: 5, y: 10 },
@@ -288,7 +285,6 @@ export default {
       bg: { folder: 'z00-tank', v: 'b', x: 0.5, y: 0.6 },
       paint: [{ kind: 'sand', x: 0, y: 14, w: 64, h: 4 }, { kind: 'sand', x: 28, y: 12, w: 8, h: 4 }],
       decor: [
-        { prop: 'hide-log', x: 6.5, y: 15, h: 1.6, layer: 'back' },
         { prop: 'sand-berm', x: 20.5, y: 15.2, h: 2.2 },
         { prop: 'sand-berm', x: 43.5, y: 15.2, h: 2.2, flip: true },
         { prop: 'water-dish', x: 52, y: 15.2, h: 1.0 },
@@ -296,6 +292,7 @@ export default {
         { prop: 'mesh-lid', x: 30, y: 1.6, h: 1.6 },
       ],
       entities: [
+        { type: 'hide', x: 6, y: 15, w: 1, art: 'hide-log', artH: 1.6 }, // [issue #62] Duchess's old tank: the hide log at tank scale (was a grid marker and a decor log)
         { type: 'boss', boss: 'duchess', x: 24, y: 15, cricket: 'stripe', checkpoints: [[6, 15], [6, 15], [6, 15]] },
         { type: 'sign', x: 8, y: 15, w: 9, text: TEXT.signs.berm }, // [final-G] phase 1 reads: stand behind a berm
         { type: 'gate', id: 'bed-exit', x: 62, y: 10, w: 2, h: 4, opens: { rescued: 'stripe' }, msg: TEXT.gates.rescue },

@@ -31,7 +31,7 @@ There are 11 crickets you can swap between, each a real species with its own rea
 | Kick | X / J | □ (X) | Kick |
 | Listen for the trapped cricket (hold) | B / L | ○ (B) | Ear |
 | Use an item (swing, super-jump, glow) | V / I | R2 | Use |
-| Hide, save, talk, go in (next to a crack, a bottle cap, a door) | ↓ / S | stick down / d-pad down | the joystick, down |
+| Hide, save, talk, go in (next to a crack, a hiding spot, a door) | ↓ / S | stick down / d-pad down | the joystick, down |
 | Swap cricket | Q / E | L1 / R1 | tap a face |
 | Map · Pause · Mute | Tab · Esc · M | Create · Options | top-right icons |
 

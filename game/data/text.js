@@ -132,7 +132,7 @@ export const TEXT = {
     // [issue 49] the first time a save slot sinks in deep water without the Raft (it never names the Raft)
     waterFirst: 'Too deep to wade across. Something that floats might carry you.',
     // [issue 55] the first time a save slot walks into a room with the robot vacuum, and what it says when it catches you
-    vacuumFirst: 'Robot vacuum! If it reaches you in the open it sucks you up. Duck under a rug corner, the fringe or a magazine with {enter} and let it roll over you.',
+    vacuumFirst: 'Robot vacuum! If it reaches you in the open it sucks you up. Duck under a rug corner, the fringe or a fold in the rug with {enter} and let it roll over you.',
     vacuumSpat: 'Slurrp! The vacuum sucked you up and spat you out at the checkpoint.',
     holeFirst: 'A sound hole! Your trapped friend talks through it. Stand by it and press {listen} to hear them again.', // [issue 54] the prompt by the hole does just that
     crumbHint: 'Crumbs: hang on to them. Someone in this house trades for them.',

@@ -935,18 +935,6 @@
 195
 ]
 },
-"props/magazine.webp": {
-"src": "ccafa2ce73f1f30195ee43a283802dd18304e7e0",
-"set": {
-"q": 90,
-"m": 6,
-"max": null
-},
-"size": [
-1024,
-229
-]
-},
 "props/marble.webp": {
 "src": "e4ce619ac777be2723dd41061700075add1e4544",
 "set": {

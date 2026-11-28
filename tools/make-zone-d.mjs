@@ -192,7 +192,6 @@ function stairFlight() {
   for (const s of B_STEPS) if (s.y < 36) g.box(s.x, s.y, 2, 1, '#');
   g.mark(36, 2, 'H').mark(42, 3, 'H');                   // spindle-top hooks: optional fun swings
   g.box(36, 32, 7, 1, '=');                              // a shelf under the stairs
-  g.mark(38, 31, 'h');
   g.mark(46, 21, 'k').mark(50, 29, 'k');
   return {
     id: 'stair-flight', name: 'The Stairs', x: 16, y: 5,
@@ -205,6 +204,7 @@ function stairFlight() {
     fx: [{ kind: 'dust', x: 30, y: 4, w: 30, h: 26 }],
     grid: g,
     entities: [
+      { type: 'hide', x: 38, y: 31, w: 1, art: 'sock-cuff', flip: true }, // [issue #62] dropped carrying the wash down (was a grid marker: a log); flipped clear of the crumbs
       { type: 'crumbs', x: 42, y: 31, n: 5 },
     ],
   };
@@ -219,20 +219,18 @@ function stairFoot() {
   g.box(0, 34, 64, 2, '#');
   for (const s of B_STEPS) if (s.y >= 36) g.box(s.x, s.y - 36, 2, 1, '#');
   g.mark(30, 33, 'S').mark(5, 33, 'k').mark(50, 33, 'k').mark(30, 13, 'k');
-  g.mark(58, 33, 'h');
   return {
     id: 'stair-foot', name: 'The Foot of the Stairs', x: 16, y: 7,
     bg: { v: 'a', x: 0.6, y: 0.8 },
     decor: [
       deco('marble', 22, 33, 0.65, { layer: 'mid' }),
       deco('pillow-hill', 40.5, 33, 3.2, { layer: 'back', haze: 0.3 }),
-      deco('sock', 58, 33, 1.0, { layer: 'mid' }),
       deco('marble', 44, 33, 0.65, { layer: 'mid' }),
       deco('cork', 3, 33, 0.9, { layer: 'mid' }),
     ],
     grid: g,
     entities: [
-      { type: 'hide', x: 58, y: 33, w: 1, art: 'sock' },
+      { type: 'hide', x: 58, y: 33, w: 1, art: 'sock-cuff' }, // [issue #62] one spot (a grid marker doubled it), the sock's cuff
       { type: 'silverfish', x: 40, y: 33, range: [33, 56] },
       { type: 'silverfish', x: 18, y: 33, range: [12, 26] },
       sign(26, 33, 6, TEXT.signs.save),
@@ -395,14 +393,14 @@ function attRafters() {
 }
 function attTrunks() {
   // 128x18. The beetle sneak: steamer trunks (G) on the floorboards; a darkling beetle plods each
-  // stretch between them; hat boxes and trunk straps to hide in, never more than a few tiles apart.
+  // stretch between them; trunk straps and dust-sheet folds to hide in, never more than a few tiles apart.
   // Up on a shelf at the left, a beetle walks a stretch with nowhere to hide (the Cloak's cache).
   const g = new G(4, 1).border('#');
   g.open('right', 12, 15).open('left', 12, 15).box(1, 0, 31, 1, '.').box(0, 16, 128, 2, '#');
   for (const [a, b] of [[96, 101], [70, 76], [44, 50], [18, 23]]) g.box(a, 12, b - a + 1, 4, 'G');
   g.box(2, 8, 13, 1, '#');                               // the high shelf (cloak cache)
   g.mark(118, 15, 'k').mark(98, 11, 'k').mark(46, 11, 'k').mark(20, 11, 'k');
-  const hides = [[104, 'cushion'], [78, 'sock'], [86, 'cushion'], [94, 'sock'], [52, 'cushion'], [60, 'sock'], [68, 'cushion'], [25, 'sock'], [34, 'cushion'], [42, 'sock'], [8, 'cushion']];
+  const hides = [[104, 'sheet-fold'], [78, 'strap-loop'], [86, 'sheet-fold'], [94, 'strap-loop'], [52, 'sheet-fold'], [60, 'strap-loop'], [68, 'sheet-fold'], [25, 'strap-loop'], [34, 'sheet-fold'], [42, 'strap-loop'], [8, 'sheet-fold']]; // [issue #62] was cushions and socks
   return {
     id: 'att-trunks', name: 'The Trunks', x: 18, y: 2,
     bg: { v: 'a', x: 0.2, y: 0.8 },
@@ -411,7 +409,7 @@ function attTrunks() {
     fx: [{ kind: 'dust', x: 2, y: 2, w: 120, h: 12 }],
     grid: g,
     entities: [
-      ...hides.map(([x, art]) => hide(x, 15, art)),
+      ...hides.map(([x, art]) => (x === 25 || x === 78 ? { ...hide(x, 15, art), flip: true } : hide(x, 15, art))), // (flipped: the strap lies on the floor, not into a trunk)
       { type: 'beetle', x: 86, y: 15, range: [77, 95] },
       { type: 'beetle', x: 60, y: 15, range: [51, 69] },
       { type: 'beetle', x: 34, y: 15, range: [24, 43] },
@@ -540,7 +538,7 @@ function attLair() {
     grid: g,
     entities: [
       { type: 'boss', boss: 'nana', x: 13, y: 33, cricket: 'chip', checkpoints: [[88, 33], [88, 33], [60, 33]] },
-      ...[14, 28, 42, 56, 70, 84].map((x) => hide(x, 33, 'none')),
+      ...[14, 28, 42, 56, 70, 84].map((x) => hide(x, 33, 'crack')),
     ],
   };
 }

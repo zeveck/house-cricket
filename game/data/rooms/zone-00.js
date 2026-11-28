@@ -27,7 +27,6 @@ function sand() {
   g.row(22, 15, 6, '#');                       // [issue 24] Duchess's rock, mid-room: she sleeps on it (drawn by the script)
   g.row(40, 15, 3, '#');                       // a sand ripple (a little hop)
   g.box(30, 14, 3, 2, '#').box(48, 14, 3, 2, '#'); // sand berms
-  g.put(58, 15, 'h');                          // the hide log
   g.box(62, 1, 2, 14, 'G');                    // [issue 31] the tank's glass corner: the way on is the 1-tile crack under it (cricket-sized)
   return g.rows();
 }
@@ -94,7 +93,6 @@ export default {
       paint: [{ kind: 'sand', x: 0, y: 14, w: 64, h: 4 }],
       decor: [
         { prop: 'sand-berm', x: 31, y: 15.3, h: 2.2 }, { prop: 'sand-berm', x: 49, y: 15.3, h: 2.2, flip: true },
-        { prop: 'hide-log', x: 58.5, y: 15, h: 1.8, layer: 'back' },
         { prop: 'water-dish', x: 40, y: 15.4, h: 1.1, layer: 'back' },
         { prop: 'pebble-chip', x: 16, y: 15.2, h: 0.7 },
       ],
@@ -106,6 +104,7 @@ export default {
         // glass corner ([x, w, row] tiles; issue 31), drawn by the script
         { type: 'boss', boss: 'tank', beat: 'sand', x: 24, y: 14, rock: [22, 6, 15], berms: [31, 49], exit: 60, retry: [33, 15], crack: [62, 2, 15] },
         { type: 'sign', x: 14, y: 15, w: 5, text: S.tell }, // [issue 9] a note where the lesson starts, before the wake ripple (was a 14-tile zone)
+        { type: 'hide', x: 58, y: 15, w: 1, art: 'hide-log', artH: 1.8 }, // [issue #62] the hide log, at the tank's gecko scale (was a grid marker and a decor log)
       ],
     },
     {

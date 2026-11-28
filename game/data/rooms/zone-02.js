@@ -146,7 +146,7 @@ export default {
         { type: 'sign', x: 21, y: 15, w: 6, text: S.chute },
         { type: 'door', x: 24, y: 16, to: 'laun-basket', at: [16, 3], label: 'Climb in' },
         { type: 'silverfish', x: 12, y: 15, range: [2, 30] },
-        { type: 'hide', x: 28, y: 15, w: 1, art: 'none' },
+        { type: 'hide', x: 28, y: 15, w: 1, art: 'crack' },
       ],
     },
     {
@@ -177,7 +177,7 @@ export default {
         { type: 'sign', x: 20, y: 33, w: 4, text: S.wallJump },
         { type: 'silverfish', x: 46, y: 33, range: [42, 60] },
         { type: 'silverfish', x: 8, y: 33, range: [2, 17] },
-        { type: 'hide', x: 6, y: 33, w: 1, art: 'none' },
+        { type: 'hide', x: 6, y: 33, w: 1, art: 'crack' },
         { type: 'crumbs', x: 39, y: 33, n: 25 },
         { type: 'crumbs', x: 34, y: 13, n: 5 }, // [issue 40] on the floor, not over the checkpoint's flag
       ],
@@ -231,7 +231,7 @@ export default {
         { prop: 'soap-dish', x: 59, y: 8.4, h: 1.2 },
       ],
       entities: [
-        ...[5, 9, 13, 17, 28, 40, 53].map((x) => ({ type: 'hide', x, y: 15, w: 1, art: 'none' })),   // grout cracks (never more than 4 tiles apart near the taps)
+        ...[5, 9, 13, 17, 28, 40, 53].map((x) => ({ type: 'hide', x, y: 15, w: 1, art: 'crack' })),   // grout cracks (never more than 4 tiles apart near the taps)
         { type: 'boss', boss: 'chikchak', x: 8, y: 15, cricket: 'katy', checkpoints: [[5, 15], [5, 15], [38, 15]] },
         { type: 'gate', id: 'bath-exit', x: 62, y: 12, w: 2, h: 4, opens: { rescued: 'katy' }, msg: TEXT.gates.rescue },
       ],
