@@ -614,10 +614,10 @@ section('enemies', () => {
   t = game(vz4, vz4.rooms[0].id, { x: 20, y: 15 }); t.step({}, 5); let g0 = null;
   for (let i = 0; i < 300 && !t.g.suck; i++) { t.step({}); const v = t.g.enemies[0]; g0 = t.p.x - (v.x + v.w); }
   ok(t.g.suck && g0 <= TILE && g0 > TILE - 4, `a vacuum rolling at you pulls you in at a tile's reach (gap ${g0?.toFixed(1)} px)`);
-  // ... hidden as it rolls over you: no pull (the Rug's magazine at col 20; the vacuum starts at col 46 heading left)
+  // ... hidden as it rolls over you: no pull (the Rug's ruck at col 20; the vacuum starts at col 46 heading left)
   t = game(null, 'liv-rug', { x: 20, y: 15 }); t.step({}, 3); t.step({ enter: true }, 2);
   for (let i = 0; i < 500; i++) t.step({});
-  ok(t.p.hidden && !t.g.fx.some((e) => e.type === 'suck' || e.type === 'sentBack'), 'hidden under the magazine as it rolls over you: never pulled in');
+  ok(t.p.hidden && !t.g.fx.some((e) => e.type === 'suck' || e.type === 'sentBack'), 'hidden under the ruck as it rolls over you: never pulled in');
   // ... with the Cellophane Cloak up as it rolls over you: no pull while it lasts (3 s; the vacuum takes longer to pass)
   t = game(vz4, vz4.rooms[0].id, { x: 20, y: 15, items: ['cloak'] }); t.step({}, 5);
   for (let i = 0; i < 300 && t.p.x - (t.g.enemies[0].x + t.g.enemies[0].w) > 2.5 * TILE; i++) t.step({});
@@ -630,7 +630,7 @@ section('enemies', () => {
     let ranOut = false, suckF = null, turnF = null;
     for (let i = 0; i < 400 && suckF == null; i++) { t.step({ cloak: true }); if (t.p.cloakT === 0 && overlapX(v, t.p)) ranOut = true; if (t.g.suck) suckF = t.g.frame; if (turnF == null && t.g.fx.some((e) => e.type === 'vacuumTurn' && e.f === t.g.frame)) turnF = t.g.frame; }
     ok(ranOut && (suckF == null || (turnF != null && suckF > turnF)), `the Cloak running out under it: not pulled in until it has passed and turned (ran out under it ${ranOut}, pulled ${suckF}, turned ${turnF})`); }
-  // ... hidden under the magazine, then stick drift out of the spot while it's over you: it rolls on over you
+  // ... hidden under the ruck, then stick drift out of the spot while it's over you: it rolls on over you
   { t = game(null, 'liv-rug', { x: 20, y: 15 }); t.step({}, 3); t.step({ enter: true }, 2); const v = t.g.enemies.find((e) => e.type === 'vacuum');
     for (let i = 0; i < 600 && !(overlapX(v, t.p) && v.x < t.p.x - 3 * TILE); i++) t.step({});
     t.step({ right: true }, 4); const out = !t.p.hidden && overlapX(v, t.p);

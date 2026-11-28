@@ -128,7 +128,7 @@ const FLOW = {
     new: 'ground-pound (Thimble), bouncy cushions, piano keys, the robot vacuum sneak. Decoy: the squeaky dog toy.',
     flow: [
       'Two ways in, both landing on the armchair seat (start, save 1): from stair-foot, super-jump the 9-tile G armchair back (Rubber Band); from stair-flight, glide onto the curtain pelmet (Glider).',
-      'liv-rug: the vacuum sneak (it loops; hide under a rug corner, the rug fringe, a magazine).',
+      'liv-rug: the vacuum sneak (it loops; hide under a rug corner, the rug fringe, a ruck in the rug).',
       'liv-basket: up the side-table leg (cling) and the yarn-ball hooks to the Thimble; sound hole = the wall register. Pound the cracker clump right after.',
       'Back to liv-rug\'s right end: save 2 + Ready card -> liv-lair (Gargy).',
       'Onward (not through the lair): liv-basket -> liv-piano -> liv-lamp -> liv-hearth: Sunroom (pound the plaster), Basement (pound the ash dump, then dark), chimney (feather).',

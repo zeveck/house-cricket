@@ -22,7 +22,8 @@ node tools/list-assets.mjs      # re-scan game/assets after adding art (see Spri
 node tools/entity-test.mjs      # every mechanic, enemy and the boss plumbing, headless (see Entities and mechanics)
 node tools/replay-headless.mjs  # every recorded solution through the node sim (quick check before the browser replay)
 node tools/controls-test.mjs    # [issue #27] real key codes, both layouts: ↑/W/Z/Space jump, ↓ Enter, Shift cloak, the labels per scheme
-node tools/decor-check.mjs      # [issue #57/#59] decor rules (req28): mechanic art only on its mechanic, hide art off its spots, house scale
+node tools/decor-check.mjs      # [issue #57/#59] decor rules (req28): mechanic art only on its mechanic, hide art off its spots, house scale; [#62] hide rules
+node tools/hide-shots.mjs       # [issue #62] every hiding spot, the cricket beside it and hidden (needs the server; --size, --only, --one)
                                 # (data/decor-scale.js), set pieces, rule-3 props, density, no bare screen; --list, --report, --fit ROOM PROP H
 ```
 
@@ -507,9 +508,22 @@ noWay: [{ from: [x, y, w, h], to: [x, y, w, h] }], // tiles: nothing in `from` c
         // otherwise takes every straight line between a room's openings as walkable. sun-bench, laun-sink.
 ```
 
-Hiding spots: `{ type: 'hide', x, y, w, art: 'sock' }` picks the art (`props/<art>.png` or a path;
-`'none'` = code gap). Default: `hide-log` for big spots, a code-drawn crack for Mote spots. The
-hidden cricket is drawn tucked (hide loop, then held; a peek every ~3 s) and shaded over the art.
+Hiding spots: `{ type: 'hide', x, y, w, art: 'sock-cuff', artH?, flip? }` names a kind from
+`game/data/hide-art.js` (#62: drawn at house scale, 1 tile = 2.5 cm; per picture `h`, `aspect`, the opening
+`mouth` [l, r] / `mouthTop` / `mouthBottom`, a silhouette `top` per tenth of its width; per kind `variants`,
+taken in turn left to right along a room, and `family`). The picture is placed so its opening's middle is over
+the hitbox's middle (the kept rug corner and fringe stay centred: `anchor: 0.5`). `'crack'` (also
+`'none'` and no art: `CODE_HIDES`) is drawn in code (render.js `drawCrack`): a split cut into the floor's top
+edge, 1.6 x 0.6 tiles, the zone's darkest colour to black, a light far lip (grout white, a lifted board end,
+chipped concrete); never a glow (a save crack is a painted wall crack that glows). Every caller that turns a
+hide's art into a file skips `CODE_HIDES` (room-art.js preload). A spot's entity is found by x **and** y.
+The hidden cricket is drawn tucked (hide loop, then held; a peek every ~3 s), then `drawHideFront` draws the
+picture again minus its dark opening (flood-filled from the opening's darkest middle, cached per picture), so
+the cricket shows only inside the opening; in a crack it sits 3 px lower, clipped to the split, with the split
+redrawn over its lower part. `drawHiddenOver` (the vacuum passing) flaps the roof with the picture. The near
+outline is an ellipse over the opening (at least the ↓ reach, `w/2 + 14` px either side). Notes are drawn
+after the hiding spots. decor-check's hide rules (1-3) keep every release spot on a named kind, one spot per
+x,y, its drawn silhouette clear of note badges, flags, items, crumbs, doors and save cracks, on a top.
 
 ### Painter, backgrounds, memory
 
