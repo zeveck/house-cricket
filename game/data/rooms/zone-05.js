@@ -160,7 +160,7 @@ export default {
         { type: 'item', item: 'glider', x: 44, y: 8 },
         { type: 'beacon', x: 49, y: 8 }, // [issue 28] at the vent hose's mouth, on the dryer (was a tile up, in the air)
         { type: 'lift', kind: 'updraft', x: 59, y: 2, w: 3, h: 31, vy: 6 },
-        { type: 'loud', x: 30, y: 21, w: 18, h: 10 },
+        { type: 'loud', x: 30, y: 21, w: 18, h: 10, what: 'The dryer drum' }, // [request 28] the daze toast names it
         { type: 'secret', id: 'laun-songseed-drum', x: 41, y: 30 },
         { type: 'crumbs', x: 55, y: 4, n: 10 },
         { type: 'crumbs', x: 5, y: 11, n: 5 },
