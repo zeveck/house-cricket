@@ -350,9 +350,36 @@ Full plan, audit table, assets and proofs: `design/changes/req28-decor.md` (revi
    - Every decor kind (49) was audited: 26 keep (a few heights normalised), 9 keep minus the copies that faked a mechanic, 3 grow with their own art (spool, drawer pull, faucet), 6 grow into set pieces with new paintings (book rows and book tents, a long sock, a pillow hill, a spice rack, a remote lying side-on, a wooden spoon), 3 replaced in the Hall, 2 dropped (hooks; cushions, which are the spring's picture).
    - About 90 placements go and about 100 change size; screens that would be left bare are refilled with true-scale small things. No level shapes change (the Hall's lid row is #58's).
    - A long-sock pilot settles the painting quality and style before the batch.
-   - **Known follow-up:** the 17 hiding spots drawn as a 1-tile sock or cushion stay at play size (interactive), which the owner may want as a separate issue.
+   - **Known follow-up:** the 17 hiding spots drawn as a 1-tile sock or cushion stay at play size (interactive), which the owner may want as a separate issue. (Taken up as #62, request 29.)
    - New assets: about $6.80 in all.
    - **As built (part C, 2026-11-28, after its review):** 33 set pieces: 6 book rows and 9 open books lying face-down (the Study, the Attic, the Bedroom, the landing, the Living Room), 6 long socks (the Laundry, the Bedroom closet, the Basement stairs), 5 spice racks (the Pantry and Kitchen, each standing on a shelf or counter), 3 wooden spoons lying side-on, 2 pillow hills (the Hall by the Bathroom door, the foot of the stairs) and 2 remotes. Book rows stand only on plain floor (never beside the Study's book-spine platforms) and fade toward their tops. Set pieces keep clear of items, signs, doors, crumbs and where creatures start. Boss arenas get no new set pieces (a book tower behind camouflaged Mossy would change the fight). Spools are 2.2 tiles and taps 2.5, both pale (haze 0.3) on the back layer; drawer pulls 1.5 (0.9 as a hinge or a small door's knob); marbles, pins and caps true-scale. Every screen that had dressing keeps some. `decor-check` enforces the scale table (`data/decor-scale.js`); details in the plan's part C "Built" note.
+
+## Owner changes, request 29 (#62, #63): hiding spots and springs at house scale
+
+Full plan, the spot-by-spot audit, assets and proofs: `design/changes/req29-hides-springs.md` (revised after one design review round, REVIEW_LOG.md). Not built yet. Two parts, one commit each: A (#63, springs), then B (#62, hiding spots). Art and render only: no hitbox, spring power, tile or position changes, so every recording must replay identically.
+
+1. **Springs (#63).** There are 5 in the release rooms.
+   - The Attic's free-standing spring (att-insulation 27,33) becomes a **steel coil spring at its real size**, 5 cm across and 2.5 cm tall: exactly its 2 x 1-tile box, three or four turns. Its own tiles are no longer painted as a grey block behind it. It reads as springy, and nothing else in the house is coil-shaped (the ribbed dryer duct lies on its side and stays 8 tiles away). A pen spring would be too small to see, an eraser too flat, and a sponge is already scenery. It is the one spring object game-wide.
+   - **It moves like a spring:** it compresses as you land, flings past its height as you leave, and rings out; it stays squashed while you stand on it holding ↓. The end coils are painted and the middle turns drawn in code, so squashing never flattens the wire.
+   - The **armchair seat and Gargy's three sofa seats** are their own springs: the little cushion drawn on each goes, and the seat dents where you land and rebounds. Each seat's cushion is painted exactly over its spring (the armchair's seat was wider than its spring; the rest becomes its frame). Gargy's seats, unpainted grey tiles until now, are painted as plump quilted sofa cushions.
+   - The `cushion` picture no longer means a spring.
+2. **Hiding spots (#62).** All 80 were audited for size next to the cricket and for sense in their room.
+   - **Verdicts:** 3 keep (the Rug's corners and fringe); 2 keep drawn at their real size (the logs in Duchess's tank, which were drawn twice); 4 repainted at true size (socks become a bunched sock with its cuff open); 18 cracks redrawn in code as a split in the floor the cricket squeezes into; 53 replaced.
+   - **Replacements:**
+     - bottle caps (a real one is too small to hide a cricket) become jar lids, paint-tin lids and tipped pen pots;
+     - cushions become dust-sheet folds and crumpled tissues;
+     - logs outside the tank become sock cuffs, a crumpled paper and a bread crust;
+     - corks, candy wrappers and banana slices become napkins, crusts and pasta shells;
+     - the Attic's socks become trunk-strap loops;
+     - the hoard's coins become coin tents;
+     - Ember's pebbles become coal lumps;
+     - the Rug's magazines become a ruck in the rug (a tissue is what the vacuum would suck up).
+     Most were what the rooms' briefs already asked for (a napkin under the table, a trunk strap in the attic, paint-can lids in the basement, a pen cup on the desk).
+   - **Also fixed:** the Bedroom's hiding spots drew a log over the sock or cap meant to be there, and stair-foot's spot was doubled.
+   - **The words follow:** the lair's sign says "near a jar lid", the Pantry's "Wait under a jar lid", the vacuum's first warning "a rug corner, the fringe or a fold in the rug", and the README's controls table "a crack, a hiding spot, a door".
+   - **When hidden, the cricket is drawn inside** the spot (its roof drawn over it), and the outline shows where ↓ works.
+   - **New assets:** 11 small paintings (10 hiding spots, the coil), 2 edits (a paint-tin lid, the rug ruck) and 3 variants, about $1.95.
+   - Gargy's cricket-sized throw pillows and pouf are #64.
 
 ## The ten gecko encounters
 
@@ -570,6 +597,11 @@ All menus, dialog and cards are DOM overlays, so they stay sharp and readable on
   - Set-piece paintings are background pieces: thin light ink and a looser, less saturated wash than the foreground props, with the zone's far painting as a style reference.
   - `tools/decor-check.mjs` checks the sizes against `data/decor-scale.js`.
 - **Mechanic art is not decoration** (issue #57): a prop the game uses as the picture of a mechanic appears as decor only where that mechanic is, as its picture. That covers the floss hook, the spring's cushion, the lift vents and mister nozzles, the thermostat lock, the damper, the decoy smoke alarm, the save crack and the sound hole. A plain copy of a hiding spot's art (sock, cork, bottle cap...) stays at least 8 tiles from a hiding spot drawn with it (the dragon's hoard excepted).
+- **Hiding spots and springs at house scale** (issues #62, #63, request 29; plan in `design/changes/req29-hides-springs.md`):
+  - A hiding spot is drawn at the real size of the thing (1 tile ≈ 2.5 cm), never as a cricket-sized copy of a big thing: you see the part a cricket crawls into (a sock's cuff, a strap's loop, a dust sheet's fold). It shows a dark opening at floor level, facing us, that the cricket fits, and it is something that would lie on that floor in that room. Logs only in Duchess's tank; cracks are drawn as a split in the floor.
+  - Hiding spots are painted as foreground props (firm outline, no haze), so they read as things to use beside the hazed set pieces. A hiding-spot kind is never decor, and scenery of the same family (a long sock) keeps 8 tiles away. The hitbox never changes; the picture may be wider but never covers a sign, item, door, flag or save crack.
+  - When you hide, the cricket is drawn inside the spot: the picture's roof over the opening is drawn again over it.
+  - A free-standing spring is a steel coil spring at its real size (5 cm across, 2 x 1 tiles), the same object everywhere, standing on the floor with its own tiles left unpainted. A seat that bounces (the armchair, Gargy's sofa) is its own spring: its cushion is painted exactly over the spring and squashes where you land; nothing is drawn on it, and no other fabric is drawn plump and quilted like a seat. No coil-shaped scenery near a spring. The `cushion` picture stays retired (never a spring, hiding spot or decor).
 - **Water** (sink, bath, washer flood) is code-drawn: a wobbly band in the zone's blue, a lighter wet edge on top, and moving ripple lines.
 - **Backgrounds:** per zone, from nanogen:
   - **two far-painting variants** (the second a nanogen edit of the first: a different wall, window or shelf), assigned per room and mirrored or offset in code, so no single painting repeats across a whole zone;
