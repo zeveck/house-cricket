@@ -267,6 +267,12 @@ The pillow hill is painted in part C and placed in part B once it exists; until 
   - **Refills (rule 4)** on the 6 screens left with no decor: kit-stove (a grape and a bottle cap), laun-stairs (a marble), laun-lair (a cork and a pebble chip), liv-rug (a marble), liv-hearth (a cork), att-insulation (a marble).
   - **Generator drift fixed:** make-zone-d.mjs now has the vacuum's and the dock's y from links.js (33.17 / 33.06). The regenerated Hall takes the wall-jump sign's issue #50 wording from `TEXT.signs.wallJump`; links.js still had the old text.
   - **`tools/decor-check.mjs` v1** with `game/data/decor-scale.js`. The table gives each kind a `role` and `of`. `self` (hook, cushion) means the game draws every one itself, so that kind is never decor. `DECOR_EXEMPT` lists the attic wall duct. `DECOR_PENDING` lists the two laun-basket socks part C drops; the tool fails once an entry goes stale. It checks room decor plus data/look decor. `--compare FILE` (counts written by `--screens FILE`) fails on a screen that had decor and now has none. Part C adds rules 1-4 on the same loop and the `--report` table.
+  - **After review:**
+    - stu-desk gets its decoys' pictures back, placed properly. The alarm decoy moves to 62,20: an air-vent duct comes out of the right wall there. Peeper's floor register (`furnace-grate`) sits at the floor's edge at 30,33.4, visible this time.
+    - Decor that doubled mechanic art the game already draws is removed: 8 save cracks (render.js draws every save), the bath-steam and bas-furnace steam vents and the 4 Sunroom misters (mech-draw.js draws each lift's base), and the bas-furnace and laun-sink thermostat locks.
+    - The chim-top damper (links.js) is left for part B: it is a `DECOR_PENDING` entry.
+    - decor-check now marks every kind the game draws itself as `self`. `placed` kinds are allowed only in their zones or rooms, or at an `at` target: furnace-grate, mesh-lid, faucet-handle. `onSpot` kinds (hide-log, candy-wrapper) are allowed only on a hiding spot. Lift distances are measured to the lift's base.
+    - The Basement wall-jump sign reads `TEXT.signs.wallJump` (make-zone-09.py `sign_text`).
 
 ### Part B: #58, the Hall
 - Grid row 32 cols 28-34 `=`, look `bare`, the vacuum and dock decor (section 3), contact shadow, `breathe`, the landing dip and bloop, the SPOT update.

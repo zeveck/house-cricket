@@ -1,17 +1,20 @@
 #!/usr/bin/env node
 // [request 28] Decor rules (design/changes/req28-decor.md section 1; GAME_DESIGN Art direction). Headless.
-// Part A (issue #57), rule 5, "mechanic art is not decoration":
-//   - a mechanic prop (game/data/decor-scale.js role 'mechanic') stands within 1.5 tiles of the thing it
-//     pictures: hook <-> a floss hook (grid H / hook entity); cushion <-> spring; steam-vent / mister-nozzle
-//     <-> a lift of that kind; dryer-vent <-> an updraft lift, the sound hole (beacon) or a decoy calling through it;
-//     thermostat-lock <-> thermostat; damper <-> damper gate; smoke-alarm-wall <-> an alarm decoy (entity, zone or
-//     room decoys);
-//     save-crack <-> save (grid S); sound-hole <-> beacon. Kinds marked `self` (hook, cushion: the game draws
-//     every floss hook and spring itself) are never decor at all;
+// Part A (issue #57), rule 5, "mechanic art is not decoration" (the kinds' fields: game/data/decor-scale.js):
+//   - `self` kinds (hook, cushion, steam-vent, mister-nozzle, thermostat-lock, damper, save-crack, sound-hole):
+//     the game draws every one of those mechanics itself (render.js, mech-draw.js), so a decor copy either doubles
+//     the drawn one or fakes one. Never decor;
+//   - other mechanic kinds stand within 1.5 tiles of one of their `at` targets: dryer-vent <-> the sound hole
+//     (beacon) or a decoy calling through it; smoke-alarm-wall <-> an alarm decoy (entity, zone or room decoys);
+//   - `placed` kinds (judgment calls of the req28 audit) only in their `zones` / `rooms` or at an `at` target:
+//     furnace-grate (the Basement, the lair, a peeper's floor register), mesh-lid (on the real tanks),
+//     faucet-handle (on taps, never the stove);
 //   - a hiding spot's art (role 'hideArt') is either on its own spot (within 1 tile) or at least 8 tiles
-//     from every hiding spot drawn with it, in the same room (the Dragon's Lair is exempt: it is a hoard).
+//     from every hiding spot drawn with it, in the same room (the Dragon's Lair is exempt: it is a hoard);
+//     `onSpot` kinds (hide-log, candy-wrapper) only on a spot (or in their `zones`).
 // Rooms' own decor plus data/look decor; release zones only (not 98/99). Distances are in tiles, from the
-// prop's middle ((x + 0.5, y + 1 - h/2): x is its centre column, its feet on row y + 1) to the entity's box.
+// prop's middle ((x + 0.5, y + 1 - h/2): x is its centre column, its feet on row y + 1) to the entity's box
+// (a lift: to its base, where mech-draw.js draws it: the bottom middle, or the top for a mister).
 // Part C adds rules 1-4 (house scale, set pieces, mid-size props, density) on the same loop.
 //   node tools/decor-check.mjs                 # the checks; exit 1 on a failure
 //   node tools/decor-check.mjs --list          # every mechanic and hide-art placement and what it stands by
@@ -29,25 +32,29 @@ const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : nu
 const NEAR = 1.5, ON_SPOT = 1, HIDE_GAP = 8;
 const HIDE_EXEMPT_ZONES = new Set(['lair']); // the Dragon's hoard
 
-// what each mechanic prop pictures: entity tests (room entities with grid markers, plus the zone's decoys)
-const PICTURES = {
-  hook: (e) => e.type === 'hook',
-  cushion: (e) => e.type === 'spring',
-  'steam-vent': (e) => e.type === 'lift' && (e.kind || 'steam') === 'steam',
-  'mister-nozzle': (e) => e.type === 'lift' && e.kind === 'mister',
-  'dryer-vent': (e) => (e.type === 'lift' && e.kind === 'updraft') || e.type === 'beacon' || e.type === 'decoy', // a vent a decoy calls through
-  'thermostat-lock': (e) => e.type === 'thermostat',
-  damper: (e) => e.type === 'gate' && e.card === 'damper',
-  'smoke-alarm-wall': (e) => e.type === 'decoy' && e.voice === 'alarm',
-  'save-crack': (e) => e.type === 'save',
-  'sound-hole': (e) => e.type === 'beacon',
+// the `at` targets: entity tests (room entities with grid markers, plus zone and room decoys)
+const TARGETS = {
+  'floss hook': (e) => e.type === 'hook',
+  spring: (e) => e.type === 'spring',
+  'steam lift': (e) => e.type === 'lift' && (e.kind || 'steam') === 'steam',
+  'updraft lift': (e) => e.type === 'lift' && e.kind === 'updraft',
+  'mister lift': (e) => e.type === 'lift' && e.kind === 'mister',
+  thermostat: (e) => e.type === 'thermostat',
+  'damper gate': (e) => e.type === 'gate' && e.card === 'damper',
+  'save crack': (e) => e.type === 'save',
+  'sound hole': (e) => e.type === 'beacon',
+  decoy: (e) => e.type === 'decoy',
+  'alarm decoy': (e) => e.type === 'decoy' && e.voice === 'alarm',
+  'peeper decoy': (e) => e.type === 'decoy' && e.voice === 'peeper',
 };
+for (const [k, v] of Object.entries(DECOR_KINDS)) for (const t of [v.self ? v.of : null, ...(v.at || [])]) if (t && !TARGETS[t]) throw new Error(`decor-scale.js ${k}: unknown target '${t}'`);
 const hideArt = (e) => (e.type === 'hide' ? e.art || 'hide-log' : e.type === 'hideSmall' ? e.art || null : null);
 
 // distance (tiles) from a decor's middle to an entity's box
 const mid = (d) => [d.x + 0.5, d.y + 1 - (d.h || 1.5) / 2];
 const dist = (d, e) => {
   const [px, py] = mid(d);
+  if (e.type === 'lift') return Math.hypot(px - (e.x + e.w / 2), py - (e.kind === 'mister' ? e.y + 0.2 : e.y + e.h));
   const dx = Math.max(e.x - px, 0, px - (e.x + (e.w || 1))), dy = Math.max(e.y - py, 0, py - (e.y + (e.h || 1)));
   return Math.hypot(dx, dy);
 };
@@ -74,17 +81,27 @@ for (const zone of ZONES) {
       if (!kind) continue;
       const where = `${def.id} ${d.prop}@${d.x},${d.y}`;
       let bad = null;
-      if (kind.role === 'mechanic') {
-        const near = ents.filter(PICTURES[d.prop]).map((e) => dist(d, e));
-        const best = near.length ? Math.min(...near) : Infinity;
-        listed.push(`${where}: ${kind.of} ${near.length ? best.toFixed(1) + ' tiles' : 'none in the room'}`);
-        if (kind.self) bad = `${where}: the game draws every ${kind.of} itself, so a decor copy only doubles it or fakes one`;
-        else if (best > NEAR) bad = `${where} is ${kind.of} art with no ${kind.of} within ${NEAR} tiles (${near.length ? 'nearest ' + best.toFixed(1) : 'none in the room'})`;
+      const nearest = (names) => {
+        const ds = ents.filter((e) => names.some((n) => TARGETS[n](e))).map((e) => dist(d, e));
+        return ds.length ? Math.min(...ds) : Infinity;
+      };
+      const say = (b) => (b === Infinity ? 'none in the room' : b.toFixed(1) + ' tiles');
+      if (kind.role === 'mechanic' && kind.self) {
+        const best = nearest([kind.of]);
+        listed.push(`${where}: ${kind.of} ${say(best)}`);
+        bad = best <= NEAR ? `${where} doubles the ${kind.of} the game already draws there (a decor copy of drawn mechanic art)`
+          : `${where} fakes a ${kind.of} (none within ${NEAR} tiles; the game draws every real one itself)`;
+      } else if (kind.role === 'mechanic' || kind.role === 'placed') {
+        const best = kind.at ? nearest(kind.at) : Infinity;
+        const inPlace = (kind.zones || []).includes(zone.id) || (kind.rooms || []).includes(def.id);
+        listed.push(`${where}: ${(kind.at || []).join(' / ') || 'its place'} ${inPlace ? 'in its zone or room' : say(best)}`);
+        if (!inPlace && best > NEAR) bad = `${where} is ${kind.of || d.prop} art away from its place: ${kind.at ? `no ${kind.at.join(' or ')} within ${NEAR} tiles (${say(best)})` : ''}${kind.at && (kind.zones || kind.rooms) ? ', and ' : ''}${kind.zones || kind.rooms ? `not in ${[...(kind.zones || []), ...(kind.rooms || [])].join(', ')}` : ''}`;
       } else if (kind.role === 'hideArt' && !HIDE_EXEMPT_ZONES.has(zone.id)) {
         const near = ents.filter((e) => hideArt(e) === d.prop).map((e) => dist(d, e));
         const best = near.length ? Math.min(...near) : Infinity;
         if (near.length) listed.push(`${where}: hiding spot drawn with it ${best.toFixed(1)} tiles`);
-        if (best > ON_SPOT && best < HIDE_GAP) bad = `${where} is a hiding spot's art ${best.toFixed(1)} tiles from such a spot (keep it on the spot or ${HIDE_GAP}+ tiles away)`;
+        if (kind.onSpot && best > ON_SPOT && !(kind.zones || []).includes(zone.id)) bad = `${where} is a hiding spot's art that is not on a hiding spot (${say(best)}): it reads as one`;
+        else if (best > ON_SPOT && best < HIDE_GAP) bad = `${where} is a hiding spot's art ${best.toFixed(1)} tiles from such a spot (keep it on the spot or ${HIDE_GAP}+ tiles away)`;
       }
       if (!bad) { pass++; continue; }
       if (DECOR_EXEMPT.some((a) => same(a, def.id, d))) { pass++; continue; }
