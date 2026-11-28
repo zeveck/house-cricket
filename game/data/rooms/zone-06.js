@@ -133,9 +133,9 @@ export default {
       bg: { v: 'a', x: 0.3, y: 0.5 },
       fx: [{ kind: 'motes', x: 6, y: 10, w: 30, h: 20 }],
       decor: [
-        { prop: 'throw-pillow', x: 22, y: 43, h: 1.6, layer: 'back', rot: 0.2 },
+        { prop: 'marble', x: 22, y: 43, h: 0.65, layer: 'mid' },
         { prop: 'fake-plant', x: 46, y: 51, h: 5, layer: 'back' },
-        { prop: 'book-spine', x: 44, y: 21, h: 2, layer: 'back' },
+        { prop: 'book-row', x: 44.5, y: 21, h: 9, layer: 'back', haze: 0.3, hazeTop: [0.5, 0.4, 0.95] },
         { gecko: 'gargy', x: 14, y: 46, len: 300, layer: 'mid', after: 'jam' },
       ],
       entities: [
@@ -180,9 +180,9 @@ export default {
       grid: bs.rows(),
       bg: { v: 'a', mirror: true, x: 0.5, y: 0.3 },
       decor: [
-        { prop: 'spool', x: 16, y: 13, h: 1.6, layer: 'back' },
-        { prop: 'pin', x: 10, y: 13, h: 1.6, layer: 'back', rot: 0.3 },
-        { prop: 'spool', x: 22, y: 19, h: 1.2, layer: 'mid' },
+        { prop: 'spool', x: 16, y: 13, h: 2.2, layer: 'back', haze: 0.15 },
+        { prop: 'pin', x: 10, y: 13, h: 0.6, layer: 'back', rot: 0.3 },
+        { prop: 'spool', x: 22, y: 19, h: 2.2, layer: 'back', haze: 0.15 },
       ],
       entities: [
         { type: 'item', item: 'thimble', x: 13, y: 13 },
@@ -199,8 +199,8 @@ export default {
       grid: pn.rows(),
       bg: { v: 'b', x: 0.2, y: 0.4 },
       decor: [
-        { prop: 'book-spine', x: 55, y: 28, h: 1.6, layer: 'mid' },
-        { prop: 'tv-remote', x: 40, y: 33, h: 0.7, layer: 'mid' },
+        { prop: 'marble', x: 55, y: 28, h: 0.65, layer: 'mid' },
+        { prop: 'remote-side', x: 38, y: 33, h: 1.08, layer: 'back', haze: 0.15 },
       ],
       entities: [
         { type: 'piano', id: 'liv-keys', x: 13, y: 24, kw: 2, keys: 5, melody: [0, 4, 2] },

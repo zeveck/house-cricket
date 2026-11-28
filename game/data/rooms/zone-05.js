@@ -103,8 +103,8 @@ export default {
       grid: st.rows(),
       bg: { v: 'b', x: 0.3, y: 0.4 },
       decor: [
-        { prop: 'sock', x: 30, y: 6, h: 1.1, layer: 'mid' },
-        { prop: 'spool', x: 9, y: 15, h: 1.2, layer: 'back' },
+        { prop: 'sock-long', x: 33, y: 6, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'spool', x: 9, y: 15, h: 2.2, layer: 'back', haze: 0.15 },
         { prop: 'marble', x: 38, y: 6, h: 0.65, layer: 'mid' }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
@@ -129,7 +129,7 @@ export default {
       bg: { v: 'a', x: 0.2, y: 0.6 },
       fx: [{ kind: 'steam', x: 48, y: 6, every: 6 }],
       decor: [
-        { prop: 'faucet-handle', x: 16, y: 9, h: 1.0, layer: 'back' },
+        { prop: 'faucet-handle', x: 16, y: 9, h: 2.5, layer: 'back', haze: 0.15 },
         { prop: 'sponge', x: 19, y: 9, h: 0.6, layer: 'mid' },
         { gecko: 'peridot', x: 25, y: 15, len: 280, layer: 'mid', after: 'hump' },
       ],
@@ -152,9 +152,9 @@ export default {
       fx: [{ kind: 'dust', x: 52, y: 6, w: 10, h: 26 }, { kind: 'motes', x: 2, y: 2, w: 26, h: 10 }],
       decor: [
         { prop: 'dryer-vent', x: 50, y: 8, h: 1.6, layer: 'back' },
-        { prop: 'sock', x: 8, y: 11, h: 1.0, layer: 'mid' },
-        { prop: 'sock', x: 20, y: 33, h: 1.2, layer: 'mid', flip: true },
-        { prop: 'spool', x: 4, y: 33, h: 1.3, layer: 'back' },
+        { prop: 'sock-long', x: 8, y: 11, h: 2.1, layer: 'back', haze: 0.25 },
+        { prop: 'sock-long', x: 12, y: 33, h: 2.1, layer: 'back', haze: 0.25, flip: true },
+        { prop: 'spool', x: 4, y: 33, h: 2.2, layer: 'back', haze: 0.15 },
       ],
       entities: [
         { type: 'item', item: 'glider', x: 44, y: 8 },
@@ -175,8 +175,8 @@ export default {
       grid: bk.rows(),
       bg: { v: 'b', x: 0.15, y: 0.5 },
       decor: [
-        { prop: 'sock', x: 14, y: 25, h: 1.2, layer: 'mid' },
-        { prop: 'sock', x: 19, y: 25, h: 1.0, layer: 'mid', flip: true },
+        { prop: 'pebble-chip', x: 14, y: 25, h: 0.6, layer: 'mid' },
+        { prop: 'cork', x: 19, y: 25, h: 0.9, layer: 'mid' },
       ],
       entities: [
         { type: 'hide', x: 4, y: 33, w: 2, art: 'sock' },
@@ -193,7 +193,7 @@ export default {
       bg: { v: 'a', mirror: true, x: 0.5, y: 0.5 },
       decor: [
         { prop: 'sponge', x: 16, y: 12, h: 0.7, layer: 'mid' },
-        { prop: 'sock', x: 27, y: 9, h: 1.2, layer: 'back' },
+        { prop: 'sock-long', x: 27, y: 9, h: 2.1, layer: 'back', haze: 0.25 },
       ],
       entities: [
         { type: 'current', x: 50, y: 12, w: 13, h: 4, vx: 1.2 },

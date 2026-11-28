@@ -34,7 +34,7 @@ g.ent('beacon', x=29, y=13, after=True)
 g.deco('furnace-grate', 4, 15, 3.0, layer='back', alpha=0.9)
 # [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 g.deco('pebble', 16, 15, 0.7, layer='mid')
-g.deco('marble', 22, 15, 0.8, layer='mid')
+g.deco('marble', 22, 15, 0.65, layer='mid')
 g.deco('candy-wrapper', 25, 15, 0.7, layer='mid', rot=-0.2)
 g.deco('hoard-coins', 30, 15, 1.4, layer='back', alpha=0.85)
 g.deco('pull-chain', 20, 8, 6.0, layer='back', alpha=0.7)  # [issue 40] long enough to reach the ceiling it hangs from
@@ -84,12 +84,12 @@ d.ent('boss', boss='barty', x=86, y=19, checkpoints=[[3, 33], [39, 27], [71, 19]
 # decor: the hoard piles (painted on the solid steps), the lamp, the glass
 deco = d.deco
 deco('hoard-pile', 31, 31, 2.4, layer='mid'); deco('hoard-coins', 36, 29, 2.0, layer='mid')
-deco('hoard-buttons', 43, 27, 1.6, layer='mid', alpha=0.95); deco('marble', 47, 27, 0.9, layer='mid')
+deco('hoard-buttons', 43, 27, 1.6, layer='mid', alpha=0.95); deco('marble', 47, 27, 0.65, layer='mid')
 deco('hoard-coins', 53, 27, 1.5, layer='mid'); deco('hoard-pile', 60, 25, 2.2, layer='mid')
 deco('hoard-buttons', 64, 23, 1.8, layer='mid'); deco('hoard-pile', 68, 21, 2.0, layer='mid')
-deco('candy-wrapper', 78, 19, 0.8, layer='mid', rot=0.1); deco('marble', 71, 19, 0.8, layer='back')
+deco('candy-wrapper', 78, 19, 0.8, layer='mid', rot=0.1); deco('marble', 71, 19, 0.65, layer='back')
 deco('hoard-coins', 85, 21, 1.8, layer='mid'); deco('hoard-pile', 91, 23, 2.4, layer='mid')
-deco('pebble', 4, 33, 0.8, layer='mid'); deco('marble', 11, 33, 0.9, layer='mid')
+deco('pebble', 4, 33, 0.8, layer='mid'); deco('marble', 11, 33, 0.65, layer='mid')
 deco('candy-wrapper', 21, 33, 0.8, layer='mid', rot=-0.15); deco('hoard-coins', 28, 33, 1.0, layer='mid')
 deco('pebble-chip', 25.5, 33, 0.5, layer='mid')  # [issue 40] on the floor, not on the hoard's face
 deco('hoard-pile', 40, 33, 3.4, layer='back', alpha=0.8); deco('hoard-pile', 62, 33, 4.0, layer='back', alpha=0.8)

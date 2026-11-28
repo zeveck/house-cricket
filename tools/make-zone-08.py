@@ -56,7 +56,7 @@ r.ent('aphid', x=22, y=33, range=[20, 25])
 r.ent('sign', x=2, y=33, w=8, text='Aphids are harmless. And bouncy.')
 r.ent('sign', x=13, y=33, w=8, text='{down} + {jump} drops through the fronds.')
 r.deco('fake-plant', 28, 33, 3.2, layer='back')
-r.deco('water-dish', 6, 33, 0.8, layer='mid')
+r.deco('water-dish', 6, 33, 1.2, layer='mid')
 r.ent('checkpoint', x=9, y=19)
 
 # ------------------------------------------------------------------ sun-fern (25,5) 1x2
@@ -161,7 +161,7 @@ r.deco('fake-plant', 10, 31, 2.2, layer='back', flip=True)
 r.deco('fake-plant', 44, 27, 4.8, layer='back')
 r.deco('fake-plant', 55, 31, 2.6, layer='back', flip=True)
 r.deco('fake-plant', 38, 27, 3.2, layer='back')
-r.deco('water-dish', 3, 33, 0.8, layer='mid')
+r.deco('water-dish', 3, 33, 1.2, layer='mid')
 r.deco('leaf-glider', 59, 19, 1.0, layer='mid', rot=0.25)
 
 # ------------------------------------------------------------------ sun-bench (28,7) 2x2
@@ -199,7 +199,7 @@ r.deco('fake-plant', 38, 23, 1.8, layer='mid')
 r.deco('sponge', 9, 23, 0.7, layer='mid')
 r.deco('fake-plant', 12, 31, 2.6, layer='back')
 r.deco('fake-plant', 50, 31, 3.0, layer='back', flip=True)
-r.deco('water-dish', 40, 33, 0.8, layer='mid')
+r.deco('water-dish', 40, 33, 1.2, layer='mid')
 r.paint_box('soil', 4, 24, 20, 1)
 
 # ------------------------------------------------------------------ sun-glass (30,7) 2x2

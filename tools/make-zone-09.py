@@ -54,12 +54,13 @@ r.ent('cellarspider', x=44, y=14, drop=3)
 r.ent('cellarspider', x=24, y=28, drop=10)
 r.ent('cellarspider', x=45, y=37, drop=8)
 r.deco('pull-chain', 20, 3, 3.5, layer='back')
-r.deco('spool', 4, 3, 2.2, layer='back')
+r.deco('spool', 4, 3, 2.2, layer='back', haze=0.15)
 r.deco('pebble', 58, 15, 0.9, layer='back')  # [issue 40] was a tilted die
-r.deco('sock', 6, 34, 1.4, layer='back')
-r.deco('bottle-cap', 30, 51, 1.0, layer='mid')
+r.deco('pebble-chip', 6, 34, 0.6, layer='mid')
+r.deco('sock-long', 20, 51, 2.1, layer='back', haze=0.25)
+r.deco('bottle-cap', 30, 51, 0.75, layer='mid')
 r.deco('pebble', 50, 51, 0.9, layer='mid')
-r.deco('spool', 58, 51, 2.0, layer='back', flip=True)
+r.deco('spool', 58, 51, 2.2, layer='back', flip=True, haze=0.15)
 r.o['fx'] = [{'kind': 'dust', 'x': 8, 'y': 2, 'w': 50, 'h': 48}]
 
 # ------------------------------------------------------------------ bas-storage (10,12) 3x2
@@ -90,14 +91,14 @@ r.ent('secret', id='bas-cloak', x=10, y=15)
 r.ent('sign', x=4, y=33, w=8, text='That one can\'t be kicked. Hide and let it pass. ({enter} near a gap)')
 r.ent('sign', x=82, y=15, w=6, text='No hiding spots at all. You\'d have to be invisible.')
 r.put(48, 33, 'k')
-r.deco('spool', 16, 31, 1.4, layer='mid')  # [issue 40] was a die
-r.deco('spool', 38, 31, 2.0, layer='mid')
+r.deco('spool', 16, 31, 1.8, layer='back', haze=0.15)  # [issue 40] was a die
+r.deco('spool', 38, 31, 2.2, layer='back', haze=0.15)
 r.deco('cork', 62, 31, 0.9, layer='mid')  # [issue 40] was a tilted die
-r.deco('sock', 77, 31, 1.3, layer='mid')
+r.deco('pebble-chip', 77, 31, 0.6, layer='mid')
 r.deco('cork', 27, 33, 0.9, layer='back')
 r.deco('pull-chain', 52, 17, 3.0, layer='back')
 # [issue 57] mechanic art is not decoration: no hide-log that is not a hiding spot
-r.deco('marble', 58, 33, 0.7, layer='mid')
+r.deco('marble', 58, 33, 0.65, layer='mid')
 r.o['fx'] = [{'kind': 'dust', 'x': 2, 'y': 17, 'w': 90, 'h': 16}]
 
 # ------------------------------------------------------------------ bas-workbench (13,12) 3x2
@@ -126,11 +127,11 @@ r.ent('centipede', x=20, y=17, path=[[20, 17], [40, 17], [40, 17], [20, 17]], sp
 r.ent('sign', x=24, y=33, w=6, nx=25, text='{use} near a hook to grab it. {lineOff} to jump off.')  # [issue 9] the note clear of the glass block
 r.put(80, 33, 'k')
 r.deco('pull-chain', 47, 22, 2.6, layer='back')
-r.deco('spool', 60, 17, 2.0, layer='mid')
+r.deco('spool', 60, 17, 2.2, layer='back', haze=0.15)
 r.deco('bottle-cap', 72, 17, 0.7, layer='mid')  # [issue 40] was a die
 r.deco('cork', 24, 17, 1.0, layer='mid')
-r.deco('bottle-cap', 10, 33, 1.0, layer='mid')
-r.deco('marble', 90, 33, 0.8, layer='mid')
+r.deco('bottle-cap', 10, 33, 0.75, layer='mid')
+r.deco('marble', 90, 33, 0.65, layer='mid')
 r.o['fx'] = [{'kind': 'dust', 'x': 4, 'y': 6, 'w': 88, 'h': 26}]
 
 # ------------------------------------------------------------------ bas-sump (16,12) 3x2
@@ -149,7 +150,7 @@ r.ent('secret', id='bas-mote', x=86, y=33)
 r.ent('sign', x=6, y=33, w=6, nx=11, text='Walk onto water with the Raft. Currents carry you along.')  # [issue 34] the marker clear of the bottle cap
 r.put(48, 33, 'k')
 # [issue 57] mechanic art is not decoration: no steam vent without its lift
-r.deco('bottle-cap', 8, 33, 1.0, layer='mid')
+r.deco('bottle-cap', 8, 33, 0.75, layer='mid')
 r.deco('pebble', 91, 33, 0.9, layer='mid')
 r.o['fx'] = [{'kind': 'dust', 'x': 4, 'y': 20, 'w': 88, 'h': 12}]
 
@@ -187,7 +188,7 @@ r.deco('pebble', 18.5, 27, 0.8, layer='mid')  # [issue 40] on the coal step, not
 r.deco('pebble', 36, 17, 1.2, layer='mid', flip=True)
 r.deco('pebble-chip', 24.5, 21, 0.7, layer='mid')  # [issue 40] on the coal step
 r.deco('pebble', 70, 33, 1.0, layer='back')  # [issue 40] a lump by the coal, was a die
-r.deco('spool', 85, 33, 2.0, layer='back')
+r.deco('spool', 85, 33, 2.2, layer='back', haze=0.15)
 r.o['fx'] = [{'kind': 'dust', 'x': 44, 'y': 1, 'w': 7, 'h': 30}]
 
 # ------------------------------------------------------------------ bas-furnace (22,11) 2x3
@@ -219,7 +220,7 @@ r.put(4, 51, 'k'); r.put(22, 30, 'k'); r.put(50, 13, 'k')
 r.deco('furnace-grate', 38, 46, 3.2, layer='mid')
 # [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 r.deco('furnace-grate', 60, 51, 1.6, layer='back', alpha=0.8)
-r.deco('spool', 6, 51, 2.0, layer='back')
+r.deco('spool', 6, 51, 2.2, layer='back', haze=0.15)
 r.o['fx'] = [{'kind': 'steam', 'x': 32, 'y': 29, 'every': 6}, {'kind': 'steam', 'x': 41, 'y': 15, 'every': 9},
              {'kind': 'dust', 'x': 2, 'y': 10, 'w': 60, 'h': 40}]
 

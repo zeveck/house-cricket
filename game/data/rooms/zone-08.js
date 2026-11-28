@@ -20,7 +20,7 @@ export default {
       bg: {"v": "a", "x": 0.1, "y": 0.8},
       decor: [
         {"prop": "fake-plant", "x": 28, "y": 33, "h": 3.2, "layer": "back"},
-        {"prop": "water-dish", "x": 6, "y": 33, "h": 0.8, "layer": "mid"},
+        {"prop": "water-dish", "x": 6, "y": 33, "h": 1.2, "layer": "mid"},
       ],
       grid: [
         '###.........=====............###',
@@ -206,7 +206,7 @@ export default {
         {"prop": "fake-plant", "x": 44, "y": 27, "h": 4.8, "layer": "back"},
         {"prop": "fake-plant", "x": 55, "y": 31, "h": 2.6, "layer": "back", "flip": true},
         {"prop": "fake-plant", "x": 38, "y": 27, "h": 3.2, "layer": "back"},
-        {"prop": "water-dish", "x": 3, "y": 33, "h": 0.8, "layer": "mid"},
+        {"prop": "water-dish", "x": 3, "y": 33, "h": 1.2, "layer": "mid"},
         {"prop": "leaf-glider", "x": 59, "y": 19, "h": 1.0, "layer": "mid", "rot": 0.25},
       ],
       grid: [
@@ -270,7 +270,7 @@ export default {
         {"prop": "sponge", "x": 9, "y": 23, "h": 0.7, "layer": "mid"},
         {"prop": "fake-plant", "x": 12, "y": 31, "h": 2.6, "layer": "back"},
         {"prop": "fake-plant", "x": 50, "y": 31, "h": 3.0, "layer": "back", "flip": true},
-        {"prop": "water-dish", "x": 40, "y": 33, "h": 0.8, "layer": "mid"},
+        {"prop": "water-dish", "x": 40, "y": 33, "h": 1.2, "layer": "mid"},
       ],
       paint: [{"kind": "soil", "x": 4, "y": 24, "w": 20, "h": 1}],
       grid: [
