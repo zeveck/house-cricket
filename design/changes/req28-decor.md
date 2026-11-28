@@ -1,6 +1,6 @@
 # Request 28: decor at house scale (#57, #58, #59)
 
-One plan for three owner issues. Revised after one design review round (design/REVIEW_LOG.md, "Request 28 (#57-#59) design review"). **Part A is built** (see its "Built" note in section 5); parts B and C are not.
+One plan for three owner issues. Revised after one design review round (design/REVIEW_LOG.md, "Request 28 (#57-#59) design review"). **Parts A and B are built** (see their "Built" notes in section 5); part C is not.
 
 - **#57 "The hook here is confusing":** hooks are a mechanic (floss swings), so no hook is ever drawn as decoration. The same goes for any prop the game uses as the picture of a mechanic.
 - **#58 "The Hall: a parked vacuum that does nothing, and a tiny dehumidifier making the noise":** you can stand on the parked vacuum's lid, and it is clearly asleep on its dock. The dehumidifier becomes a knee-high machine (18 tiles tall) whose intake grille is the loud zone, with its own hum, and the Earplugs messages name it.
@@ -300,6 +300,16 @@ Part B total: **about $1.45**.
     6. with the Earplugs in the zone;
     7. at 844x390 (phone zoom).
   - The hum on laptop speakers and headphones.
+
+- **Built (2026-11-28).** As planned, with these measured values and changes:
+  - **The vacuum:** x 31, h 2.21, y 33.145 (its wheels on the runner, the brush tips in its pile; the art's top edge lands on y 1280, the lid row's top). The lid row is cols 28-34 as planned; the cricket stands on it, walks under it, and Down+Jump drops through (sim and browser). The dock: h 3.0, x 34.7, `behind`, no flip, the light at the same fraction (0.497, 0.181). Contact shadow, lid edge and the breathing ring (`breathe` [0.103, 0.26, 0.875], 4 s) as planned; the landing dip and bloop read the sim from render.js and audio.js `tick` (no `emit`).
+  - **The super-jump from the lid** lands on the row-24 frame from cols 30-34 (Pip, Hump and Jam, simulated), not from col 29. check-world and gen-reach agree (reach.js unchanged); the route plan's hall-top link note now names it.
+  - **The dehumidifier:** x 10.4, h 18, y 33.3. The painting's grille runs from 5% to about a third of its height (not 5-20%), so under the linen shelf only its lowest slats show; sinking it 0.3 tile into the runner (rule 2 allows 0.3) shows two slats and the casters in the nook. The rest of the grille and the tank window show above the shelf, pale under the 0.45 haze. Haze `hazeTop: [0.45, 0.12, 0.22]`, `air` lines from the louvres.
+  - **The hum:** `loopAt` near 16 dB, far 4 dB, r 30 (dehumidifier-hum is 3.4 dB hotter than dryer-hum, which played at 14 room-wide); with the Earplugs 500 Hz low-pass and -13 dB. Not yet tuned by ear on laptop speakers (no speakers here): the coordinator's listening pass.
+  - **Loud zones' `what`:** "The dehumidifier", "The dryer drum", "The piano's hammering", "The downpipe", "The bats' squeaking", "The attic fan" (singular nouns, for "... is too loud!").
+  - **decor-check** gains part B's rules: `behind` only on the two signed-off Hall pieces, every decor picture exists, haze in range, a lid has its one-way row and a `bare` region and no 1.2-2.5-tile floor prop within 6 tiles, every loud zone has a `what`.
+  - The chim-top decor damper goes (mech-draw.js draws the closed damper gate itself; the decor copy doubled it and stayed after it opened), and its DECOR_PENDING entry with it.
+  - The pillow hill stays for part C (the old pillow is in place). The full run (browser) walks the floor under the lid: its headless chain to the Bathroom is identical before and after.
 
 ### Part C: #59, set pieces, resizing and `decor-check`
 - The full `decor-check` (section 4) and `data/decor-scale.js`.
