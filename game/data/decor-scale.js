@@ -10,6 +10,7 @@
 //   placed:   scenery the audit keeps only in some places: in its `zones` / `rooms`, or at an `at` target.
 //   hideArt:  a hiding spot's art. A plain copy keeps 8 tiles from a hiding spot drawn with it (the decor
 //             sitting on its own spot, within 1 tile, is that spot's picture). `onSpot`: only on a spot (or in `zones`).
+//             [issue #62] decor-check also checks the spots themselves against data/hide-art.js (hide rules 1-3).
 // tools/decor-check.mjs names the targets. Kinds not listed are plain scenery.
 //
 // Part C (issue #59), DECOR_SCALE below: every decor kind's house scale (1 tile = 2.5 cm, a cricket's height), for
@@ -39,13 +40,14 @@ export const DECOR_KINDS = {
   'furnace-grate': { role: 'placed', zones: ['z09-basement', 'lair'], at: ['peeper decoy'] }, // the furnace's, or Peeper's floor register
   'mesh-lid': { role: 'placed', rooms: ['bed-dresser', 'bed-lair', 'dragon-lair'] },             // on the real tanks
   'faucet-handle': { role: 'placed', rooms: ['bath-sink', 'bath-steam', 'laun-sink', 'kit-sink'] }, // on taps, never the stove
-  // a hiding spot's art (render.js hideArtOf: the default is hide-log)
-  'hide-log': { role: 'hideArt', onSpot: true, zones: ['z00-tank'] }, // and the tank's own decor log
-  'candy-wrapper': { role: 'hideArt', onSpot: true },                 // (the hoard's are in the lair: exempt)
-  sock: { role: 'hideArt', onSpot: true }, // [request 28 part C] a plain sock is a sock-long set piece now
-  'bottle-cap': { role: 'hideArt' }, cork: { role: 'hideArt' }, pebble: { role: 'hideArt' },
-  'banana-slice': { role: 'hideArt' }, 'hoard-coins': { role: 'hideArt' }, 'rug-corner': { role: 'hideArt' },
-  'rug-fringe': { role: 'hideArt' }, magazine: { role: 'hideArt' },
+  // a hiding spot's art (data/hide-art.js; render.js draws a spot with no art as a crack in code). [request 29, issue #62]
+  // the hide kinds are never decor (`onSpot` with no zones): only the spot draws them. A decor copy sitting on its
+  // spot doubled it (the Bedroom's logs over a sock), anywhere else it reads as a hiding spot
+  'hide-log': { role: 'hideArt', onSpot: true, zones: ['z00-tank'] }, // the tank's own decor log (the spots: tank-sand, bed-lair)
+  'rug-corner': { role: 'hideArt' }, 'rug-fringe': { role: 'hideArt' },
+  ...Object.fromEntries(['sock-cuff', 'sock-cuff-b', 'jar-lid', 'jar-lid-b', 'paint-lid', 'pen-cup', 'paper-crumple', 'paper-crumple-b',
+    'bread-crust', 'pasta-shell', 'coal-lumps', 'strap-loop', 'sheet-fold', 'coin-tent', 'rug-ruck'].map((k) => [k, { role: 'hideArt', onSpot: true }])),
+  // (bottle caps, corks, pebbles, the banana slice, candy wrappers and hoard coins are plain true-scale scenery now)
 };
 
 // Placements that break a rule on purpose, each with its reason (matched by room, prop, x, y). `only`: excused just
@@ -96,7 +98,6 @@ export const DECOR_SCALE = {
   sponge: { cm: 3, h: [0.6, 1.2], mount: 'floor', flat: true },
   'soap-dish': { cm: 3, h: [0.9, 1.2], mount: 'floor', flat: true },
   'water-dish': { cm: 3, h: [0.8, 2], mount: 'floor', flat: true },           // saucers 1.2; the tank's dish is its block's picture
-  sock: { cm: 3, h: [0.8, 1.4], mount: 'floor' },                             // only on a sock hiding spot now (play size)
   'fake-plant': { cm: 25, h: [1.4, 11], mount: 'floor' },                     // tank plants and seedlings
   'sand-berm': { cm: 5, h: [1.6, 2.2], mount: 'floor' },
   'hide-log': { cm: 5, h: [1.6, 2.2], mount: 'floor' },
@@ -118,6 +119,9 @@ export const DECOR_SCALE = {
   'throw-pillow': { retired: 'pillow-hill' },
   'tv-remote': { retired: 'remote-side' },
   // [request 29, issue #63] never a spring, a hiding spot or decor (only the Living Room's blurred near-layer silhouette)
+  // [request 29, issue #62] a cricket-sized whole sock / magazine: a hiding spot draws a sock's cuff, the Rug a ruck
+  sock: { retired: 'sock-long (scenery) or a sock-cuff hiding spot' },
+  magazine: { retired: 'rug-ruck (a hiding spot): a 28 cm magazine is 11 tiles' },
   cushion: { retired: 'nothing: a seat spring is its own painted seat cushion, a free-standing spring a coil' },
 };
 
@@ -125,4 +129,9 @@ export const DECOR_SCALE = {
 // spring rule 4), each with its reason (matched by room, x, y)
 export const SEAT_LOOK_EXEMPT = [
   { room: 'bed-bedtop', x: 1, y: 26, why: 'the bed\'s bedspread: 62 x 10 tiles, a bed at house scale, nothing like a seat cushion' },
+];
+
+// [request 29, issue #62] hiding spots that break a hide rule (decor-check hide rules 1-3) on purpose, with the reason (room, x, y)
+export const HIDE_EXEMPT = [
+  { room: 'liv-rug', x: 41, y: 15, why: 'kept from #44 as it was: the flat end of the lifted rug corner lies at the foot of the checkpoint flag at 40' },
 ];

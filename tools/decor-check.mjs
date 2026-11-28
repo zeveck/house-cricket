@@ -46,9 +46,10 @@ import { Room } from '../game/src/world.js';
 import { LOOK } from '../game/data/look/index.js';
 import { SCREEN_W, SCREEN_H } from '../game/data/movement.js';
 import { ASSET_FILES } from '../game/data/assets.js'; // [request 28 #58] retired pictures
-import { DECOR_KINDS, DECOR_EXEMPT, DECOR_PENDING, DECOR_SCALE, SEAT_LOOK_EXEMPT } from '../game/data/decor-scale.js';
+import { DECOR_KINDS, DECOR_EXEMPT, DECOR_PENDING, DECOR_SCALE, SEAT_LOOK_EXEMPT, HIDE_EXEMPT } from '../game/data/decor-scale.js';
 import { K } from '../game/src/physics.js';
 import { STANDABLE, BLOCK_KINDS } from '../game/src/notes.js';
+import { HIDE_ART, CODE_HIDES, hideArtOf, hidePicOf, hideBox } from '../game/data/hide-art.js'; // [issue #62]
 
 const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -71,7 +72,7 @@ const TARGETS = {
   'peeper decoy': (e) => e.type === 'decoy' && e.voice === 'peeper',
 };
 for (const [k, v] of Object.entries(DECOR_KINDS)) for (const t of [v.self ? v.of : null, ...(v.at || [])]) if (t && !TARGETS[t]) throw new Error(`decor-scale.js ${k}: unknown target '${t}'`);
-const hideArt = (e) => (e.type === 'hide' ? e.art || 'hide-log' : e.type === 'hideSmall' ? e.art || null : null);
+const hideArt = (e) => (e.type === 'hide' || e.type === 'hideSmall' ? hidePicOf(e, []) : null); // its kind (data/hide-art.js)
 
 // distance (tiles) from a decor's middle to an entity's box
 const mid = (d) => [d.x + 0.5, d.y + 1 - (d.h || 1.5) / 2];
@@ -430,6 +431,79 @@ if (before) for (const [id, c] of Object.entries(before)) for (const [s, n] of O
     }
   }
 }
+const hideExemptHit = new Set();
+// ---- Request 29 (issue #62): hiding spots at house scale (design/changes/req29-hides-springs.md section 5, hide rules 1-3) ----
+//   1. every release hide names its art: a kind in data/hide-art.js or a code-drawn one (CODE_HIDES: the crack); no grid
+//      marker, no default, no retired or scenery kind (a cushion, a sock, a bottle cap), the hide log only in Duchess's
+//      tanks; every picture it draws exists (data/assets.js);
+//   2. no two hides share an x and y;
+//   3. a hide's drawn box (its picture placed on its opening; a crack 1.6 x 0.6 tiles) keeps 0.25 tiles from a sign's
+//      note, an item or crumb cache, a doorway, a save crack, a checkpoint flag, a den door and another hide's drawn
+//      box, and its feet are on a top across 80% of its width;
+//   and its family's scenery (the sock-long by a sock cuff) keeps 8 tiles from it.
+{
+  const files = new Set(ASSET_FILES), GAP = 0.25, LOG_ROOMS = new Set(['tank-sand', 'bed-lair']), FAMILY_GAP = 8;
+  const KEEP = /the item|crumbs|doorway|save crack|den door/;
+  // the notes' markers and the flags as the game places and draws them (notes.js markerSpot, render.js: the flag's pole
+  // stands at the tile's middle, 0.75 tile tall, its pennant 15 px to one side)
+  const { Game } = await import('../game/src/game.js');
+  const { MARKER } = await import('../game/src/notes.js');
+  const live = (id) => { try { const g = new Game(ZONES); g.startAt(id, undefined, undefined, { party: ['pip'], items: [] }); return g; } catch { return null; } };
+  const T = 40;
+  for (const zone of ZONES) {
+    if (typeof zone.n === 'number' && zone.n >= 98) continue;
+    for (const def of zone.rooms) {
+      const room = new Room(def, zone), off = keepOff(room).filter((o) => KEEP.test(o.what));
+      if (room.entities.some((e) => e.type === 'hide') && room.entities.some((e) => e.type === 'sign' || e.type === 'checkpoint')) {
+        const g = live(def.id);
+        for (const sg of g?.signs || []) if (sg.mx != null) {
+          const m = MARKER[sg.mark] || MARKER.hover;
+          // (the note is drawn over a hiding spot's picture: the picture must not reach its badge, bobbing)
+          off.push({ what: `the note's marker of the sign at ${sg.tx ?? '?'},${(sg.gy ?? 0) - 1}`, gap: 0, b: [(sg.mx - m.rT) / T, (sg.my - m.rT - m.bob) / T, (sg.mx + m.rT) / T, (sg.my + m.rT + m.bob) / T] });
+        }
+        for (const ck of g?.checkpoints || []) off.push({ what: `the checkpoint flag at ${ck.tx},${ck.ty}`, b: [ck.tx + 0.45, ck.ty + 1 - 0.8, ck.tx + 0.9, ck.ty + 1] });
+      }
+      const at = (x, y) => (x < 0 || x >= room.tw || y < 0 ? K.EMPTY : y >= room.th ? K.SOLID : room.base[y * room.tw + x]);
+      const hides = room.entities.filter((e) => e.type === 'hide' || e.type === 'hideSmall');
+      const decor = [...(def.decor || []), ...(LOOK[def.id]?.decor || [])].filter((d) => d.prop && !d.gecko);
+      const drawn = hides.map((e) => {
+        const pic = hidePicOf(e, room.entities), cx = e.x + (e.w || 1) / 2, foot = e.y + 1;
+        const b = CODE_HIDES.has(pic) ? { x0: cx - 0.8, x1: cx + 0.8, top: foot - 0.2, foot, w: 1.6, h: 0.6 } : hideBox(e, pic);
+        return { e, pic, b };
+      });
+      const seen = new Map();
+      for (const { e, pic, b } of drawn) {
+        const kind = hideArtOf(e), where = `${def.id} hide@${e.x},${e.y} (${pic})`, errs = [];
+        // 1
+        if (e.type === 'hide' && !e.art) errs.push(`${where}: no art named (a grid marker or the default): name a kind from data/hide-art.js or 'crack'`);
+        if (DECOR_SCALE[kind]?.retired) errs.push(`${where}: ${kind} is retired (now ${DECOR_SCALE[kind].retired})`);
+        else if (!CODE_HIDES.has(kind) && !HIDE_ART[kind]) errs.push(`${where}: '${kind}' is not a hiding-spot kind (data/hide-art.js): drawn at the cricket's scale with a way in`);
+        if (kind === 'hide-log' && !LOG_ROOMS.has(def.id)) errs.push(`${where}: a hide log outside Duchess's tanks (logs belong in a reptile tank)`);
+        if (pic && !CODE_HIDES.has(pic) && !files.has(`props/${pic}.webp`)) errs.push(`${where}: no picture props/${pic}.webp`);
+        // 2
+        const key = `${e.x},${e.y}`;
+        if (seen.has(key)) errs.push(`${where}: a second hiding spot at ${key}`); else seen.set(key, e);
+        // 3
+        if (b) {
+          const parts = b.parts || [[b.x0, b.top, b.x1, b.foot]]; // its silhouette (tenths of its width)
+          const hit = (x0, y0, x1, y1, G = GAP) => parts.some(([px0, py0, px1, py1]) => Math.min(x1 + G, px1) - Math.max(x0 - G, px0) > 0 && Math.min(y1 + G, py1) - Math.max(y0 - G, py0) > 0);
+          for (const o of off) if (hit(...o.b, o.gap ?? GAP)) errs.push(`${where}: its picture (${b.x0.toFixed(1)}-${b.x1.toFixed(1)}) is over or within ${o.gap ?? GAP} of ${o.what}`);
+          for (const q of drawn) if (q.e !== e && q.b && (q.b.parts || [[q.b.x0, q.b.top, q.b.x1, q.b.foot]]).some((r) => hit(...r))) errs.push(`${where}: its picture is over or within ${GAP} of the hiding spot at ${q.e.x},${q.e.y}`);
+          let sup = 0;
+          for (let x = Math.floor(b.x0); x < Math.ceil(b.x1); x++) if (STANDABLE.has(at(x, e.y + 1)) && !BLOCK_KINDS.has(at(x, e.y))) sup += Math.min(x + 1, b.x1) - Math.max(x, b.x0);
+          if (sup / b.w < 0.8 - 1e-6) errs.push(`${where}: its picture stands on a top across ${Math.round((sup / b.w) * 100)}% of its width (needs 80%)`);
+          // its family's scenery keeps away (a scenery sock-long by a sock's cuff)
+          const fam = HIDE_ART[kind]?.family;
+          if (fam) for (const d of decor) if (d.prop === fam && dist(d, { x: b.x0, y: b.top, w: b.w, h: b.h }) < FAMILY_GAP) errs.push(`${where}: a ${fam} (scenery of its family) ${dist(d, { x: b.x0, y: b.top, w: b.w, h: b.h }).toFixed(1)} tiles away at ${d.x},${d.y} (keep ${FAMILY_GAP}+)`);
+          listed.push(`${where}: drawn ${b.x0.toFixed(1)}-${b.x1.toFixed(1)} x ${b.top.toFixed(1)}-${b.foot.toFixed(1)}${b.mouth ? `, opening ${b.mouth[0].toFixed(1)}-${b.mouth[1].toFixed(1)} from ${b.mouthTop.toFixed(2)}` : ' (a crack in the floor)'}, on ${Math.round((sup / b.w) * 100)}% top`);
+        }
+        if (errs.length && HIDE_EXEMPT.some((a) => a.room === def.id && a.x === e.x && a.y === e.y)) { hideExemptHit.add(`${def.id} ${e.x},${e.y}`); pass++; continue; }
+        if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
+      }
+    }
+  }
+}
+HIDE_EXEMPT.forEach((a) => { if (!hideExemptHit.has(`${a.room} ${a.x},${a.y}`)) { fail++; failures.push(`stale HIDE_EXEMPT entry ${a.room} ${a.x},${a.y}: it no longer breaks a hide rule`); } });
 SEAT_LOOK_EXEMPT.forEach((a) => {
   if (!(LOOK[a.room]?.paint || []).some((r) => r.x === a.x && r.y === a.y && r.obj === 'fabric' && r.pattern === 'quilt')) { fail++; failures.push(`stale SEAT_LOOK_EXEMPT entry ${a.room} ${a.x},${a.y}: no quilted fabric there`); }
 });
