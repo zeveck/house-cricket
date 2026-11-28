@@ -125,10 +125,18 @@ export const DECOR_SCALE = {
   cushion: { retired: 'nothing: a seat spring is its own painted seat cushion, a free-standing spring a coil' },
 };
 
-// [request 29, issue #63] look fabric that may be quilted and plump without being a seat spring's cushion (decor-check
-// spring rule 4), each with its reason (matched by room, x, y)
+// [request 29, issue #63] look fabric that may be plump in a seat cushion's pattern (quilt, stripe) without being a seat
+// spring's cushion (decor-check spring rule 4), each with its reason (matched by room, x, y)
 export const SEAT_LOOK_EXEMPT = [
   { room: 'bed-bedtop', x: 1, y: 26, why: 'the bed\'s bedspread: 62 x 10 tiles, a bed at house scale, nothing like a seat cushion' },
+  { room: 'bed-bedtop', x: 36, y: 24, why: 'a bed pillow among the pillows on the bed (no spring in the Bedroom; the pillows are climbed, not bounced)' },
+  { room: 'bed-bedtop', x: 50, y: 18, why: 'a bed pillow standing against the headboard (as above)' },
+  { room: 'liv-armchair', x: 6, y: 48, why: 'the armchair seat\'s own base, under its cushion: the same seat; the cushion above it is the spring' },
+  { room: 'bath-shelf', x: 10, y: 10, why: 'folded towels on a shelf: towel stripes, flat folds' },
+  { room: 'laun-basket', x: 20, y: 24, why: 'a towel heap in the laundry basket' },
+  { room: 'laun-basket', x: 9, y: 26, why: 'towels in the laundry basket (15 x 8: the basket\'s load, not a cushion)' },
+  { room: 'laun-washer', x: 33, y: 15, why: 'a sock (1 x 1 tile)' },
+  { room: 'hall-floor', x: 0, y: 34, why: 'the Hall\'s runner rug: the floor itself, 64 x 2' },
 ];
 
 // [request 29, issue #62] hiding spots that break a hide rule (decor-check hide rules 1-3) on purpose, with the reason (room, x, y)

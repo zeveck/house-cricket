@@ -251,9 +251,11 @@ export class Renderer {
     const regions = this.regions(game);
     // [issue #63] a free-standing spring's tiles stay unpainted: only its coil shows (mech-draw.js); seat springs
     // are painted by their `seat` fabric object
-    const coils = (game.room.entities || []).filter((e) => e.type === 'spring' && !e.seat);
+    // (only tiles the room's own grid has open: the spring made them solid; a solid tile under it keeps its paint)
+    const room = game.room, coil = new Set();
+    for (const e of room.entities || []) if (e.type === 'spring' && !e.seat) for (let x = e.x; x < e.x + (e.w || 2); x++) if (!room.base || room.base[e.y * room.tw + x] === K.EMPTY) coil.add(e.y * room.tw + x);
     return (tx, ty) => {
-      if (coils.length && coils.some((e) => ty === e.y && tx >= e.x && tx < e.x + (e.w || 2))) return null;
+      if (coil.size && tx >= 0 && tx < room.tw && coil.has(ty * room.tw + tx)) return null;
       const k = grid.at(tx, ty);
       let cls = null;
       if (k === K.SOLID || k === K.CRACK) cls = 'zone';

@@ -145,8 +145,8 @@ export default {
       { obj: 'fabric', x: 21, y: 44, w: 3, h: 8, color: '#B86A6E', pattern: 'plain' }, // its arm
       // [issue #63] the bouncy cushion, exactly over its spring (cols 10-19, row 47); the rest of row 47 is the seat's frame
       { obj: 'fabric', x: 10, y: 47, w: 10, h: 1, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8', seat: true, radius: 18 }, // the seat cushion
-      { obj: 'fabric', x: 6, y: 47, w: 4, h: 1, color: '#B86A6E', pattern: 'plain', round: false, folds: false, stitch: false }, // the seat's frame and welt
-      { obj: 'fabric', x: 20, y: 47, w: 1, h: 1, color: '#B86A6E', pattern: 'plain', round: false, folds: false, stitch: false },
+      { obj: 'fabric', x: 6, y: 47, w: 4, h: 1, color: '#B86A6E', pattern: 'plain', round: true, radius: 4, folds: false, stitch: false }, // the seat's frame and welt: a clean flat top (a small-radius box, not torn tile edges)
+      { obj: 'fabric', x: 20, y: 47, w: 1, h: 1, color: '#B86A6E', pattern: 'plain', round: true, radius: 4, folds: false, stitch: false },
       { obj: 'fabric', x: 6, y: 48, w: 15, h: 4, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8' }, // the seat base
       { obj: 'wood', x: 0, y: 8, w: 7, h: 1, color: '#7A5A4A' },                    // the curtain pelmet
       shelf(40, 22, 10, 1, '#8A5E44'),                                              // a bookshelf

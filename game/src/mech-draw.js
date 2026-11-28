@@ -76,15 +76,28 @@ export function coilHeight(f, standing) {
 }
 // a seat's dent (px, + down) where you landed: 6 px at f 0-3, rebounding on the same curve, settled by f 24
 export function seatDent(f, standing) {
-  if (standing) return f >= 0 && f < 6 ? 6 - Math.max(0, f - 1) * 0.75 : 3; // ↓ held: a steady 3 px under you
+  // [review] deeper and held a little longer than the coil (a cushion is soft): 10 px at f 0-4, rebounding by f 24
+  if (standing) return f >= 0 && f < 6 ? 10 - Math.max(0, f - 1) * 1.4 : 4; // ↓ held: a steady 4 px under you
   if (f < 0 || f > 24) return 0;
-  if (f <= 3) return 6;
-  return Math.max(-2, 6 * Math.exp(-(f - 4) / 4) * Math.cos(0.9 * (f - 4))) * (1 - (f - 4) / 20);
+  if (f <= 4) return 10;
+  return Math.max(-3, 10 * Math.exp(-(f - 5) / 4) * Math.cos(0.9 * (f - 5))) * (1 - (f - 5) / 19);
 }
+// [review] stepping or hopping off a spring you stood on: it springs back and rings out from where it was (g = frames
+// since you left), rather than snapping back
+export const releaseRing = (g, from) => (g < 0 || g > 20 ? 0 : from * Math.exp(-g / 3) * Math.cos(0.9 * g));
 // standing on a spring's row (render only: the sim's springUnder is never called from here)
 const onSpring = (p, s) => p && p.grounded && p.state !== 'hide' && Math.abs(p.y + p.h - s.y * TILE) < 1.5 &&
   p.x + p.w > s.x * TILE + 2 && p.x < (s.x + s.w) * TILE - 2;
 const seatHits = new WeakMap(); // spring -> { t, x }: where the last landing was (the dent stays there)
+const held = new WeakMap(); // spring -> { on, x, rel, relX }: standing on it last frame, and when (m.t) and where you left it
+function heldState(s, standing, m, p) {
+  let h = held.get(s);
+  if (!h) { h = { on: false, x: 0, rel: -1e9, relX: 0 }; held.set(s, h); }
+  if (h.on && !standing && s.t <= m.t - 1) { h.rel = m.t; h.relX = h.x; } // left it (not a new landing)
+  h.on = standing; if (standing) h.x = p.cx;
+  if (s.t > h.rel) h.rel = -1e9; // a new landing since: its own curve
+  return h;
+}
 // The steel coil: painted end coils (props/coil-spring-bottom, -top: drawn at the coil's width, their own height)
 // and the middle turns drawn in code between them, spaced by the current height, so a squash never flattens the
 // wire. No pictures: the whole coil in code. One coil per 2 tiles of a spring's width.
@@ -141,33 +154,51 @@ function drawCoil(c, cx, floorY, W, hk, f) {
   c.restore();
 }
 function drawSeat(c, game, m, s, p) {
-  const f = m.t - s.t, standing = onSpring(p, s);
-  if (!standing && (f < 0 || f > 24)) return 0;
-  let hit = seatHits.get(s);
-  if (!hit || hit.t !== s.t) { hit = { t: s.t, x: p ? p.cx : (s.x + s.w / 2) * TILE }; seatHits.set(s, hit); }
-  const L = s.x * TILE, R = (s.x + s.w) * TILE, half = TILE * 1.5;
-  const cx = Math.max(L + half, Math.min(R - half, standing ? p.cx : hit.x)), y = s.y * TILE;
-  const d = seatDent(f, standing);
-  c.save();
-  if (d > 0.3) { // a soft darker crescent pressed into the seat's top, its highlight line following it
-    c.fillStyle = 'rgba(46,30,24,0.42)';
-    c.beginPath(); c.moveTo(cx - half, y + 1); c.quadraticCurveTo(cx, y + d * 2 + 1, cx + half, y + 1); c.quadraticCurveTo(cx, y - 1, cx - half, y + 1); c.fill();
-    c.lineCap = 'round';
-    c.strokeStyle = 'rgba(46,30,24,0.7)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(cx - half, y + 1); c.quadraticCurveTo(cx, y + d * 2 + 1, cx + half, y + 1); c.stroke();
-    c.strokeStyle = 'rgba(255,246,228,0.6)'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(cx - half + 8, y + 4); c.quadraticCurveTo(cx, y + d * 2 + 4, cx + half - 8, y + 4); c.stroke();
+  const f = m.t - s.t, standing = onSpring(p, s), hs = heldState(s, standing, m, p), g = m.t - hs.rel;
+  const L = s.x * TILE, R = (s.x + s.w) * TILE, y = s.y * TILE;
+  // about to land: the cushion starts to give under the falling cricket (render only: the sim bounces on the landing frame)
+  let pre = 0, preDip = 0;
+  if (p && !standing && p.vy > 0 && p.x + p.w > L + 2 && p.x < R - 2) { const gap = y - (p.y + p.h); if (gap >= 0 && gap < Math.max(14, (p.vy / 60) * 1.6)) { pre = 8; preDip = gap + 5; } } // drawn touching down in it
+  let d, at;
+  if (standing || (f >= 0 && f <= 24)) {
+    let hit = seatHits.get(s);
+    if (!hit || hit.t !== s.t) { hit = { t: s.t, x: p ? p.cx : (s.x + s.w / 2) * TILE }; seatHits.set(s, hit); }
+    d = seatDent(f, standing); at = standing ? p.cx : hit.x;
+  } else if (g <= 20) { d = releaseRing(g, 4); at = hs.relX; } else if (pre) { d = pre; at = p.cx; } else return 0;
+  if (pre > d) { d = pre; at = p.cx; }
+  const half = TILE * 2, cx = Math.max(L + half, Math.min(R - half, at));
+  c.save(); c.lineCap = 'round';
+  if (d > 0.3) {
+    const k = Math.min(1, d / 10);
+    // the whole cushion gives a little: a soft shade along its top
+    const band = c.createLinearGradient(0, y, 0, y + 14);
+    band.addColorStop(0, `rgba(46,30,24,${0.22 * k})`); band.addColorStop(1, 'rgba(46,30,24,0)');
+    c.fillStyle = band; c.fillRect(L + 6, y, R - L - 12, 14);
+    // the dent: a dark hollow pressed into the top, its ink rim, a shadow under it and the highlight following it
+    c.fillStyle = `rgba(40,26,20,${0.35 + 0.3 * k})`;
+    c.beginPath(); c.moveTo(cx - half, y); c.bezierCurveTo(cx - half * 0.45, y + d * 1.35, cx + half * 0.45, y + d * 1.35, cx + half, y);
+    c.quadraticCurveTo(cx, y - 2, cx - half, y); c.fill();
+    const sh = c.createLinearGradient(0, y + d, 0, y + d + 10);
+    sh.addColorStop(0, `rgba(40,26,20,${0.3 * k})`); sh.addColorStop(1, 'rgba(40,26,20,0)');
+    c.fillStyle = sh; c.beginPath(); c.moveTo(cx - half, y); c.bezierCurveTo(cx - half * 0.45, y + d * 1.35, cx + half * 0.45, y + d * 1.35, cx + half, y);
+    c.lineTo(cx + half * 0.7, y + 4); c.bezierCurveTo(cx + half * 0.3, y + d + 10, cx - half * 0.3, y + d + 10, cx - half * 0.7, y + 4); c.closePath(); c.fill();
+    c.strokeStyle = INK; c.globalAlpha = 0.55 + 0.35 * k; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(cx - half, y); c.bezierCurveTo(cx - half * 0.45, y + d * 1.35, cx + half * 0.45, y + d * 1.35, cx + half, y); c.stroke();
+    c.globalAlpha = 1; c.strokeStyle = 'rgba(255,246,228,0.7)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(cx - half * 0.75, y + 4); c.bezierCurveTo(cx - half * 0.35, y + d * 1.1 + 4, cx + half * 0.35, y + d * 1.1 + 4, cx + half * 0.75, y + 4); c.stroke();
   } else if (d < -0.3) { // the rebound: the top puffs up a little
-    c.strokeStyle = 'rgba(255,246,228,0.6)'; c.lineWidth = 2.2; c.lineCap = 'round';
+    c.strokeStyle = 'rgba(255,246,228,0.75)'; c.lineWidth = 2.4;
     c.beginPath(); c.moveTo(cx - half, y + 2); c.quadraticCurveTo(cx, y + d * 2 + 2, cx + half, y + 2); c.stroke();
+    c.strokeStyle = INK; c.globalAlpha = 0.5; c.lineWidth = 1.6;
+    c.beginPath(); c.moveTo(cx - half, y); c.quadraticCurveTo(cx, y + d * 2, cx + half, y); c.stroke();
   }
   if (!standing && f >= 4 && f <= 12) { // two short ink "boing" arcs off the seat's top corners
-    c.strokeStyle = INK; c.lineWidth = 2; c.lineCap = 'round'; c.globalAlpha = 0.8 * (1 - (f - 4) / 9);
+    c.strokeStyle = INK; c.lineWidth = 2.2; c.globalAlpha = 0.85 * (1 - (f - 4) / 9);
     const r = 8 + (f - 4) * 1.6;
     for (const [x, sd] of [[L + 6, -1], [R - 6, 1]]) { c.beginPath(); c.arc(x, y + 2, r, sd < 0 ? Math.PI * 1.05 : -Math.PI * 0.45, sd < 0 ? Math.PI * 1.45 : -Math.PI * 0.05); c.stroke(); }
   }
   c.restore();
-  return standing ? Math.max(0, d) : 0;
+  return standing ? Math.max(0, d) : pre ? preDip : 0;
 }
 // returns { dip }: px the cricket is drawn lower while it stands on a squashed spring (render.js)
 function drawSprings(c, game, m) {
@@ -175,7 +206,8 @@ function drawSprings(c, game, m) {
   let dip = 0;
   for (const s of m.springs) {
     if (s.def?.seat) { dip = Math.max(dip, drawSeat(c, game, m, s, p)); continue; }
-    const standing = onSpring(p, s), f = m.t - s.t, hk = coilHeight(f, standing);
+    const standing = onSpring(p, s), f = m.t - s.t, hs = heldState(s, standing, m, p);
+    const hk = !standing && hs.rel > -1e9 && m.t - hs.rel <= 20 ? 1 - releaseRing(m.t - hs.rel, 0.18) : coilHeight(f, standing); // [review] eased off
     const n = Math.max(1, Math.round(s.w / 2)), W = (s.w * TILE) / n;
     for (let i = 0; i < n; i++) drawCoil(c, s.x * TILE + W * (i + 0.5), (s.y + 1) * TILE, W, hk, f);
     if (standing) dip = Math.max(dip, TILE * (1 - hk));
