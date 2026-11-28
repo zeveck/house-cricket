@@ -4,6 +4,7 @@
 // frames tucked), as full frames and as crops around the spot (crop-*.png, for the contact sheets), plus the special
 // frames (the vacuum over a hidden cricket, the save crack and a hiding crack in one frame).
 //   node tools/hide-shots.mjs --url http://127.0.0.1:8173/ --out .gamegen/req29b [--size 1920x959] [--only ROOM,ROOM]
+//     (--only also takes the special frames in those rooms)
 //     [--one]   one spot of each kind in each room, hidden only (the phone-size set); [--from NAME] resume at a spot
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -40,13 +41,14 @@ for (const z of ZONES) {
   }
 }
 if (from) SPOTS.splice(0, Math.max(0, SPOTS.findIndex((q) => q.name === from)));
-const SPECIAL = only || one ? [] : [
+const SPECIAL_ALL = [
   { name: 'special-bath-door-save-and-crack', room: 'bath-door', x: 22, y: 15, hide: false },
   { name: 'special-rug-vacuum-over-ruck-20', room: 'liv-rug', x: 21, y: 15, hide: true, vacuum: true },
-  { name: 'special-rug-vacuum-over-corner-41', room: 'liv-rug', x: 42, y: 15, hide: true, vacuum: true },
-  { name: 'special-tank-log-hidden', room: 'tank-sand', x: 58.5, y: 15, hide: true, wait: 3000 },
+  { name: 'special-rug-vacuum-over-corner-41', room: 'liv-rug', x: 42, y: 15, hide: true, vacuum: true, clear: 42 }, // (the vacuum starts at 46: moved off, it comes back over)
+  { name: 'special-tank-log-hidden', room: 'tank-sand', x: 58.5, y: 15, hide: true, frames: [300, 900, 1500, 2100, 2700, 3500, 4500, 6000] }, // Duchess comes, snaps, sniffs
   { name: 'special-pen-pot-walk-past', room: 'stu-globe', x: 30.5, y: 15, hide: false },
 ];
+const SPECIAL = one ? [] : only ? SPECIAL_ALL.filter((q) => only.has(q.room)) : SPECIAL_ALL;
 
 try { cli('close'); } catch { /* not open */ }
 cli('open', url);
@@ -76,11 +78,18 @@ const code = `async page => {
       window.__game.unfreeze();
     }, clearAt);
   };
+  // a box in tiles -> page px: through the camera, onto the game canvas where it sits on the page (a phone's or a
+  // boss room's view is not the whole window)
   const clip = async (b) => {
-    const cam = await page.evaluate(() => window.__game.camera());
-    const k = ${W} / cam.vw;
-    const x = Math.max(0, (b[0] * TILE - cam.x) * k), y = Math.max(0, (b[1] * TILE - cam.y) * k);
-    return { x, y, width: Math.max(8, Math.min(${W} - x, (b[2] - b[0]) * TILE * k)), height: Math.max(8, Math.min(${H} - y, (b[3] - b[1]) * TILE * k)) };
+    const { cam, r } = await page.evaluate(() => {
+      const cv = [...document.querySelectorAll('canvas')].sort((p, q) => q.width * q.height - p.width * p.height)[0];
+      const q = cv.getBoundingClientRect();
+      return { cam: window.__game.camera(), r: { x: q.left, y: q.top, w: q.width, h: q.height } };
+    });
+    const kx = r.w / cam.vw, ky = kx; // square pixels (the view's height may be cut by the window: hFrac)
+    const x0 = r.x + (b[0] * TILE - cam.x) * kx, y0 = r.y + (b[1] * TILE - cam.y) * ky;
+    const x = Math.max(0, x0), y = Math.max(0, y0);
+    return { x, y, width: Math.max(8, Math.min(${W} - x, x0 + (b[2] - b[0]) * TILE * kx - x)), height: Math.max(8, Math.min(${H} - y, y0 + (b[3] - b[1]) * TILE * ky - y)) };
   };
   const state = () => page.evaluate(() => { const G = window.__G, p = G?.player; return p ? { room: G.room.id, state: p.state, x: +(p.cx / 40).toFixed(2), hidden: p.hidden } : null; });
   const hideNow = async () => { await page.keyboard.press('ArrowDown'); await page.waitForTimeout(1100); };
@@ -101,9 +110,18 @@ const code = `async page => {
     log.push(s.name + ' ' + s.pic + ': ' + JSON.stringify(st));
   }
   for (const s of special) {
-    await go(s.room, s.x, s.y);
+    await go(s.room, s.x, s.y, s.clear ?? null);
     await page.waitForTimeout(1300);
-    if (s.hide) await hideNow();
+    if (s.hide) for (let i = 0; i < 20; i++) { // (a script may hold the cricket a moment: press until hidden)
+      if (await page.evaluate(() => window.__G.player.hidden)) break;
+      await page.keyboard.press('ArrowDown'); await page.waitForTimeout(150);
+    }
+    if (s.frames) { // a strip in time after hiding
+      let at = 0;
+      for (const f of s.frames) { await page.waitForTimeout(f - at); at = f; await page.screenshot({ path: OUT + '/' + s.name + '-' + f + '.png' }); }
+      log.push(s.name + ': ' + JSON.stringify(await state()));
+      continue;
+    }
     if (s.vacuum) { // wait for the vacuum to reach the spot (up to 25 s)
       for (let i = 0; i < 100; i++) {
         const over = await page.evaluate(() => { const G = window.__G, p = G.player, v = (G.enemies || []).find((e) => e.type === 'vacuum'); return !!(v && p.hidden && v.x < p.x + p.w && v.x + v.w > p.x); });

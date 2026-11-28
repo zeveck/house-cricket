@@ -279,7 +279,7 @@ function livingFromSeat(a) {
   a.until((g) => g.room.id === 'liv-rug' && ground(g), 200, 'back on the rug').log('back on the rug');
   // the vacuum: wait in the hiding spot at 20 until it has gone over going left and turned at the table leg, then run
   // ([request 24] 9 tiles wide now: it turns at the leg the frame the old 3-tile one's right edge passed column 15)
-  walkTo(a, 21.2, 'magazine').tap(D, 3).until((g) => g.player.hidden, 20, 'hidden').log('hidden');
+  walkTo(a, 21.2, 'the rug ruck').tap(D, 3).until((g) => g.player.hidden, 20, 'hidden').log('hidden');
   const vac = (g) => g.enemies.find((e) => e.type === 'vacuum');
   a.until((g) => vac(g).dir > 0 && vac(g).x < 15 * T, 1500, 'vacuum passed').log('vacuum went by');
   // the dust bunny: jump at it and ground-pound it apart from above ([fixer] no hit)

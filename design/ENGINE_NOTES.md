@@ -520,10 +520,14 @@ hide's art into a file skips `CODE_HIDES` (room-art.js preload). A spot's entity
 The hidden cricket is drawn tucked (hide loop, then held; a peek every ~3 s), then `drawHideFront` draws the
 picture again minus its dark opening (flood-filled from the opening's darkest middle, cached per picture), so
 the cricket shows only inside the opening; in a crack it sits 3 px lower, clipped to the split, with the split
-redrawn over its lower part. `drawHiddenOver` (the vacuum passing) flaps the roof with the picture. The near
+redrawn over its lower part, the antenna tips and an eye glint drawn over the lip. Hidden, the cricket and the
+roof are drawn before the creatures and the boss (`drawHiddenCricket`), so nothing hunting you lands between a
+picture and its roof; while the vacuum rolls over you, `drawHiddenOver` draws the spot over it, flapping, and the
+cricket and roof come after. The roof is baked once at its drawn size (`roofAt`, smooth halving). A picture not
+loaded yet draws a dark arch over its opening; `hidePicOf` is memoised per room. The near
 outline is an ellipse over the opening (at least the ↓ reach, `w/2 + 14` px either side). Notes are drawn
 after the hiding spots. decor-check's hide rules (1-3) keep every release spot on a named kind, one spot per
-x,y, its drawn silhouette clear of note badges, flags, items, crumbs, doors and save cracks, on a top.
+x,y, no hide art as decor on a spot and the request 29 pictures never as decor, its drawn silhouette clear of note badges, flags, items, crumbs, doors and save cracks, on a top.
 
 ### Painter, backgrounds, memory
 

@@ -11,7 +11,8 @@
 //     faucet-handle (on taps, never the stove);
 //   - a hiding spot's art (role 'hideArt') is either on its own spot (within 1 tile) or at least 8 tiles
 //     from every hiding spot drawn with it, in the same room (the Dragon's Lair is exempt: it is a hoard);
-//     `onSpot` kinds (hide-log, candy-wrapper) only on a spot (or in their `zones`).
+//     `onSpot` kinds only in their `zones` (the tank's own log); [issue #62] no hide art on a spot (the spot draws
+//     its own picture) and the request 29 hide pictures never as decor.
 // Rooms' own decor plus data/look decor; release zones only (not 98/99). Distances are in tiles, from the
 // prop's middle ((x + 0.5, y + 1 - h/2): x is its centre column, its feet on row y + 1) to the entity's box
 // (a lift: to its base, where mech-draw.js draws it: the bottom middle, or the top for a mister).
@@ -120,14 +121,19 @@ for (const zone of ZONES) {
         const inPlace = (kind.zones || []).includes(zone.id) || (kind.rooms || []).includes(def.id);
         listed.push(`${where}: ${(kind.at || []).join(' / ') || 'its place'} ${inPlace ? 'in its zone or room' : say(best)}`);
         if (!inPlace && best > NEAR) bad = `${where} is ${kind.of || d.prop} art away from its place: ${kind.at ? `no ${kind.at.join(' or ')} within ${NEAR} tiles (${say(best)})` : ''}${kind.at && (kind.zones || kind.rooms) ? ', and ' : ''}${kind.zones || kind.rooms ? `not in ${[...(kind.zones || []), ...(kind.rooms || [])].join(', ')}` : ''}`;
-      } else if (kind.role === 'hideArt' && !HIDE_EXEMPT_ZONES.has(zone.id)) {
+      } else if (kind.role === 'hideArt') {
+        // [issue #62 review] a hiding spot draws its own picture (data/hide-art.js), so hide art is never decor on a
+        // spot (that doubled it: the Bedroom's logs over a sock), and a hide-only kind (`onSpot`, no `zones`: the
+        // request 29 pictures) is never decor anywhere, the hoard included
         const near = ents.filter((e) => hideArt(e) === d.prop).map((e) => dist(d, e));
         const best = near.length ? Math.min(...near) : Infinity;
         if (near.length) listed.push(`${where}: hiding spot drawn with it ${best.toFixed(1)} tiles`);
-        // on a spot: any hiding spot (a sock drawn over a default-art spot is that spot's picture: the Bedroom's)
         const onAny = Math.min(Infinity, ...ents.filter((e) => e.type === 'hide' || e.type === 'hideSmall').map((e) => dist(d, e)));
-        if (kind.onSpot && onAny > ON_SPOT && !(kind.zones || []).includes(zone.id)) bad = `${where} is a hiding spot's art that is not on a hiding spot (${say(onAny)}): it reads as one`;
-        else if (best > ON_SPOT && best < HIDE_GAP) bad = `${where} is a hiding spot's art ${best.toFixed(1)} tiles from such a spot (keep it on the spot or ${HIDE_GAP}+ tiles away)`;
+        if (kind.onSpot && !kind.zones) bad = `${where} is a hiding spot's picture as decor (only a spot draws it: on a spot it doubles it, anywhere else it reads as one)`;
+        else if (onAny <= ON_SPOT) bad = `${where} is a hiding spot's art on a hiding spot (${say(onAny)}): the spot draws its own picture, this doubles it`;
+        else if (HIDE_EXEMPT_ZONES.has(zone.id)) bad = null;
+        else if (kind.onSpot && !(kind.zones || []).includes(zone.id)) bad = `${where} is a hiding spot's art away from its place (${say(onAny)} from a spot): it reads as one`;
+        else if (best < HIDE_GAP) bad = `${where} is a hiding spot's art ${best.toFixed(1)} tiles from such a spot (keep it ${HIDE_GAP}+ tiles away)`;
       }
       if (!bad) { pass++; continue; }
       if (DECOR_EXEMPT.some((a) => same(a, def.id, d))) { pass++; continue; }
@@ -450,7 +456,10 @@ const hideExemptHit = new Set();
   // stands at the tile's middle, 0.75 tile tall, its pennant 15 px to one side)
   const { Game } = await import('../game/src/game.js');
   const { MARKER } = await import('../game/src/notes.js');
-  const live = (id) => { try { const g = new Game(ZONES); g.startAt(id, undefined, undefined, { party: ['pip'], items: [] }); return g; } catch { return null; } };
+  const live = (id) => { // (a room that won't start can't have its badges checked: that is a failure, not a skip)
+    try { const g = new Game(ZONES); g.startAt(id, undefined, undefined, { party: ['pip'], items: [] }); return g; }
+    catch (err) { fail++; failures.push(`${id}: the game would not start the room to place its notes and flags (${err.message}): hide rule 3 unchecked there`); return null; }
+  };
   const T = 40;
   for (const zone of ZONES) {
     if (typeof zone.n === 'number' && zone.n >= 98) continue;

@@ -320,7 +320,7 @@ const Sand = {
     const s = this, g = s.g;
     s.mode = 'snap'; s.t = 0; s.still('strike'); s.speed = 0;
     g.hold = Math.max(g.hold, SAND.hitStop);
-    g.emit('barkChips', { x: s.logFace(), y: s.log().y - 6 });
+    g.emit('barkChips', { x: s.logFace() - s.facing * 0.3 * T, y: s.log().y - 0.35 * T }); // [issue #62 review] on the bark round the mouth (the log is drawn mouth-over-spot: its face is inside the mouth)
     s.sfx('gecko-chomp', { gain: 0.9 });
   },
   // seen (out of the log early, or a chirp in it): a roar, then a full tell before any pounce

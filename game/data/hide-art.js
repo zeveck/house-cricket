@@ -1,6 +1,6 @@
 // [request 29, issue #62] Hiding-spot pictures at house scale (1 tile = 2.5 cm, a cricket's height):
 // design/changes/req29-hides-springs.md section 2. Read by render.js (drawHideSpot, the roof over the hidden
-// cricket), room-art.js (the preload) and the tools (decor-check, asset-weight). No sim reads it.
+// cricket), room-art.js (the preload, which asset-weight counts) and the tools (decor-check, hide-shots). No sim reads it.
 //
 // Per picture (art/props/<name>.png, measured into art/hide-mouths.json, fractions of the picture):
 //   h            drawn height (tiles; a spot's `artH` overrides it)

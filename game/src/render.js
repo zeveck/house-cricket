@@ -686,6 +686,10 @@ export class Renderer {
     this.drawDecorShadows(c, game);
     this.drawWater(c, game, cam);
     this.drawEntities(c, game);
+    // [issue #62 review] hidden (and no vacuum rolling over you): you and your spot's roof go before the creatures and
+    // the boss, so nothing hunting you ends up between the picture and its roof (Duchess's snout at the log)
+    const early = this.hiddenSpot(game) && !this.vacuumOver(game);
+    if (early) this.drawHiddenCricket(c, game);
     this.drawEnemies(c, game);
     this.drawHiddenOver(c, game);
     const md = this.drawMech ? this.drawMech(c, game, this.t) : null; // [mech] lifts, springs, gates, levers, keys, projectiles (src/mech-draw.js, set by main.js)
@@ -693,11 +697,7 @@ export class Renderer {
     if (game.boss?.notesOver) for (const sg of game.signs || []) if (noteLive(game, sg)) this.drawNote(c, game, sg); // [issue 9] over a set piece drawn on the floor (the feeder cup)
     const dip = this.lidDip || md?.dip || 0; // [issue #63] a squashed spring under you: the cricket sits on it
     if (dip) { c.save(); c.translate(0, dip); } // [request 28 #58] the lid gives under you: the cricket dips with it
-    const ck = this.crackHide(game); // [issue #62] hidden in a crack: squeezed down into the split (CRACK_SINK)
-    if (ck) { c.save(); c.beginPath(); c.rect(ck.x - 4 * TILE, ck.y + ck.h - 6 * TILE, 8 * TILE + ck.w, 6 * TILE); this.crackPath(c, ck); c.clip(); c.translate(0, CRACK_SINK); }
-    this.drawPlayer(c, game);
-    if (ck) c.restore();
-    this.drawHideFront(c, game); // [issue #62] the spot's roof (a crack's near lip) over the hidden cricket
+    if (!early) this.drawHiddenCricket(c, game); // (not hidden: just the cricket)
     if (dip) c.restore();
     if (game.boss?.drawFront) game.boss.drawFront(c, this, game); // [issue 56] a boss's room-px layer over the cricket (Chikchak's steam on you)
     this.drawDecor(c, game, 'front');
@@ -1114,8 +1114,11 @@ export class Renderer {
   // where a spot's picture goes (room px): {pic, x (its middle), foot, h, flip, box (tiles)}; pic null: code-drawn
   hideLayout(game, s) {
     const e = this.hideEnt(game, s);
-    const pic = e ? hidePicOf(e, game.room.entities) : hideArtOf(null, s.small);
-    if (!pic || CODE_HIDES.has(pic) || !S.get(propPath(pic))) return { e, pic: pic && S.get(propPath(pic)) ? pic : pic === null ? null : 'crack' };
+    let memo = this.hidePics?.get(game.room.entities);
+    if (!memo) { (this.hidePics ||= new WeakMap()).set(game.room.entities, (memo = new Map())); }
+    if (e && !memo.has(e)) memo.set(e, hidePicOf(e, game.room.entities)); // a spot's picture, per room
+    const pic = e ? memo.get(e) : hideArtOf(null, s.small);
+    if (!pic || CODE_HIDES.has(pic)) return { e, pic };
     const a = HIDE_ART[pic], by = s.y + s.h;
     if (!a) { // not in the table (test rooms): drawn as before request 29, centred
       const h = e?.artH ? e.artH * TILE : s.small ? 22 : Math.max(34, s.w * 0.55);
@@ -1129,8 +1132,14 @@ export class Renderer {
     const L = this.hideLayout(game, s);
     if (L.pic === 'crack') return this.drawCrack(c, game, s, false);
     if (L.x != null && this.drawProp(c, L.pic, L.x, L.foot, L.h * (o.sy || 1), { alpha: front ? 0.97 : 1, flip: L.flip })) return;
-    // code fallback (Mote's small spots): a crack at floor level
     const cx = s.x + s.w / 2, by = s.y + s.h;
+    if (L.b) { // its picture not here (yet, or ?shapes=1): a dark arch over its opening, the picture's size
+      const [m0, m1] = L.b.mouth, top = (L.b.foot - L.b.mouthTop) * TILE;
+      c.fillStyle = '#3A2A20'; c.beginPath(); c.ellipse((m0 + m1) / 2 * TILE, by, (m1 - m0) / 2 * TILE + 6, top + 6, 0, Math.PI, 0); c.fill();
+      c.fillStyle = '#120C08'; c.beginPath(); c.ellipse((m0 + m1) / 2 * TILE, by, (m1 - m0) / 2 * TILE, top, 0, Math.PI, 0); c.fill();
+      return;
+    }
+    // code fallback (Mote's small spots): a crack at floor level
     c.fillStyle = '#1E1612';
     c.beginPath(); c.moveTo(cx - 9, by); c.lineTo(cx - 3, by - 16); c.lineTo(cx + 1, by - 9); c.lineTo(cx + 5, by - 18); c.lineTo(cx + 10, by); c.closePath(); c.fill();
   }
@@ -1173,6 +1182,19 @@ export class Renderer {
     this.hideFronts.set(pic, cv);
     return cv;
   }
+  // [issue #62] the cricket, and when hidden: squeezed into a crack (CRACK_SINK, clipped to the split), then the
+  // spot's roof (a crack's near lip, the antenna tips and an eye glint above it) over it
+  drawHiddenCricket(c, game) {
+    const ck = this.crackHide(game);
+    if (ck) { c.save(); c.beginPath(); c.rect(ck.x - 4 * TILE, ck.y + ck.h - 6 * TILE, 8 * TILE + ck.w, 6 * TILE); this.crackPath(c, ck); c.clip(); c.translate(0, CRACK_SINK); }
+    this.drawPlayer(c, game);
+    if (ck) c.restore();
+    this.drawHideFront(c, game);
+  }
+  vacuumOver(game) {
+    const s = this.hiddenSpot(game);
+    return !!(s && (game.enemies || []).find((e) => e.type === 'vacuum' && e.state !== 'gone' && e.x < s.x + s.w + 20 && e.x + e.w > s.x - 20));
+  }
   // [issue #62] the hidden cricket inside its spot: the picture's roof again over it (a crack: its near lip)
   hiddenSpot(game) {
     const p = game.player;
@@ -1187,10 +1209,33 @@ export class Renderer {
     const cv = this.hideFront(L.pic);
     if (!cv) return;
     const h = L.h * (this.hideFlap || 1), w = h * cv.width / cv.height;
+    const baked = this.roofAt(L.pic, cv, h, c);
     c.save(); c.translate(L.x, L.foot);
     if (L.flip) c.scale(-1, 1);
-    c.drawImage(cv, -w / 2, -h, w, h);
+    c.drawImage(baked, -w / 2, -h, w, h);
     c.restore();
+  }
+  // [issue #62 review] the roof scaled down once to the size it is drawn at times the render scale, smoothly (halving
+  // steps, then imageSmoothingQuality 'high', as hazed()): a 512-800 px picture drawn 40-70 px tall straight from the
+  // full-size canvas is jagged. Cached per picture and px height (the vacuum's flap bakes a few heights).
+  roofAt(pic, cv, h, c) {
+    const tr = c.getTransform(), k = Math.min(Math.hypot(tr.a, tr.b) || 1, cv.height / h);
+    const H = Math.max(2, Math.round(h * k / 4) * 4);
+    if (H >= cv.height) return cv;
+    const key = `${pic}|${H}`;
+    this.roofCache ||= new Map();
+    let out = this.roofCache.get(key);
+    if (out) return out;
+    if (this.roofCache.size > 24) this.roofCache.clear();
+    let src = cv;
+    while (src.height / 2 > H) { // halve first: one big step down skips pixels
+      const t = document.createElement('canvas'); t.width = Math.max(1, Math.round(src.width / 2)); t.height = Math.max(1, Math.round(src.height / 2));
+      const g = t.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, t.width, t.height); src = t;
+    }
+    out = document.createElement('canvas'); out.height = H; out.width = Math.max(1, Math.round(H * cv.width / cv.height));
+    const g = out.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, out.width, out.height);
+    this.roofCache.set(key, out);
+    return out;
   }
   // [issue #62] how deep a cricket hidden in a crack sits (room px; render only) and the clip that keeps it in the split
   crackHide(game) {
@@ -1199,7 +1244,8 @@ export class Renderer {
   }
   crackPath(c, s) { // the split's outline, cut down into the floor's top edge: 1.6 tiles wide, 0.6 deep
     const cx = s.x + s.w / 2, by = s.y + s.h, W = 0.8 * TILE, D = 0.6 * TILE;
-    const pts = [[-1, 0], [-0.78, 0.12], [-0.55, 0.2], [-0.4, 0.42], [-0.22, 0.5], [-0.08, 1], [0.06, 0.62], [0.24, 0.48], [0.42, 0.3], [0.66, 0.2], [0.84, 0.08], [1, 0]];
+    // a jagged split that narrows fast to a hairline running down (not a funnel)
+    const pts = [[-1, 0], [-0.7, 0.1], [-0.52, 0.16], [-0.36, 0.3], [-0.2, 0.34], [-0.14, 0.58], [-0.2, 0.78], [-0.1, 1], [-0.04, 0.76], [0.0, 0.56], [0.08, 0.36], [0.3, 0.26], [0.5, 0.14], [0.76, 0.06], [1, 0]];
     c.beginPath(); pts.forEach(([u, v], i) => (i ? c.lineTo : c.moveTo).call(c, cx + u * W, by + v * D)); c.closePath();
   }
   // a crack: a dark split in the floor (no glow: a save crack is a painted wall crack that glows), its lips lifted a
@@ -1220,9 +1266,9 @@ export class Renderer {
       this.crackPath(c, s); c.fillStyle = gr; c.fill();
       // the gap seen from just above: a dark sliver over the floor line, its far lip lifted with a light rim
       c.fillStyle = rgb(mix(col.edge, [0, 0, 0], 0.4));
-      c.beginPath(); c.moveTo(cx - W, by); c.quadraticCurveTo(cx - W * 0.2, by - 7, cx + W, by); c.closePath(); c.fill();
-      c.strokeStyle = st.rim; c.lineWidth = 2; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(cx - W * 0.92, by - 1.5); c.quadraticCurveTo(cx - W * 0.2, by - 8, cx + W * 0.9, by - 1.5); c.stroke();
+      c.beginPath(); c.moveTo(cx - W, by); c.lineTo(cx - W * 0.5, by - 2.5); c.lineTo(cx - W * 0.1, by - 3.5); c.lineTo(cx + W * 0.4, by - 2.5); c.lineTo(cx + W, by); c.closePath(); c.fill();
+      c.strokeStyle = st.rim; c.lineWidth = 1.8; c.lineCap = 'round'; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(cx - W * 0.95, by - 1); c.lineTo(cx - W * 0.5, by - 3.5); c.lineTo(cx - W * 0.1, by - 4.5); c.lineTo(cx + W * 0.4, by - 3.5); c.lineTo(cx + W * 0.92, by - 1); c.stroke();
       if (st.kind === 'board') { // a lifted board end on the right lip
         c.fillStyle = st.rim; c.strokeStyle = INK; c.lineWidth = 1.2;
         c.beginPath(); c.moveTo(cx + W * 0.35, by); c.lineTo(cx + W * 1.05, by - 4); c.lineTo(cx + W * 1.05, by - 1); c.lineTo(cx + W * 0.4, by + 2); c.closePath(); c.fill(); c.stroke();
@@ -1237,6 +1283,15 @@ export class Renderer {
       gr.addColorStop(0, rgb(col.edge, 0.85)); gr.addColorStop(0.5, 'rgba(5,4,3,0.95)'); gr.addColorStop(1, '#050403');
       c.save(); c.beginPath(); c.rect(cx - W - 2, by + 5, 2 * W + 4, TILE); c.clip();
       this.crackPath(c, s); c.fillStyle = gr; c.fill(); c.restore();
+      // you, down in it: the antenna tips and an eye glint show over the lip (else at phone size you vanish)
+      const p = game.player, f = p.facing || 1, hx = cx + f * 13, t = this.t;
+      c.strokeStyle = 'rgba(74,52,36,0.95)'; c.lineWidth = 1.6; c.lineCap = 'round';
+      for (const [dx, sway] of [[0, 0], [4, 1.3]]) {
+        const tip = Math.sin(t / 30 + sway) * 2;
+        c.beginPath(); c.moveTo(hx + f * dx * 0.3, by - 1); c.quadraticCurveTo(hx - f * (6 + dx), by - 14, hx - f * (14 + dx) + tip, by - 20 - dx * 0.6); c.stroke();
+      }
+      c.fillStyle = '#1A120C'; c.beginPath(); c.arc(hx, by - 1.5, 2.4, 0, 7); c.fill();
+      c.fillStyle = 'rgba(255,248,230,0.95)'; c.beginPath(); c.arc(hx + f * 0.8, by - 2.3, 0.9, 0, 7); c.fill();
     }
     c.strokeStyle = st.lip; c.lineWidth = 1.6; c.lineCap = 'round';
     c.beginPath(); c.moveTo(cx - W, by - 0.5); c.lineTo(cx - W * 0.62, by + 0.22 * 0.6 * TILE - 2); c.moveTo(cx + W, by - 0.5); c.lineTo(cx + W * 0.7, by + 0.14 * 0.6 * TILE - 2); c.stroke();
@@ -1248,8 +1303,7 @@ export class Renderer {
   drawHiddenOver(c, game) {
     const p = game.player, s = p.state === 'hide' ? p.hideSpot : null;
     this.hideFlap = 1;
-    const v = s && (game.enemies || []).find((e) => e.type === 'vacuum' && e.state !== 'gone' && e.x < s.x + s.w + 20 && e.x + e.w > s.x - 20);
-    if (!v) return;
+    if (!s || !this.vacuumOver(game)) return;
     const t = this.t;
     this.hideFlap = 1 + 0.12 * Math.sin(t / 2.2); // drawHideFront flaps the roof with it
     this.drawHideSpot(c, game, s, true, { sy: this.hideFlap });
