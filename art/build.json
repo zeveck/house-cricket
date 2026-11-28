@@ -551,6 +551,18 @@
 153
 ]
 },
+"props/bread-crust.webp": {
+"src": "e8671d0ee3e1ac65858e45bb268fe716d14cac58",
+"set": {
+"q": 90,
+"m": 6,
+"max": 346
+},
+"size": [
+346,
+122
+]
+},
 "props/candy-wrapper.webp": {
 "src": "486cc9a636f1626d96dff0368167a17bc6cf70ce",
 "set": {
@@ -575,6 +587,18 @@
 440
 ]
 },
+"props/coal-lumps.webp": {
+"src": "5b0786e8e5ee4fb7fc9e3ad0535be3ff75527b86",
+"set": {
+"q": 90,
+"m": 6,
+"max": 308
+},
+"size": [
+308,
+145
+]
+},
 "props/coil-spring-bottom.webp": {
 "src": "5f0002441f028389ec83d3087852dc9428d7d4c4",
 "set": {
@@ -597,6 +621,18 @@
 "size": [
 186,
 32
+]
+},
+"props/coin-tent.webp": {
+"src": "1830e6edc93b2fa52bd423e8791d31d79587c73b",
+"set": {
+"q": 90,
+"m": 6,
+"max": 244
+},
+"size": [
+244,
+158
 ]
 },
 "props/cork.webp": {
@@ -863,6 +899,30 @@
 114
 ]
 },
+"props/jar-lid-b.webp": {
+"src": "774d444a40476f530a77cd496d9015d05d83a8ff",
+"set": {
+"q": 90,
+"m": 6,
+"max": 294
+},
+"size": [
+294,
+113
+]
+},
+"props/jar-lid.webp": {
+"src": "774079ea65b2639641b82b013e2078fb9bd3f36e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 302
+},
+"size": [
+302,
+113
+]
+},
 "props/leaf-glider.webp": {
 "src": "b104aaf8c4285125fb913c1bca8fc504dd005dcb",
 "set": {
@@ -959,6 +1019,54 @@
 224
 ]
 },
+"props/paint-lid.webp": {
+"src": "0747b304b7174323be2b2d267156ee048ab08085",
+"set": {
+"q": 90,
+"m": 6,
+"max": 298
+},
+"size": [
+298,
+113
+]
+},
+"props/paper-crumple-b.webp": {
+"src": "2846e35883e779477b3fb35e247dd0ce0f316884",
+"set": {
+"q": 90,
+"m": 6,
+"max": 336
+},
+"size": [
+336,
+158
+]
+},
+"props/paper-crumple.webp": {
+"src": "826b177ed0a0be9dd5fbbd5d183c7c344c6a96e0",
+"set": {
+"q": 90,
+"m": 6,
+"max": 342
+},
+"size": [
+342,
+158
+]
+},
+"props/pasta-shell.webp": {
+"src": "862ee7a7b9deeb4a8c86a5c5dbcb089725358487",
+"set": {
+"q": 90,
+"m": 6,
+"max": 222
+},
+"size": [
+222,
+145
+]
+},
 "props/pebble-chip.webp": {
 "src": "3b91071bd802ad57f3da8c3acd290bdb35c48282",
 "set": {
@@ -981,6 +1089,18 @@
 "size": [
 343,
 233
+]
+},
+"props/pen-cup.webp": {
+"src": "7039120148f5bc4d1aa995f7565fbd0b396563f7",
+"set": {
+"q": 90,
+"m": 6,
+"max": 362
+},
+"size": [
+362,
+217
 ]
 },
 "props/piano-key.webp": {
@@ -1067,6 +1187,18 @@
 285
 ]
 },
+"props/rug-ruck.webp": {
+"src": "fa944734b62ab10c199cb5b55c03e1932b426e80",
+"set": {
+"q": 90,
+"m": 6,
+"max": 482
+},
+"size": [
+482,
+126
+]
+},
 "props/sand-berm.webp": {
 "src": "0b4d3bd1bd1423728b621a640eaf0c43b7cfe660",
 "set": {
@@ -1091,6 +1223,18 @@
 224
 ]
 },
+"props/sheet-fold.webp": {
+"src": "8bbb4e52b6f504611fe64f1615d01124b103d702",
+"set": {
+"q": 90,
+"m": 6,
+"max": 372
+},
+"size": [
+372,
+144
+]
+},
 "props/smoke-alarm-wall.webp": {
 "src": "1b1b3c4c5e445f294a78fc395ec028028fbfe97d",
 "set": {
@@ -1113,6 +1257,30 @@
 "size": [
 459,
 220
+]
+},
+"props/sock-cuff-b.webp": {
+"src": "5f58999ebf152bac3250a1b4d9179f3a39ba011d",
+"set": {
+"q": 90,
+"m": 6,
+"max": 376
+},
+"size": [
+376,
+144
+]
+},
+"props/sock-cuff.webp": {
+"src": "54477e204f2f4ee723d6b090cbb650035dad5a1d",
+"set": {
+"q": 90,
+"m": 6,
+"max": 384
+},
+"size": [
+384,
+145
 ]
 },
 "props/sock-long.webp": {
@@ -1233,6 +1401,18 @@
 "size": [
 294,
 340
+]
+},
+"props/strap-loop.webp": {
+"src": "ac0f38b6624e53d7b2e3b2d5cf71c29d1f62d085",
+"set": {
+"q": 90,
+"m": 6,
+"max": 344
+},
+"size": [
+344,
+135
 ]
 },
 "props/thermostat-lock.webp": {

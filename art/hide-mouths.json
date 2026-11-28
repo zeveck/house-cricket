@@ -1,0 +1,303 @@
+{
+ "_note": "Request 29 hiding-spot pictures (art/props/<kind>.png): mouth = the opening's left and right, mouthTop/mouthBottom = its top and bottom, as fractions of the picture's width and height (measured on the PNG, cropped to its alpha box + 2 px). h = the suggested draw height in tiles (1 tile = 2.5 cm), drawn = the width and opening at that height. For game/data/hide-art.js.",
+ "sock-cuff": {
+  "mouth": [
+   0.076,
+   0.459
+  ],
+  "mouthTop": 0.398,
+  "mouthBottom": 0.891,
+  "aspect": 2.657,
+  "h": 1.6,
+  "drawn": {
+   "w": 4.25,
+   "mouthW": 1.63,
+   "mouthH": 0.79
+  },
+  "source": [
+   2296,
+   864
+  ],
+  "cap": 384
+ },
+ "sock-cuff-b": {
+  "mouth": [
+   0.531,
+   0.914
+  ],
+  "mouthTop": 0.43,
+  "mouthBottom": 0.917,
+  "aspect": 2.61,
+  "h": 1.6,
+  "drawn": {
+   "w": 4.18,
+   "mouthW": 1.6,
+   "mouthH": 0.78
+  },
+  "source": [
+   2268,
+   869
+  ],
+  "cap": 376
+ },
+ "pen-cup": {
+  "mouth": [
+   0.189,
+   0.58
+  ],
+  "mouthTop": 0.101,
+  "mouthBottom": 0.968,
+  "aspect": 1.669,
+  "h": 2.4,
+  "drawn": {
+   "w": 4.01,
+   "mouthW": 1.57,
+   "mouthH": 2.08
+  },
+  "source": [
+   1252,
+   750
+  ],
+  "cap": 362
+ },
+ "jar-lid": {
+  "mouth": [
+   0.083,
+   0.924
+  ],
+  "mouthTop": 0.339,
+  "mouthBottom": 0.972,
+  "aspect": 2.674,
+  "h": 1.25,
+  "drawn": {
+   "w": 3.34,
+   "mouthW": 2.81,
+   "mouthH": 0.79
+  },
+  "source": [
+   2203,
+   824
+  ],
+  "cap": 302
+ },
+ "jar-lid-b": {
+  "mouth": [
+   0.06,
+   0.914
+  ],
+  "mouthTop": 0.334,
+  "mouthBottom": 0.968,
+  "aspect": 2.598,
+  "h": 1.25,
+  "drawn": {
+   "w": 3.25,
+   "mouthW": 2.77,
+   "mouthH": 0.79
+  },
+  "source": [
+   2169,
+   835
+  ],
+  "cap": 294
+ },
+ "paint-lid": {
+  "mouth": [
+   0.091,
+   0.928
+  ],
+  "mouthTop": 0.342,
+  "mouthBottom": 0.975,
+  "aspect": 2.642,
+  "h": 1.25,
+  "drawn": {
+   "w": 3.3,
+   "mouthW": 2.76,
+   "mouthH": 0.79
+  },
+  "source": [
+   2243,
+   849
+  ],
+  "cap": 298
+ },
+ "paper-crumple": {
+  "mouth": [
+   0.293,
+   0.715
+  ],
+  "mouthTop": 0.576,
+  "mouthBottom": 0.961,
+  "aspect": 2.159,
+  "h": 1.75,
+  "drawn": {
+   "w": 3.78,
+   "mouthW": 1.59,
+   "mouthH": 0.67
+  },
+  "source": [
+   2280,
+   1056
+  ],
+  "cap": 342
+ },
+ "paper-crumple-b": {
+  "mouth": [
+   0.29,
+   0.719
+  ],
+  "mouthTop": 0.565,
+  "mouthBottom": 0.957,
+  "aspect": 2.123,
+  "h": 1.75,
+  "drawn": {
+   "w": 3.72,
+   "mouthW": 1.59,
+   "mouthH": 0.69
+  },
+  "source": [
+   2263,
+   1066
+  ],
+  "cap": 336
+ },
+ "bread-crust": {
+  "mouth": [
+   0.185,
+   0.807
+  ],
+  "mouthTop": 0.348,
+  "mouthBottom": 0.888,
+  "aspect": 2.843,
+  "h": 1.35,
+  "drawn": {
+   "w": 3.84,
+   "mouthW": 2.39,
+   "mouthH": 0.73
+  },
+  "source": [
+   2115,
+   744
+  ],
+  "cap": 346
+ },
+ "pasta-shell": {
+  "mouth": [
+   0.164,
+   0.84
+  ],
+  "mouthTop": 0.504,
+  "mouthBottom": 0.916,
+  "aspect": 1.528,
+  "h": 1.6,
+  "drawn": {
+   "w": 2.44,
+   "mouthW": 1.65,
+   "mouthH": 0.66
+  },
+  "source": [
+   1510,
+   988
+  ],
+  "cap": 222
+ },
+ "coal-lumps": {
+  "mouth": [
+   0.27,
+   0.76
+  ],
+  "mouthTop": 0.57,
+  "mouthBottom": 0.97,
+  "aspect": 2.131,
+  "h": 1.6,
+  "drawn": {
+   "w": 3.41,
+   "mouthW": 1.67,
+   "mouthH": 0.64
+  },
+  "source": [
+   2078,
+   975
+  ],
+  "cap": 308
+ },
+ "strap-loop": {
+  "mouth": [
+   0.599,
+   0.964
+  ],
+  "mouthTop": 0.298,
+  "mouthBottom": 0.877,
+  "aspect": 2.541,
+  "h": 1.5,
+  "drawn": {
+   "w": 3.81,
+   "mouthW": 1.39,
+   "mouthH": 0.87
+  },
+  "source": [
+   2277,
+   896
+  ],
+  "cap": 344
+ },
+ "sheet-fold": {
+  "mouth": [
+   0.259,
+   0.699
+  ],
+  "mouthTop": 0.555,
+  "mouthBottom": 0.942,
+  "aspect": 2.58,
+  "h": 1.6,
+  "drawn": {
+   "w": 4.13,
+   "mouthW": 1.82,
+   "mouthH": 0.62
+  },
+  "source": [
+   2281,
+   884
+  ],
+  "cap": 372
+ },
+ "coin-tent": {
+  "mouth": [
+   0.188,
+   0.775
+  ],
+  "mouthTop": 0.05,
+  "mouthBottom": 0.953,
+  "aspect": 1.547,
+  "h": 1.75,
+  "drawn": {
+   "w": 2.71,
+   "mouthW": 1.59,
+   "mouthH": 1.58
+  },
+  "source": [
+   1457,
+   942
+  ],
+  "cap": 244
+ },
+ "rug-ruck": {
+  "mouth": [
+   0.374,
+   0.65
+  ],
+  "mouthTop": 0.53,
+  "mouthBottom": 0.941,
+  "aspect": 3.821,
+  "h": 1.25,
+  "drawn": {
+   "w": 4.78,
+   "mouthW": 1.32,
+   "mouthH": 0.51
+  },
+  "source": [
+   2266,
+   593
+  ],
+  "cap": 482
+ }
+}
