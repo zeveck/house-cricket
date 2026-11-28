@@ -156,6 +156,8 @@ A room:
 { type: 'checkpoint', x: 3, y: 33 }  { type: 'save', x: 6, y: 15 }  { type: 'beacon', x: 27, y: 10 }
 { type: 'sign', x: 1, y: 15, w: 9, text: '{jump} jumps (hold it for higher).' } // a tip's paper note (see below); nx, kind, at optional
 { type: 'loud', x: 20, y: 28, w: 5, h: 6 }                // loud zone: shoves you back out without Earplugs
+                                                            // [request 28] what: 'The dehumidifier' names it in the daze toast
+                                                            // (TEXT.gates.loudWhat); lint: true draws lint and rattle strokes
 { type: 'current', x: 7, y: 13, w: 14, h: 3, vx: 1.2 }    // pushes the raft, tiles per second
 { type: 'door', x: 5, y: 15, to: 'room-id', at: [3, 15] } // Up to use; for non-adjacent links (auto, needs: see Entities and mechanics)
 { type: 'boss', boss: 'duchess', x: 16, y: 15 }           // see Bosses
@@ -422,6 +424,8 @@ Boss modules: emit `tell` when a tell starts (not from the renderer's rig, which
 |---|---|---|
 | `music` | zone or room | track name in assets/audio/music (default: the zone id, e.g. `z03-kitchen`; boss rooms `boss`, lair `lair`, tank `title`, sandbox `z01-bedroom`) |
 | `loops` | zone or room | ambience loops, e.g. `['dryer-hum']` |
+| `loopDb` | room | `{name: dB}`: the room's own level for a loop (default `LOOP_DB`) |
+| `loopAt` | room | [request 28] `{name: {x, y, near, far, r}}`: a positional loop: `near` dB within 4 tiles of (x, y), easing to `far` dB at `r` tiles, following the cricket every step; with the Cotton Earplugs low-passed at 500 Hz and 13 dB down. The Hall's dehumidifier-hum (16 near, 4 far, r 30) |
 | `decoys` | zone (with `room`) or room | `[{voice: 'peeper', room, x, y, every: 1}]` (x/y tiles, every seconds; audible in its room, quietly one room away) |
 | `temp` | zone; room `temp: 80` or `{left: 60, right: 85}` | °F; sets chirp rates (Dolbear for Frost). Defaults per zone in `beacon.js ZONE_TEMP`; `tempAt(room, x)` is exported for Frost's thermometer |
 | `soundHole` | zone | `{room, x, y}` beacon before the item is picked up (else a `B` marker without `after`, else `zone.beacon`, else the item) |
@@ -482,6 +486,15 @@ decor: [{ prop: 'spool', x: 7, y: 15, h: 2.2, layer: 'back', flip: false, rot: 0
         // pull, a pin, a vent, a spice rack...) and hanging things (a pull chain, a ceiling grate) are allowed by
         // name in sign-check's lists, each with its reason. A checkpoint's flag is drawn on what holds it
         // (notes.js flagMount: the floor, a long pole to a floor below, a pole out of a wall, a string from above).
+        // [request 28] haze: 0..1 washes it toward the paper colour (set pieces stay lighter than platforms);
+        // hazeTop: [value, from, to] a vertical gradient (haze at the foot up to `from`, `value` from `to`, fractions of
+        // the height). Baked once per size (render.js hazed). behind: true marks a set piece drawn behind terrain on
+        // purpose (checks only: decor-check, the plan's rule 2). air: [x0, x1, y]: faint air lines rising from it.
+        // [request 28 #58] A prop you stand on: lid: [x, y, w] (tiles: the hidden one-way row that is its top; add a
+        // look `bare` region so no plank is painted there), edge: [y, x0, x1] (a darker top edge), breathe: [y, x0, x1,
+        // color, period frames] (a ring light that glows and fades; brighter after a landing), shadow: [width frac,
+        // x offset frac] (a soft contact shadow on the floor). Landing on the lid dips it and the cricket 1 px for 6
+        // frames, with a sleepy bloop (audio.js). Render and audio only: the sim sees the one-way row.
 paint: [{ kind: 'plaster', x: 0, y: 10, w: 14, h: 3 }],
         // solid tiles in the box are painted as a terrain kind: cereal plaster crumbling-floor soil sand syrup
 terrainKinds: { C: 'plaster', s: 'sand' },      // what C and s tiles look like in this room (default cereal, soil)

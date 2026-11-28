@@ -647,18 +647,6 @@
 1620
 ]
 },
-"props/dehumidifier.webp": {
-"src": "99be1855a8a5c47478ac35bcae0efbe21561b7f8",
-"set": {
-"q": 90,
-"m": 6,
-"max": null
-},
-"size": [
-367,
-512
-]
-},
 "props/dice.webp": {
 "src": "369c1386a39f0cbb7f895d6456f6776f334e6e3c",
 "set": {

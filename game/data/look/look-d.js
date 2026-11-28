@@ -18,6 +18,7 @@ export default {
     ],
   },
   'hall-floor': {
+    bare: [{ x: 28, y: 32, w: 7, h: 1 }], // [request 28 #58] the sleeping vacuum's lid: a one-way row its picture draws
     paint: [
       { obj: 'wood', x: 0, y: 0, w: 7, h: 30, color: '#7C98C4', grain: 'v', planks: 60, knobs: [[4, 20]] }, // the bedroom door (painted blue)
       { obj: 'wood', x: 7, y: 30, w: 9, h: 2, color: '#E6DCCB', grain: 'h' },                 // the linen shelf

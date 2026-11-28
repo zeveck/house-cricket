@@ -59,7 +59,7 @@ export const attic = {
         '################################################################',
       ],
       entities: [
-        {"type":"loud","x":18,"y":12,"w":27,"h":2},
+        {"type":"loud","x":18,"y":12,"w":27,"h":2,"what":"The bats' squeaking"},
         {"type":"decoy","voice":"bat-squeaks","x":30,"y":10,"every":[4,7]},
         {"type":"sign","x":46,"y":13,"w":6,"text":"Loud places make your legs ring. The Earplugs keep you steady."},
         {"type":"sign","x":4,"y":13,"w":7,"text":"{down} + {jump} drops through thin platforms."},
@@ -216,7 +216,7 @@ export const attic = {
         '##########################################GGG^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##############################################',
       ],
       entities: [
-        {"type":"loud","x":1,"y":30,"w":14,"h":4},
+        {"type":"loud","x":1,"y":30,"w":14,"h":4,"what":"The attic fan"},
         {"type":"spring","x":27,"y":33,"w":2,"power":7},
         {"type":"crumbs","x":26,"y":26,"n":10},
         {"type":"antsoldier","x":110,"y":33,"range":[92,124]},

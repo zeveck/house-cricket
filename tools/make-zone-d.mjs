@@ -85,8 +85,10 @@ function hallTop() {
 }
 function hallFloor() {
   // 64x36. Drop down picture-frame ledges to the runner rug; the Bathroom door is right
-  // (rows 30-33); the linen-closet nook (left, low) has a humming dehumidifier (its loud zone guards the song-seed);
-  // [request 24] the robot vacuum (the Rug's, 9 tiles wide) sits quiet on its charging dock out on the hall floor.
+  // (rows 30-33); the linen-closet nook (left, low) is the bottom of a knee-high dehumidifier standing behind the
+  // door, the pole and the shelf: its intake grille is the loud zone (it guards the song-seed).
+  // [request 28 #58] The robot vacuum (the Rug's) sleeps on its charging dock out on the hall floor: its lid is a
+  // hidden one-way row you can stand on (look-d.js `bare`).
   const g = new G(2, 2).border('#');
   g.box(7, 0, 56, 1, '.');                               // open to hall-top
   g.box(0, 34, 64, 2, '#').open('right', 30, 33);        // the floor (runner rug); the Bathroom door
@@ -99,29 +101,36 @@ function hallFloor() {
   // "coat hook" with a hook drawn on it: hooks are the floss mechanic, so it is a plain ledge now
   g.box(14, 3, 6, 1, '=').box(21, 8, 6, 1, '=').box(15, 13, 4, 1, '=').box(23, 18, 6, 1, '=').box(30, 24, 6, 1, '=');
   g.box(40, 32, 7, 1, '=');                              // a low shoe rack (walk under it)
+  // [request 28 #58] the sleeping vacuum's lid: walk past it on the floor, jump on, Down+Jump to drop off. (A Rubber
+  // Band super-jump from it reaches the row-24 frame: a second way up for Band owners, who always have the Booties.)
+  g.box(28, 32, 7, 1, '=');
   g.mark(30, 33, 'P').mark(22, 33, 'k').mark(24, 7, 'k').mark(48, 33, 'k');
   return {
     id: 'hall-floor', name: 'The Hall', x: 8, y: 4,
-    bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dryer-hum'], loopDb: { 'dryer-hum': 14 }, // [request 24] the dehumidifier: the dryer's hum, lower
+    // [request 28 #58] the dehumidifier's own hum, louder near its grille, muffled with the Earplugs (audio.js loopAt)
+    bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dehumidifier-hum'], loopAt: { 'dehumidifier-hum': { x: 9, y: 33, near: 16, far: 4, r: 30 } },
     decor: [
-      deco('drawer-pull', 4, 20, 1.2),                     // the bedroom door's knob
-      deco('sock', 17, 12, 1.0, { layer: 'mid', rot: 0.3 }),
-      deco('dehumidifier', 9, 33, 1.9, { layer: 'mid' }),  // [request 24] the nook's hum
-      // parked, its back against the dock, further back along the wall: smaller and hazier than the Rug's, so you pass in front of it
-      deco('sprites/enemies/vacuum/0.webp', 31, 33.17, 1.9, { layer: 'back', alpha: 0.78 }),
-      deco('vacuum-dock', 34.45, 33.06, 2.3, { layer: 'back', alpha: 0.78, light: [0.497, 0.181, '#7CE08A', 150] }), // a blinking charge light
-      deco('sock', 4, 33, 0.8, { layer: 'mid' }),
-      deco('spool', 13, 33, 0.9, { layer: 'mid' }),
+      deco('drawer-pull', 4, 20, 1.5),                     // the bedroom door's knob
+      // [request 28 #58] knee-high (45 cm = 18 tiles), behind the door, the pole and the shelf: its side shows up the
+      // wall-jump shaft and right of the pole; its intake grille, at cricket level in the nook, lines up with the loud
+      // zone (cols 6-11); its casters sink 0.3 tile into the runner's pile so two slats show under the shelf. Hazed
+      // from 0.1 at the grille to 0.45 above the shelf, so it is never a dark slab.
+      deco('dehumidifier-big', 10.4, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
+      // its dock behind its rear end (drawn first), its green charge light blinking; not standable
+      deco('vacuum-dock', 34.7, 33, 3.0, { layer: 'back', behind: true, light: [0.497, 0.181, '#7CE08A', 150] }),
+      // asleep: wheels on the runner, its lid on the hidden row 32 (cols 28-34), a contact shadow, a darker lid edge,
+      // the blue ring breathing every 4 s; landing on it dips it 1 px with a sleepy bloop (render.js, audio.js)
+      deco('sprites/enemies/vacuum/0.webp', 31, 33.145, 2.21, { layer: 'back', lid: [28, 32, 7], shadow: [0.92, 0], edge: [0.035, 0.1, 0.9], breathe: [0.103, 0.26, 0.875, '#7FD6E8', 240] }),
       deco('bottle-cap', 44, 31, 0.6, { layer: 'mid' }), // [issue 40] was a die
       deco('throw-pillow', 56, 33, 1.2, { layer: 'mid' }),
     ],
     paint: [{ kind: 'plaster', x: 7, y: 30, w: 9, h: 2 }],
     grid: g,
     entities: [
-      { type: 'loud', x: 6, y: 32, w: 6, h: 2 },
+      { type: 'loud', x: 6, y: 32, w: 6, h: 2, what: 'The dehumidifier', lint: true },
       { type: 'secret', id: 'hall-songseed-closet', x: 2, y: 33 },
       sign(7, 29, 4, TEXT.signs.wallJump),
-      sign(18, 33, 6, TEXT.signs.earplugs),
+      sign(18, 33, 6, TEXT.signs.earplugsHall),
     ],
   };
 }
@@ -336,7 +345,7 @@ function attEntry() {
     fx: [{ kind: 'motes', x: 46, y: 2, w: 16, h: 10 }, { kind: 'dust', x: 2, y: 18, w: 60, h: 14 }],
     grid: g,
     entities: [
-      { type: 'loud', x: 18, y: 12, w: 27, h: 2 },
+      { type: 'loud', x: 18, y: 12, w: 27, h: 2, what: 'The bats\' squeaking' }, // [request 28] the daze toast names it
       { type: 'decoy', voice: 'bat-squeaks', x: 30, y: 10, every: [4, 7] },
       sign(46, 13, 6, TEXT.signs.earplugs),
       sign(4, 13, 7, TEXT.signs.drop),
@@ -438,7 +447,7 @@ function attInsulation() {
     fx: [{ kind: 'dust', x: 1, y: 30, w: 14, h: 4 }, { kind: 'motes', x: 50, y: 2, w: 20, h: 16 }],
     grid: g,
     entities: [
-      { type: 'loud', x: 1, y: 30, w: 14, h: 4 },
+      { type: 'loud', x: 1, y: 30, w: 14, h: 4, what: 'The attic fan' }, // [request 28] the daze toast names it
       { type: 'spring', x: 27, y: 33, w: 2, power: 7 },
       { type: 'crumbs', x: 26, y: 26, n: 10 },
       { type: 'antsoldier', x: 110, y: 33, range: [92, 124] },
