@@ -641,7 +641,10 @@ target, and draws faint ghosts with `rig.autoTick = false` so they don't advance
   rounded corners), `cardboard` (`tape`, `flaps`, `marks`, `label`), `terracotta` (`rim`, `soil`),
   `metal` (`axis`, `bands`, `rivets`), `brick` (`course` 3, `brick` 7: tiles, laid on the room's grid; [issue #66] a run
   1-2 tiles tall is one course), `paper` (`books: row|stack`,
-  `spines`), `glass`, `stone` (tinted zone stone). **[issue #64] `pic: 'prop'`** on a region draws the block as that picture instead
+  `spines`), `glass`, `stone` (tinted zone stone), **[issue #80] `stair`** (a carpeted stair board seen side-on, one
+  region per board: `part: 'tread'` draws the runner over its top, a rounded nosing at its `face` end (1 right, -1
+  left) and, with `rod`, a brass stair rod end-on at its back; `part: 'riser'` runs the runner down its `face` side;
+  `runner` its colour; look-d `stairTread` / `stairRiser`: the main stairs, flight A darker). **[issue #64] `pic: 'prop'`** on a region draws the block as that picture instead
   (bottom on the block's bottom, `picH` blocks tall, default 1, centred; `picW` / `picDy` optional): Gargy's box of
   playing cards (liv-lair 6,15). The `obj` painter is its stand-in until the picture loads (room-art.js preloads it;
   `terrainReady` counts it, so the screen cache repaints). decor-check: the region covers solid tiles only. Each has `color` (local colour, toned toward the

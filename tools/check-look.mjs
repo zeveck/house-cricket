@@ -17,7 +17,7 @@ const onlyGrid = args.includes('--grid') ? args[args.indexOf('--grid') + 1] : nu
 const rooms = new Map();
 for (const z of ZONES) for (const r of z.rooms) rooms.set(r.id, r);
 const SOLID = new Set(['#', 'G', 'C', 's', '%']);
-const OBJ = new Set(['appliance', 'porcelain', 'wood', 'fabric', 'cardboard', 'terracotta', 'metal', 'brick', 'paper', 'glass', 'stone']);
+const OBJ = new Set(['appliance', 'porcelain', 'wood', 'fabric', 'cardboard', 'terracotta', 'metal', 'brick', 'paper', 'glass', 'stone', 'stair']);
 let bad = 0;
 const ruler = (w) => '    ' + Array.from({ length: w }, (_, i) => (i % 10 === 0 ? String((i / 10) % 10) : ' ')).join('') + '\n    ' + Array.from({ length: w }, (_, i) => i % 10).join('');
 

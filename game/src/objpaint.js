@@ -17,17 +17,20 @@
 //   paper      books: 'row' | 'stack' | false (plain paper with lines)
 //   glass      a few soft reflections, lighter
 //   stone      the zone stone tinted to color (plaster walls, concrete)
+//   stair      [issue #80] a carpeted stair board seen side-on: part 'tread' (the runner over its top, a rounded nosing
+//              at its `face` end (1 = right, -1 = left), a brass stair rod at its back end: rod) or 'riser' (the
+//              runner down its `face` side); runner: '#hex' (default a red runner with gold edges)
 import { TILE, SCREEN_W as SCREEN_TILES_W, SCREEN_H as SCREEN_TILES_H } from '../data/movement.js';
 
 const T = TILE;
 export const OBJ_DEFAULTS = {
   appliance: '#C9C5D6', porcelain: '#E2E6E8', wood: '#8E5F3A', fabric: '#C08A8A', cardboard: '#BE925E',
-  terracotta: '#BF6A47', metal: '#7F8B98', brick: '#9C4F3B', paper: '#D6C49C', glass: '#B9D3DC', stone: '#8A8090',
+  terracotta: '#BF6A47', metal: '#7F8B98', brick: '#9C4F3B', paper: '#D6C49C', glass: '#B9D3DC', stone: '#8A8090', stair: '#7A4E32',
 };
 // how far toward the zone's darkest colour the local colour goes (keeps solids the darkest shapes)
-const TONE = { appliance: 0.2, porcelain: 0.2, wood: 0.15, fabric: 0.16, cardboard: 0.16, terracotta: 0.12, metal: 0.18, brick: 0.12, paper: 0.18, glass: 0.06, stone: 0.3 };
+const TONE = { appliance: 0.2, porcelain: 0.2, wood: 0.15, fabric: 0.16, cardboard: 0.16, terracotta: 0.12, metal: 0.18, brick: 0.12, paper: 0.18, glass: 0.06, stone: 0.3, stair: 0.15 };
 // edge wobble per kind: [base, amp, lumpy]
-export const OBJ_EDGE = { appliance: [0.3, 1.6, false], porcelain: [0.3, 2, false], wood: [0.3, 2.2, false], fabric: [2, 4.5, true], cardboard: [0.3, 2.4, false], terracotta: [0.4, 2.2, false], metal: [0.2, 1.4, false], brick: [0.3, 2.6, false], paper: [0.3, 2, false], glass: [0.2, 1.2, false], stone: [0.4, 3.2, false] };
+export const OBJ_EDGE = { appliance: [0.3, 1.6, false], porcelain: [0.3, 2, false], wood: [0.3, 2.2, false], fabric: [2, 4.5, true], cardboard: [0.3, 2.4, false], terracotta: [0.4, 2.2, false], metal: [0.2, 1.4, false], brick: [0.3, 2.6, false], paper: [0.3, 2, false], glass: [0.2, 1.2, false], stone: [0.4, 3.2, false], stair: [0.3, 1.8, false] };
 
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
@@ -145,6 +148,42 @@ function gloss(g, L, Tp, W, H, a = 0.32) {
 }
 
 const DETAIL = {
+  // [issue #80] a stair board side-on, carpeted: the tread's top and the riser's face carry the runner (a wool pile
+  // with gold edge stripes), the tread's nosing is a rounded oak lip, and a brass stair rod (seen end-on: a disc
+  // and its clip) holds the runner where the riser above meets the tread's back
+  stair(g, r, c, b, o) {
+    const { L, W, H } = b, Tp = b.T, d = r.face || 1;
+    const run = hex(r.runner || '#8A3B32'), gold = [201, 162, 74];
+    const rd = mix(run, o.col.dark, 0.06), rdeep = mix(rd, INKD, 0.3), rlight = mix(rd, PAPER, 0.3);
+    // the board's grain along its length
+    g.strokeStyle = rgb(c.deep, 0.28); g.lineWidth = 1;
+    if (r.part === 'riser') for (let x = L + 7; x < L + W; x += 9) wavy(g, x, Tp, Tp + H, 1.2, 0.05, x);
+    else for (let y = Tp + T * 0.45; y < Tp + H; y += 8) { g.beginPath(); g.moveTo(L, y); for (let x = L; x <= L + W; x += 8) g.lineTo(x, y + Math.sin(x * 0.04 + y) * 1.1); g.stroke(); }
+    const pile = (x, y, w, h, vert) => { // the runner: wool, shaded away from the light, its edges gold
+      const gr = vert ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y, 0, y + h);
+      gr.addColorStop(0, rgb(rlight, 0.97)); gr.addColorStop(0.55, rgb(rd, 0.97)); gr.addColorStop(1, rgb(rdeep, 0.97));
+      g.fillStyle = gr; g.fillRect(x, y, w, h);
+      g.fillStyle = rgb(gold, 0.85);
+      if (vert) { g.fillRect(d > 0 ? x + w - 4 : x + 2, y, 2.5, h); g.fillRect(d > 0 ? x + 2 : x + w - 4, y, 1.5, h); } else { g.fillRect(x, y + 4, w, 2.5); g.fillRect(x, y + h - 4, w, 1.5); }
+      g.strokeStyle = rgb(rdeep, 0.35); g.lineWidth = 1;
+      for (let i = 0; i < (w * h) / 60; i++) { const px = x + o.rnd() * w, py = y + o.rnd() * h; line(g, px, py, px + (vert ? 0.8 : 2.4), py + (vert ? 2.4 : 0.8)); }
+    };
+    const rt = T * 0.44; // the runner's thickness
+    if (r.part === 'riser') {
+      pile(d > 0 ? L + W - rt : L, Tp - 4, rt, H + 8, true);
+    } else {
+      pile(L - 4, Tp - 4, W + 8, rt + 4, false);
+      // the nosing: a rounded oak lip at the face end (a light rim on its curve), the runner wrapped over it
+      const nx = d > 0 ? L + W : L, ny = Tp + T * 0.5;
+      g.strokeStyle = rgb(c.lighter, 0.55); g.lineWidth = 2; g.beginPath(); g.arc(nx - d * T * 0.4, ny, T * 0.36, d > 0 ? -0.2 : Math.PI - 1.2, d > 0 ? 1.2 : Math.PI + 0.2); g.stroke();
+      pile(d > 0 ? nx - rt : nx, Tp - 4, rt, T * 0.5 + 4, true);
+      if (r.rod) { // the brass rod at the back of the tread (where the riser above comes down), end-on
+        const bx = d > 0 ? L + T * 0.32 : L + W - T * 0.32, by = Tp + rt * 0.55;
+        g.fillStyle = 'rgba(40,28,10,0.35)'; g.beginPath(); g.arc(bx + 1.5, by + 2, T * 0.2, 0, 7); g.fill();
+        brass(g, bx, by, T * 0.19);
+      }
+    }
+  },
   appliance(g, r, c, b, o) {
     const { L, W, H } = b, Tp = b.T;
     gloss(g, L, Tp, W, H, r.obj === 'porcelain' ? 0.38 : 0.3);
