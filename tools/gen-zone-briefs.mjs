@@ -5,7 +5,8 @@
 // house.js:  node tools/gen-zone-briefs.mjs
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOMS, LINKS, SECRETS, LAIRS, RECRUITS, NOT_CRICKETS, BUILDERS, ROOM_BY_ID, DOZING } from '../game/data/house.js';
+import { ROOMS, LINKS, SECRETS, LAIRS, RECRUITS, NOT_CRICKETS, BUILDERS, ROOM_BY_ID, DOZING, DOZING_NOTES } from '../game/data/house.js';
+import { TEXT } from '../game/data/text.js';
 import { ZONE_INFO, PREREQ, BACKTRACK } from '../game/data/zones.js';
 import { ITEMS } from '../game/data/items.js';
 
@@ -251,7 +252,7 @@ function roomSection(r) {
   if (r.notCricket) facts.push(`Not-Cricket / gag: ${r.notCricket} (TEXT.npcs.${r.notCricket} or TEXT.oneLiners.${r.notCricket})`);
   if (r.signs?.length) facts.push(`signs: ${r.signs.map((s) => `TEXT.signs.${s}`).join(', ')}`);
   if (r.props?.length) facts.push(`props: ${r.props.join(', ')}`);
-  for (const [who, g] of Object.entries(DOZING)) if (g === r.id) facts.push(`after its fight, ${who} dozes here (sleep frame, no contact damage)`);
+  for (const [who, g] of Object.entries(DOZING)) if (g === r.id) facts.push(`after its fight, ${who} dozes here${DOZING_NOTES[who] ? `, ${DOZING_NOTES[who]}` : ' (sleep frame, no contact damage)'}`);
   if (facts.length) lines.push('', ...facts.map((f) => `- ${f}`));
   const ls2 = linksOf(r.id);
   if (ls2.length) lines.push('', 'Exits:', ...ls2.map((l) => linkLine(l, r.id)));
@@ -267,10 +268,11 @@ function lairSection(boss) {
     `Arena: room ${L.room}, ${L.arena[0]}x${L.arena[1]} screens. Fixed chirp: radius ${L.chirp.radius} tiles, stun ${L.chirp.stun} s (never from the cricket's stats). Tell: tail-tip wiggle + rattle-swish, ${L.timings.tell} s (1.2 s in Gentle Mode); emit \`game.emit('tell', {x, y})\` when it starts. Losing restarts the current phase (restore health). Built for Jump 2 / Speed 2.${L.cricket ? ` Freed: ${L.cricket}.` : ''}${L.reward ? ` Reward: ${L.reward}.` : ''}`, '',
     `Layout: ${L.layout}`, '',
     ...L.phases.map((p) => `- ${p}`), '',
+    ...(L.notes || []).flatMap((p) => [p, '']),
     `Hide spots: ${L.hides.length ? L.hides.join('; ') : 'none'}.`, '',
     `Timings: ${Object.entries(L.timings).map(([k, v]) => `${k} ${Array.isArray(v) ? v.join('/') : v}`).join(', ')}.`, '',
     `Props: ${L.props.join(', ')}${L.sprites ? `. Sprites: ${L.sprites.join(', ')}` : ''}. Gecko art: sprites/geckos/${boss}/ (idle, strike, sleep, body, tail, legs + meta.json; renderer's gecko rig).`, '',
-    `Lines: TEXT.geckos.${boss}.pre (3) before the fight, .post (2) after${boss === 'chikchak' ? ', .lure during phase 1-2 (from the mirror)' : ''}${boss === 'lashes' ? ' (*slurp* beats: the safe window)' : ''}${boss === 'barty' ? ' (TEXT.npcs.barty: meet, search, sweep, wave, after)' : ''}.`,
+    L.lines ? `Lines: ${L.lines}` : `Lines: TEXT.geckos.${boss}.pre (${TEXT.geckos[boss]?.pre?.length ?? 3}) before the fight, .post (${TEXT.geckos[boss]?.post?.length ?? 2}) after${boss === 'chikchak' ? ', .lure during phase 1-2 (from the mirror)' : ''}${boss === 'lashes' ? ' (*slurp* beats: the safe window)' : ''}${boss === 'barty' ? ' (TEXT.npcs.barty: meet, search, sweep, wave, after)' : ''}.`,
     `Recorded solution: design/solutions/zone-${String(ZONE_INFO[ROOM_BY_ID[L.room].zone.slice(1, 3) * 1]?.n ?? 'lair').padStart(2, '0')}-boss.json with the weakest crickets available at that point.`].join('\n');
 }
 

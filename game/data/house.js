@@ -581,6 +581,10 @@ export const NOT_CRICKETS = {
   fridge: { room: 'kit-fridge', oneLiner: true },
 };
 // After their fight each gecko dozes somewhere (a non-hostile sleeping prop, sleep.webp + curled tail).
+// [issue #46] what a brief says about a gecko's doze, where there is more to say than the room
+export const DOZING_NOTES = {
+  duchess: 'on her rock (sleep frame, no contact damage; issue 46: she was on the dresser top, outside her tank). The Bedroom painting with her tank (far-a) swaps to far-a-asleep once Stripe is home.',
+};
 export const DOZING = {
   duchess: 'bed-lair', chikchak: 'bath-cabinet', bigtok: 'kit-counter', lashes: 'pan-jars', peridot: 'laun-sink',
   gargy: 'liv-armchair', mossy: 'stu-desk', kite: 'sun-canopy', ember: 'bas-furnace', nana: 'att-lair',
@@ -602,12 +606,17 @@ export const LAIRS = {
     ], hides: ['hide log (left)'], timings: { tell: 0.8, stuck: '4 (phase 1), 3', lungeSpeed: '12 tiles/s', doubleGap: 0.6 } },
   chikchak: { room: 'bath-lair', cricket: 'katy', arena: [2, 1], chirp: { radius: 4, stun: 1.5 }, verb: 'stealth',
     props: ['faucet-handle', 'soap-dish', 'steam-vent', 'steam-puff', 'hook'],
-    layout: 'The tub rim (a long floor), the tiled wall above with grout cracks (hiding spots), the long shelf under the mirror high on the left (one-way planks, cols 4-27) where Chikchak perches, the three faucet handles (hot, cold, shower) spaced along the rim, the soap dish on the right wall 6 tiles up with Katy in it, floss hooks (towel hooks) leading to it.',
-    phases: [
-      'Phase 1: she hunts by sight from the shelf (a clear line only; never more than 2 tiles above her), chirping decoy calls ("chik-chak-chak") that pull the Listen arrow the wrong way. Steam bursts from the hot tap every 4 s fill a cloud (3 s, 6 tiles wide) she can\'t see into. Move cloud to cloud, or hide in grout cracks; if she sees you in the open she strikes (tell first), dropping to the rim, and stays down there. Turn faucet 1 (kick it). Ends: faucet 1 on.',
+    layout: 'The tub rim (a long floor), the tiled wall above with grout cracks (hiding spots), the long shelf under the mirror high on the left (row 6, cols 4-27, one-way planks) where Chikchak perches, the three faucet handles (hot, cold, shower) spaced along the rim, the soap dish on the right wall 6 tiles up with Katy in it, floss hooks (towel hooks) leading to it.',
+    phases: [ // [issue #56] the hand-written detail of deb3fa5, kept here so gen-zone-briefs writes it
+      'Phase 1: she hunts by sight from the shelf, creeping along it after you (her middle stays between 6.5 and 24 tiles, so her nose and tail are always on its planks), chirping decoy calls ("chik-chak-chak") that pull the Listen arrow the wrong way. Steam bursts from the hot tap every 4 s fill a cloud (3 s, 6 tiles wide) she can\'t see into. Move cloud to cloud, or hide in grout cracks; if she sees you in the open she strikes (tell first): she drops through the shelf\'s planks at you, and after a strike she stays on the floor (she patrols the rim for the rest of the phase). Turn faucet 1 (kick it). Ends: faucet 1 on.',
       'Phase 2: clouds come from two vents, alternating; she patrols the rim. Turn faucet 2. Ends: faucet 2 on.',
-      'Phase 3: faucet 3 is on the shower riser: wall-jump the tiles up to it inside a cloud. Water floods the rim, she retreats to dry tile by the door and shakes off there, and the floss hooks to the soap dish are clear: swing to Katy. Ends: rescue. Reaching Katy unseen earlier, in any phase, counts too.',
-    ], hides: ['grout cracks (3)', 'steam clouds'], timings: { tell: 0.8, steamEvery: 4, steamLasts: 3, sightRange: '10 tiles' } },
+      'Phase 3: faucet 3 is on the shower riser: wall-jump the tiles up to it inside a cloud. Water floods the rim from the riser leftward; she skitters to the dry tile by the sink door and stays there shaking off (a shake with flying drops, a flustered blink, a sneeze, on a loop; she can\'t see you), Katy calls "She\'s busy shaking off. Swing over, quick!", and the floss hooks to the soap dish are clear: swing to Katy. Ends: rescue.',
+      'Reaching Katy\'s soap dish early counts (issue 56): get there unseen in any phase and she\'s freed at once; Chikchak stares ("?!") and says TEXT.geckos.chikchak.early ("Chak?! I was watching the TAPS!"). Only the taps you turned run afterwards.',
+    ], notes: [
+      'Her sight and strike (issue 56): she sees you only along a clear line from her eye (solid and glass tiles block it, the shelf\'s planks don\'t), 10 tiles (on the rim: ahead of her, or within 1.5 tiles behind), and never more than 2 tiles above the tile she stands on (higher, she can\'t reach you and doesn\'t strike). Her dart re-aims only while she can see you, and her snout stops at the first solid tile on its way. A strike already in flight misses if you get into steam or a crack: she drops back and searches.',
+      'Steam reads (issue 56): the clouds are drawn behind the cricket, and a smaller mist is drawn over the cricket inside one. While she can\'t see you (steam, a crack, the Cloak) a closed-eye paper badge floats over your head. When she loses you she searches: a "?" over her, her head swings, a sniff at her nose, a look behind her, then she turns about. The first time steam hides you Katy says "She can\'t see you in the steam! Stay in it till she gives up." (TEXT.geckos.chikchak.steamTip). The steam clears once Katy is free.',
+    ], lines: 'TEXT.geckos.chikchak.pre (3) before the fight, .post (2) after (.early after an early rescue), .lure during phase 1-2 (from the shelf), .lostCrack when she loses you in a crack, .steamTip and .floodTip (Katy\'s toasts).',
+    hides: ['grout cracks (3)', 'steam clouds'], timings: { tell: 0.8, steamEvery: 4, steamLasts: 3, sightRange: '10 tiles' } },
   bigtok: { room: 'kit-sink', cricket: 'duo', arena: [2, 2], chirp: { radius: 4, stun: 1 }, verb: 'distract',
     props: ['cork', 'cinnamon-stick', 'sponge', 'spice-rack', 'bottle-cap'], // [issue #68] the cinnamon stick (was a wooden spoon)
     layout: '2x2: the counter (lower floor), the sink basin full of water (~, the Raft floats it), the backsplash tiles, Big Tok clinging to the wall above the faucet (tall frame), the spice rack high on the right wall with Duo stuck behind a jar. Three decoys sit along the counter edge.',
