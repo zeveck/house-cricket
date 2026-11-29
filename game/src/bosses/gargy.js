@@ -126,13 +126,13 @@ export default makeBoss('gargy', {
   },
   draw(b, c, r) {
     const t = b.game.frame;
-    // [issue #64] the popcorn: each heap is 2-3 pieces; popped, they spread a little and spin (each its own way),
+    // [issue #64] the popcorn: each heap is 2-3 pieces; popped, they spread only a touch (they stay inside the hit box) and spin (each its own way),
     // then land back in a heap on their cushion (the sim's pillow: its x, y and state)
     for (const [hi, pl] of (b.pillows || []).entries()) {
       const up = Math.max(0, Math.min(1, (SEAT - pl.y) / (3 * T))), still = pl.state === 'rest';
       for (const [k, [pi, dx, dy, ht, spin, flip]] of HEAP.entries()) {
         if (hi % 2 && k === 2 && b.phase !== 1) continue; // some heaps are two pieces
-        const h = ht * T, x = pl.x + dx * (1 + 1.1 * up), y = pl.y + dy * (1 + 0.4 * up) - up * 7 * k - h / 2 + 2;
+        const h = ht * T, x = pl.x + dx * (1 + 0.2 * up), y = pl.y + dy * (1 + 0.4 * up) - up * 7 * k - h / 2 + 2;
         const rot = still ? (k - 1) * 0.12 : (t + hi * 17) * spin + k;
         c.save(); c.translate(x, y); c.rotate(rot);
         if (!r.drawProp(c, POP[(pi + hi) % POP.length], 0, h / 2, h, { flip })) popcorn(c, h / 2);
