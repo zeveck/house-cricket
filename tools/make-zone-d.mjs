@@ -112,11 +112,11 @@ function hallFloor() {
     bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dehumidifier-hum'], loopAt: { 'dehumidifier-hum': { x: 9, y: 33, near: 16, far: 4, r: 30 } },
     decor: [
       deco('drawer-pull', 4, 20, 1.5),                     // the bedroom door's knob
-      // [request 28 #58] knee-high (45 cm = 18 tiles), behind the door, the pole and the shelf: its side shows up the
-      // wall-jump shaft and right of the pole; its intake grille, at cricket level in the nook, lines up with the loud
-      // zone (cols 6-11); its casters sink 0.3 tile into the runner's pile so two slats show under the shelf. Hazed
-      // from 0.1 at the grille to 0.45 above the shelf, so it is never a dark slab.
-      deco('dehumidifier-big', 10.4, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
+      // [request 28 #58] knee-high (45 cm = 18 tiles); its casters sink 0.3 tile into the runner's pile. Hazed from 0.1
+      // at the grille to 0.45 higher up, so it is never a dark slab. [issue #67] It stood behind the coat-stand pole and
+      // the linen shelf, which ran straight through it: now it stands clear of both, just right of the shelf's end
+      // (cols 16-26), blowing its hum into the nook (the loud zone, cols 6-11, is unchanged)
+      deco('dehumidifier-big', 20.8, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
       // its dock behind its rear end (drawn first), its green charge light blinking. [req28 review] Its tower top reads
       // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`; a Band charge from it reaches
       // only the row-24 frame, as from the lid)
@@ -486,7 +486,7 @@ function attBoxes() {
     decor: [
       // [issue 40] the marbles were over the tacks and on the box's face, the spool in mid-air: all on the box top now
       deco('marble', 88, 27, 0.65, { layer: 'mid' }), deco('marble', 84, 27, 0.65, { layer: 'mid' }), deco('marble', 86, 27, 0.65, { layer: 'mid' }),
-      deco('spool', 76, 27, 2.2, { layer: 'back', haze: 0.3 }), deco('pin', 99, 22, 0.6), deco('pin', 93, 23, 0.6),
+      deco('spool', 76, 27, 2.2, { layer: 'back', haze: 0.3 }), deco('pin', 99, 22, 0.6, { layer: 'mid' }), deco('pin', 93, 23, 0.6, { layer: 'mid' }), // [issue #67] in the cork board (look-d.js back), drawn over it
       deco('marble', 40, 23, 0.65, { layer: 'mid' }), // [issue 40] was a die in mid-air
       deco('music-stone-bell', 22, 15, 1.2, { layer: 'mid', alpha: 0.8 }),
       deco('book-row', 120, 33, 9, { layer: 'back', haze: 0.4, hazeTop: [0.6, 0.2, 0.9] }), // [issue 40] was Duo's dice stack

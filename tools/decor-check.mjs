@@ -161,6 +161,10 @@ const aspectOf = (prop) => {
   return aspects.get(prop);
 };
 const BEHIND_OK = new Set(['hall-floor dehumidifier-big', 'hall-floor vacuum-dock']);
+// [issue #67] set-piece pairs allowed closer than one per 16 x 18 area, each with its reason: the Hall's dehumidifier
+// moved right, clear of the coat-stand pole and the linen shelf that ran through it, so it is now 14 tiles from the
+// vacuum's dock (7.5 cm, by the vacuum it charges): two floor appliances along a 64-tile hall, not clutter
+const NEAR_OK = new Set(['hall-floor vacuum-dock|dehumidifier-big']);
 const HAZE3 = [0.25, 0.35], AREA_W = 16, AREA_H = 18, SUPPORT = 0.8, SINK = 0.3;
 // the places a set piece must keep off (tiles: [x0, y0, x1, y1]): doorways (open cells on the room's edge, 2 tiles in),
 // save cracks, sign notes (the sign's span and 2 rows over it), checkpoint flags (3 rows over), items, hiding spots
@@ -283,7 +287,7 @@ for (const zone of ZONES) {
             for (const e of f.errs) errs.push(`${where}: ${e}`);
           } else fitRows.push([def.id, d.prop, d.x, d.y, h, boxOf(d).w.toFixed(1), '-', 'behind (signed off by screenshot)']);
           // one per 16 x 18 area: no two pieces' middles within 16 tiles across and 18 down of each other
-          const b = boxOf(d), near = [...areas].find(([, q]) => Math.abs(q.cx - b.cx) < AREA_W && Math.abs(q.cy - b.cy) < AREA_H);
+          const b = boxOf(d), near = [...areas].find(([k, q]) => Math.abs(q.cx - b.cx) < AREA_W && Math.abs(q.cy - b.cy) < AREA_H && !NEAR_OK.has(`${def.id} ${d.prop}|${k.split('@')[0]}`));
           if (near) errs.push(`${where}: within 16 x 18 tiles of another set piece (${near[0]}) (rule 4)`); else areas.set(`${d.prop}@${d.x},${d.y}`, b);
         }
         // [request 28 review] no floor prop stands mostly on breakable terrain (set pieces: pieceFit's support)

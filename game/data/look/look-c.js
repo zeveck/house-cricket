@@ -151,6 +151,9 @@ export default {
       { obj: 'wood', x: 1, y: 1, w: 94, h: 6, color: '#7E5E40', grain: 'h' },            // the floor joists (ceiling) and their ends
       { obj: 'stone', x: 0, y: 1, w: 1, h: 29, color: '#56606E' },                       // the damp cellar wall (not glass)
     ],
+    back: [ // [issue #67] the ribbed tin over the tacks hangs by its wire handle from a chain on a screw eye under the bench
+      { chain: [47.5, 20, 29.2] }, { bail: [46.35, 48.65, 30] },
+    ],
   },
   'bas-sump': {
     paint: [
@@ -178,6 +181,10 @@ export default {
       { obj: 'metal', x: 16, y: 32, w: 1, h: 18, color: '#8A939E', axis: 'v', bands: 120 },
       { obj: 'wood', x: 1, y: 26, w: 4, h: 5, color: '#7E5E40' },                        // the song-seed cubby
       { obj: 'metal', x: 54, y: 48, w: 9, h: 1, color: '#8A939E', axis: 'h', bands: 120 }, // a duct over the crawl gap
+    ],
+    back: [ // [issue #67] the cold-air return's two pipes run on down to the floor behind the cricket's path
+      { obj: 'metal', x: 11, y: 50, w: 1, h: 2, color: '#8A939E', axis: 'v', bands: 0, join: 'top' },
+      { obj: 'metal', x: 16, y: 50, w: 1, h: 2, color: '#8A939E', axis: 'v', bands: 0, join: 'top' },
     ],
   },
   'bas-chimney': {

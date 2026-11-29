@@ -159,6 +159,10 @@ export default {
       { obj: 'wood', x: 8, y: 1, w: 1, h: 13, color: '#8A5E44', grain: 'v' },
       { obj: 'cardboard', x: 20, y: 1, w: 5, h: 9, color: '#C49A66', tape: false }, // the cracker chute (a cardboard tube)
     ],
+    back: [ // [issue #67] the side table's legs carry on down to the floor behind the cricket's path under the table
+      { obj: 'wood', x: 4, y: 14, w: 1, h: 2, color: '#8A5E44', grain: 'v', join: 'top' },
+      { obj: 'wood', x: 8, y: 14, w: 1, h: 2, color: '#8A5E44', grain: 'v', join: 'top' },
+    ],
   },
   'liv-basket': {
     paint: [

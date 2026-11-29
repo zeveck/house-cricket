@@ -89,6 +89,9 @@ export default {
       floorboards(82, 33, 16, 3, '#7E5E44'),                                                   // the landing joist
       floorboards(0, 32, 11, 4),                                                              // the ledge by the insulation
     ],
+    back: [ // [issue #67] post A carries on down to the landing joist behind the cricket's path under it
+      { obj: 'wood', x: 87, y: 30, w: 2, h: 3, color: '#7A5638', grain: 'v', join: 'top' },
+    ],
   },
   'att-trunks': {
     paint: [
@@ -112,6 +115,9 @@ export default {
       floorboards(84, 34, 43, 2),                                                             // the lower floor
       floorboards(0, 34, 42, 2, '#7E5E44'),                                                   // the floor by the fan
     ],
+    back: [ // [issue #67] post 2 carries on down to the lower floor behind the cricket's path under it
+      { obj: 'wood', x: 87, y: 32, w: 2, h: 2, color: '#7A5638', grain: 'v', join: 'top' },
+    ],
   },
   'att-boxes': {
     paint: [
@@ -123,6 +129,10 @@ export default {
       { obj: 'cardboard', x: 1, y: 16, w: 25, h: 2, color: '#BE925E', tape: true, label: true }, // the top box (a hole in its lid)
       floorboards(106, 34, 21, 2),                                                            // the floor by the door in
       floorboards(0, 34, 26, 2),                                                              // the floor under the top box
+    ],
+    back: [ // [issue #67] an old cork board stood on the floor behind box 1: the push pins and the hooks are in it
+      { obj: 'wood', x: 91, y: 18, w: 10, h: 16, color: '#6E4B33', grain: 'v', haze: 0.2 },   // its frame
+      { obj: 'stone', x: 91.7, y: 18.7, w: 8.6, h: 14.6, color: '#D2A872', tone: 0.05, haze: 0.2 }, // the cork
     ],
   },
   'att-hatch': {

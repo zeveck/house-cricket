@@ -650,6 +650,11 @@ target, and draws faint ghosts with `rig.autoTick = false` so they don't advance
   paper grain, details, and an ink outline. The marks are seeded per region (`room:obj:i`), so an
   object that spans several screens lines up. Slick tiles inside an object get soft gloss streaks (the
   "can't cling" cue). All of it is painted into the per-screen platform cache: zero cost per frame.
+- **[issue #67] `back`** (look only): things painted behind the platforms, in the open where the cricket walks in front
+  of them, into the screen cache: `{ obj, x, y, w, h, ...painter options, haze (0.12), join: 'top' | 'bottom' }` (a
+  leg, post or pipe run on down to the floor; the Attic boxes' cork board), `{ chain: [x, y0, y1] }` (a chain on a
+  screw eye; check-look wants a solid tile over it) and `{ bail: [x0, x1, y] }` (a wire handle over a box top: the
+  workbench's hanging tin). Decor on the `back` layer draws under them: put a prop that sits on one on `mid`.
 - `hazard: 'burner'` (or `burners: [{x, y, w, h}]`) draws '^' runs as glowing electric coil rings
   on a drip pan (kit-counter). Default slick 'G' (glass) now has two soft broad reflections per
   screen instead of stripes every 90 px.

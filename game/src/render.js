@@ -293,8 +293,9 @@ export class Renderer {
     // draw order: zone stone first, then glass, then terrain on top (their bulges overlap)
     const order = [...byClass.keys()].sort((a, b) => (a === 'zone' ? -2 : a === 'slick' ? -1 : 0) - (b === 'zone' ? -2 : b === 'slick' ? -1 : 0));
     const regions = this.regions(game);
-    for (const c of order) this.paintClass(g, c, byClass.get(c), { x0, y0, ox, oy, cls, col, tex, rnd, game, regions });
     const look = roomLook(game.room);
+    this.paintBack(g, game, look.back, x0, y0, col, tex);
+    for (const c of order) this.paintClass(g, c, byClass.get(c), { x0, y0, ox, oy, cls, col, tex, rnd, game, regions });
     const burner = (tx, ty) => look.hazard === 'burner' || (look.burners || []).some((b) => tx >= b.x && tx < b.x + (b.w || 1) && ty >= b.y && ty < b.y + (b.h || 1));
 
     // [final-G] racks (look.racks: [{x, y, w, h, color}]): the one-way planks inside are a real shoe rack's
@@ -507,6 +508,56 @@ export class Renderer {
   }
 
   // [final-G] a shoe rack: two square uprights from the rack's top to its foot, with a cross rail at the foot
+  // [issue #67] look.back: things painted behind the platforms in the open, where the cricket walks in front of
+  // them, so what a solid stands on reaches the floor (render only: the sim never reads it):
+  //   { obj, x, y, w, h, ...painter options, haze?: 0..1 (default 0.12: a touch lighter than the solids),
+  //     join?: 'top' | 'bottom' (no outline on that side: it carries on from the solid above or below) }
+  //     a leg or post run down to the floor, a board behind pins and hooks
+  //   { chain: [x, y0, y1] }  a hanging chain at column x (tiles, x is the chain's middle) with a screw eye at y0
+  //   { bail: [x0, x1, y] }   a wire handle arched over a box top at row y
+  paintBack(g, game, list, x0, y0, col, tex) {
+    if (!list?.length) return;
+    const T = TILE, X = (x) => (x - x0) * T, Y = (y) => (y - y0) * T;
+    list.forEach((d, i) => {
+      if (d.obj) {
+        if (d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
+        const b = { L: X(d.x), T: Y(d.y), W: d.w * T, H: d.h * T };
+        const fill = new Path2D(); fill.rect(b.L, b.T, b.W, b.H);
+        const ink = new Path2D(), x1 = b.L + b.W, y1 = b.T + b.H;
+        if (d.join === 'top') { ink.moveTo(b.L, b.T); ink.lineTo(b.L, y1); ink.lineTo(x1, y1); ink.lineTo(x1, b.T); }
+        else if (d.join === 'bottom') { ink.moveTo(b.L, y1); ink.lineTo(b.L, b.T); ink.lineTo(x1, b.T); ink.lineTo(x1, y1); }
+        else ink.rect(b.L, b.T, b.W, b.H);
+        const tops = new Path2D(); if (d.join !== 'top') { tops.moveTo(b.L, b.T + 3); tops.lineTo(x1, b.T + 3); }
+        g.save();
+        paintObject(g, { ...d, x: d.x, y: d.y }, { fill, ink, tops, edges: [] }, b,
+          { rnd: seeded(`${game.room.id}:back:${i}`), grain: this.grain, tex, col, ox: x0 * T, oy: y0 * T, inRegion: () => false });
+        const hz = d.haze ?? 0.12;
+        if (hz > 0) { g.fillStyle = `rgba(244,235,221,${hz})`; g.fillRect(b.L - 6, b.T - (d.join === 'top' ? 0 : 6), b.W + 12, b.H + (d.join === 'top' ? 6 : 12)); }
+        g.restore();
+      } else if (d.chain) {
+        const [cx, ya, yb] = d.chain, x = X(cx), top = Y(ya), bot = Y(yb);
+        if (x < -T || x > SCREEN_W * T + T || bot < -T || top > SCREEN_H * T + T) return;
+        g.save(); g.lineCap = 'round';
+        // the screw eye in what it hangs from
+        g.fillStyle = '#5A5048'; g.fillRect(x - 2, top, 4, 6);
+        g.strokeStyle = '#3A3430'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, top + 11, 5, 6, 0, 0, TAU0); g.stroke();
+        // the links: alternately face-on rings and edge-on bars
+        for (let y = top + 17, k = 0; y < bot - 4; y += 9, k++) {
+          if (k % 2) { g.strokeStyle = '#3E3832'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x, y - 1); g.lineTo(x, y + 10); g.stroke(); }
+          else { g.strokeStyle = '#4A433C'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y + 4.5, 3.6, 6, 0, 0, TAU0); g.stroke(); g.strokeStyle = 'rgba(230,220,200,0.45)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x - 1, y + 4, 2.4, 4.6, 0, Math.PI * 0.9, Math.PI * 1.5); g.stroke(); }
+        }
+        g.restore();
+      } else if (d.bail) {
+        const [xa, xb, y] = d.bail, l = X(xa), r = X(xb), by = Y(y);
+        if (r < -T || l > SCREEN_W * T + T || by < -2 * T || by > SCREEN_H * T + 2 * T) return;
+        g.save(); g.lineCap = 'round';
+        g.strokeStyle = '#3A3430'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(l, by); g.bezierCurveTo(l + 4, by - T * 1.1, r - 4, by - T * 1.1, r, by); g.stroke();
+        g.strokeStyle = 'rgba(230,220,200,0.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(l + 3, by - 4); g.bezierCurveTo(l + 7, by - T * 1.05, r - 7, by - T * 1.05, r - 3, by - 4); g.stroke();
+        for (const ex of [l, r]) { g.fillStyle = '#5A5048'; g.beginPath(); g.arc(ex, by, 3.5, 0, TAU0); g.fill(); }
+        g.restore();
+      }
+    });
+  }
   paintRackPosts(g, r, x0, y0) {
     const wood = r.color || '#8A5E3C', ink = '#3A2618';
     const top = (r.y - y0) * TILE - 6, bot = (r.y + r.h - y0) * TILE;
