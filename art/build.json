@@ -863,18 +863,6 @@
 361
 ]
 },
-"props/cinder-blocks.webp": {
-"src": "26acbc28484df8f9fb2110e2894efcd8d4b90783",
-"set": {
-"q": 90,
-"m": 6,
-"max": 1260
-},
-"size": [
-721,
-1260
-]
-},
 "props/cinnamon-stick.webp": {
 "src": "6d62503dece66de5577dba2677af113681f17c88",
 "set": {

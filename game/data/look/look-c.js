@@ -163,21 +163,22 @@ export default {
     paint: [
       { obj: 'metal', x: 27, y: 32, w: 3, h: 2, color: '#8E969E', axis: 'v', bands: 0 }, // the tin
       { obj: 'metal', x: 46, y: 30, w: 3, h: 3, color: '#5E6A7A', axis: 'v', bands: 20 }, // the vise
-      // [issue #74] the workbench is an old door laid flat on cinder blocks (was a 40 cm bench): the door is the top, the
-      // aprons are behind the blocks
+      // [issue #74] the workbench is an old door laid flat (was a 40 cm bench), wall-mounted on a cast-iron knee bracket
+      // under each end: the door is the top, the 2x8 solids at its ends the brackets' vertical arms (drawn by the
+      // brackets, behind); nothing stands on the floor, so the lane under them stays open
       { obj: 'wood', x: 19, y: 18, w: 65, h: 2, color: '#9A6A44', grain: 'h', pic: 'door-bench', picBox: [-1, 0, 0, 0] },
       { obj: 'wood', x: 18, y: 18, w: 1, h: 8, color: '#9A6A44', grain: 'h', under: 'door-bench' },
-      { obj: 'wood', x: 19, y: 20, w: 1, h: 6, color: '#9A6A44', grain: 'h', under: 'cinder-blocks' },
-      { obj: 'wood', x: 82, y: 20, w: 2, h: 6, color: '#9A6A44', grain: 'h', under: 'cinder-blocks' },
+      { obj: 'metal', x: 19, y: 20, w: 1, h: 6, color: '#2E3036', axis: 'v', under: 'wall-bracket' },
+      { obj: 'metal', x: 82, y: 20, w: 2, h: 6, color: '#2E3036', axis: 'v', under: 'wall-bracket' },
       { obj: 'wood', x: 42, y: 13, w: 7, h: 1, color: '#7E5E40', grain: 'h' },           // the high joist
       { obj: 'wood', x: 1, y: 1, w: 94, h: 6, color: '#7E5E40', grain: 'h' },            // the floor joists (ceiling) and their ends
       { obj: 'stone', x: 0, y: 1, w: 1, h: 29, color: '#56606E' },                       // the damp cellar wall (not glass)
     ],
     back: [ // [issue #67] the ribbed tin over the tacks hangs by its wire handle from a chain on a screw eye under the bench
       { chain: [47.5, 20, 29.2] }, { bail: [46.35, 48.65, 30] },
-      // [issue #74] the door's ends rest on cinder-block piers as wide as the solid aprons (cols 18-19, 82-83), ending at
-      // row 26 over the floor lane (the lane under them stays open)
-      { pic: 'cinder-blocks', x: 18, y: 20, w: 2, h: 6, src: [0.04, 0, 0.5, 1] }, { pic: 'cinder-blocks', x: 82, y: 20, w: 2, h: 6, src: [0.04, 0, 0.5, 1], flip: true },
+      // [issue #74] the door's ends are held by cast-iron knee brackets screwed to the wall: the vertical arm is the 2x8
+      // solid (cols 18-19 / 82-83, rows 18-25), the top arm and the brace under the bench (rows 20-26)
+      { pic: 'wall-bracket', x: 18, y: 18, w: 10, h: 8 }, { pic: 'wall-bracket', x: 74, y: 18, w: 10, h: 8, flip: true },
     ],
   },
   'bas-sump': {
