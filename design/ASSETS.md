@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) = **about $40.64**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.17 scale pass batch 3 (#77-#79 and the fireplace) = **about $42.81**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -456,3 +456,68 @@ the coal bin and furnace stand on feet over the open path; the beam, door, tins 
 
 **Rejects** (in the candidates folder): `headboard-a` (a blue box), `piano-a` (keys halfway up, no jutting key bed).
 
+## Scale pass batch 3 (#77, #79, #78 + the fireplace) (2026-11-29)
+
+Batch budget $20; spent **about $2.17**: 45 imagegen2 medium images ($2.07 from the reported `usage`) and one nanogen 2.1
+2K edit (~$0.10). Running total **about $42.81**. The asset list (each picture's block and box in the plan's new grids):
+`.gamegen/scale/art-batch3.md`; the plan: `design/changes/scale-batch3.md`. Candidates, prompts, `jobs*.txt`, `costs.log`,
+the fits (`finalize3.py`), the plan grids parsed into `tiles.json` and the mocks (`mocks3.py`: every picture over the new
+layout with Pip) in `.gamegen/candidates/scale3/`. Same practice as batch 2 (native alpha, `--no-history`, refs: an
+ink-weight prop + the zone's painting crop; cropped, fitted in PIL, capped at about 1.5x the drawn size, built with
+`tools/build-art.py`). Not wired in (parts B, C, D builders), nor `node tools/list-assets.mjs`.
+
+**Far painting:** `bg/z06-living/far-a-clear` (+ `-phone`): a nanogen 2.1 2K edit of z06 far-a with its armchair and lit
+fireplace removed (the curtain and plant kept, a low bookcase and a picture added), for liv-armchair and liv-hearth
+(`bg: { v: 'a-clear' }`), so neither shows a second chair or fireplace behind the real one. 1 try, $0.10. bed-dresser:
+z01 far-a paints the tank on a nightstand (a second tank, and far-a-clear still a second chest): switch it to
+`far-b` (the curtains and stars), no new art.
+
+| ID | File (source -> served) | Box (room tiles) | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| toilet-side | 1474x1964 | bath-toilet 26..47, 6..34 over the cistern (26,6) 9x12, seat (26,18) 21x1, bowl (26,19) 20x6, pedestal (26,25) 14x9 (fitted: lid row 6, seat row 18, the lever on the cistern face at row 8) | a white close-coupled toilet side-on, facing right | 1 | $0.07 |
+| towel-hanging | 364x3844 -> 273x2880 | bath-toilet (18,1) 3x31: box 18..21, 0..32 (the rail in row 0, the hem at row 32; middle stretched) | an aqua bath towel hanging doubled from a chrome rail | 1 | $0.04 |
+| towel-rail-fold | 604 -> 270 | bath-cabinet (18,15) 3x3 | the towel folded over its rail | 1 | $0.06 |
+| toilet-roll-holder | 904x455 -> 450x226 | bath-toilet (39,10): 5 x 2.5, the roll's top on row 10 | a roll on a chrome wall holder | 1 | $0.04 |
+| toilet-roll | 804x404 -> 360x181 | bath-toilet (45,12) 4x2 | a spare roll on its side | 1 | $0.04 |
+| shaving-mirror | 1324x604 -> 990x452 | bath-cabinet G (6,7) 10x5: box 5..16, 7..12 (the arm's wall plate at col 5). An oval can't fill the block's corners: the dark corners show unless the builder draws the region's painter off | a round chrome shaving mirror tilted back on a concertina arm | 2 (`mirror-a`: a thin oval at the end of a long arm) | $0.09 |
+| toothbrush-cup | 858x1520 -> 178x315 | bath-sink, ~1.9 x 3.5 T on a splash-back ledge (e.g. (14.5,10.5) on the row-14 one) | a cup of toothbrushes | 1 | $0.05 |
+| basin-tap | 825x1007 -> 479x585 | bath-sink decor (replaces faucet-handle at 7.8,15): ~6.5 T tall, spout right | a chrome basin mixer | 1 | $0.05 |
+| wash-bowl | 1354x454 -> 810x272 | laun-sink (12,10) 9x3 | a pale blue washing-up bowl | 1 | $0.03 |
+| crate-low | 1354x454 -> 810x272 | laun-sink, back, 12..21, 13..16 under the bowl | #74's crate-upturned cut to 9 x 3 | 0 | $0 |
+| polish-tin / -b / -small | 754x504 -> 270x180; small 504 -> 180 | laun-sink (5,14) 3x2 black, (24,14) 3x2 oxblood, (11,14) 2x2 black | shoe-polish tins (sun, crown emblems; no letters) | 2 + 1 (`polish-a-a`: a fish emblem, read as tuna) | $0.15 |
+| peg-pot | 754x1004 -> 270x360 | laun-sink (21,12) 3x4 | a terracotta pot of clothes pegs | 1 | $0.06 |
+| polish-tin-stack | 754x1004 -> 270x360 | laun-sink (8,12) 3x4 | two polish tins stacked | 1 | $0.05 |
+| fan-heater | 938x1150 -> 587x720 | laun-sink decor, ~5.5 x 6.6 at x 51..56.5, its feet on row 16 (clear of the door at 58,15) | a cream retro fan heater, glowing grille | 1 | $0.05 |
+| lint-ball | 304 -> 160 | laun-washer (19,15), (33,15) 1x1 | a grey lint ball | 1 | $0.06 |
+| sock-ball | 1004x604 -> 450x271 | laun-washer (14,13) 5x3 | a balled pair of striped socks | 1 | $0.06 |
+| wicker-basket | 1534x724 -> 1530x722 | laun-basket 8..25, 26..34: the body below its smooth cream rim over the towels (9,26) 15x8 and the walls' lower part; the G walls' rows 22-25 above the rim are left to the porcelain painter (the rim's raised corners) | a wicker basket with a plastic rim and liner (the take's heaped clothes cut off: they would fill the open inside) | 1 | $0.05 |
+| clothes-heap | 804x404 -> 360x181 | laun-basket (20,24) 4x2 | the folded shirt from the basket take | 0 | $0 |
+| plan-chest-face | 3364x1864 | bed-dresser 2..58, 3..34 (back; the top row and col 57 are block face): the top board row 3, 14 drawers per bank with a seam on every even row 4..30, the plinth row 32, bun feet row 33 (composed from the take's drawer bands) | a painted plan chest, two banks of shallow drawers | 1 | $0.06 |
+| drawer-open | 1904x304 -> 1710x273 | bed-dresser = (38,16) 19x1: box 38..57, 14..17, the front on rows 16-17 | a shallow drawer pulled out, paper and crayons | 2 (`draweropen-a`: natural wood, didn't match the painted chest) | $0.08 |
+| drawer-lip-ajar | 244x80 | the face-climb = 4x1 at rows 18-32 (cols 40-43 / 46-49): 4 x 1.3, the front's top on the ledge row, a dark gap over it | a slice of the chest face itself | 2 (`lip-a`, `lip-b`: their pulls didn't match the face) | $0.07 |
+| tank-frame | 3204x104 | bed-lair rows 16-17 (0..64); bed-dresser row 0 (its bottom half) | the vivarium's black base frame (middle stretched) | 1 | $0.03 |
+| tank-vent | 904x191 -> 540x114 | bed-dresser = (10,0) 6x1 / bed-lair's flap cols 10-15: 6 x 1.27 | a torn vent strip | 1 | $0.03 |
+| tank-foot | 204 -> 160 | bed-dresser # (9,2) 1x1 | a black rubber foot (the crawl row 1 above it is open, so it stands on the chest top) | 1 | $0.05 |
+| plug-flex | 274x1534 -> 273x1530 | bed-dresser 58..61, 1..18: the plug's top on row 16 (the rest), the flex up the gap | a wall socket, the heat lamp's plug and flex | 1 | $0.04 |
+| armchair-front | 1764x2149 | liv-armchair 15..47, 13..52 (back): fitted piecewise so the back's top roll is on row 14, the back cushions' tops row 24, the arm tops row 26, the seat top row 34, the seat front to row 47, legs to the floor (row 52) | a rose velvet armchair front-on, a mustard throw down its back | 2 (`armchair-a`: back cushions nearly to the top roll, could not land on row 24) | $0.15 |
+| throw-fold | 1004x284 -> 450x127 | the = 5x1 folds at (23,22), (29,20), (23,18), (29,16): 5 x 1.4, raised 0.2 | a fold of the knitted throw | 1 | $0.03 |
+| glazed-pot | 994 -> 810 | liv-armchair G (3,43) 9x9 | a teal glazed pot | 1 | $0.06 |
+| pot-plant | 1000x2033 | back, ~14 x 29 rising from the pot (x 1..15, rows 14..43) | a fiddle-leaf fig | 1 | $0.07 |
+| side-table | 804x1764 | liv-armchair 50..60, 30..52: top row 30, the left leg over the end panel col 50 | a small lamp table | 1 | $0.07 |
+| bolster-bed | 2524x544 | liv-lair 10..52, 7..16: the bolster's top on row 7, the padded front behind rows 8-13, the ends round cols 10-13 / 48-51, the cushion rows 14-15 (seat painters on top) | a big olive bolster dog bed | 1 | $0.04 |
+| fireplace-surround | 1404x2104 | liv-hearth 6..26, 4..34 (back): the arch's inside top on row 12, the opening cols ~10.6-21.4 transparent | a cast-iron arched insert, green floral tiles | 1 | $0.07 |
+| iron-cheek | 204x1804 -> 183x1620 | the G columns cols 10-11 and 20-21, rows 12..30 (flip for the right) | a cast-iron cheek panel, leaf relief | 2 (`cheek-a`: a brick firebox column) | $0.08 |
+| breast-cut | 1444x1084 -> 1440x1081 | liv-hearth 8..24, 0..12 (back, over the surround's top): the plaster breast cut open, brick in section, the flue | a dollhouse cut through the chimney breast | 1 | $0.06 |
+| mantel-underside | 2164x274 -> 2160x273 | liv-hearth 4..28, 0..3: the shelf and its corbels, cut away over cols 12-19 | a cream mantel shelf with corbels | 1 | $0.03 |
+| log-stack | 904x1904 -> 812x1710 | liv-hearth 0..9, 15..34 (back) | split oak and birch logs of mixed sizes, end-on | 1 | $0.07 |
+| log-top | 1204x214 -> 720x128 | liv-hearth (0,14) 8x1: 8 x 1.4 | a split log lying lengthwise | 2 (2304x512 refused: over 3:1) | $0.03 |
+| log-end / -b | 604x244 -> 270x109 | the nine = 3x1 ledges (6,16) .. (5,31): 3 x 1.2, raised 0.1, alternating | a birch log; an oak log, sticking out of the stack | 1 + 1 | $0.07 |
+
+**Checks.** Clean alpha, no text or logos. Mocks at 30 px a tile over the plan's new grids and the rooms' paintings, Pip on
+each top (scratch `m3b.jpg`, `m3c.jpg`, `m3d.jpg`): the toilet's lid, seat line and lever land on rows 6, 18 and 8; the
+plan chest's seams on every even row, the open drawer on row 16, the plug on row 16; the armchair's top roll, cushions,
+arms and seat on rows 14, 24, 26 and 34 with the legs on the floor; the bolster on row 7; the fireplace reads as an iron
+insert in a tiled surround with the log stack beside it, the throat climb visible through the cut.
+
+**Rejects** (in the candidates folder): `mirror-a`, `polish-a-a`, `draweropen-a`, `lip-a`, `lip-b`, `armchair-a`,
+`cheek-a`.

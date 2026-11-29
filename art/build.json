@@ -491,6 +491,18 @@
 144
 ]
 },
+"props/armchair-front.webp": {
+"src": "86ae57bf2df73ae417525e3acd30150a2e107c59",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2149
+},
+"size": [
+1764,
+2149
+]
+},
 "props/attic-books-10.webp": {
 "src": "3a9f984dfbaae45595c7e09807f99b58cfdac36b",
 "set": {
@@ -635,6 +647,18 @@
 361
 ]
 },
+"props/bolster-bed.webp": {
+"src": "9b95bd612994cb92b44de8fdf407fd3ea0f962d8",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2524
+},
+"size": [
+2524,
+544
+]
+},
 "props/book-pair.webp": {
 "src": "2a02b10543856f5655a6b4e370abc8d785e28655",
 "set": {
@@ -717,6 +741,18 @@
 "size": [
 346,
 122
+]
+},
+"props/breast-cut.webp": {
+"src": "5c4c9decca7eda547b450595d911c0c2c7818471",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1440
+},
+"size": [
+1440,
+1081
 ]
 },
 "props/butter-dish.webp": {
@@ -1415,6 +1451,18 @@
 3060
 ]
 },
+"props/fireplace-surround.webp": {
+"src": "3490d594a831e15864b886916faf78d5f77b01b5",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2104
+},
+"size": [
+1404,
+2104
+]
+},
 "props/floor-desk.webp": {
 "src": "cb79a081180d4aca38fd406bf078672e426a2896",
 "set": {
@@ -1461,6 +1509,18 @@
 "size": [
 402,
 398
+]
+},
+"props/glazed-pot.webp": {
+"src": "610e838d35ef6f7c5acc3b36f1a7078e1102f4ef",
+"set": {
+"q": 90,
+"m": 6,
+"max": 810
+},
+"size": [
+810,
+810
 ]
 },
 "props/grape.webp": {
@@ -1545,6 +1605,18 @@
 "size": [
 346,
 237
+]
+},
+"props/iron-cheek.webp": {
+"src": "df7601709492e1e2fd6a14ebeb3f65393ff1916f",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1620
+},
+"size": [
+183,
+1620
 ]
 },
 "props/jam-blob.webp": {
@@ -1739,6 +1811,54 @@
 160
 ]
 },
+"props/log-end-b.webp": {
+"src": "cf982d7a2d5271b0c5ebb6ad7636ba0b192268ea",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+109
+]
+},
+"props/log-end.webp": {
+"src": "b02683d4d2fc571c67f91dacff6dad7f435c9bcd",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+109
+]
+},
+"props/log-stack.webp": {
+"src": "ac9d60a0d172c3be95740c774862b20f86f48788",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1710
+},
+"size": [
+812,
+1710
+]
+},
+"props/log-top.webp": {
+"src": "59e996fabcfa86e83e644f3d2cff1a0755506e39",
+"set": {
+"q": 90,
+"m": 6,
+"max": 720
+},
+"size": [
+720,
+128
+]
+},
 "props/loo-roll-tube.webp": {
 "src": "b9d53e591afd8873ab8afe32b1adc10484f3c0b3",
 "set": {
@@ -1773,6 +1893,18 @@
 "size": [
 720,
 217
+]
+},
+"props/mantel-underside.webp": {
+"src": "32c6c4c2a80755439dcc3fca7bfce79ec05d754e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2160
+},
+"size": [
+2160,
+273
 ]
 },
 "props/marble.webp": {
@@ -2267,6 +2399,18 @@
 131
 ]
 },
+"props/pot-plant.webp": {
+"src": "654b5ada1f2cfa748074b3eb8e4109c00df1f508",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2033
+},
+"size": [
+1000,
+2033
+]
+},
 "props/pull-chain.webp": {
 "src": "e0620de8c91380714590106be4572dcc9705bc53",
 "set": {
@@ -2421,6 +2565,18 @@
 "size": [
 372,
 144
+]
+},
+"props/side-table.webp": {
+"src": "1a73ba33d654c1950d5168a636c3b2a2f7daaf4f",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1764
+},
+"size": [
+804,
+1764
 ]
 },
 "props/smoke-alarm-wall.webp": {
@@ -2733,6 +2889,18 @@
 "size": [
 155,
 200
+]
+},
+"props/throw-fold.webp": {
+"src": "a2025880c87bfe5aea9dba264571a14c0d3ac02e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 450
+},
+"size": [
+450,
+127
 ]
 },
 "props/throw-pillow.webp": {
