@@ -78,10 +78,14 @@ export default {
     // hatch (pine boards under a nosing; the step above it is the Kitchen floor itself, so no flight is drawn behind:
     // laun-flight-back's 3-cm steps would sit on a 27-cm step); laundry things lined up against it, each 5 cm taller
     // (a pot of pegs, fabric softener, bleach, spray starch); the hatch's knotted pull-rope hangs where the one-way
-    // rungs are, a knot on each
+    // rungs are, a knot on each; the stair's newel post stands on the step's open end
     bare: [{ x: 18, y: 0, w: 2, h: 1 }, { x: 18, y: 2, w: 2, h: 1 }, { x: 18, y: 4, w: 2, h: 1 }, { x: 18, y: 6, w: 2, h: 1 }],
     back: [
       { pic: 'knotted-rope', x: 18, y: 0, w: 2, h: 7.5 },                                     // the hatch's pull-rope
+      // the stair's newel post on its bottom step, at the open end under the hatch (newel-post: 3 x 21.8 T, its base
+      // the bottom fifth; the shaft runs up out of the room's top, the post is 115 cm), so the step reads as a stair's
+      { pic: 'newel-post', x: 21, y: 2.65, w: 3, h: 4.35, src: [0, 0.8, 1, 1] },
+      { pic: 'newel-post', x: 21, y: 0, w: 3, h: 2.65, src: [0, 0.678, 1, 0.8] },
     ],
     paint: [
       { obj: 'metal', x: 1, y: 10, w: 2, h: 8, color: '#CFCAC0', axis: 'v', bands: 60 },     // the sink room's waste pipe beside the shaft

@@ -552,6 +552,7 @@ export class Renderer {
   //   { obj, x, y, w, h, ...painter options, haze?: 0..1 (default 0.12: a touch lighter than the solids),
   //     join?: 'top' | 'bottom' (no outline on that side: it carries on from the solid above or below) }
   //     a leg or post run down to the floor, a board behind pins and hooks
+  //   { obj, poly: [[x, y], ...], dim?, haze? }  [issue #80] a painted shape that isn't a box (a notched stair stringer)
   //   { chain: [x, y0, y1] }  a hanging chain at column x (tiles, x is the chain's middle) with a screw eye at y0
   //   { bail: [x0, x1, y] }   a wire handle arched over a box top at row y
   //   { pic, x, y, w, h, haze?: 0..1 (default 0), flip?, src?: [sx0, sy0, sx1, sy1] }  [issue #71] a picture filling that box (room tiles), behind the
@@ -586,6 +587,21 @@ export class Renderer {
         }
         if (d.flip) { g.save(); g.translate(X(d.x) + W, Y(d.y)); g.scale(-1, 1); g.drawImage(src, ...box, 0, 0, W, H); g.restore(); }
         else g.drawImage(src, ...box, X(d.x), Y(d.y), W, H);
+      } else if (d.obj && d.poly) {
+        // [issue #80] { obj, poly: [[x, y], ...] (tiles), dim?: 0..1, haze? }: a painted shape that isn't a box (the
+        // cellar stair's notched stringers); dim washes it toward the zone's dark (pushed back into the gloom)
+        const xs = d.poly.map((q) => q[0]), ys = d.poly.map((q) => q[1]);
+        const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+        if (bx > x0 + SCREEN_W + 1 || bx + bw < x0 - 1 || by > y0 + SCREEN_H + 1 || by + bh < y0 - 1) return;
+        const b = { L: X(bx), T: Y(by), W: bw * T, H: bh * T };
+        const fill = new Path2D(); d.poly.forEach(([px, py], k) => (k ? fill.lineTo(X(px), Y(py)) : fill.moveTo(X(px), Y(py)))); fill.closePath();
+        g.save();
+        paintObject(g, { ...d, x: bx, y: by, w: bw, h: bh }, { fill, ink: fill, tops: new Path2D(), edges: [] }, b,
+          { rnd: seeded(`${game.room.id}:back:${i}`), grain: this.grain, tex, col, ox: x0 * T, oy: y0 * T, inRegion: () => false });
+        g.clip(fill);
+        if (d.dim > 0) { g.fillStyle = rgb(col.dark, d.dim); g.fillRect(b.L - 6, b.T - 6, b.W + 12, b.H + 12); }
+        if ((d.haze ?? 0) > 0) { g.fillStyle = `rgba(244,235,221,${d.haze})`; g.fillRect(b.L - 6, b.T - 6, b.W + 12, b.H + 12); }
+        g.restore();
       } else if (d.obj) {
         if (d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
         const b = { L: X(d.x), T: Y(d.y), W: d.w * T, H: d.h * T };

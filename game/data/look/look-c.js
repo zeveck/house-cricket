@@ -137,17 +137,20 @@ export default {
 
   // ---- zone 9: the Basement (foundation walls stay stone) ----
   'bas-stairs': {
-    // [issue #80] an open-tread cellar stair at true size: pine plank treads (T1, T2, T3) and two landings on diagonal
-    // stringers (one board per flight, flipped for the flights going down to the right), the landings on posts, and
+    // [issue #80] an open-tread cellar stair at true size: pine plank treads (T1, T2, T3) and two landings on notched
+    // stringers (one cut board per flight), the landings on posts, and
     // on each step the way up: things stored on the stairs, stacked three high (their tops the one-way rows)
     bare: [
       ...[[23, 10], [24, 8], [23, 6], [33, 18], [34, 16], [33, 14], [30, 26], [29, 24], [30, 22],
         [17, 34], [16, 32], [17, 30], [21, 42], [22, 40], [21, 38], [33, 50], [34, 48], [33, 46]].map(([x, y]) => ({ x, y, w: 3, h: 1 })),
     ],
     back: [
-      { pic: 'cellar-stringer', x: 22, y: 4.6, w: 22, h: 16.4, flip: true, haze: 0.08 },     // flight 1: the head -> T1 -> landing 1
-      { pic: 'cellar-stringer', x: 9, y: 20.6, w: 25, h: 16.4, haze: 0.08 },                 // flight 2: landing 1 -> T2 -> landing 2
-      { pic: 'cellar-stringer', x: 20, y: 36.6, w: 25, h: 16.4, flip: true, haze: 0.08 },    // flight 3: landing 2 -> T3 -> the floor
+      // the stringers: one cut (notched) board per flight, seen side-on and hazed back (lighter than the solids): its top is
+      // notched to the treads it carries (a tooth under the tread above, a riser cut, the tread, a riser cut), its
+      // underside a straight diagonal 1.5 rows under the inner corners, the foot against the landing or on the floor
+      { obj: 'wood', poly: [[21, 4], [23, 4], [23, 12], [33, 12], [33, 21.5], [21, 11.9]], color: '#8C6C4E', grain: 'h', planks: 22, haze: 0.3 },      // flight 1: the head -> T1 -> landing 1
+      { obj: 'wood', poly: [[35, 20], [33, 20], [33, 28], [21, 28], [21, 37.5], [35, 28.17]], color: '#8C6C4E', grain: 'h', planks: 22, haze: 0.3 }, // flight 2: landing 1 -> T2 -> landing 2
+      { obj: 'wood', poly: [[19, 36], [21, 36], [21, 44], [33, 44], [33, 52], [30.75, 52], [19, 44.17]], color: '#8C6C4E', grain: 'h', planks: 22, haze: 0.3 }, // flight 3: landing 2 -> T3 -> the floor
       { obj: 'wood', x: 54, y: 22, w: 1, h: 30, color: '#6E5038', grain: 'v', join: 'top' }, // landing 1's post
       { obj: 'wood', x: 15, y: 38, w: 1, h: 14, color: '#6E5038', grain: 'v', join: 'top' }, // landing 2's post
       // the ways up, bottom first: a crate of empty bottles, a box of bulbs, a broom head and a jar of nails (T1 -> head)
