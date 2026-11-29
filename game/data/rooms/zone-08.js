@@ -376,7 +376,7 @@ export default {
         {"type": "lair", "boss": "kite", "x": 15, "y": 2, "w": 2, "h": 2, "to": "sun-lair", "at": [16, 34]},
         {"type": "beacon", "x": 15, "y": 1, "after": true},
         {"type": "loud", "x": 30, "y": 18, "w": 17, "h": 3, "what": "The downpipe"},
-        {"type": "npc", "who": "dot", "x": 40, "y": 20, "recruit": "dot"},
+        {"type": "npc", "who": "dot", "x": 40, "y": 20, "size": 19, "recruit": "dot"},
         {"type": "sign", "x": 50, "y": 20, "w": 8, "text": "Loud places make your legs ring. The Earplugs keep you steady."},
         {"type": "checkpoint", "x": 58, "y": 20},
         {"type": "checkpoint", "x": 10, "y": 20},

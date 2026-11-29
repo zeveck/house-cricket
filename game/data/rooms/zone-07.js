@@ -205,7 +205,7 @@ export default {
         '################################',
       ],
       entities: [
-        {"type": "npc", "who": "page", "x": 8, "y": 11, "recruit": "page"},
+        {"type": "npc", "who": "page", "x": 8, "y": 11, "size": 36, "recruit": "page"},
         {"type": "crumbs", "x": 25, "y": 9, "n": 10},
       ],
     },

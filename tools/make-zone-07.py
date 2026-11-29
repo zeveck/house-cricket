@@ -113,7 +113,7 @@ r.floor(16)
 r.clear(31, 12, 1, 4)
 r.fill(4, 12, 9, 4)                                    # the big dictionary
 r.plat(14, 14, 4); r.plat(19, 12, 4); r.plat(24, 10, 4)
-r.ent('npc', who='page', x=8, y=11, recruit='page')
+r.ent('npc', who='page', x=8, y=11, size=36, recruit='page')  # [issue #76] the silverfish enemies' size
 r.ent('crumbs', x=25, y=9, n=10)
 r.deco('cork', 11, 11, 0.9, layer='mid')    # [request 28 #59] the dictionary's books were cricket-sized
 r.deco('book-tent', 23, 15, 2.6, layer='back', haze=0.25)  # an open book on the floor, at house scale

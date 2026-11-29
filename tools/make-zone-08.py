@@ -224,7 +224,7 @@ r.put(21, 2, 'S')
 r.ent('lair', boss='kite', x=15, y=2, w=2, h=2, to='sun-lair', at=[16, 34])
 r.ent('beacon', x=15, y=1, after=True)
 r.ent('loud', x=30, y=18, w=17, h=3, what='The downpipe')   # the downpipe's roar across the tunnel (low ceiling); [request 28] the toast names it
-r.ent('npc', who='dot', x=40, y=20, recruit='dot')
+r.ent('npc', who='dot', x=40, y=20, size=19, recruit='dot')  # [issue #76] half a tile
 r.ent('sign', x=50, y=20, w=8, text='Loud places make your legs ring. The Earplugs keep you steady.')
 r.ent('checkpoint', x=58, y=20)
 r.ent('checkpoint', x=10, y=20)

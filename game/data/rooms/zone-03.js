@@ -160,7 +160,7 @@ export default {
         { type: 'gate', id: 'kit-thermo-door', x: 38, y: 1, w: 1, h: 1, opens: { switch: 'kit-thermo' } },
         { type: 'secret', id: 'kit-thermo', x: 41, y: 1 },
         { type: 'secret', id: 'kit-crumbs-cookiejar', x: 25, y: 1 },
-        { type: 'npc', who: 'rolo', x: 2, y: 51, recruit: 'rolo' },
+        { type: 'npc', who: 'rolo', x: 2, y: 51, size: 19, /* [issue #76] a 2.2 cm pill bug */ recruit: 'rolo' },
         { type: 'trigger', x: 44, y: 46, w: 6, h: 6, emit: 'dialog', id: 'fridge', lines: [[null, TEXT.oneLiners.fridge]] },
         { type: 'trigger', x: 44, y: 46, w: 6, h: 6, emit: 'heard', sound: 'fridge' },
         { type: 'sign', x: 58, y: 51, w: 4, text: S.save },

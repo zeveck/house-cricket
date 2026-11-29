@@ -112,7 +112,7 @@ export default {
         { prop: 'cork', x: 17, y: 16, h: 0.8, layer: 'mid' }, // [issue 40] a cork, not a die
       ],
       entities: [
-        { type: 'npc', who: 'crumb', x: 20, y: 16, recruit: 'crumb' },
+        { type: 'npc', who: 'crumb', x: 20, y: 16, size: 38, /* [issue #76] a soldier ant's size, with his crumb */ recruit: 'crumb' },
         { type: 'secret', id: 'pan-songseed-cereal', x: 4, y: 16 },
         { type: 'crumbs', x: 28, y: 12, n: 5 },
       ],

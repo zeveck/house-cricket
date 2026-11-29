@@ -120,7 +120,7 @@ r.fill(46, 30, 3, 3, 'G')                  # the vise, standing in the screws (o
 for x, y in [(31, 28), (36, 28), (41, 28), (52, 28), (57, 28), (62, 28)]:
     r.put(x, y, 'H')                       # pegboard hooks
 r.ent('item', item='battery', x=30, y=17)
-r.ent('npc', who='glim', x=45, y=12, talk='npcs.glim.meet', recruit='glim')
+r.ent('npc', who='glim', x=45, y=12, size=25, talk='npcs.glim.meet', recruit='glim')  # [issue #76] a 2 cm firefly
 r.ent('cellarspider', x=24, y=21)
 r.ent('cellarspider', x=74, y=21)
 r.ent('centipede', x=20, y=17, path=[[20, 17], [40, 17], [40, 17], [20, 17]], speed=240)

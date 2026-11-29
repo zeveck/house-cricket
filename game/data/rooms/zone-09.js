@@ -225,7 +225,7 @@ export default {
       ],
       entities: [
         {"type": "item", "item": "battery", "x": 30, "y": 17},
-        {"type": "npc", "who": "glim", "x": 45, "y": 12, "talk": "npcs.glim.meet", "recruit": "glim"},
+        {"type": "npc", "who": "glim", "x": 45, "y": 12, "size": 25, "talk": "npcs.glim.meet", "recruit": "glim"},
         {"type": "cellarspider", "x": 24, "y": 21},
         {"type": "cellarspider", "x": 74, "y": 21},
         {"type": "centipede", "x": 20, "y": 17, "path": [[20, 17], [40, 17], [40, 17], [20, 17]], "speed": 240},
