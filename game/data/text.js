@@ -66,6 +66,7 @@ export const TEXT = {
     hide: 'Press {enter} near a cricket-sized gap to hide. Nothing big can see you in there.',
     drop: '{down} + {jump} drops through thin platforms.',
     wallJump: 'Jump at a wall to stick; tap {jump} to kick wall to wall. Glass and porcelain slip.', // [issue 9] [issue #50] the kick chain
+    shaftOn: 'The tank is on top. Back in the gap, keep kicking wall to wall.', // [issue #79] the open drawer, halfway up
     floss: 'Press {use} near a hook to grab it. {left} {right} to swing. {lineOff} to jump off.', // [issue #37] ← or → with ↑
     flossDrop: '{use} again lets go straight down.',
     raft: 'Walk onto water with the Raft. Currents carry you along.',

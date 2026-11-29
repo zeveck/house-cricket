@@ -100,16 +100,27 @@ function bedtop() {
   return g.rows();
 }
 // ---------------------------------------------------------------- bed-dresser (6,4) 2x2
+// [issue #79] a 140 x 77 cm plan chest (shallow 5 cm drawers, two banks) right under Duchess's tank: its top (row 3)
+// is just under the tank's base frame (row 0), a 2-row crawl between them. The face is a picture drawn behind
+// (look-a.js); you stand on its ajar drawers' lips, the open drawer and the top. The upper half has no ledges: the
+// shaft beside it (wall-jumps, the Booties) is the only way up to the crawl.
 function dresser() {
   const g = grid(2, 2);
   g.clear(1, 1, 61, 33);
   g.clear(0, 30, 1, 4);                       // from the desk (left, rows 30-33)
-  g.box(38, 16, 20, 16, '#');                 // the dresser (on short legs: crawl under it)
-  g.box(61, 0, 1, 36, '#');                   // the wall: a 3-wide shaft beside the dresser (cols 58-60)
-  // picture frames and the mesh lid: shelves up to the tank
-  const Ld = [[14, 34, 37], [12, 30, 33], [10, 26, 29], [8, 22, 25], [6, 18, 21], [4, 14, 17], [2, 10, 15], [0, 10, 15]];
-  for (const [r, a, b] of Ld) g.row(a, r, b - a + 1, '=');
-  g.put(41, 15, 'S');
+  g.row(10, 0, 6, '=');                       // the torn vent strip in the tank's base frame: the flap into the tank
+  g.put(9, 2, '#');                           // a foot of the base frame (on the chest top): 1 up, then 2 up to the vent
+  g.row(2, 3, 56, '#');                       // the chest's top board (77 cm up); col 1 open: drop off its left end
+  g.box(57, 3, 1, 10, '#').box(57, 16, 1, 17, '#'); // the chest's right end: the shaft's left wall (a gap at rows 13-15),
+                                              // down to the plinth (row 32); row 33 open past the bun foot into the shaft
+  g.box(61, 0, 1, 36, '#');                   // the wall: a 3-wide shaft beside the chest (cols 58-60)
+  g.row(38, 16, 19, '=');                     // a drawer pulled right out (paper and crayons in it)
+  g.row(58, 16, 3, '=');                      // the heat lamp's plug in its wall socket: a rest in the shaft
+  // the face climb: the plinth's toe (row 32, the chest's whole width), then whole drawers left ajar, one drawer (2 rows)
+  // apart, the right bank (cols 31-55) and the left bank (cols 5-28) in turn: you stand on the drawer front's top edge
+  g.row(3, 32, 54, '=');
+  for (let r = 30; r >= 18; r -= 2) if ((30 - r) % 4 === 0) g.row(31, r, 25, '='); else g.row(5, r, 24, '=');
+  g.put(14, 2, 'S');                          // the save crack beside Duchess's door, under the vent
   g.put(8, 33, 'k').put(34, 33, 'k').put(46, 15, 'k');
   return g.rows();
 }
@@ -265,15 +276,18 @@ export default {
       id: 'bed-dresser', name: 'The Dresser', x: 6, y: 4,
       music: 'z01-bedroom',
       grid: dresser(),
-      bg: { v: 'a', x: 0.85, y: 0.6 },
+      bg: { v: 'b', x: 0.85, y: 0.6 }, // [issue #79] far-b (curtains and stars): far-a paints the tank on a nightstand, a second tank behind the real one
       decor: [
-        { prop: 'drawer-pull', x: 47, y: 19.75, h: 1.5 }, { prop: 'drawer-pull', x: 47, y: 24.75, h: 1.5 },
-        { prop: 'mesh-lid', x: 12.5, y: 1.4, h: 1.2, rot: -0.1 },
-        { prop: 'spool', x: 17, y: 33, h: 2.2, haze: 0.3 },
+        // [issue #79] true-scale small things: tank gravel fallen through the torn vent onto the chest top, a cork, a
+        // marble and a bottle cap rolled under the chest's plinth (the spool, 5.5 cm, no longer fits under it)
+        { prop: 'cork', x: 13, y: 33, h: 0.95 },
+        { prop: 'pebble', x: 4.5, y: 2, h: 0.9 }, { prop: 'pebble-chip', x: 23, y: 2, h: 0.6 },
+        { prop: 'marble', x: 44, y: 33, h: 0.65 }, { prop: 'bottle-cap', x: 38.5, y: 33, h: 0.7 },
       ],
       entities: [
-        { type: 'lair', boss: 'duchess', x: 52, y: 15, w: 2, h: 3, to: 'bed-lair', at: [6, 15] },
+        { type: 'lair', boss: 'duchess', x: 12, y: 2, w: 2, h: 2, to: 'bed-lair', at: [6, 15] }, // [issue #79] under the vent, in the crawl
         { type: 'sign', x: 56, y: 33, w: 5, text: S.wallJump },
+        { type: 'sign', x: 48, y: 15, w: 5, text: S.shaftOn }, // [issue #79] on the open drawer: the shaft is the way on up
         { type: 'ant', x: 22, y: 33, range: [16, 28] }, // [fixer] clear of the landing from the desk
       ],
     },

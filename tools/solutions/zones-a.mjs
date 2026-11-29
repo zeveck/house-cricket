@@ -200,12 +200,15 @@ if (want('zone-01-path')) {
   travel(a, 1, (g) => g.room.id === 'bed-dresser', 1500).log('dresser');
   travel(a, 1, (g) => g.player.cx >= 58.5 * T, 900, 'across the dresser floor (kick the ant)'); // [fixer] a careful player kicks it
   walkTo(a, 59).log('shaft');
-  wallClimb(a, 1, (g) => g.player.y + g.player.h < 16.2 * T && g.player.cx < 58 * T, 40);
-  a.until(ground, 90).log('dresser top');
-  walkTo(a, 39);
-  climb(a, [[35.5, 14], [31.5, 12, { from: 34.4, delay: 2 }], [27.5, 10, { from: 30.4, delay: 2 }], [23.5, 8, { from: 26.4, delay: 2 }], [19.5, 6, { from: 22.4, delay: 2 }],
-    [15.5, 4, { from: 18.4, delay: 2 }], [12.5, 2, { from: 14.4, delay: 2 }]]);
-  a.down(J).until((g) => g.room.id === 'bed-lair', 40, 'lair').wait(16).up(J).until(ground, 60).log('in the tank');
+  // [issue #79] up the shaft beside the plan chest: a rest on the heat lamp's plug (row 16), then on up to the crawl
+  // under the tank (the chest top, row 3), left along it to the tank's foot under the vent, up through the flap
+  wallClimb(a, 1, (g) => g.player.y + g.player.h < 16.2 * T && g.player.state === 'ground', 40);
+  a.until(ground, 90); walkTo(a, 59.5).log('on the plug');
+  wallClimb(a, 1, (g) => g.player.y + g.player.h < 3.2 * T && g.player.cx < 57.5 * T, 40);
+  a.until(ground, 90).log('chest top');
+  travel(a, -1, (g) => g.player.cx <= 11.2 * T, 900, 'along the crawl');
+  jumpTo(a, 9.5, 2).log('on the foot');
+  a.down(R).down(J).until((g) => g.room.id === 'bed-lair', 40, 'lair').up(R).wait(14).up(J).until(ground, 60).log('in the tank');
   jumpTo(a, 8, 16);
   a.end();
   a.save('zone-01-path', {});

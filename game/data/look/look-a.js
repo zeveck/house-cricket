@@ -90,12 +90,44 @@ export default {
     ],
   },
   'bed-lair': {
+    // [issue #79] the tank stands on the plan chest: under its sand (row 16) the vivarium's black base frame (row 17, its
+    // lower half is bed-dresser's row 0), a torn vent strip at the flap (cols 10-15: the way up from the crawl under it)
+    back: [{ pic: 'tank-vent', x: 10, y: 16, w: 6, h: 1.27 }],
+    bare: [{ x: 10, y: 16, w: 6, h: 1 }],
     paint: [
       { obj: 'metal', x: 59, y: 6, w: 1, h: 10, color: '#3E4550', axis: 'v' },        // the tank's frame (outside the right glass)
+      // the base frame: one picture under the sand (its top half on row 17), left out over the vent (picSlices)
+      { obj: 'metal', x: 0, y: 17, w: 10, h: 1, color: '#3E4550', axis: 'h', pic: 'tank-frame', picBox: [0, 0, 54, 1], picSlices: [[0, 10 / 64, 0, 10 / 64], [16 / 64, 1, 16 / 64, 1]] },
+      { obj: 'metal', x: 16, y: 17, w: 48, h: 1, color: '#3E4550', axis: 'h', under: 'tank-frame' },
     ],
   },
   'bed-dresser': {
-    paint: [{ obj: 'wood', x: 38, y: 16, w: 20, h: 16, color: '#9A6A44', drawers: 4 }],
+    // [issue #79] a 140 x 77 cm painted plan chest (two banks of 5 cm drawers) right under Duchess's tank: the face is
+    // drawn behind (2..58, 3..34; its top board, row 3, and its right end, col 57, are the solids); the open drawer
+    // (row 16), the plinth (row 32), the drawers left ajar on the face (rows 18-30, the banks in turn) and the heat
+    // lamp's plug in the shaft (row 16) are the one-ways. Overhead (row 0) the tank's base frame and the torn vent strip (the flap); a foot of the frame on
+    // the chest top at (9,2).
+    back: [
+      { pic: 'plan-chest-face', x: 2, y: 3, w: 56, h: 31 },
+      // the ajar drawers: the dark gap over each one's front and its lit top edge (the lip picture's top band, src)
+      ...[30, 28, 26, 24, 22, 20, 18].map((r) => ({ pic: 'drawer-lip-ajar', src: [0, 0, 1, 0.47], ...((30 - r) % 4 === 0 ? { x: 30.67, w: 24.88 } : { x: 4.33, w: 24.87 }), y: r - 0.45, h: 0.61 })), // its lit edge on row r
+      { pic: 'drawer-open', x: 38, y: 14, w: 19, h: 3 },
+      { pic: 'plug-flex', x: 58, y: 1, w: 3, h: 17 },
+      { pic: 'tank-vent', x: 10, y: 0, w: 6, h: 1.27 },
+    ],
+    bare: [
+      { x: 10, y: 0, w: 6, h: 1 }, { x: 38, y: 16, w: 19, h: 1 }, { x: 58, y: 16, w: 3, h: 1 },
+      { x: 3, y: 18, w: 54, h: 15 }, // the face climb: the ajar drawers and the plinth (drawn by the face and the lips)
+    ],
+    paint: [
+      { obj: 'wood', x: 2, y: 3, w: 56, h: 1, color: '#6E6A92', under: 'plan-chest-face' },  // the top board
+      { obj: 'wood', x: 57, y: 4, w: 1, h: 9, color: '#6E6A92', under: 'plan-chest-face' },  // the right end
+      { obj: 'wood', x: 57, y: 16, w: 1, h: 17, color: '#6E6A92', under: 'plan-chest-face' },
+      { obj: 'metal', x: 9, y: 2, w: 1, h: 1, color: '#2E3038', pic: 'tank-foot', picBox: [0, 0, 0, 0] }, // a foot of the base frame
+      // the base frame (its bottom half on row 0), left out over the vent
+      { obj: 'metal', x: 0, y: 0, w: 10, h: 1, color: '#3E4550', axis: 'h', pic: 'tank-frame', picBox: [0, -1, 54, 0], picSlices: [[0, 10 / 64, 0, 10 / 64], [16 / 64, 1, 16 / 64, 1]] },
+      { obj: 'metal', x: 16, y: 0, w: 48, h: 1, color: '#3E4550', axis: 'h', under: 'tank-frame' },
+    ],
   },
   // ---- zone 2: the Bathroom ----
   'bath-steam': {

@@ -39,7 +39,7 @@ export const DECOR_KINDS = {
   'smoke-alarm': { role: 'mechanic', of: 'smoke alarm', at: ['alarm decoy'] },     // [issue #69] 13 cm across
   'clock-radio': { role: 'mechanic', of: 'alarm decoy', at: ['alarm decoy'] },   // the Study's "Bip-bip" clock radio (cubby 2)
   'furnace-grate': { role: 'placed', zones: ['z09-basement', 'lair'], at: ['peeper decoy'] }, // the furnace's, or Peeper's floor register
-  'mesh-lid': { role: 'placed', rooms: ['bed-dresser', 'bed-lair', 'dragon-lair'] },             // on the real tanks
+  'mesh-lid': { role: 'placed', rooms: ['bed-lair', 'dragon-lair'] },             // on the real tanks
   'faucet-handle': { role: 'placed', rooms: ['bath-sink', 'bath-steam', 'laun-sink'] }, // on taps, never the stove ([issue #72] kit-sink has a whole tap now)
   // a hiding spot's art (data/hide-art.js; render.js draws a spot with no art as a crack in code). [request 29, issue #62]
   // the hide kinds are never decor (`onSpot` with no zones): only the spot draws them. A decor copy sitting on its

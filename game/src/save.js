@@ -86,7 +86,33 @@ export function fromGame(game, tipsRead = null) {
     tipsRead: tipsRead ? [...tipsRead] : [],
   };
 }
+// [issue #79] a save crack that moved (the scale pass reshaped bed-dresser and liv-armchair): a stored crack whose tile
+// is no longer a save crack in its room becomes the room's crack (the nearest one, if it has several), so Continue,
+// the Carrier's Back, the Post and "Return to the Carrier" never start you inside a block or in the air
+export function fixCrack(world, c) {
+  if (!c || typeof c !== 'object' || c.tx == null || !world?.rooms) return c;
+  const r = world.rooms[c.room];
+  const saves = r?.entities?.filter((e) => e.type === 'save') || [];
+  if (!saves.length || saves.some((s) => s.x === c.tx && s.y === c.ty)) return c;
+  const s = saves.reduce((a, b) => (Math.hypot(b.x - c.tx, b.y - c.ty) < Math.hypot(a.x - c.tx, a.y - c.ty) ? b : a));
+  return { ...c, tx: s.x, ty: s.y };
+}
+// the same for every crack a save holds (in place: main.js reads d.returnCrack / d.crack after a load)
+export function fixCracks(world, d) {
+  if (!d || !world) return d;
+  d.crack = fixCrack(world, d.crack);
+  d.returnCrack = fixCrack(world, d.returnCrack);
+  if (d.meta) {
+    if (d.meta.lairCrack) d.meta.lairCrack = fixCrack(world, d.meta.lairCrack);
+    if (Array.isArray(d.meta.cracks)) {
+      const seen = new Set();
+      d.meta.cracks = d.meta.cracks.map((c) => fixCrack(world, c)).filter((c) => { const k = `${c?.room}:${c?.tx}:${c?.ty}`; if (seen.has(k)) return false; seen.add(k); return true; });
+    }
+  }
+  return d;
+}
 export function intoGame(game, d) {
+  fixCracks(game.world, d); // [issue #79] old saves at a crack that has moved
   game.rescued = new Set(d.rescued || []);
   game.recruits = new Set(d.recruits || []);
   game.visited = new Set(d.visited || []);

@@ -81,7 +81,7 @@ export const ROOMS = [
     brief: 'The mattress (a floor), pillow mountain (soft 2-tile steps), the headboard, the window above with curtains and a nightlight glow. The window sill is a G ledge 8 tiles above the headboard top: the Rubber Band reaches the seed-heart on the sill. Teaser: the sill and its glinting seed-heart are in plain view from the pillows.',
     secrets: ['bed-seedheart-sill'], props: ['throw-pillow'] }),
   R('bed-dresser', 'z01-bedroom', 'The Dresser', 6, 4, 2, 2, { purpose: ['save', 'lairDoor'],
-    brief: 'The dresser side is a 4-wide # shaft between the dresser and the wall (no ledges): only wall-jumps get up (Tape Booties, the zone\'s gate). The floor is 2 screens of floorboards from the desk (y 5). On the dresser top (y 4): save crack 2, the "Ready?" card and the tank\'s glass wall (G) with the mesh lid ajar above: the lair door. The bedroom door to the hall (right edge, y 4-5) is shut; its draft stopper is G (no way through).',
+    brief: '[issue #79] A 140 x 77 cm painted plan chest of shallow drawers, its bun feet on the floor, right under Duchess\'s tank (the tank stands on it). The floor is 2 screens of floorboards from the desk (y 5); an ant walks it. Two ways up the lower half: the ajar drawers\' lips on its face (one-ways 2 rows apart, Jump 2) or the 3-wide # shaft between the chest and the wall (wall-jumps, a rest on the heat lamp\'s plug), to a drawer pulled right out (halfway up). The upper half has no ledges: only the shaft (Tape Booties, the zone\'s gate) gets up to the 2-row crawl between the chest top and the tank\'s base frame. In the crawl, under the torn vent strip in the frame: save crack 2 beside Duchess\'s door (the "Ready?" card), and a foot of the frame to hop up through the vent into the tank. Off the chest top\'s left end, or down the shaft, back to the floor. The bedroom door to the hall (right edge, y 4-5) is shut; its draft stopper is G (no way through).',
     save: 1, lairDoor: 'bed-lair', props: ['save-crack'] }),
   R('bed-lair', 'z01-bedroom', 'Duchess\'s Tank', 6, 3, 2, 1, { purpose: ['arena'],
     brief: 'Duchess\'s old tank (boss: duchess). See LAIRS. After the rescue, the feeder cup, knocked over upside down, becomes a step to the right rim and the right edge (rows 10-13) opens into the Hall top: the way onward.',
@@ -357,7 +357,7 @@ export const LINKS = [
   L('bed-closet', 'bed-bedtop', 'left', [2, 3], [8, 15], null, { note: 'closet shelf to the headboard' }),
   L('bed-closet', 'bed-desk', 'right', [4, 3], [8, 13], null, { note: 'closet top shelf to the desk hutch (top of the desk climb)' }),
   L('bed-desk', 'bed-dresser', 'right', [5, 5], DOOR, null, { note: 'floor only; the desk\'s right side at y 3-4 is closed' }),
-  L('bed-dresser', 'bed-lair', 'top', [6, 4], [20, 27], null, { note: 'over the tank rim through the lid gap (the lair door)' }),
+  L('bed-dresser', 'bed-lair', 'top', [6, 4], [20, 27], null, { note: '[issue #79] up through the torn vent in the tank\'s base frame (the flap), from the crawl over the plan chest' }),
   X('bed-lair', 'hall-top', 'right', [7, 3], [10, 13], { kind: 'rescue', cricket: 'stripe', where: 'a' }, { note: 'floor row 14 on both sides; the boss module opens it when Stripe is freed' }),
   // hall
   L('hall-top', 'hall-floor', 'bottom', [8, 3], [0, 31], { kind: 'oneWay', oneWay: 'a->b', note: 'drop down; going back up needs Booties (G walls near the hatch), or the Rubber Band from the sleeping vacuum\'s lid (req28 #58; the Band always comes after the Booties)' }),

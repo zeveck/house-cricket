@@ -51,7 +51,7 @@ const FLOW = {
       'bed-rug: kick ants, hide under a bottle cap. Optional loop: up the shoe rack into the closet and over to the bed.',
       'bed-desk: climb with no items (one-way chair, 2-tile drawer pulls, books) to the Tape Booties; the sound hole (vent grille) is right beside them.',
       'Wall-jump tutorial shaft in the desk; down to the floor; right to bed-dresser.',
-      'bed-dresser: wall-jump the 4-wide shaft up the dresser side to the top: save 2 + Ready card -> bed-lair (Duchess).',
+      'bed-dresser: up the plan chest\'s ajar drawers or the shaft to the open drawer, then wall-jump the shaft to the crawl under the tank: save 2 + Ready card -> bed-lair (Duchess).',
       'After Stripe: the tank\'s right rim opens into hall-top (the way onward, exact link).',
     ],
     notes: [
