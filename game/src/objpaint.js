@@ -13,11 +13,11 @@
 //   cardboard  tape, flaps, marks (printed arrows), label
 //   terracotta rim (px, default 26), bands
 //   metal      axis: 'v' | 'h' (pipe / cylinder shading), bands: px, rivets
-//   brick      course (px), brick (px)
+//   brick      course (tiles, default 3), brick (tiles, default 7): laid on the room's grid [issue #66]
 //   paper      books: 'row' | 'stack' | false (plain paper with lines)
 //   glass      a few soft reflections, lighter
 //   stone      the zone stone tinted to color (plaster walls, concrete)
-import { TILE } from '../data/movement.js';
+import { TILE, SCREEN_W as SCREEN_TILES_W, SCREEN_H as SCREEN_TILES_H } from '../data/movement.js';
 
 const T = TILE;
 export const OBJ_DEFAULTS = {
@@ -324,16 +324,66 @@ const DETAIL = {
     // scuffs
     g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = 1; for (let i = 0; i < (W + H) / 40; i++) { const x = L + o.rnd() * W, y = Tp + o.rnd() * H; line(g, x, y, x + 8 + o.rnd() * 10, y + (o.rnd() - 0.5) * 3); }
   },
+  // [issue #66] bricks at house scale: a course is 3 tiles (7.5 cm: a 6.5 cm brick and its mortar) and a brick 7
+  // tiles (about the painted chimney's), laid on the room's grid so walls, lips and ledges share their courses.
+  // Painted over each run of the region's own tiles down a column: a run 1-2 tiles tall (a lip, a rim, a
+  // ledge, the flue's foot) is one course, so a thin brick shape still reads as brick. course / brick: tiles.
   brick(g, r, c, b, o) {
-    const { L, W, H } = b, Tp = b.T, ch = r.course || 20, bw = r.brick || 46;
-    for (let y = Tp, row = 0; y < Tp + H; y += ch, row++) {
-      for (let x = L - (row % 2 ? bw / 2 : 0); x < L + W; x += bw) {
-        const t = o.rnd();
-        g.fillStyle = t < 0.33 ? rgb(c.shade, 0.25) : t < 0.66 ? rgb(c.light, 0.18) : rgb(c.base, 0);
-        g.fillRect(x + 2, y + 2, bw - 4, ch - 4);
+    const { L, W, H } = b, Tp = b.T, ct = Math.max(1, Math.round(r.course || 3)), BW = (r.brick || 7) * T;
+    const gx0 = r.x - L / T, gy0 = r.y - Tp / T; // the screen's corner, in room tiles
+    const same = o.same || (() => true);
+    const tint = (k, n) => { const t = (Math.sin(k * 91.7 + n * 37.3 + r.x * 3.1 + r.y * 1.7) * 43758.5453) % 1; return t < 0 ? t + 1 : t; };
+    // runs of the region's tiles down each column on this screen (one column either side for the edge bulges),
+    // merged across columns with the same run into strips, so a wall is painted in one piece (no seams)
+    const xa = Math.max(r.x, Math.floor(gx0) - 1), xb = Math.min(r.x + r.w, gx0 + SCREEN_TILES_W + 1);
+    const ya0 = Math.max(r.y, Math.floor(gy0) - 1), yb0 = Math.min(r.y + r.h, gy0 + SCREEN_TILES_H + 1);
+    const strips = [], open = new Map();
+    for (let gx = xa; gx < xb; gx++) {
+      const now = new Map();
+      for (let gy = r.y; gy < r.y + r.h;) {
+        if (!same(gx, gy)) { gy++; continue; }
+        let e = gy; while (e < r.y + r.h && same(gx, e)) e++;
+        if (e > ya0 && gy < yb0) {
+          const key = gy + ',' + e, s = open.get(key);
+          if (s) { s.x1 = gx + 1; now.set(key, s); } else { const t = { x0: gx, x1: gx + 1, a: gy, e }; strips.push(t); now.set(key, t); }
+        }
+        gy = e;
       }
-      g.strokeStyle = 'rgba(225,210,190,0.55)'; g.lineWidth = 2.2; line(g, L, y, L + W, y);
-      for (let x = L - (row % 2 ? bw / 2 : 0); x < L + W; x += bw) line(g, x, y, x, y + ch);
+      open.clear(); for (const [k, v] of now) open.set(k, v);
+    }
+    const pad = 8; // the wobbly edge past a shape's tiles
+    const clear = (gx, a, e) => { for (let y = a; y < e; y++) if (same(gx, y)) return false; return true; };
+    for (const { x0, x1, a, e } of strips) {
+      const sx = (x0 - gx0) * T, ex = (x1 - gx0) * T, top = (a - gy0) * T, bot = (e - gy0) * T;
+      const pl = clear(x0 - 1, a, e) ? pad : 0, pr = clear(x1, a, e) ? pad : 0;
+      g.save(); g.beginPath(); g.rect(sx - pl, top - pad, ex - sx + pl + pr, bot - top + 2 * pad); g.clip();
+      // the courses this strip shows: one, if it's thin (a lip, a rim, a ledge); else the room's courses
+      const rows = e - a <= 2 ? [[a, e, Math.floor(a / ct)]] : [];
+      if (!rows.length) for (let k = Math.floor(a / ct); k * ct < e; k++) rows.push([Math.max(a, k * ct), Math.min(e, (k + 1) * ct), k]);
+      for (const [ya, yb, k] of rows) {
+        const y0 = (ya - gy0) * T, y1 = (yb - gy0) * T, off = (k % 2) * BW / 2;
+        const n0 = Math.floor((x0 * T - pad - off) / BW), n1 = Math.floor((x1 * T + pad - off) / BW);
+        const yt = ya > a ? y0 : y0 - pad, ybt = yb < e ? y1 : y1 + pad; // a course at the run's end runs into the bulge
+        for (let n = n0; n <= n1; n++) {
+          const bx = (n * BW + off) - gx0 * T, t = tint(k, n);
+          g.fillStyle = t < 0.3 ? rgb(c.shade, 0.3) : t < 0.6 ? rgb(c.light, 0.2) : t < 0.8 ? rgb(c.deep, 0.12) : rgb(c.base, 0);
+          g.fillRect(bx + 3, yt + 3, BW - 6, ybt - yt - 6);
+          // a wash across it, light from the upper left, pooling a little darker at one end
+          const wg = g.createLinearGradient(bx, y0, bx + BW, y1), wl = 0.2 + 0.6 * tint(n, k + 3);
+          wg.addColorStop(0, rgb(c.lighter, 0.14)); wg.addColorStop(wl, rgb(c.lighter, 0)); wg.addColorStop(1, rgb(c.deep, 0.16));
+          g.fillStyle = wg; g.fillRect(bx + 3, yt + 3, BW - 6, ybt - yt - 6);
+          // the brick's face: a lit top edge, a shaded foot (the kiln's soft arris), a few pits
+          g.fillStyle = rgb(c.lighter, 0.22); g.fillRect(bx + 4, y0 + 4, BW - 8, 3);
+          g.fillStyle = rgb(c.deep, 0.22); g.fillRect(bx + 4, y1 - 8, BW - 8, 4);
+          g.fillStyle = rgb(c.deep, 0.3);
+          for (let i = 0; i < 5; i++) { const px = bx + 12 + tint(k + i, n * 7 + i) * (BW - 24), py = y0 + 10 + tint(n + i, k * 5 + i) * Math.max(0, y1 - y0 - 20); g.beginPath(); g.arc(px, py, 1.4 + tint(i, k + n) * 1.6, 0, 7); g.fill(); }
+        }
+        // mortar: the bed joint at the course's top (inside the run) and the head joints
+        g.strokeStyle = 'rgba(225,210,190,0.6)'; g.lineWidth = 3.5;
+        if (ya > a) line(g, sx - pl, y0, ex + pr, y0);
+        for (let n = n0; n <= n1 + 1; n++) { const jx = (n * BW + off) - gx0 * T; line(g, jx, yt, jx, ybt); }
+      }
+      g.restore();
     }
     g.strokeStyle = rgb(c.deep, 0.25); g.lineWidth = 1; for (let i = 0; i < W * H / 3000; i++) { const x = L + o.rnd() * W, y = Tp + o.rnd() * H; line(g, x, y, x + 4, y + 3); }
   },

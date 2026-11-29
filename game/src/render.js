@@ -388,7 +388,8 @@ export class Renderer {
         return;
       }
       const inRegion = (gx, gy, interior) => interior ? gx > reg.x && gx < reg.x + reg.w - 1 && gy > reg.y && gy < reg.y + reg.h - 1 : gx >= reg.x && gx < reg.x + reg.w && gy >= reg.y && gy < reg.y + reg.h;
-      paintObject(g, reg, { fill, ink, tops, edges }, b, { rnd: seeded(`${o.game.room.id}:${kind}`), grain: this.grain, tex: o.tex, col, ox, oy, inRegion });
+      const same = (gx, gy) => cls(gx, gy) === kind; // [issue #66] the region's own tiles, in room tiles (the brick courses)
+      paintObject(g, reg, { fill, ink, tops, edges }, b, { rnd: seeded(`${o.game.room.id}:${kind}`), grain: this.grain, tex: o.tex, col, ox, oy, inRegion, same });
       this.slickSheen(g, o.game, tiles, x0, y0);
       return;
     }

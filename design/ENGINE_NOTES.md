@@ -639,7 +639,8 @@ target, and draws faint ghosts with `rig.autoTick = false` so they don't advance
   holes get a chrome rim), `porcelain`, `wood` (`grain`, `drawers`, `doors`, `planks`, `knobs`),
   `fabric` (`pattern: plain|quilt|stripe|plaid|dots|fluff|knit`, `accent`; full boxes get soft
   rounded corners), `cardboard` (`tape`, `flaps`, `marks`, `label`), `terracotta` (`rim`, `soil`),
-  `metal` (`axis`, `bands`, `rivets`), `brick` (`course`, `brick`), `paper` (`books: row|stack`,
+  `metal` (`axis`, `bands`, `rivets`), `brick` (`course` 3, `brick` 7: tiles, laid on the room's grid; [issue #66] a run
+  1-2 tiles tall is one course), `paper` (`books: row|stack`,
   `spines`), `glass`, `stone` (tinted zone stone). **[issue #64] `pic: 'prop'`** on a region draws the block as that picture instead
   (bottom on the block's bottom, `picH` blocks tall, default 1, centred; `picW` / `picDy` optional): Gargy's box of
   playing cards (liv-lair 6,15). The `obj` painter is its stand-in until the picture loads (room-art.js preloads it;
