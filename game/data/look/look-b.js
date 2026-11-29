@@ -167,13 +167,13 @@ export default {
   'liv-armchair': {
     // [issue #78] a real armchair front-on (15..47, 13..52), drawn behind: its arms, seat and back are the solids and
     // one-ways on top (left unpainted: the picture is them): the back's top rail row 14, the back cushions row 24, the
-    // arm tops row 26, the seat row 34, the legs under it to the floor. The throw's folds are its own pictures. A glazed
+    // arm tops row 26, the seat row 34, the arms' outer sides on cols 15 and 46, the legs under it to the floor. The
+    // knitted throw's folds (the one-ways at rows 16-22) are drawn in the picture, rolls of the throw itself. A glazed
     // plant pot by the door (the Band wall), its fig behind it; a lamp table, its books and a picture ledge to the right.
     // [issue #73] the magazine rack's slats are the one-way rows by the right arm
     back: [
       { pic: 'pot-plant', x: 1, y: 14, w: 14, h: 29 },
       { pic: 'armchair-front', x: 15, y: 13, w: 32, h: 39 },
-      ...[[23, 22], [29, 20], [23, 18], [29, 16]].map(([x, y]) => ({ pic: 'throw-fold', x, y: y - 0.2, w: 5, h: 1.4 })),
       { pic: 'side-table', x: 50, y: 30, w: 10, h: 22 },
       { pic: 'magazine-rack', x: 45.5, y: 43, w: 5, h: 9 },
     ],
@@ -291,9 +291,11 @@ export default {
       { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150', under: 'bolster-bed' }, // the bolster's left end
       { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150', under: 'bolster-bed' }, // the right end
       { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046', pic: 'toffee', picBox: [-0.25, 0.25, 0.25, 0] }, // [issue #73] a wrapped toffee, the couch potato's snack (was a cube "coaster")
-      // [issue #63] three cushion puffs, each over its spring and the bed's base below it (their own springs)
-      ...[15, 26, 37].map((x) => ({ obj: 'fabric', x, y: 14, w: 10, h: 2, color: '#A3A66B', pattern: 'quilt', accent: '#D48A8A', seat: true, radius: 20 })),
-      { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain' }, // the bed's base (shows between the cushions)
+      // [issue #63] three cushion puffs, each over its spring and the bed's base below it (their own springs): drawn by the
+      // bed's picture (its puffs' tops on row 14); the seat painters stay as the stand-ins and for decor-check (the
+      // dents are mech-draw's)
+      ...[15, 26, 37].map((x) => ({ obj: 'fabric', x, y: 14, w: 10, h: 2, color: '#A3A66B', pattern: 'quilt', accent: '#D48A8A', seat: true, radius: 20, under: 'bolster-bed' })),
+      { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain', under: 'bolster-bed' }, // the bed's base
       { obj: 'fabric', x: 14, y: 7, w: 34, h: 1, color: '#8C8F55', under: 'bolster-bed' }, // the bolster's top
     ],
   },

@@ -141,7 +141,7 @@ export default {
         { prop: 'marble', x: 44, y: 25, h: 0.65, layer: 'mid' },     // on the right arm
         { prop: 'bottle-cap', x: 13, y: 51, h: 0.6, layer: 'mid' },  // the floor between the pot and the chair
         { prop: 'cork', x: 39, y: 51, h: 0.9, layer: 'mid', rot: 0.2 }, // rolled under the chair
-        { gecko: 'gargy', x: 31, y: 33, len: 300, layer: 'mid', after: 'jam' }, // dozing on the seat after his fight
+        { gecko: 'gargy', x: 35, y: 33, len: 300, layer: 'mid', after: 'jam' }, // dozing on the seat after his fight (clear of the cushion sign)
       ],
       entities: [
         { type: 'start', x: 22, y: 33 },

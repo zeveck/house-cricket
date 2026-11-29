@@ -492,7 +492,7 @@
 ]
 },
 "props/armchair-front.webp": {
-"src": "2cba89cee9e39bc130348b3990e9f76fda61a9c1",
+"src": "e291987002a25b43f8a9e7bc17c9f90352d8dcd9",
 "set": {
 "q": 90,
 "m": 6,
@@ -648,7 +648,7 @@
 ]
 },
 "props/bolster-bed.webp": {
-"src": "9b95bd612994cb92b44de8fdf407fd3ea0f962d8",
+"src": "ce984d2a43fe32ca4e523584ed9f0d3e58ee9fb1",
 "set": {
 "q": 90,
 "m": 6,
@@ -2877,18 +2877,6 @@
 "size": [
 155,
 200
-]
-},
-"props/throw-fold.webp": {
-"src": "a2025880c87bfe5aea9dba264571a14c0d3ac02e",
-"set": {
-"q": 90,
-"m": 6,
-"max": 450
-},
-"size": [
-450,
-127
 ]
 },
 "props/throw-pillow.webp": {
