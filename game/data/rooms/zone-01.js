@@ -249,7 +249,7 @@ export default {
       bg: { v: 'b', x: 0.3, y: 0.4 },
       motes: true,
       decor: [
-        { prop: 'marble', x: 39, y: 23.45, h: 0.65 }, // [issue #71] down on the plush caterpillar's back
+        { prop: 'marble', x: 39, y: 23.3, h: 0.65 }, // [issue #71] down on the plush caterpillar's back
         { prop: 'bottle-cap', x: 47.5, y: 19, h: 0.7 },
         { prop: 'marble', x: 55, y: 15, h: 0.65 },
         { prop: 'book-tent', x: 24, y: 25, h: 2.6, layer: 'back', haze: 0.25 },
