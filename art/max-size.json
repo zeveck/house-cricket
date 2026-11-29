@@ -229,5 +229,17 @@
  "props/log-top.png":720,
  "props/log-end.png":270,
  "props/log-end-b.png":270,
- "props/wall-bracket.png":804
+ "props/wall-bracket.png":804,
+ "props/door-edge.png":1264,
+ "props/door-crack-light.png":1260,
+ "props/lever-handle.png":630,
+ "props/dehumidifier-face.png":1440,
+ "props/coats-hanging.png":1684,
+ "props/coat-stand-pole.png":1264,
+ "props/coat-stand-feet.png":720,
+ "props/shoe-bench.png":1684,
+ "props/slipper.png":270,
+ "props/trainer.png":360,
+ "props/ankle-boot.png":540,
+ "props/loft-hatch.png":1824
 }

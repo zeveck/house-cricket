@@ -491,6 +491,18 @@
 144
 ]
 },
+"props/ankle-boot.webp": {
+"src": "18caa60072acd404922749a55887969afe7c24a7",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+271,
+540
+]
+},
 "props/armchair-front.webp": {
 "src": "e291987002a25b43f8a9e7bc17c9f90352d8dcd9",
 "set": {
@@ -1079,6 +1091,42 @@
 1050
 ]
 },
+"props/coat-stand-feet.webp": {
+"src": "7f85d9b5f8f148cf06c07bf9118887d72ff1b267",
+"set": {
+"q": 90,
+"m": 6,
+"max": 720
+},
+"size": [
+720,
+362
+]
+},
+"props/coat-stand-pole.webp": {
+"src": "2f484e34516432aeddf857a0608619d28cb52cbb",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1264
+},
+"size": [
+124,
+1264
+]
+},
+"props/coats-hanging.webp": {
+"src": "2ab6fcc3d57420286f8998b7e997e22b54c2d9ee",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1684
+},
+"size": [
+964,
+1684
+]
+},
 "props/coil-spring-bottom.webp": {
 "src": "5f0002441f028389ec83d3087852dc9428d7d4c4",
 "set": {
@@ -1259,6 +1307,18 @@
 1620
 ]
 },
+"props/dehumidifier-face.webp": {
+"src": "09b43fa55f33d7ff8e83ea88b2345bf130e63d97",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1440
+},
+"size": [
+812,
+1440
+]
+},
 "props/dice.webp": {
 "src": "369c1386a39f0cbb7f895d6456f6776f334e6e3c",
 "set": {
@@ -1293,6 +1353,30 @@
 "size": [
 5850,
 183
+]
+},
+"props/door-crack-light.webp": {
+"src": "f9e34109bad8acc313dd59961dd0a005d2f8f21b",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1260
+},
+"size": [
+120,
+1260
+]
+},
+"props/door-edge.webp": {
+"src": "eab2b123639f81a214faf731e43a3174b5060787",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1264
+},
+"size": [
+424,
+1264
 ]
 },
 "props/drawer-lip-ajar.webp": {
@@ -1799,6 +1883,18 @@
 288
 ]
 },
+"props/lever-handle.webp": {
+"src": "7bcd41c18080b473077d0d82188ed6d79e8ef2b1",
+"set": {
+"q": 90,
+"m": 6,
+"max": 630
+},
+"size": [
+630,
+204
+]
+},
 "props/lint-ball.webp": {
 "src": "3135e9f94222c6f1afa0d80a8093bec9f62d3828",
 "set": {
@@ -1809,6 +1905,18 @@
 "size": [
 160,
 160
+]
+},
+"props/loft-hatch.webp": {
+"src": "87f38f90b991b0eb03d998ea46585cf1e4b01246",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1824
+},
+"size": [
+1824,
+354
 ]
 },
 "props/log-end-b.webp": {
@@ -2555,6 +2663,18 @@
 144
 ]
 },
+"props/shoe-bench.webp": {
+"src": "b1904cfbdbb44e6df5e0b4a9c50713b1356e0f6d",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1684
+},
+"size": [
+1684,
+1024
+]
+},
 "props/side-table.webp": {
 "src": "1a73ba33d654c1950d5168a636c3b2a2f7daaf4f",
 "set": {
@@ -2565,6 +2685,30 @@
 "size": [
 804,
 1764
+]
+},
+"props/slipper.webp": {
+"src": "dd5314b57e36d17bba851051d4313882895a505d",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+181
+]
+},
+"props/slippers-brush.webp": {
+"src": "1fe6a59b5b6d2fde9cf4e5e2773fb25d5803f2a5",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+724,
+724
 ]
 },
 "props/smoke-alarm-wall.webp": {
@@ -3045,6 +3189,18 @@
 "size": [
 1759,
 1354
+]
+},
+"props/trainer.webp": {
+"src": "e46f2095840f6804b930c089e7f6ec15668ca969",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+270,
+360
 ]
 },
 "props/tv-remote.webp": {
