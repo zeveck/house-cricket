@@ -38,7 +38,7 @@ Spans are in the local tiles of the shared cell: rows 0-17 for a left/right edge
 | bath-lair (A) | stair-landing (D) | right, 15,4 | 12-15 exact | rescue (katy freed) built in the first room | the boss module opens it when Katy is freed |
 | bath-door (A) | laun-basket (B) | door entity | - | cereal (Thimble Helmet) one-way a->b built in the first room | laundry chute: a door entity in bath-door ({type:"door", to:"laun-basket", at:[16, 3]}) behind a C lint plug; one-way (no door back) |
 | stair-landing (D) | stu-door (C) | right, 17,4 | 8-11 exact | glide (Dryer-Sheet Glider) built in the first room | stu-door has its ledge (floor) at row 12; the landing side is >= 10 tiles of void before the opening |
-| stair-flight (D) | liv-armchair (B) | right, 17,6 | 4-7 exact | glide (Dryer-Sheet Glider) built in the first room | the curtain pelmet ledge in liv-armchair at row 8 (cols 0-6); >= 8 tiles of open air from the nearest step |
+| stair-flight (D) | liv-armchair (B) | right, 17,6 | 4-7 exact | glide (Dryer-Sheet Glider) built in the first room | the curtain pelmet ledge in liv-armchair at row 8 (cols 0-6); 12 tiles of open air from the half-landing's right end |
 | stair-foot (D) | kit-fridge (A) | left, 16,8 | 12-15 exact | open |  |
 | stair-foot (D) | liv-armchair (B) | right, 17,8 | 12-15 exact | height (Rubber Band) built in the second room | the glazed plant pot: G, 9 tiles tall, its foot 3 tiles inside liv-armchair |
 | kit-pantrydoor (A) | pan-door (B) | left, 5,8 | 12-15 exact | water (Bottle-Cap Raft) built in the first room | the spill (~) is inside kit-pantrydoor; pan-door's floor at rows 16-17 |
@@ -86,29 +86,29 @@ Secrets:
 
 Cell 16,3, 2x2 screens (64x36 tiles). Purpose: link.
 
-You arrive on the landing (left, y 4, from the tub rim). A baby gate (free-standing mesh, G, 9 tiles tall, no walls near it) blocks the top step. Two floss hooks above and before it let you swing and fling over (Floss: the gate between the Bathroom and the Kitchen). Beyond the gate the stairs go down (into stair-flight). To the right, across the open stairwell void (>= 10 tiles of air, G walls, no hooks within 7 tiles of the far side) is the Study door ledge (right edge, y 4): only a glide crosses (Glider). The Study ledge and its green lamp-glow are in view from the landing from the first visit (teaser). Falling into the void lands on the stairs below (not a pit).
+You arrive on the landing (left, y 4, from the tub rim). [issue #80] A 60-cm pet gate (clear panels, slick G (22,10) 1x24, fixed to the newel post, drawn up out of frame) blocks the top step. Up the bookcase's book edges (one-way, rows 32-12) to its top shelf, then two picture-rail hooks ((14,8), (19,8): a Jump-2 fling from the first catches the second level with it) let you swing and fling over the gate's top rail (row 10) (Floss: the gate between the Bathroom and the Kitchen). Beyond the gate the stairs go down (into stair-flight). The way back: the banister rungs, the picture ledge and the spindles' collars (rows 22-12) to the gate's top rail. To the right, across the open stairwell void (>= 10 tiles of air, G walls, no hooks within 7 tiles of the far side) is the Study door ledge (right edge, y 4): only a glide crosses (Glider). The Study ledge and its green lamp-glow are in view from the landing from the first visit (teaser). Falling into the void lands on the stairs below (not a pit).
 
 Exits:
 - left -> **bath-lair** (z02-bathroom, builder A) at cell 15,4 right of bath-lair, rows 12-15 **(exact)**; gate: rescue (katy freed) built in the first room. the boss module opens it when Katy is freed
-- bottom -> **stair-flight** (stairwell, builder D) at cell 16,4 bottom of stair-landing, cols 8-31 (suggested); gate: hook (Floss Line) built in the first room (the baby gate (G, 9 tall) on the landing; hooks swing you over)
+- bottom -> **stair-flight** (stairwell, builder D) at cell 16,4 bottom of stair-landing, cols 8-31 (suggested); gate: hook (Floss Line) built in the first room ([issue #80] the 60-cm pet gate (G, 24 tall) on the landing's top step; up the bookcase, two picture-rail hooks swing you over)
 - right -> **stu-door** (z07-study, builder C) at cell 17,4 right of stair-landing, rows 8-11 **(exact)**; gate: glide (Dryer-Sheet Glider) built in the first room. stu-door has its ledge (floor) at row 12; the landing side is >= 10 tiles of void before the opening
 
 ### stair-flight: The Stairs
 
 Cell 16,5, 2x2 screens (64x36 tiles). Purpose: link.
 
-Carpeted steps (2 tiles high each, walkable both ways) zig-zag down. The banister rail runs above with spindle-top hooks (optional fun swings). Halfway down, a gap in the spindles on the right looks out over the Living Room: the curtain pelmet ledge (right edge, y 6) is 8+ tiles across open air from the nearest step: glide in (Glider; one of the two ways into the Living Room).
+[issue #80] A real dog-leg stair, carpeted with a red runner and brass rods (look-d `stair`): steps 8 tiles (20 cm) high and 8-10 deep. Flight A (behind, darker) comes down right from the landing: A1 (row 6), A2 (row 14), the half-landing (row 22, cols 44-51); flight B (in front) comes back left under it: B1 (row 30), on into stair-foot. Each riser is a wall to a cricket, climbed by what was left on that step (one-way rows 2 apart): slippers and a hairbrush (A1 -> the landing), three hardbacks (A2 -> A1), a plant pot on a paperback (the half-landing -> A2), the toy train on its block tunnel (B2 -> B1); from B1 to the half-landing a Booties wall-jump between a dressing gown hung over A2's edge (# col 40) and B's top riser (col 44). Flight A's last riser is drawn only (you pass in front of it on the half-landing). Going down is a drop off each step's front. Two coat hangers on A's handrail are optional fun swings. From the half-landing's right end the curtain pelmet ledge (right edge, y 6) is 12 tiles across open air: glide in (Glider; one of the two ways into the Living Room).
 
 Exits:
-- top -> **stair-landing** (stairwell, builder D) at cell 16,4 bottom of stair-landing, cols 8-31 (suggested); gate: hook (Floss Line) built in the first room (the baby gate (G, 9 tall) on the landing; hooks swing you over)
+- top -> **stair-landing** (stairwell, builder D) at cell 16,4 bottom of stair-landing, cols 8-31 (suggested); gate: hook (Floss Line) built in the first room ([issue #80] the 60-cm pet gate (G, 24 tall) on the landing's top step; up the bookcase, two picture-rail hooks swing you over)
 - bottom -> **stair-foot** (stairwell, builder D) at cell 16,6 bottom of stair-flight, cols 0-31 (suggested); gate: open
-- right -> **liv-armchair** (z06-living, builder B) at cell 17,6 right of stair-flight, rows 4-7 **(exact)**; gate: glide (Dryer-Sheet Glider) built in the first room. the curtain pelmet ledge in liv-armchair at row 8 (cols 0-6); >= 8 tiles of open air from the nearest step
+- right -> **liv-armchair** (z06-living, builder B) at cell 17,6 right of stair-flight, rows 4-7 **(exact)**; gate: glide (Dryer-Sheet Glider) built in the first room. the curtain pelmet ledge in liv-armchair at row 8 (cols 0-6); 12 tiles of open air from the half-landing's right end
 
 ### stair-foot: The Foot of the Stairs
 
 Cell 16,7, 2x2 screens (64x36 tiles). Purpose: link, save, hub.
 
-The hallway floor at the bottom. A save crack (the hub between the Kitchen and the Living Room). Left (y 8): the Kitchen doorway, open. Right (y 8): the Living Room doorway, where a glazed plant pot stands right inside (the Rubber Band's 9-tile G wall: the other way into the Living Room). Silverfish.
+The hallway floor at the bottom. A save crack (the hub between the Kitchen and the Living Room). Left (y 8): the Kitchen doorway, open. Right (y 8): the Living Room doorway, where a glazed plant pot stands right inside (the Rubber Band's 9-tile G wall: the other way into the Living Room). [issue #80] Flight B comes down left to the floor: B2 (row 2), B3 (row 10), B4 (row 18), B5 (row 26), 8-tile risers, its closed side panelled with an under-stair cupboard (drawn behind); the bottom step is drawn only (the hall floor runs in front of it, so the Kitchen-Living Room walk is never cut). The ways up: shoes kicked off at the foot (floor -> B5), folded towels (B5 -> B4), a spare spindle's turned collars (B4 -> B3), a stack of hardbacks (B3 -> B2), the toy train's tunnel (B2 -> B1). Silverfish.
 
 - save cracks: 1 (`S`)
 - enemies: silverfish

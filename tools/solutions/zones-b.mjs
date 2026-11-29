@@ -323,7 +323,7 @@ export function livingPathBand(a = new Author({ room: 'stair-foot', x: 60, y: 33
   walkUntil(a, 1, (g) => ground(g) && feet(a) > 51.5, 200, 'off the pot').log('floor by the armchair');
   return livingFromFloor(a);
 }
-export function livingPathGlider(a = new Author({ room: 'stair-flight', x: 53, y: 23, items: [...Z6.minItems[1]], party: ['duo'], rescued: Z6.rescued })) { // [playtest] a: an author already in place (tools/solutions/full-run.mjs)
+export function livingPathGlider(a = new Author({ room: 'stair-flight', x: 50, y: 21, items: [...Z6.minItems[1]], party: ['duo'], rescued: Z6.rescued })) { // [playtest] a: an author already in place (tools/solutions/full-run.mjs)
   a.wait(10).log('on the stairs');
   a.down(R).until((g) => g.player.state === 'air', 60, 'off').down(J).until((g) => g.room.id === 'liv-armchair' && g.player.cx / T > 1.5, 300, 'glide in').up(R).until(ground, 120, 'the pelmet').up(J).log('on the pelmet (glided in)');
   armchairFromPelmet(a);

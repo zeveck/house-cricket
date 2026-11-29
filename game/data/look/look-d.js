@@ -1,5 +1,21 @@
 // [polish] look overlay: the Hall, the stairwell, the chimney, zone 10 (the Attic). Tile units, like the room grids.
-const tread = (x, y, i) => ({ obj: 'wood', x, y, w: 2, h: 1, color: ['#9A6A44', '#8C5E3C', '#A47450'][i % 3], grain: 'h' });
+// [issue #80] the main stair's boards (objpaint.js `stair`): face 1 = the nosing / the runner on the right, -1 left;
+// far: flight A, behind (darker); rod: a brass stair rod at the tread's back
+const stairTread = (x, y, w, face, far = false, h = 1, rod = true) => ({ obj: 'stair', part: 'tread', x, y, w, h, face, rod,
+  color: far ? '#6A4630' : '#7A4E32', runner: far ? '#8A3E36' : '#A2402F', tone: far ? 0.22 : 0.12 });
+const stairRiser = (x, y, h, face, far = false) => ({ obj: 'stair', part: 'riser', x, y, w: 1, h, face,
+  color: far ? '#6A4630' : '#7A4E32', runner: far ? '#8A3E36' : '#A2402F', tone: far ? 0.22 : 0.12 });
+// the newel post (newel-post: 3 x 21.8 T, its cap the top fifth, the base the bottom fifth) standing at x on floor row
+// y, its shaft repeated up out of the room's top (the cap is above the frame: the post is 115 cm)
+const newel = (x, y) => {
+  const H = 3 * 1980 / 273, base = { pic: 'newel-post', x, y: y - 0.2 * H, w: 3, h: 0.2 * H, src: [0, 0.8, 1, 1] };
+  const out = [base]; const sh = 0.55 * H; // a shaft piece: src rows 0.25-0.8
+  for (let top = y - 0.2 * H - sh; top + sh > -1; top -= sh) {
+    const t = Math.max(top, -1);
+    out.push({ pic: 'newel-post', x, y: t, w: 3, h: top + sh - t, src: [0, 0.8 - 0.55 * (top + sh - t) / sh, 1, 0.8] });
+  }
+  return out;
+};
 const floorboards = (x, y, w, h, color = '#8E6A4E') => ({ obj: 'wood', x, y, w, h, color, grain: 'h', planks: 40 });
 // the chimney shaft: sooty brick lips (cols 12-19) first, then the brick of the flue walls
 const flue = (h) => [
@@ -60,27 +76,82 @@ export default {
       { obj: 'fabric', x: 0, y: 34, w: 64, h: 2, color: '#C8564B', pattern: 'stripe', accent: '#F2C46D' }, // the runner rug
     ],
   },
-  // ---- the stairwell (the Study's paintings) ----
+  // ---- the stairwell ([issue #80] a real dog-leg stair; its own paintings, bg/stairwell far-b: the landing's window and banister) ----
+  // Every tread and riser is a `stair` board (objpaint.js): the red runner over the tread's top and down the riser's face,
+  // a rounded nosing at the tread's front, a brass rod where the riser above meets it. Flight A (the far flight) is
+  // darker; flight B (the near flight) in full colour over its panelled side (under-stair-panelling). The things on
+  // the steps are back pictures over hidden one-way rows (`bare`): each top is a ledge.
   'stair-landing': {
+    bg: { folder: 'stairwell', v: 'b', x: 0.3, y: 0.2 },
+    back: [
+      // the newel post at the stair head (115 cm: its cap is out of frame above the room), the gate fixed to it
+      ...newel(23, 34),
+    ],
     paint: [
-      { obj: 'wood', x: 22, y: 25, w: 1, h: 9, color: '#E6DCCB', grain: 'v' },                // the baby gate (white-painted slats)
-      { obj: 'wood', x: 23, y: 24, w: 2, h: 10, color: '#7A4E32', grain: 'v' },               // the newel post
-      { obj: 'wood', x: 0, y: 34, w: 28, h: 2, color: '#9A6A44', grain: 'h', planks: 40 },    // the landing floor and the top step
+      { obj: 'glass', x: 22, y: 10, w: 1, h: 24, color: '#E6EEF0', pic: 'pet-gate', picBox: [-1, 0, 1, 0] }, // the 60-cm pet gate, edge-on
+      stairTread(20, 34, 8, 1, false, 2, false),                                                // the top step (the runner starts on the landing)
+      { obj: 'wood', x: 0, y: 34, w: 28, h: 2, color: '#9A6A44', grain: 'h', planks: 40 },    // the landing floor
       { obj: 'stone', x: 63, y: 0, w: 1, h: 36, color: '#C9B48E' },                           // the far wall (painted plaster)
     ],
   },
   'stair-flight': {
+    bg: { folder: 'stairwell', v: 'b', x: 0.5, y: 0.5 },
+    // the things on the steps: slippers and a hairbrush (A1), three hardbacks (A2), a plant pot on a paperback (the
+    // half-landing), the toy train (B2's, its top two ledges here)
+    bare: [
+      { x: 28, y: 4, w: 3, h: 1 }, { x: 29, y: 2, w: 3, h: 1 }, { x: 28, y: 0, w: 3, h: 1 },
+      { x: 37, y: 12, w: 3, h: 1 }, { x: 38, y: 10, w: 3, h: 1 }, { x: 37, y: 8, w: 3, h: 1 },
+      { x: 44, y: 20, w: 3, h: 1 }, { x: 45, y: 18, w: 3, h: 1 }, { x: 44, y: 16, w: 3, h: 1 },
+      { x: 32, y: 32, w: 4, h: 1 }, { x: 33, y: 34, w: 3, h: 1 },
+    ],
+    back: [
+      { pic: 'landing-underside', x: 1, y: 7, w: 35, h: 28 },                                  // the space under the landing: its joists, the wall, a picture
+      { pic: 'far-flight-string', x: 0, y: 0, w: 52, h: 26 },                       // flight A's side board, behind
+      { pic: 'slippers-brush', x: 27, y: 0, w: 6, h: 6 },
+      { pic: 'hardback-stack', x: 37, y: 8, w: 5, h: 6 },
+      { pic: 'paperback-pair', x: 44, y: 20, w: 3.7, h: 2 }, { pic: 'glazed-pot', x: 44, y: 16, w: 4, h: 4 },
+      { pic: 'toy-train-stack', x: 32, y: 32, w: 5, h: 4, src: [0, 0, 1, 4 / 6] },            // (its bottom block in stair-foot)
+      { pic: 'coat-hanger', x: 35, y: 2, w: 3, h: 1.85 }, { pic: 'coat-hanger', x: 41, y: 3, w: 3, h: 1.85 }, // hooked on A's handrail
+    ],
     paint: [
-      ...Array.from({ length: 14 }, (_, k) => tread(28 + 2 * k, 2 * k, k)),                   // flight A treads
-      ...Array.from({ length: 4 }, (_, j) => tread(52 - 2 * j, 28 + 2 * j, j + 1)),           // flight B treads
-      { obj: 'wood', x: 1, y: 0, w: 27, h: 1, color: '#8C5E3C', grain: 'h' },                 // the underside of the landing floor
+      // the dressing gown hung over A2's edge: its side is the wall-jump's other wall (the Booties), its hem over B1
+      { obj: 'fabric', x: 40, y: 15, w: 1, h: 13, color: '#8FA3C0', pattern: 'plaid', pic: 'dressing-gown', picBox: [-2, -1, 2, 0] },
+      stairRiser(27, 0, 6, 1, true),                                                          // the top riser, under the landing's edge
+      { obj: 'wood', x: 1, y: 0, w: 26, h: 1, color: '#8C5E3C', grain: 'h' },                 // the underside of the landing floor
+      stairTread(28, 6, 9, 1, true), stairRiser(36, 7, 7, 1, true),                           // A1
+      stairTread(36, 14, 8, 1, true),                                                         // A2 (its riser to the half-landing is drawn only)
+      stairTread(44, 22, 8, -1, false, 1, false), stairRiser(44, 23, 7, -1),                       // the half-landing and flight B's top riser
+      stairTread(36, 30, 9, -1), stairRiser(36, 31, 5, -1),                                   // B1
       { obj: 'wood', x: 63, y: 0, w: 1, h: 36, color: '#B08A62', grain: 'v' },                // the banister spindles
       { obj: 'stone', x: 0, y: 0, w: 1, h: 36, color: '#C9B48E' },                            // the stairwell wall (plaster)
     ],
   },
   'stair-foot': {
+    bg: { folder: 'stairwell', v: 'b', x: 0.6, y: 0.8 },
+    // shoes kicked off at the foot, folded towels, a spindle's collars, a stack of hardbacks, the toy train's tunnel
+    bare: [
+      { x: 1, y: 32, w: 3, h: 1 }, { x: 1, y: 30, w: 3, h: 1 }, { x: 1, y: 28, w: 3, h: 1 },
+      { x: 8, y: 24, w: 3, h: 1 }, { x: 9, y: 22, w: 3, h: 1 }, { x: 8, y: 20, w: 3, h: 1 },
+      { x: 18, y: 16, w: 2, h: 1 }, { x: 18, y: 14, w: 2, h: 1 }, { x: 18, y: 12, w: 2, h: 1 },
+      { x: 25, y: 8, w: 3, h: 1 }, { x: 24, y: 6, w: 3, h: 1 }, { x: 25, y: 4, w: 3, h: 1 },
+      { x: 33, y: 0, w: 3, h: 1 },
+    ],
+    back: [
+      // flight B's closed side: panelling with the under-stair cupboard, its top stepped under each tread; at its left
+      // end the bottom step and its newel, drawn (the hall floor runs in front of it)
+      { pic: 'under-stair-panelling', x: 0, y: 2, w: 37, h: 32 },
+      { pic: 'ankle-boot', x: 1, y: 28, w: 3, h: 6 }, { pic: 'trainer', x: 1, y: 30, w: 3, h: 4 }, { pic: 'slipper', x: 1, y: 32, w: 3, h: 2 },
+      { pic: 'towel-pile', x: 8, y: 20, w: 5, h: 6 },
+      { pic: 'spindle', x: 18, y: 4, w: 2, h: 14 },                                            // a spare spindle stood on B4: its collars on rows 12, 14, 16
+      { pic: 'hardback-stack', x: 23, y: 4, w: 5, h: 6, flip: true },
+      { pic: 'toy-train-stack', x: 32, y: 0, w: 5, h: 2, src: [0, 4 / 6, 1, 1] },             // the tunnel's bottom block (the train is in stair-flight)
+    ],
     paint: [
-      ...Array.from({ length: 17 }, (_, i) => tread(44 - 2 * i, 2 * i, i + 2)),               // flight B treads down to the hall
+      stairRiser(36, 0, 2, -1),                                                               // B1's riser (from stair-flight)
+      stairTread(28, 2, 8, -1), stairRiser(28, 3, 7, -1),                                     // B2
+      stairTread(20, 10, 8, -1), stairRiser(20, 11, 7, -1),                                   // B3
+      stairTread(12, 18, 8, -1), stairRiser(12, 19, 7, -1),                                   // B4
+      stairTread(4, 26, 8, -1),                                                               // B5 (its riser drawn by the panelling)
       { obj: 'stone', x: 63, y: 0, w: 1, h: 34, color: '#C9B48E' },                           // the wall by the Living Room door (plaster)
     ],
   },

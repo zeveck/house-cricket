@@ -83,21 +83,36 @@ function hopUp(a, top, max = 12) {
   return a;
 }
 
-// ---- link-stairs: over the baby gate with the Floss, down both flights to the foot of the stairs ----
+// ---- link-stairs: [issue #80] over the pet gate with the Floss (up the bookcase's book edges to the top shelf, the two
+// picture-rail hooks, a fling over the gate's top rail), then down the 9 big steps: off the picture ledge onto A2, the
+// half-landing, in front of the gown onto B1, down the toy train to B2 and on down flight B's treads to the foot ----
+// Walk `dir` off whatever you stand on and land on the next thing below.
+function dropOff(a, dir, label) {
+  const k = dir < 0 ? L : R;
+  a.down(k).until((g) => g.player.state === 'air', 300, `${label}: off`).up(k).until((g) => ground(g), 200, `${label}: landed`).wait(3);
+  return a.log(label);
+}
 if (want('stairs')) {
   const a = new Author({ room: 'stair-landing', x: 3, y: 33, items: ['booties', 'floss'], party: ['duo'] });
   a.wait(20).down(R).until((g) => tx(g) > 9.4, 200, 'at the bookcase').up(R).log('bookcase');
-  hopUp(a, 24).log('top shelf');
+  hopUp(a, 12).log('top shelf');
   a.down(R).until((g) => tx(g) > 13.4, 60, 'shelf end').up(R).wait(2).tap(J, 16).wait(4);
   grab(a, 60, 'H1').log('H1');
-  swingFling(a, 1, 0.75, 'fling to H2').wait(4);
-  grab(a, 60, 'H2').log('H2');
-  swingFling(a, 1, 0.75, 'fling to the post').until((g) => ground(g), 90, 'landed past the gate').log('past the gate')
-    .until((g) => tx(g) > 27.5, 200, 'ledge').log('picture ledge');
-  a.until((g) => g.room.id === 'stair-flight' && ground(g), 300, 'on flight A').log('flight A')
-    .until((g) => g.room.id === 'stair-flight' && tx(g) > 55.2, 600, 'end of flight A').up(R).log('turn').wait(4)
-    .down(L).until((g) => g.room.id === 'stair-foot' && ground(g) && ty(g) > 33.9, 1200, 'the foot').log('foot')
-    .up(L).wait(4).down(R);
+  swingFling(a, 1, 1.1, 'fling to H2');
+  a.down(R); for (let i = 0; i < 60 && a.g.player.state !== 'swing'; i++) a.tap(USE, 1); a.up(R);
+  grab(a, 2, 'H2').log('H2');
+  swingFling(a, 1, 0.6, 'fling over the gate').until((g) => ground(g), 120, 'landed past the gate').log('past the gate');
+  a.down(R).until((g) => ground(g) && ty(g) > 23.9 && tx(g) > 30, 300, 'the picture ledge').up(R).log('picture ledge');
+  dropOff(a, 1, 'A2');
+  dropOff(a, 1, 'the half-landing');
+  dropOff(a, -1, 'B1 (under the gown)');
+  a.down(L).until((g) => tx(g) < 37, 200, 'B1\'s front').up(L);
+  dropOff(a, -1, 'the toy train');
+  while (!(a.g.room.id === 'stair-foot' && ty(a.g) > 25.9)) dropOff(a, -1, `down (${a.g.room.id} row ${ty(a.g).toFixed(0)})`);
+  dropOff(a, -1, 'the ankle boot');
+  // down through the shoes kicked off at the foot (one-way: Down + Jump)
+  for (let i = 0; i < 4 && ty(a.g) < 33.9; i++) a.down(D).tap(J, 3).up(D).until((g) => ground(g) && g.player.vy >= 0, 120, 'dropped').wait(3);
+  a.log('the foot').down(R);
   // hop the silverfish on the way to the save crack
   const fish = (g) => g.enemies.find((e) => e.type === 'silverfish' && e.state !== 'flipped' && Math.abs(e.x + e.w / 2 - g.player.cx) < 400);
   for (let i = 0; i < 6 && tx(a.g) < 29.8; i++) {
@@ -301,7 +316,7 @@ if (want('chimney')) {
 
 // ---- link-stairs-pelmet: from a step halfway down, glide out through the spindles onto the Living Room's curtain pelmet ----
 if (want('pelmet')) {
-  const a = new Author({ room: 'stair-flight', x: 50, y: 21, items: ['booties', 'floss', 'raft', 'glider'], party: ['duo'] });
+  const a = new Author({ room: 'stair-flight', x: 50, y: 21, items: ['booties', 'floss', 'raft', 'glider'], party: ['duo'] }); // [issue #80] on the half-landing
   a.wait(20).down(R).until((g) => tx(g) > 51.5, 60, 'step edge').down(J).wait(2).log('jump and glide')
     .until((g) => g.room.id === 'liv-armchair', 400, 'into the living room').wait(4).up(J).up(R).until(ground, 200, 'landed').log('pelmet').end();
   a.save('link-stairs-pelmet', { room: 'liv-armchair' });

@@ -135,37 +135,48 @@ function hallFloor() {
 }
 
 // =================================================================================================
-// THE STAIRWELL (cells x 16-17, y 3-8; the Study's palette and paintings)
+// THE STAIRWELL (cells x 16-17, y 3-8; the Study's palette, its own stairwell paintings)
 // =================================================================================================
-// The stairs are open-riser treads (1 tile thick, 2 wide, 2 rows apart): flight A goes right-down
-// from the landing's top step, turns, and flight B goes left-down to the hall floor.
-const A_STEPS = Array.from({ length: 14 }, (_, k) => ({ x: 28 + 2 * k, y: 2 * k }));       // stair-flight rows
-const B_STEPS = Array.from({ length: 21 }, (_, j) => ({ x: 52 - 2 * j, y: 28 + 2 * j }));  // stair-flight rows (>= 36: stair-foot)
+// [issue #80] A real dog-leg stair: 9 carpeted risers of 8 tiles (20 cm) with 8-10 tile treads (stair painter, look-d).
+// Flight A (the far flight, behind) goes right and down from the landing (stair-landing row 34, global 88) to A1
+// (stair-flight row 6), A2 (row 14) and the half-landing (row 22, cols 44-51); flight B (the near flight, in front)
+// comes back left under it: B1 (stair-flight row 30), B2-B5 (stair-foot rows 2, 10, 18, 26) to the hall floor
+// (stair-foot row 34, global 160). A riser is a wall to a cricket: each one is climbed by something left on that step
+// (one-way rows 2 apart) or a Booties wall-jump against a dressing gown hung over the flight above (B1 -> the
+// half-landing); the Floss swings you over the pet gate at the top. Two risers are drawn only: the bottom step (the
+// hall floor runs in front of it) and flight A's last riser (you pass in front of it on the half-landing).
 
 function stairLanding() {
-  // 64x36. In from the tub rim (left, rows 30-33). A baby gate (G, 9 tall) on the top step; two
-  // floss hooks swing you over. Beyond: the top step, the stairs down, and a picture ledge out
-  // over the stairwell void: the Study door (right, rows 26-29) is a glide away.
+  // 64x36. In from the tub rim (left, rows 30-33). A 60-cm pet gate (G (22,10) 1x24, clear panels: slick) across the
+  // top step, fixed to the newel post (drawn, up out of frame). Over it: up the bookcase's book edges (one-way, rows
+  // 32-12) to the top shelf, two picture-rail hooks, a swing and a fling over the gate's top rail (row 10). Beyond: the
+  // top step, the stairs down, and a picture ledge out over the stairwell (the Study door, right rows 26-29, a glide
+  // away). The way back: the banister rungs, the picture ledge and the spindles' collars (rows 22-12) to the gate's top.
   const g = new G(2, 2).border('#');
   g.open('left', 30, 33);
   g.box(0, 34, 28, 2, '#');                              // the landing floor and the top step
   g.box(28, 34, 35, 2, '.');                             // the stairwell: open below (onto the stairs)
   g.box(63, 0, 1, 36, 'G').open('right', 26, 29);        // the far wall: G (no climbing to the Study)
-  // the bookcase: shelves to climb (one-way)
+  // the bookcase: its books' edges to climb (one-way), up to the top shelf (row 12)
   g.box(7, 32, 5, 1, '=').box(9, 30, 5, 1, '=').box(7, 28, 5, 1, '=').box(9, 26, 5, 1, '=').box(10, 24, 4, 1, '=');
-  g.mark(14, 20, 'H').mark(20, 21, 'H');
-  g.box(22, 25, 1, 9, 'G');                              // the baby gate: mesh, 9 tall
-  g.box(23, 24, 2, 10, '#');                             // the newel post
+  for (const y of [22, 18, 14]) g.box(8, y, 5, 1, '=');
+  for (const y of [20, 16, 12]) g.box(10, y, 4, 1, '=');
+  g.mark(14, 8, 'H').mark(19, 8, 'H');                  // picture-rail hooks: the swing over the gate (the grab test: a Jump-2
+                                                         // cricket's fling from the first catches the second level with it, not 2 rows up)
+  g.box(22, 10, 1, 24, 'G');                             // the pet gate: 60 cm, its top rail on row 10
   g.box(25, 32, 3, 1, '=').box(25, 30, 3, 1, '=').box(25, 28, 3, 1, '=').box(25, 26, 3, 1, '=');  // banister rungs (far side)
   g.box(25, 24, 18, 1, '=');                             // the picture ledge out over the void (ends at col 42)
-  g.mark(3, 33, 'k').mark(26, 33, 'k').mark(36, 23, 'k');
+  // the spindles' turned collars and a picture frame: the way back up to the gate's top rail (the top one a hop from it)
+  for (const y of [22, 18, 14]) g.box(26, y, 3, 1, '=');
+  for (const y of [20, 16, 12]) g.box(24, y, 3, 1, '=');
+  g.mark(3, 33, 'k').mark(26, 33, 'k').mark(25, 23, 'k');
   return {
     id: 'stair-landing', name: 'The Landing', x: 16, y: 3,
     bg: { v: 'a', x: 0.3, y: 0.5 },
     decor: [
-      deco('book-tent', 28, 23, 2.6, { layer: 'back', haze: 0.25 }), // [request 28 #59] an open book on the picture ledge (the 3 "step" books were cricket-sized)
+      deco('book-tent', 34.5, 23, 2.6, { layer: 'back', haze: 0.25 }), // [request 28 #59] an open book on the picture ledge (the 3 "step" books were cricket-sized)
       deco('marble', 12, 25, 0.65, { layer: 'mid' }), // [issue 40] was a die
-      deco('pin', 37, 23, 0.6, { layer: 'mid' }),
+      deco('pin', 39.5, 23, 0.6, { layer: 'mid' }),
       deco('fake-plant', 3, 33, 2.2),
     ],
     fx: [{ kind: 'motes', x: 30, y: 4, w: 30, h: 18 }],
@@ -177,44 +188,70 @@ function stairLanding() {
   };
 }
 function stairFlight() {
-  // 64x36. Flight A right-down (rows 0-26), flight B left-down beneath it. A gap in the spindles on
-  // the right looks out over the Living Room: the curtain pelmet (right, rows 22-25) is 8+ tiles
-  // of open air from the nearest step: glide in.
+  // 64x36. Flight A: the top riser (col 27, under the landing's edge), A1 (row 6, cols 28-36), its riser (col 36), A2
+  // (row 14, cols 36-43) and the half-landing (row 22, cols 44-51); flight A's last riser (col 44, rows 15-21) is drawn
+  // only: you pass in front of it. Flight B: its top riser (col 44, rows 23-29) under the half-landing, B1 (row 30, cols
+  // 36-44) and its riser (col 36) on down into stair-foot. The ways up: the toy train (B2 -> B1, its tunnel in
+  // stair-foot), a Booties wall-jump between a dressing gown hung over A2's edge (# col 40, rows 15-27, its hem over B1)
+  // and B's top riser, the plant pot on a paperback (half-landing -> A2), a stack of hardbacks (A2 -> A1), slippers and a
+  // hairbrush (A1 -> the landing). Two coat hangers on A's handrail are optional swings. From the half-landing's right end
+  // the curtain pelmet (right, rows 22-25) is 12 tiles of open air away: glide in (nothing within 12 tiles of the gap).
   const g = new G(2, 2);
   g.box(0, 0, 1, 36, '#');                               // left wall
-  g.box(63, 0, 1, 36, 'G').open('right', 22, 25);        // right wall (G), the pelmet gap
+  g.box(63, 0, 1, 36, 'G').open('right', 22, 25);        // right wall (G: the spindles), the pelmet gap
   g.box(1, 0, 27, 1, '#');                               // the underside of the landing floor
-  for (const s of A_STEPS) g.box(s.x, s.y, 2, 1, '#');
-  for (const s of B_STEPS) if (s.y < 36) g.box(s.x, s.y, 2, 1, '#');
-  g.mark(36, 2, 'H').mark(42, 3, 'H');                   // spindle-top hooks: optional fun swings
-  g.box(36, 32, 7, 1, '=');                              // a shelf under the stairs
-  g.mark(46, 21, 'k').mark(50, 29, 'k');
+  g.box(27, 0, 1, 6, '#');                               // the top riser
+  g.box(28, 6, 9, 1, '#').box(36, 7, 1, 7, '#');         // A1 and its riser
+  g.box(36, 14, 8, 1, '#');                              // A2
+  g.box(44, 22, 8, 1, '#');                              // the half-landing (its right end 12 tiles from the gap)
+  g.box(44, 23, 1, 7, '#');                              // flight B's top riser
+  g.box(36, 30, 9, 1, '#').box(36, 31, 1, 5, '#');       // B1 and its riser (on into stair-foot)
+  g.box(40, 15, 1, 13, '#');                             // the dressing gown hung over A2's edge: the wall-jump's other wall
+  g.box(28, 4, 3, 1, '=').box(29, 2, 3, 1, '=').box(28, 0, 3, 1, '=');    // A1 -> the landing: slippers and a hairbrush
+  g.box(37, 12, 3, 1, '=').box(38, 10, 3, 1, '=').box(37, 8, 3, 1, '=');  // A2 -> A1: three hardbacks
+  g.box(44, 20, 3, 1, '=').box(45, 18, 3, 1, '=').box(44, 16, 3, 1, '='); // half-landing -> A2: a plant pot on a paperback
+  g.box(32, 32, 4, 1, '=').box(33, 34, 3, 1, '=');       // B2 -> B1: the toy train on its tunnel (its bottom block in stair-foot)
+  g.mark(36, 2, 'H').mark(42, 3, 'H');                   // coat hangers on A's handrail: optional swings
+  g.mark(48, 21, 'k').mark(40, 29, 'k');
   return {
     id: 'stair-flight', name: 'The Stairs', x: 16, y: 5,
     bg: { v: 'b', x: 0.5, y: 0.5 },
     decor: [
-      deco('spool', 36.5, 31, 2.2, { layer: 'back', haze: 0.3 }),
-      deco('cork', 41, 31, 0.9, { layer: 'mid' }),
-      deco('fake-plant', 60, 35, 3.0, { alpha: 0.8 }),
+      deco('spool', 36.6, 29, 2.2, { layer: 'back', haze: 0.3 }), // dropped on B1 carrying the sewing basket down
+      deco('cork', 43, 29, 0.9, { layer: 'mid' }),
     ],
     fx: [{ kind: 'dust', x: 30, y: 4, w: 30, h: 26 }],
     grid: g,
     entities: [
-      { type: 'hide', x: 38, y: 31, w: 1, art: 'sock-cuff', flip: true }, // [issue #62] dropped carrying the wash down (was a grid marker: a log); flipped clear of the crumbs
-      { type: 'crumbs', x: 42, y: 31, n: 5 },
+      { type: 'hide', x: 38, y: 29, w: 1, art: 'sock-cuff', flip: true }, // [issue #62] dropped carrying the wash down: now on B1
+      { type: 'crumbs', x: 42, y: 29, n: 5 },
     ],
   };
 }
 function stairFoot() {
-  // 64x36. The hall floor at the foot of the stairs: save crack (the hub between the Kitchen and
-  // the Living Room). Left (rows 30-33): the Kitchen. Right (rows 30-33): the Living Room, where
-  // the glazed plant pot (in liv-armchair) is the Rubber Band's wall. Silverfish.
+  // 64x36. The hall floor at the foot of the stairs: save crack (the hub between the Kitchen and the Living Room). Left
+  // (rows 30-33): the Kitchen. Right (rows 30-33): the Living Room, where the glazed plant pot (in liv-armchair) is the
+  // Rubber Band's wall. Flight B comes down left: B2 (row 2, cols 28-35), B3 (row 10, cols 20-27), B4 (row 18, cols
+  // 12-19), B5 (row 26, cols 4-11), each with its riser; the bottom riser (col 4, rows 27-33) is drawn only: the hall
+  // floor runs in front of it. The ways up: shoes kicked off at the foot (floor -> B5), a pile of folded towels (B5 ->
+  // B4), a banister spindle's turned collars (B4 -> B3), a stack of hardbacks waiting to go up (B3 -> B2), the toy
+  // train's tunnel (B2 -> B1). Under the stairs: their closed, panelled side (drawn). Silverfish.
   const g = new G(2, 2);
   g.box(0, 0, 1, 36, '#').open('left', 30, 33);
   g.box(63, 0, 1, 36, 'G').open('right', 30, 33);
   g.box(0, 34, 64, 2, '#');
-  for (const s of B_STEPS) if (s.y >= 36) g.box(s.x, s.y - 36, 2, 1, '#');
-  g.mark(30, 33, 'S').mark(5, 33, 'k').mark(50, 33, 'k').mark(30, 13, 'k');
+  g.box(36, 0, 1, 2, '#');                               // B1's riser (from stair-flight)
+  g.box(28, 2, 8, 1, '#').box(28, 3, 1, 7, '#');         // B2 and its riser
+  g.box(20, 10, 8, 1, '#').box(20, 11, 1, 7, '#');       // B3
+  g.box(12, 18, 8, 1, '#').box(12, 19, 1, 7, '#');       // B4
+  g.box(4, 26, 8, 1, '#');                               // B5 (its riser drawn only: the hall floor runs in front of it)
+  g.box(1, 32, 3, 1, '=').box(1, 30, 3, 1, '=').box(1, 28, 3, 1, '=');    // floor -> B5: a slipper, a trainer, an ankle boot
+  g.box(8, 24, 3, 1, '=').box(9, 22, 3, 1, '=').box(8, 20, 3, 1, '=');    // B5 -> B4: folded towels
+  g.box(18, 16, 2, 1, '=').box(18, 14, 2, 1, '=').box(18, 12, 2, 1, '='); // B4 -> B3: a spindle's turned collars
+  g.box(25, 8, 3, 1, '=').box(24, 6, 3, 1, '=').box(25, 4, 3, 1, '=');    // B3 -> B2: a stack of hardbacks (the coat-hanger chain
+  // the plan tried here failed the grab test: a Jump-2 fling never catches a hanger 2 rows up and 1-2 across)
+  g.box(33, 0, 3, 1, '=');                               // B2 -> B1: the toy train's tunnel (its train in stair-flight)
+  g.mark(30, 33, 'S').mark(5, 33, 'k').mark(50, 33, 'k').mark(22, 9, 'k');
   return {
     id: 'stair-foot', name: 'The Foot of the Stairs', x: 16, y: 7,
     bg: { v: 'a', x: 0.6, y: 0.8 },
@@ -222,7 +259,7 @@ function stairFoot() {
       deco('marble', 22, 33, 0.65, { layer: 'mid' }),
       deco('pillow-hill', 40.5, 33, 3.2, { layer: 'back', haze: 0.3 }),
       deco('marble', 44, 33, 0.65, { layer: 'mid' }),
-      deco('cork', 3, 33, 0.9, { layer: 'mid' }),
+      deco('cork', 7, 33, 0.9, { layer: 'mid' }),
     ],
     grid: g,
     entities: [
@@ -233,7 +270,6 @@ function stairFoot() {
     ],
   };
 }
-
 
 // =================================================================================================
 // THE CHIMNEY (x 24; its own palette and one tall painting, tiled)
