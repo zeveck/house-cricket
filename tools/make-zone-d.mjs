@@ -209,8 +209,8 @@ function stairFlight() {
   g.box(36, 30, 9, 1, '#').box(36, 31, 1, 5, '#');       // B1 and its riser (on into stair-foot)
   g.box(40, 15, 1, 13, '#');                             // the dressing gown hung over A2's edge: the wall-jump's other wall
   g.box(28, 4, 3, 1, '=').box(29, 2, 3, 1, '=').box(28, 0, 3, 1, '=');    // A1 -> the landing: slippers and a hairbrush
-  g.box(37, 12, 3, 1, '=').box(38, 10, 3, 1, '=').box(37, 8, 3, 1, '=');  // A2 -> A1: three hardbacks
-  g.box(44, 20, 3, 1, '=').box(45, 18, 3, 1, '=').box(44, 16, 3, 1, '='); // half-landing -> A2: a plant pot on a paperback
+  g.box(37, 12, 4, 1, '=').box(38, 10, 4, 1, '=').box(37, 8, 4, 1, '=');  // A2 -> A1: three hardbacks (each its book's width)
+  g.box(44, 20, 3, 1, '=').box(45, 18, 3, 1, '=').box(44, 16, 4, 1, '='); // half-landing -> A2: a plant pot (its rim 4 wide) on a paperback
   g.box(32, 32, 4, 1, '=').box(33, 34, 3, 1, '=');       // B2 -> B1: the toy train on its tunnel (its bottom block in stair-foot)
   g.mark(36, 2, 'H');                                    // a coat hanger on A's handrail: an optional swing ([review] a second one at (42,3)
   // let a Floss fling chain reach the pelmet gap without the Glider)
@@ -247,10 +247,11 @@ function stairFoot() {
   g.box(20, 10, 8, 1, '#').box(20, 11, 1, 7, '#');       // B3
   g.box(12, 18, 8, 1, '#').box(12, 19, 1, 7, '#');       // B4
   g.box(4, 26, 8, 1, '#');                               // B5 (its riser drawn only: the hall floor runs in front of it)
-  g.box(1, 32, 3, 1, '=').box(1, 30, 3, 1, '=').box(1, 28, 3, 1, '=');    // floor -> B5: a slipper, a trainer, an ankle boot
-  g.box(8, 24, 3, 1, '=').box(9, 22, 3, 1, '=').box(8, 20, 3, 1, '=');    // B5 -> B4: folded towels
+  // floor -> B5: a slipper, a trainer, an ankle boot (a gap by the wall: walk off the boot to the floor on the way down)
+  g.box(2, 32, 3, 1, '=').box(2, 30, 3, 1, '=').box(2, 28, 3, 1, '=');
+  g.box(8, 24, 4, 1, '=').box(9, 22, 3, 1, '=').box(8, 20, 4, 1, '=');    // B5 -> B4: folded towels (the top one against B4's riser)
   g.box(18, 16, 2, 1, '=').box(18, 14, 2, 1, '=').box(18, 12, 2, 1, '='); // B4 -> B3: a spindle's turned collars
-  g.box(25, 8, 3, 1, '=').box(24, 6, 3, 1, '=').box(25, 4, 3, 1, '=');    // B3 -> B2: a stack of hardbacks (the coat-hanger chain
+  g.box(24, 8, 4, 1, '=').box(23, 6, 4, 1, '=').box(24, 4, 4, 1, '=');    // B3 -> B2: a stack of hardbacks (the coat-hanger chain
   // the plan tried here failed the grab test: a Jump-2 fling never catches a hanger 2 rows up and 1-2 across)
   g.box(33, 0, 3, 1, '=');                               // B2 -> B1: the toy train's tunnel (its train in stair-flight)
   g.mark(30, 33, 'S').mark(5, 33, 'k').mark(50, 33, 'k').mark(22, 9, 'k');

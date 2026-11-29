@@ -110,9 +110,8 @@ if (want('stairs')) {
   dropOff(a, -1, 'the toy train');
   while (!(a.g.room.id === 'stair-foot' && ty(a.g) > 25.9)) dropOff(a, -1, `down (${a.g.room.id} row ${ty(a.g).toFixed(0)})`);
   dropOff(a, -1, 'the ankle boot');
-  // down through the shoes kicked off at the foot (one-way: Down + Jump)
-  for (let i = 0; i < 4 && ty(a.g) < 33.9; i++) a.down(D).tap(J, 3).up(D).until((g) => ground(g) && g.player.vy >= 0, 120, 'dropped').wait(3);
-  a.log('the foot').down(R);
+  dropOff(a, -1, 'the foot (off the boot by the wall)');
+  a.down(R);
   // hop the silverfish on the way to the save crack
   const fish = (g) => g.enemies.find((e) => e.type === 'silverfish' && e.state !== 'flipped' && Math.abs(e.x + e.w / 2 - g.player.cx) < 400);
   for (let i = 0; i < 6 && tx(a.g) < 29.8; i++) {
