@@ -113,9 +113,8 @@ function hallFloor() {
     decor: [
       deco('drawer-pull', 4, 20, 1.5),                     // the bedroom door's knob
       // [request 28 #58] knee-high (45 cm = 18 tiles); its casters sink 0.3 tile into the runner's pile. Hazed from 0.1
-      // at the grille to 0.45 higher up, so it is never a dark slab. [issue #67] It stood behind the coat-stand pole and
-      // the linen shelf, which ran straight through it: now it stands clear of both, just right of the shelf's end
-      // (cols 16-26), blowing its hum into the nook (the loud zone, cols 6-11, is unchanged)
+      // at the grille to 0.45 higher up, so it is never a dark slab. It stands over its loud nook (the loud zone, cols
+      // 6-11), where its hum comes from (569af81); the coat-stand pole and the linen shelf still cross it (issue #80)
       deco('dehumidifier-big', 10.4, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
       // its dock behind its rear end (drawn first), its green charge light blinking. [req28 review] Its tower top reads
       // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`; a Band charge from it reaches
