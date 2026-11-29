@@ -575,6 +575,18 @@
 120
 ]
 },
+"props/card-box.webp": {
+"src": "65ed0881ff8479c14017357177e912dd47b857d0",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+360,
+120
+]
+},
 "props/carrier-keeper.webp": {
 "src": "a8af5bee2c2fc8d57a8a87bdf4bf76c6db98947f",
 "set": {
@@ -1125,6 +1137,42 @@
 "size": [
 288,
 154
+]
+},
+"props/popcorn-a.webp": {
+"src": "f83aa01f0265ecf6e8ec9f3f7f080bce804f5edd",
+"set": {
+"q": 90,
+"m": 6,
+"max": 144
+},
+"size": [
+144,
+144
+]
+},
+"props/popcorn-b.webp": {
+"src": "2956d660df6028c870ca79327a27a6881e0e9ceb",
+"set": {
+"q": 90,
+"m": 6,
+"max": 144
+},
+"size": [
+143,
+144
+]
+},
+"props/popcorn-c.webp": {
+"src": "e4561fd0660eca6e02f4e355275538b6ea7ecc6e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 144
+},
+"size": [
+144,
+131
 ]
 },
 "props/pull-chain.webp": {
