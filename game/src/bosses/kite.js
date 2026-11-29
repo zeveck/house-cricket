@@ -23,7 +23,7 @@ const TAU = Math.PI * 2;
 const LOOP = constant([10, 8, 7]);                      // seconds per lap, by phase
 // [issue #68] render only: the leaf's drawn height (3.5 T long: the picture is 449 x 288), its foot and Digby's middle
 // below Kite's (px from the bottom of his gliding picture)
-const LEAF = { h: 3.5 * T * 288 / 449, foot: 70, digby: 82 };
+const LEAF = { h: 3.5 * T * 288 / 449, foot: 70, digby: 82, perch: -50 }; // perch: px higher while he clings to a chain (the leaf held under his perched rig)
 const SOIL = constant({ x0: 27, x1: 39, y: 34 });       // the soil bed Digby drops into (tiles; y = its surface row)
 
 // path position (px) at lap fraction u (0..1), by phase
@@ -152,6 +152,12 @@ export default makeBoss('kite', { postLines: true, // [playtest] base.rescue() e
         b.rig.setPose('idle');
         c.save(); c.strokeStyle = 'rgba(90,70,50,0.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(b.x, 2 * T); c.lineTo(b.x, b.y - 10); c.stroke(); c.restore();
         b.rig.draw(c, b.x, b.y + 22, b.rig.scaleFor(b.len), b.facing);
+        // [issue #68 review] the leaf still in his feet and Digby under it (until Digby lets go in phase 3)
+        if (!b.digby) {
+          const sw = Math.sin(t / 14) * 0.06, hh = glide ? b.len * glide.height / glide.width / 2 : 72;
+          r.drawProp(c, 'leaf-glider', b.x, b.y + hh + LEAF.foot + LEAF.perch, LEAF.h, { rot: sw, flip: b.facing > 0 });
+          r.drawCricketAt(c, 'digby', b.x - 6 * b.facing, b.y + hh + LEAF.digby + LEAF.perch, b.facing, { look: 'cling', at: 'center', scale: 1, t, rot: sw + 0.2 * b.facing });
+        }
         return true;
       }
     }

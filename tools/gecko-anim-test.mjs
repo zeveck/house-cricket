@@ -77,7 +77,8 @@ for (const name of NAMES) {
 ok(withAnims >= 2, 'Duchess has her animations, Big Tok his poses');
 { // [issue 47] Big Tok: every pose the fight draws, and the strike frame's mouth (the lunge lands it on the spot)
   const m = JSON.parse(readFileSync(`${root}game/assets/sprites/geckos/bigtok/meta.json`, 'utf8'));
-  ok(['watch', 'aim', 'chew-cork', 'chew-spoon', 'chew-sponge'].every((a) => m.anims?.[a]?.length === 1), 'bigtok: watch, aim, chew-cork/spoon/sponge');
+  ok(['watch', 'aim', 'chew-cork', 'chew-spoon', 'chew-sponge', 'chew-cinnamon'].every((a) => m.anims?.[a]?.length === 1), 'bigtok: watch, aim, chew-cork/spoon/sponge/cinnamon');
+  ok(Array.isArray(m.anims?.['chew-cinnamon']?.[0]?.mouth), 'bigtok: chew-cinnamon has its mouth point (issue #68: the decoy-2 chew)');
   ok(Array.isArray(m.frames?.strike?.mouth) && Array.isArray(m.mouth), 'bigtok: strike and idle mouth points');
 }
 

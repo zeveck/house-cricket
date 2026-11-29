@@ -25,9 +25,10 @@ const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.
 const FLOOR = 16 * T, LEN = 320;
 const LAMPS = constant([16, 48, 76]);                       // lamp x (tiles); each lights a third of the room
 const CHAINS = constant([14, 46, 74]);                      // the pull-chains hang beside them
-// [issue #68] render only: the lampholders (4.5 T from the ceiling) hang so their switch (0.74 of the picture's width,
-// drawn mirrored) is over the chain
-const CEIL = 4 * T, LAMP_H = 4.5 * T, lampX = (i) => CHAINS[i] * T + 0.47 * T;
+// [issue #68] render only: each lampholder (4.5 T from the ceiling) hangs at its lamp's x, where she pauses; its switch
+// (0.74 of the picture's width, drawn mirrored: 0.47 T toward the chain) feeds the pull-chain to a cup hook in the
+// ceiling over the chain's place, from which it hangs (the chain's place is the sim's)
+const CEIL = 4 * T, LAMP_H = 4.5 * T, lampX = (i) => LAMPS[i] * T, SWITCH = { dx: -0.47 * T, dy: 0.36 * LAMP_H };
 const THIRD = (x) => Math.max(0, Math.min(2, Math.floor(x / (32 * T))));
 const HUMP = constant({ x: 91.2 * T, y: 15 * T - 6, w: 1.6 * T, h: T + 6 }); // under Beep's wall plate
 const RUN = 4.5 * T, LUNGE = 15 * T, YAWN = 2 * FPS;
@@ -174,7 +175,7 @@ export default makeBoss('peridot', {
       } else { c.fillStyle = 'rgba(24,22,48,0.5)'; c.fillRect(x0, 0, 32 * T, 18 * T); }
     }
     // the lamps and their chains: [issue #68] a bare bulb in a porcelain pull-chain lampholder (11 cm) on the ceiling,
-    // its chain hanging from the holder's switch (the chain's place is the sim's: the holder hangs just beside it)
+    // its chain run from the holder's switch over a cup hook in the ceiling, then hanging to its pull
     for (let i = 0; i < 3; i++) {
       const lx = lampX(i), cx = CHAINS[i] * T, sw = Math.sin(t / 7) * b.swing[i] * 0.6;
       const on = b.lit[i] && !(i === 0 && b.flicker > 0 && (b.flicker >> 2) & 1);
@@ -182,9 +183,13 @@ export default makeBoss('peridot', {
       const im = S.get(`props/lampholder-${on ? 'on' : 'off'}.webp`);
       if (im) { const h = LAMP_H, w = h * im.width / im.height; c.save(); c.translate(lx, CEIL); c.scale(-1, 1); c.drawImage(im, -w / 2, 0, w, h); c.restore(); }
       else { c.beginPath(); c.arc(lx, CEIL + 0.7 * LAMP_H, 14, 0, 7); c.fillStyle = on ? '#FFF6D0' : '#6F7487'; c.fill(); c.stroke(); }
-      // chain: beads from the switch down to a pull
+      // chain: beads from the switch, sagging over to the cup hook, then down to the pull
+      const hx = cx, hy = CEIL + 0.3 * T, sx = lx + SWITCH.dx, sy = CEIL + SWITCH.dy;
+      c.strokeStyle = '#8A7A52'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(hx, CEIL); c.lineTo(hx, hy - 4); c.arc(hx + 4, hy, 4, Math.PI, Math.PI * 2.3, true); c.stroke(); // the hook
       c.fillStyle = '#B9BDC4';
-      const top = CEIL + 0.36 * LAMP_H, n = Math.round((9.3 * T - top) / 13);
+      const span = Math.hypot(sx - hx, sy - hy), m = Math.max(2, Math.round(span / 11));
+      for (let k = 0; k <= m; k++) { const u = k / m, x = sx + (hx - sx) * u, y = sy + (hy - sy) * u + Math.sin(u * Math.PI) * 10; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
+      const top = hy + 8, n = Math.round((9.3 * T - top) / 13);
       for (let k = 0; k < n; k++) { const y = top + k * 13, x = cx + sw * k / n; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
       if (!r.drawProp(c, 'pull-chain', cx + sw, 9.6 * T, 0.9 * T)) { c.beginPath(); c.arc(cx + sw, 9.4 * T, 6, 0, 7); c.fill(); c.stroke(); }
       c.restore();
