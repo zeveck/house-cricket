@@ -26,7 +26,7 @@ export const TYPES = {
   mosquito:    E('mosquito',    { behaviour: 'dive', fly: true, w: 28, h: 20, speed: 40, diveSpeed: 380, sight: 5, tellT: 0.45, name: 'Mosquito', color: '#5A4632', dark: '#2A2220' }),
   cockroach:   E('cockroach',   { behaviour: 'roach', w: 40, h: 18, speed: 110, startle: 2.5, kick: 'stunned', name: 'Cockroach', color: '#6B3A22', dark: '#331A10' }),
   fruitflies:  E('fruitflies',  { behaviour: 'swarm', fly: true, w: 70, h: 90, speed: 12, damage: 0, block: true, kick: 'none', chirp: 'scatter', disperse: true, gone: 600, drawW: 110, name: 'Fruit-fly swarm', color: '#8C6A3A', dark: '#3E2F22' }),
-  weevil:      E('weevil',      { behaviour: 'roller', w: 20, h: 12, drawW: 22, speed: 0, every: 2.5, grainSpeed: 170, name: 'Weevil', color: '#5C3F27', dark: '#2A1C10' }),
+  weevil:      E('weevil',      { behaviour: 'roller', w: 20, h: 10, drawW: 22, speed: 0, every: 2.5, grainSpeed: 170, name: 'Weevil', color: '#5C3F27', dark: '#2A1C10' }),
   antsoldier:  E('antsoldier',  { behaviour: 'charger', w: 30, h: 16, drawW: 38, speed: 45, chargeSpeed: 330, sight: 7, windT: 0.6, recoverT: 1.2, kick: 'rear', name: 'Ant soldier', color: '#8A2E1E', dark: '#3E1410' }),
   clothesmoth: E('clothesmoth', { behaviour: 'moth', fly: true, w: 34, h: 26, speed: 85, sight: 4, name: 'Clothes moth', color: '#D9CBA8', dark: '#7A6A4A' }),
   earwig:      E('earwig',      { behaviour: 'patrol', w: 44, h: 20, speed: 22, kick: 'rear', frontOnly: true, name: 'Earwig', color: '#5C2E1E', dark: '#2A140C' }),
