@@ -122,5 +122,7 @@
  "props/seed-tray-rack.png":1530,
  "props/curio-case.png":630,
  "props/duct-hatch.png":600,
- "props/duct-hatch-door.png":480
+ "props/duct-hatch-door.png":480,
+ "props/sash-fastener.png":480,
+ "props/clock-radio.png":600
 }

@@ -635,6 +635,18 @@
 76
 ]
 },
+"props/clock-radio.webp": {
+"src": "4336b66bfcf0b76032e218229241927b322a22cc",
+"set": {
+"q": 90,
+"m": 6,
+"max": 600
+},
+"size": [
+600,
+288
+]
+},
 "props/coal-lumps.webp": {
 "src": "5b0786e8e5ee4fb7fc9e3ad0535be3ff75527b86",
 "set": {
@@ -1521,6 +1533,18 @@
 "size": [
 512,
 231
+]
+},
+"props/sash-fastener.webp": {
+"src": "e2c1ef853979b561f91c2992e98618d981980644",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+480,
+120
 ]
 },
 "props/save-crack.webp": {
