@@ -379,7 +379,7 @@ Full plan, the spot-by-spot audit, assets and proofs: `design/changes/req29-hide
    - **The words follow:** the lair's sign says "near a jar lid", the Pantry's "Wait under a jar lid", the vacuum's first warning "a rug corner, the fringe or a fold in the rug", and the README's controls table "a crack, a hiding spot, a door".
    - **When hidden, the cricket is drawn inside** the spot (its roof drawn over it), and the outline shows where ↓ works.
    - **New assets:** 11 small paintings (10 hiding spots, the coil), 2 edits (a paint-tin lid, the rug ruck) and 3 variants, about $1.95.
-   - Gargy's cricket-sized throw pillows and pouf are #64.
+   - ~~Gargy's cricket-sized throw pillows and pouf are #64.~~ Done (request 31, #64): the pillows are spilled popcorn and the pouf a box of playing cards (see the Gargy fight below).
 
 ## The ten gecko encounters
 
@@ -420,7 +420,8 @@ None of them involves hurting the gecko. Each is a single arena with 3 phases. T
    - At full dark she naps. Hop to the smoke alarm and find Hump underneath.
 6. **Gargy, gargoyle gecko (Living Room): stun.**
    - He lounges on the sofa and swats you off the cushions.
-   - Ground-pound cushions to bounce a throw pillow into him. It's a soft "bonk": he's dazed, never hurt.
+   - Spilled popcorn sits on his sofa cushions (he is the couch potato). Ground-pound a cushion and the popcorn on the cushions next to it pops up into him. It's a soft "bonk": he's dazed, never hurt.
+   - **At house scale (#64):** a piece of popcorn is about 2 cm, so about one tile across: each "pillow" of the fight is a little heap of 2-3 pieces that pop up spinning and land back on their cushion (the fight's rules, timing and hit boxes are unchanged). The pouf by the sofa's left arm is a box of playing cards lying flat (the same 3 x 1-tile step, a real card box's 7.5 x 2.5 cm).
    - Three bonks and he sulks off, freeing Jam from the remote-control slot.
 7. **Mossy, leaf-tailed gecko (Study): hide and seek.**
    - He vanishes into the bookshelves (camouflaged).

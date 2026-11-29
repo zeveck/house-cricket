@@ -91,6 +91,7 @@ export function roomArt(game, room) {
   add(0, `textures/${folder}.webp`);
   if (has('raft')) add(1, itemArt('raft')); // [issue 49] drawn under a cricket afloat (render.js drawRaft)
   for (const k of terrainKinds(room)) add(0, terrainPath(k));
+  for (const r of look.paint || []) if (r.pic) add(0, propPath(r.pic)); // [issue #64] a block drawn as a picture (render.js paintClass)
   // 2. decor (drawDecor): props and dozing geckos
   for (const d of look.decor || []) {
     if (d.after && !rescued.has(d.after)) continue;

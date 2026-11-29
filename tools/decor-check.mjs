@@ -439,6 +439,43 @@ const SEAT_PATTERNS = new Set(ZONES.flatMap((z) => z.rooms).flatMap((d) => [...(
     }
   }
 }
+// ---- Request 31 (issue #64): block pictures and what the fights draw ----
+//   - a look paint region with `pic` (a block drawn as a real thing: Gargy's box of cards) covers solid tiles only,
+//     is what paints each of them (the first region over it), and its picture exists (data/assets.js);
+//   - every prop a fight draws (its boss's art()) exists, and none is a kind retired from the fights (`noFight`: the
+//     cricket-sized throw pillow).
+{
+  const files = new Set(ASSET_FILES);
+  const { BOSSES } = await import('../game/src/bosses/index.js');
+  for (const zone of ZONES) {
+    if (typeof zone.n === 'number' && zone.n >= 98) continue;
+    for (const def of zone.rooms) {
+      const room = new Room(def, zone);
+      const paint = [...(LOOK[def.id]?.paint || []), ...(def.paint || [])].map((p) => ({ ...p, w: p.w || 1, h: p.h || 1 }));
+      const first = (x, y) => paint.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+      for (const r of paint.filter((q) => q.pic)) {
+        const where = `${def.id} ${r.obj}@${r.x},${r.y} ${r.w}x${r.h} (pic ${r.pic})`, errs = [];
+        if (!files.has(`props/${r.pic}.webp`)) errs.push(`${where}: no picture props/${r.pic}.webp`);
+        if (!r.obj) errs.push(`${where}: a block picture needs an obj painter (its stand-in until the picture arrives)`);
+        for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+          if (!BLOCK_KINDS.has(room.base[y * room.tw + x])) errs.push(`${where}: tile ${x},${y} is not solid (a block picture covers its block exactly)`);
+          else if (first(x, y) !== r) errs.push(`${where}: tile ${x},${y} is painted by an earlier region`);
+        }
+        listed.push(`${where}: a block drawn as a picture`);
+        if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
+      }
+      for (const e of room.entities.filter((q) => q.type === 'boss')) {
+        const props = BOSSES[e.boss]?.art?.(e, null)?.props || [], where = `${def.id} boss ${e.boss}`, errs = [];
+        for (const k of props) {
+          const f = k.includes('/') ? k : `props/${k}.webp`;
+          if (!files.has(f)) errs.push(`${where}: draws ${k}, no picture ${f}`);
+          if (DECOR_SCALE[k]?.noFight) errs.push(`${where}: draws ${k}, retired from the fights (now ${DECOR_SCALE[k].retired})`);
+        }
+        if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
+      }
+    }
+  }
+}
 const hideExemptHit = new Set();
 // ---- Request 29 (issue #62): hiding spots at house scale (design/changes/req29-hides-springs.md section 5, hide rules 1-3) ----
 //   1. every release hide names its art: a kind in data/hide-art.js or a code-drawn one (CODE_HIDES: the crack); no grid

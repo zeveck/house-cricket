@@ -52,7 +52,7 @@ const FALLBACK = {
     bigtok:   { name: 'Big Tok',  pre: ['TO-KAY!', 'I BITE ANYTHING THAT MOVES!', 'SO PLEASE MOVE!'], post: ['TO-KAY... okay.', 'MY JAW HURTS. GOOD GAME.'] },
     lashes:   { name: 'Lashes',   pre: ['Ah, a guest. *slurp* Pardon me.', 'I prefer fruit, honestly. *slurp* But a cricket is a cricket.', 'Shall we dine? *slurp*'], post: ['Mmm, banana. *slurp* You may go.', 'Bring jam next time. *slurp*'] },
     peridot:  { name: 'Peridot',  pre: ['Morning, sunshine! Ready for cardio?', "I'm fastest when the lights are on!", "Let's go, let's go!"], post: ['Yawn. Nap time. Good workout.', 'Same time tomorrow?'] },
-    gargy:    { name: 'Gargy',    pre: ['Ugh. Visitors.', "Don't touch my cushions.", 'Fine. I will swat you.'], post: ['Whatever. Take him.', "Don't tell anyone a pillow beat me."] },
+    gargy:    { name: 'Gargy',    pre: ['Ugh. Visitors.', "Don't touch my cushions.", 'Fine. I will swat you.'], post: ['Whatever. Take him.', "Don't tell anyone popcorn beat me."] },
     mossy:    { name: 'Mossy',    pre: ['You cannot see me.', 'I am a leaf. A very hungry leaf.', 'Ready or not!'], post: ['Found me! Nobody ever finds me.', 'Again sometime? Please?'] },
     kite:     { name: 'Kite',     pre: ['Watch this!', 'No hands! No wings! Just flaps!', 'Catch me if you can, tiny.'], post: ['You startled me! Fair landing.', 'Nice flying, for a hopper.'] },
     ember:    { name: 'Ember',    pre: ['W-who is there?', 'I can hear you breathing, little one.', 'Please don\'t turn on the lights.'], post: ['Too bright... you win.', 'Thank you for being quiet, mostly.'] },

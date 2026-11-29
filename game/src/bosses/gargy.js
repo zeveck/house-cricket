@@ -1,11 +1,12 @@
 // Gargy, gargoyle gecko (Living Room, liv-lair): stun. Builder B.
 // A grumpy couch potato lounging along the back of the sofa. If you're on a seat cushion near
 // his head his tail tip wiggles (the tell) and he swats down: it knocks you off the sofa (1 heart).
-// A throw pillow rests on some of the three cushions. Ground-pound (Thimble) a cushion and the
-// pillows on the cushions NEXT to it fly up: if one hits him it's a soft "bonk" and he's dazed
-// for 3 s. Never hurt, just bonked.
-//   Phase 1: he lounges over the middle cushion (one pillow, on it). Pound a side cushion. (1 bonk)
-//   Phase 2: he rolls along the back after you and swats twice. Two pillows, on the side cushions:
+// Spilled popcorn sits on some of the three cushions (a "pillow" in the sim: one heap per cushion,
+// [issue #64] drawn as 2-3 pieces about a tile across: a real piece is 2 cm). Ground-pound (Thimble) a
+// cushion and the popcorn on the cushions NEXT to it pops up: if it hits him it's a soft "bonk" and
+// he's dazed for 3 s. Never hurt, just bonked.
+//   Phase 1: he lounges over the middle cushion (popcorn on it). Pound a side cushion. (1 bonk)
+//   Phase 2: he rolls along the back after you and swats twice. Popcorn on the side cushions:
 //            lure him over one, then pound the middle. (2 bonks)
 //   Phase 3: grumpy: he shoves cushions so they bounce you high (dynamic springs). A third bonk
 //            and he sulks off to the armchair; Jam pops out of the TV remote (rescue).
@@ -22,12 +23,16 @@ const CUSH = constant([{ x0: 15, x1: 24 }, { x0: 26, x1: 35 }, { x0: 37, x1: 46 
 const PILLOWS = constant({ 1: [1], 2: [0, 2], 3: [0, 1, 2] });
 const DAZED = 3 * FPS;
 const REMOTE = constant({ x: 49.8 * T, y: 13 * T });
+// [issue #64] how a heap of popcorn is drawn (render only: the sim's "pillow" and its 48 x 40 hit box are unchanged):
+// [picture, dx px from the heap's middle, foot dy px, height in tiles, spin rate, flip]
+const POP = constant(['popcorn-a', 'popcorn-b', 'popcorn-c']);
+const HEAP = constant([[0, -14, 0, 0.85, 0.21, false], [1, 13, 0, 0.8, -0.27, true], [2, 0, -19, 0.75, 0.33, false]]);
 
 const head = (b) => b.x + b.facing * LEN * 0.4;
 
 export default makeBoss('gargy', {
   sfx: ['gecko-growl', 'pillow-bonk'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
-  art: () => ({ props: ['throw-pillow', 'tv-remote'], crickets: { jam: ['idle', 'chirp'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
+  art: () => ({ props: [...POP, 'tv-remote'], crickets: { jam: ['idle', 'chirp'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
   phases: 3, len: LEN,
   start(b, g) {
     b.y = BACK; b.x = [0, 31, 31, 31][b.phase] * T; b.facing = -1;
@@ -42,7 +47,7 @@ export default makeBoss('gargy', {
     const pb = { x: p.x + 3, y: p.y + 3, w: p.w - 6, h: p.h - 6 };
     if (b.cool > 0) b.cool--;
 
-    // ---- pounds: the pillows on the neighbouring cushions fly up ----
+    // ---- pounds: the popcorn ("pillows") on the neighbouring cushions pops up ----
     for (const e of g.fx) {
       if (e.f !== g.frame || e.type !== 'pound') continue;
       const ci = CUSH.findIndex((c) => e.d.x >= c.x0 * T - 6 && e.d.x <= (c.x1 + 1) * T + 6 && Math.abs(e.d.y - SEAT) < 10);
@@ -121,10 +126,18 @@ export default makeBoss('gargy', {
   },
   draw(b, c, r) {
     const t = b.game.frame;
-    // pillows
-    for (const pl of b.pillows || []) {
-      const rot = pl.state === 'rest' ? 0 : t * 0.25;
-      if (!r.drawProp(c, 'throw-pillow', pl.x, pl.y + 4, 1.5 * T, { rot })) { c.fillStyle = '#E8964A'; c.fillRect(pl.x - 26, pl.y - 40, 52, 40); }
+    // [issue #64] the popcorn: each heap is 2-3 pieces; popped, they spread a little and spin (each its own way),
+    // then land back in a heap on their cushion (the sim's pillow: its x, y and state)
+    for (const [hi, pl] of (b.pillows || []).entries()) {
+      const up = Math.max(0, Math.min(1, (SEAT - pl.y) / (3 * T))), still = pl.state === 'rest';
+      for (const [k, [pi, dx, dy, ht, spin, flip]] of HEAP.entries()) {
+        if (hi % 2 && k === 2 && b.phase !== 1) continue; // some heaps are two pieces
+        const h = ht * T, x = pl.x + dx * (1 + 1.1 * up), y = pl.y + dy * (1 + 0.4 * up) - up * 7 * k - h / 2 + 2;
+        const rot = still ? (k - 1) * 0.12 : (t + hi * 17) * spin + k;
+        c.save(); c.translate(x, y); c.rotate(rot);
+        if (!r.drawProp(c, POP[(pi + hi) % POP.length], 0, h / 2, h, { flip })) popcorn(c, h / 2);
+        c.restore();
+      }
     }
     // the shoved cushion: a wobble mark
     if (b.phase === 3 && b.shoved >= 0 && !b.done) {
@@ -154,6 +167,13 @@ export default makeBoss('gargy', {
     return true;
   },
 });
+
+// a stand-in piece of popcorn (until its picture lands): cream puffs round a golden hull
+function popcorn(c, r) {
+  c.fillStyle = '#F6EBCB'; c.strokeStyle = '#7A5A36'; c.lineWidth = 1.5;
+  for (const [x, y, s] of [[-0.35, 0.15, 0.55], [0.35, 0.2, 0.5], [0, -0.3, 0.55], [0.05, 0.3, 0.45]]) { c.beginPath(); c.arc(x * r, y * r, s * r, 0, Math.PI * 2); c.fill(); c.stroke(); }
+  c.fillStyle = '#D9A441'; c.beginPath(); c.ellipse(0.1 * r, 0.55 * r, 0.25 * r, 0.14 * r, 0.3, 0, Math.PI * 2); c.fill();
+}
 
 function star(c, x, y, r) {
   c.beginPath();

@@ -238,9 +238,10 @@ export class Renderer {
     return c;
   }
   terrainReady(game) {
-    // repaint once terrain swatches arrive
+    // repaint once terrain swatches (and [issue #64] the look's block pictures) arrive
     let n = 0;
     for (const k of terrainKinds(game.room)) if (S.get(terrainPath(k))) n++;
+    for (const r of this.regions(game)) if (r.pic && S.get(propPath(r.pic))) n++;
     return n;
   }
 
@@ -370,6 +371,15 @@ export class Renderer {
     }
     if (reg) { // [polish] a household object: its own painter (src/objpaint.js)
       const b = { L: (reg.x - x0) * T, T: (reg.y - y0) * T, W: reg.w * T, H: reg.h * T };
+      // [issue #64] `pic`: the block is drawn as that picture (a real thing at house scale: Gargy's box of cards),
+      // bottom on the block's bottom, `picH` blocks tall (default 1), centred, width from the picture; its painter
+      // (`obj`) is the stand-in until the picture arrives (the cache repaints then: terrainReady)
+      const pimg = reg.pic && S.get(propPath(reg.pic));
+      if (pimg) {
+        const h = b.H * (reg.picH ?? 1), w = reg.picW ? b.W * reg.picW : h * pimg.width / pimg.height;
+        g.drawImage(pimg, b.L + (b.W - w) / 2, b.T + b.H - h + (reg.picDy || 0) * T, w, h);
+        return;
+      }
       // soft things (fabric, round: true) that fill their box: a wobbly rounded box instead of tile edges
       if ((reg.round ?? reg.obj === 'fabric') && this.regionFull(o.game, reg, kind, cls)) {
         const rp = roundBox(b, Math.min(reg.radius ?? 16, b.H / 2.5, b.W / 2.5), ox, oy);

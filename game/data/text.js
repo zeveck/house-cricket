@@ -228,11 +228,11 @@ export const TEXT = {
       dozing: '*snore* ...ten more laps... *snore*',
       flicker: 'Flicker! The chain slipped back. Ride up and tug it again!' }, // [final-G] phase 1 takes two tugs
     gargy: { name: 'Gargy', species: 'Gargoyle gecko',
-      hint: 'Ground-pound a cushion beside a pillow: it flies up and bonks him.', // [final-G] one line on the Ready card
+      hint: 'Ground-pound a cushion next to the popcorn: it pops up and bonks him.', // [issue #64] spilled popcorn, not pillows // [final-G] one line on the Ready card
       pre: ['Ugh. Company.',
         'These are my cushions. I have sat on every one of them personally.',
         'Fine. I\'ll get up. A little. To swat you.'],
-      post: ['Whatever. Take the noisy one.', 'Don\'t tell anyone a pillow beat me.'],
+      post: ['Whatever. Take the noisy one.', 'Don\'t tell anyone popcorn beat me.'],
       dozing: 'mmf. five more minutes.',
       again: 'BONK. ...Hmph. He\'s still awake. Now from the other side!',
       otherSide: 'He\'s watching this cushion. Pound the one on his other side!' }, // [final-G] phase 1 takes two bonks

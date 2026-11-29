@@ -112,7 +112,7 @@ hr.r(1, 33, 1, 1, '.').r(2, 33, 1, 1, '%').r(1, 32, 2, 1); // a crack between th
 const lr = grid(2, 1).frame('#');
 lr.r(0, 12, 1, 4, '.');                               // left: the rug (the lair door)
 lr.r(0, 16, 64, 2);
-lr.r(6, 15, 3, 1);                                    // a pouf
+lr.r(6, 15, 3, 1);                                    // a box of playing cards lying flat ([issue #64] was a pouf)
 lr.r(10, 13, 4, 3, 'G');                              // the sofa's left arm
 lr.r(14, 15, 34, 1);                                  // the seat base (cushions on row 14 are entities)
 lr.r(48, 13, 4, 3, 'G');                              // the right arm (the remote caddy)

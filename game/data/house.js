@@ -633,11 +633,11 @@ export const LAIRS = {
       'Phase 3: only the right lamp is on and she guards it. Lure her into the dark side (she yawns there: 2 s), double back on the updrafts and pull the last chain: full dark, she naps (snore). Hop to the smoke alarm: Hump is underneath. Ends: rescue; then Beep\'s gag scene.',
     ], hides: ['in the dark (she can\'t see you there)', 'a sock on the duct'], timings: { tell: 0.8, yawn: 2, darkSlow: 0.5 } },
   gargy: { room: 'liv-lair', cricket: 'jam', arena: [2, 1], chirp: { radius: 4, stun: 1 }, verb: 'stun',
-    props: ['cushion', 'throw-pillow', 'tv-remote'],
-    layout: 'The sofa: three seat cushions (bouncy floors), two arms (ledges at the sides), the sofa back (a ledge 7 tiles up), Gargy lounging along the back. The TV remote in a caddy on the right arm with Jam stuck in the battery slot. A throw pillow rests on each cushion.',
+    props: ['popcorn', 'card-box', 'tv-remote'], // [issue #64] popcorn and a card box (were cricket-sized throw pillows and a pouf)
+    layout: 'The sofa: three seat cushions (bouncy floors), two arms (ledges at the sides), the sofa back (a ledge 7 tiles up), Gargy lounging along the back. The TV remote in a caddy on the right arm with Jam stuck in the battery slot. Spilled popcorn sits on the cushions (pieces about a tile across: a real piece is 2 cm), and a box of playing cards lies flat on the floor by the left arm (the 3 x 1 step up).',
     phases: [
-      'Phase 1: he swats at you when you\'re on a cushion under him (tell first; the swat knocks you off the sofa: 1 heart). Ground-pound the cushion next to the one with a throw pillow: the pillow flies up and bonks him (dazed 3 s: a soft "bonk", never hurt). Ends: 1 bonk.',
-      'Phase 2: he rolls along the back to follow you, and swats twice. Two pillows, two cushions to choose from. Ends: 2 bonks.',
+      'Phase 1: he swats at you when you\'re on a cushion under him (tell first; the swat knocks you off the sofa: 1 heart). Ground-pound the cushion next to the one with popcorn on it: the popcorn pops up and bonks him (dazed 3 s: a soft "bonk", never hurt). Ends: 1 bonk.',
+      'Phase 2: he rolls along the back to follow you, and swats twice. Popcorn on two cushions, two cushions to choose from. Ends: 2 bonks.',
       'Phase 3: he gets grumpy and shoves cushions so they bounce you (dynamic springs). Bonk him a third time: he sulks off to the armchair. Ends: rescue (Jam pops out of the remote).',
     ], hides: ['a crumpled tissue (2)'], timings: { tell: 0.8, dazed: 3 } },
   mossy: { room: 'stu-lair', cricket: 'rin', arena: [1, 2], chirp: { radius: 6, stun: 0 }, verb: 'hide and seek (tag)',

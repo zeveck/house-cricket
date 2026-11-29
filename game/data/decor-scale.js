@@ -116,7 +116,8 @@ export const DECOR_SCALE = {
   'music-stone-bell': { cm: 3, h: [1.2, 1.2], mount: 'floor' },
   // retired by part C: the kind is now one of the set pieces, or dropped
   'book-spine': { retired: 'book-row / book-tent (books at house scale), or a true-scale small thing' },
-  'throw-pillow': { retired: 'pillow-hill' },
+  // [issue #64] nor drawn by a fight: Gargy's fight bonks with popcorn (only the Bedroom's blurred near-layer silhouette)
+  'throw-pillow': { retired: 'pillow-hill (scenery); Gargy\'s fight draws popcorn', noFight: true },
   'tv-remote': { retired: 'remote-side' },
   // [request 29, issue #63] never a spring, a hiding spot or decor (only the Living Room's blurred near-layer silhouette)
   // [request 29, issue #62] a cricket-sized whole sock / magazine: a hiding spot draws a sock's cuff, the Rug a ruck

@@ -640,7 +640,10 @@ target, and draws faint ghosts with `rig.autoTick = false` so they don't advance
   `fabric` (`pattern: plain|quilt|stripe|plaid|dots|fluff|knit`, `accent`; full boxes get soft
   rounded corners), `cardboard` (`tape`, `flaps`, `marks`, `label`), `terracotta` (`rim`, `soil`),
   `metal` (`axis`, `bands`, `rivets`), `brick` (`course`, `brick`), `paper` (`books: row|stack`,
-  `spines`), `glass`, `stone` (tinted zone stone). Each has `color` (local colour, toned toward the
+  `spines`), `glass`, `stone` (tinted zone stone). **[issue #64] `pic: 'prop'`** on a region draws the block as that picture instead
+  (bottom on the block's bottom, `picH` blocks tall, default 1, centred; `picW` / `picDy` optional): Gargy's box of
+  playing cards (liv-lair 6,15). The `obj` painter is its stand-in until the picture loads (room-art.js preloads it;
+  `terrainReady` counts it, so the screen cache repaints). decor-check: the region covers solid tiles only. Each has `color` (local colour, toned toward the
   zone's darkest by `tone`, so solids stay the darkest values), a light-from-upper-left wash, form
   shadow, watercolour blots with dried rims, a soft-light pass of the zone texture, wet-edge pooling,
   paper grain, details, and an ink outline. The marks are seeded per region (`room:obj:i`), so an

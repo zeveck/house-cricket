@@ -204,7 +204,7 @@ export default {
   },
   'liv-lair': {
     paint: [
-      { obj: 'fabric', x: 6, y: 15, w: 3, h: 1, color: '#E8964A', pattern: 'knit' }, // a pouf
+      { obj: 'cardboard', x: 6, y: 15, w: 3, h: 1, color: '#B0413E', label: true, tape: false, pic: 'card-box', picH: 1.1, picW: 1.05 }, // [issue #64] a box of playing cards lying flat (was a pouf)
       { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150' },               // the sofa's left arm
       { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150' },               // the right arm
       { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046' },                 // a dropped coaster
