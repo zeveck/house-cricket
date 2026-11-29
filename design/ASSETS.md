@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) = **about $42.87**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) + ~$1.88 scale pass batch 4 (#80 parts A-C, #81 Barty) = **about $44.75**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -522,3 +522,60 @@ insert in a tiled surround with the log stack beside it, the throat climb visibl
 
 **Rejects** (in the candidates folder): `mirror-a`, `polish-a-a`, `draweropen-a`, `lip-a`, `lip-b`, `armchair-a`,
 `cheek-a`.
+
+## Scale pass batch 4 (#80 parts A-C, #81 part E) (2026-11-29)
+
+Batch budget $20; spent **about $1.88**: 36 imagegen2 medium images ($1.64 from the reported `usage`) and 3 nanogen 2.1
+edits (~$0.24). Running total **about $44.75**. The asset list: `.gamegen/scale/art-batch4.md`; the plan:
+`design/changes/scale-batch4.md`. Candidates, prompts, `jobs.txt`, `costs.log`, the fits (`finalize4.py`), the plan grids
+in `tiles.json` and the mocks (`mocks4.py`: each picture over the plan's new layout with Pip) in
+`.gamegen/candidates/scale4/`. Part D (Chikchak) needs no art; part F (Nana) waits on the owner. Not wired in (the
+builders), nor `node tools/list-assets.mjs`.
+
+**Far paintings:** `bg/hall/far-a` replaced (its coat stand painted out). The stairwell keeps batch 2's paintings: use
+`far-b` (the landing's newel, banister, window and fern) for all three rooms as the plan says; far-a's whole staircase
+would double the real one.
+
+| ID | File (source -> served) | Box (room tiles) | Prompt / how made | Tries | Est. cost |
+|---|---|---|---|---|---|
+| door-edge | 424x1264 | hall-top 0..7 (rows 0-9, 14-17) and hall-floor 0..7, 0..34: 7 x 21, repeat it down the cut wall | a white door edge and architrave side-on, repeatable | 1 | $0.04 |
+| door-crack-light | 120x1260 (PIL) | a 2 T glow strip down the door's latch edge (x ~5.5..7.5), both rooms; brighter over the way in (hall-top rows 10-13) | a soft warm lamp-light line, painted in PIL | 0 | $0 |
+| lever-handle | 844x273 | hall-top 0..7: 7 x 2.27 placed at y 13.75 so the lever's top is row 14 (where you arrive) | a brass lever handle and latch plate | 1 | $0.03 |
+| dehumidifier-face | 814x1444 | hall-floor G (7,16) 9x16 | a crisp re-make of `dehumidifier-big` on casters | 1 | $0.05 |
+| coats-hanging | 964x1684 | hall-top 3..19, rows -14..14 (cut by the room's top): the stand's turned top at row 14 on the pole (cols 10-11) | a camel coat, a navy raincoat, a red scarf and a hat over a coat stand | 1 | $0.07 |
+| coat-stand-pole / -feet | 124x1264 / 804x404 | the pole cols 10..12 (repeat down to the floor, behind the dehumidifier); the feet 7..15, 30..34 | a turned pole; three splayed feet | 1 + 1 | $0.07 |
+| shoe-bench | 1684x1024 | hall-floor 16..44, 17..34 (back): the seat's slats on row 17, the shelves on rows 23 and 29 (fitted piecewise), legs to the floor; the vacuum and dock under it | a slatted pine shoe bench | 1 | $0.05 |
+| slipper / trainer / ankle-boot | 604x404 / 604x804 / 544x1084 | toe-on, each its ledge's height: slipper 3 x 2, trainer 3 x 4, boot 3 x 6 (the bench shoes at (24,27), (21,25), (24,21), (21,19); stair-foot's pile at cols 1-3, rows 28-34) | a grey felt slipper, a canvas trainer, a leather ankle boot | 1 each | $0.15 |
+| loft-hatch | 1824x354 | hall-top 26..52, 0..5: the frame on row 0, the panel hanging open from its left hinge, its ring catch at the right | a loft hatch hanging open | 1 | $0.06 |
+| hall far-a (replaced) | bg/hall/far-a (+ -phone) | hall-floor `{ v: 'a' }` | nanogen 2.1 2K edit of batch 2's far-a: its coat stand, coat and umbrella painted out (the real stand stands in front) | 1 | $0.10 |
+| under-stair-panelling | 2224x1924 (PIL) | stair-foot 0..37, 2..34 (back): a panelled side with a tall under-stair cupboard door, its top stepped one row under B5/B4/B3/B2 (rows 27, 19, 11, 3) with a dark carpeted string along it; its left end (cols 0-4, rows 27-34) is the drawn bottom step | a panelling take, resized and masked to the stair's profile | 1 | $0.05 |
+| far-flight-string | 3124x1564 (PIL) | stair-flight 0..52, 0..26 (back, hazed): a 3-row dark band under the landing (row 0), A1 (6), A2 (14) and the half-landing (22) | painted in PIL from the panelling's grain | 0 | $0 |
+| landing-underside | 2104x1684 | stair-flight 1..36, 7..35 (back): the landing's joists sloping down to the right over flight A, a pale wall with a framed picture | the space under a landing (flipped) | 1 | $0.06 |
+| newel-post | 304x2204 | the landing's newel (stair-landing cols 23-26, up out of frame) and the half-landing's: ~3 x 22, repeat the shaft | a turned oak newel | 1 | $0.04 |
+| spindle | 204x1404 | stair-foot 17..19, 4..18: its collars (pasted from its own widest ring) on rows 12, 14, 16 | a white turned spindle | 1 | $0.04 |
+| pet-gate | 244x1924 | stair-landing 21..24, 10..34 over G (22,10) 1x24: its top rail on row 10 | a white pet gate, nearly edge-on | 1 | $0.04 |
+| slippers-brush | 724x724 | stair-flight 27..33, 0..6: tops on rows 4, 2, 0 (two slippers, a hairbrush) | pink slippers piled, a hairbrush across | 1 | $0.06 |
+| hardback-stack | 754x904 | stair-flight 37..42, 8..14: three 2-row books, the middle one 1 T right (tops 12, 10, 8) | three cloth hardbacks restacked offset | 1 | $0.06 |
+| paperback-pair | 744x404 | stair-flight 45..48.7, 20..22 under #78's `glazed-pot` (4 x 4 at 45..49, 16..20) | two paperbacks | 1 | $0.03 |
+| dressing-gown | 504x1404 | stair-flight 38..43, 14..28 over # (40,15) 1x13 | a plaid dressing gown hanging over A2's edge | 1 | $0.04 |
+| toy-train-stack | 754x904 | 32..37 over global rows 122..128 (stair-flight 32..36 + stair-foot 0..2): the train on top, block layers on 2/6 and 4/6 | a wooden engine on a block tunnel | 1 | $0.06 |
+| towel-pile | 754x904 | stair-foot 8..13, 20..26: three towels, the middle 1 T right | folded towels restacked offset | 1 | $0.06 |
+| coat-hanger | 454x281 | 3 x 1.85, its hook on each H tile (stair-foot (24,6), (26,4), (27,2); stair-flight (36,2), (42,3)) | a wooden coat hanger | 1 | $0.05 |
+| cellar-stringer | 930x778 | bas-stairs: one per flight under its treads (~12 x 10, rotated 39 deg; flip for the flights going the other way) | a rough pine plank, rotated | 1 | $0.04 |
+| jar-preserves / bottle-crate / bulb-box / rope-coil / broom-head | 754x504 each | bas-stairs' ways up: each 3 x 2 on a 3x1 ledge (with #74's paint-pot tins) | preserves, a crate of bottles, a box of bulbs, a rope coil, a broom head and a jar of nails | 1 each | $0.29 |
+| landing-face | 1924x664 (composed) | laun-stairs (21,7) 32x11: the nosing on row 7, boards repeated down | a cellar stair landing side-on (nosing band + board band tiled) | 1 | $0.04 |
+| laun-flight-back | 1404x704 | laun-stairs ~20..40, -2..8 (back): the flight rising left to the hatch at cols 18-25 | a short open wooden flight | 1 | $0.07 |
+| softener-bottle / bleach-bottle / starch-can | 404x1204 / 364x1444 / 304x1504 | laun-stairs (15,12) 2x6, (17,10) 2x8, (19,8) 2x10 (with #77's peg-pot on (13,14) 2x4) | fabric softener (a flower label), bleach, spray starch; no letters | 1 each | $0.14 |
+| knotted-rope | 244x904 | laun-stairs 18..20, 0..7.5: its knots on the rung rows 0, 2, 4, 6 | a knotted hemp pull-rope | 1 | $0.04 |
+| barty-lying (+ -black) | sprites/npcs/barty-lying 1360x442 (80 px a tile) | dragon-lair x 79..96, y 17.6..23.1 (17 x 5.5 T, ~45 cm with the tail's curl): his belly on the row-22 tier, his head raised at cols ~79-83 (eye ~(82,18.6)), the tail curling down to col 95 | the bearded dragon lying on his belly facing left, head up (imagegen2, `barty.png` as the reference); -black is the fight's black beard, barty-lying the calm one (a nanogen pale-beard edit, only the beard blended back) | 1 + 1 edit | $0.13 |
+| barty-lying-body / -body-black / -head / -beard / -beard-black / -foreleg | 1360x442 each, one canvas | the same box: draw body, head, beard, foreleg at one origin; the head and beard move together (the bob: up to ~0.3 T before the neck seam shows), the foreleg for the rake | cut from barty-lying in PIL (soft masks); the body keeps the neck under the head | 0 | $0 |
+| barty-wave-pale | sprites/npcs/barty-wave-pale 1483x826 | as `barty.png` (the wave) | the wave pose with a pale beard (nanogen edit, only the beard blended back, magenta despilled) | 1 edit | $0.07 |
+
+**Checks.** Clean alpha, no text or logos. Mocks over the plan grids with Pip (scratch `m4a.jpg`, `m4b.jpg`, `m4c.jpg`,
+`m4e.jpg`): the handle under the cricket at row 14, the coats over the pole's top, the dehumidifier's face filling its
+block, the bench's three slat levels on rows 17, 23 and 29 with the shoes on them; the under-stair side stepping under
+each tread with the cupboard door, the far flight's string under A; the things on each step reaching their ledges; the
+cellar stringers under the treads, the laundry landing and its rising bottles; Barty lying on the hoard right of the
+summit, fourteen times the cricket.
+
+**Rejects:** none of the takes (`panel-a` was first tiled, which repeated the cupboard door; it is now resized once).

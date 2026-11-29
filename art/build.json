@@ -8363,6 +8363,114 @@
 1017
 ]
 },
+"sprites/npcs/barty-lying-beard-black.webp": {
+"src": "9aa58977f7ee95eab0788955de0ce55bdf94d1d5",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying-beard.webp": {
+"src": "8c81dc18de80736a7088b62bc82562a9f30319e6",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying-black.webp": {
+"src": "5ad3461f355bbb65faeb0109a655ab045a5fc0b4",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying-body-black.webp": {
+"src": "74da80a05ac20602a152b881bbbbc6cb15acbd39",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying-body.webp": {
+"src": "23c34cfd7eb54ce31a03b6d77340001d417951cc",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying-foreleg.webp": {
+"src": "a6371ef92e4d90922780f378ddda4de26c09c745",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying-head.webp": {
+"src": "d4d08e3a3c7de2d1eb6d468b1b03feb335a83a1f",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-lying.webp": {
+"src": "3bb2de51d35bc0ece802bac4b642320170573df4",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1360,
+442
+]
+},
+"sprites/npcs/barty-wave-pale.webp": {
+"src": "a2b58f090d982e1adeb1cb81cd40ce55b784334a",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1483,
+826
+]
+},
 "sprites/npcs/barty.webp": {
 "src": "f4a9c8e053642f38988a21db1f4eac112ba8721e",
 "set": {
