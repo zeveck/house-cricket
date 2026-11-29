@@ -241,5 +241,18 @@
  "props/slipper.png":270,
  "props/trainer.png":360,
  "props/ankle-boot.png":540,
- "props/loft-hatch.png":1824
+ "props/loft-hatch.png":1824,
+ "props/under-stair-panelling.png":2224,
+ "props/far-flight-string.png":3124,
+ "props/landing-underside.png":2104,
+ "props/newel-post.png":1980,
+ "props/spindle.png":1260,
+ "props/pet-gate.png":1924,
+ "props/slippers-brush.png":540,
+ "props/hardback-stack.png":540,
+ "props/paperback-pair.png":333,
+ "props/dressing-gown.png":1260,
+ "props/toy-train-stack.png":540,
+ "props/towel-pile.png":540,
+ "props/coat-hanger.png":270
 }

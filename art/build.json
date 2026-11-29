@@ -1091,6 +1091,18 @@
 1050
 ]
 },
+"props/coat-hanger.webp": {
+"src": "fa9ec5b469aa0f6501a7e3a2488588dc8cad26bc",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+167
+]
+},
 "props/coat-stand-feet.webp": {
 "src": "7f85d9b5f8f148cf06c07bf9118887d72ff1b267",
 "set": {
@@ -1415,6 +1427,18 @@
 180
 ]
 },
+"props/dressing-gown.webp": {
+"src": "7ff93f4f70215b89d21b5d1874606b3456ead0f9",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1260
+},
+"size": [
+452,
+1260
+]
+},
 "props/dryer-vent.webp": {
 "src": "448f01b2ac109bcaba6413de8ef52655a2515ce7",
 "set": {
@@ -1473,6 +1497,18 @@
 "size": [
 587,
 720
+]
+},
+"props/far-flight-string.webp": {
+"src": "79e768a27f4c0c1e8c9190e39c9e56865fb55abe",
+"set": {
+"q": 90,
+"m": 6,
+"max": 3124
+},
+"size": [
+3124,
+1564
 ]
 },
 "props/faucet-handle.webp": {
@@ -1617,6 +1653,18 @@
 "size": [
 165,
 200
+]
+},
+"props/hardback-stack.webp": {
+"src": "009878c8a65706ba109218eea05ef1dc8d4e3c9e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+450,
+540
 ]
 },
 "props/hat-box.webp": {
@@ -1871,6 +1919,18 @@
 540
 ]
 },
+"props/landing-underside.webp": {
+"src": "362fca48dc909c931ef51abb16a82df3dc45af64",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2104
+},
+"size": [
+2104,
+1684
+]
+},
 "props/leaf-glider.webp": {
 "src": "b104aaf8c4285125fb913c1bca8fc504dd005dcb",
 "set": {
@@ -2087,6 +2147,18 @@
 366
 ]
 },
+"props/newel-post.webp": {
+"src": "8b916c8b52992c259da720e58849a0b64c2bcf7c",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1980
+},
+"size": [
+273,
+1980
+]
+},
 "props/oven-front.webp": {
 "src": "94776bdd8516a7ab9aecd27839e1e6ebf0ca6d26",
 "set": {
@@ -2157,6 +2229,18 @@
 "size": [
 342,
 158
+]
+},
+"props/paperback-pair.webp": {
+"src": "020da218090b9ec06550b18d08e236c57e997579",
+"set": {
+"q": 90,
+"m": 6,
+"max": 333
+},
+"size": [
+333,
+181
 ]
 },
 "props/parcel.webp": {
@@ -2265,6 +2349,18 @@
 "size": [
 480,
 477
+]
+},
+"props/pet-gate.webp": {
+"src": "74d7bdb851b87e9bde5d33de4bc9d28941d31307",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1924
+},
+"size": [
+244,
+1924
 ]
 },
 "props/photo-frame.webp": {
@@ -2704,11 +2800,11 @@
 "set": {
 "q": 90,
 "m": 6,
-"max": null
+"max": 540
 },
 "size": [
-724,
-724
+540,
+540
 ]
 },
 "props/smoke-alarm-wall.webp": {
@@ -2841,6 +2937,18 @@
 "size": [
 536,
 449
+]
+},
+"props/spindle.webp": {
+"src": "1e0a783304993890546c1d8dff76dc4b59adee42",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1260
+},
+"size": [
+183,
+1260
 ]
 },
 "props/sponge.webp": {
@@ -3167,6 +3275,18 @@
 2880
 ]
 },
+"props/towel-pile.webp": {
+"src": "bcc8e8b7f284eff7da53f79658366a6063b537c6",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+450,
+540
+]
+},
 "props/towel-rail-fold.webp": {
 "src": "61c7a644ea0ff241ea48eae581539489cd3b34d7",
 "set": {
@@ -3191,6 +3311,18 @@
 1354
 ]
 },
+"props/toy-train-stack.webp": {
+"src": "8b7ed5cd109be0b25cf4957aafd5bb50452ec162",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+450,
+540
+]
+},
 "props/trainer.webp": {
 "src": "e46f2095840f6804b930c089e7f6ec15668ca969",
 "set": {
@@ -3213,6 +3345,18 @@
 "size": [
 232,
 156
+]
+},
+"props/under-stair-panelling.webp": {
+"src": "214eb82ab5a7f84e22ada3836a654c9bd3af5d93",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2224
+},
+"size": [
+2224,
+1924
 ]
 },
 "props/vacuum-dock.webp": {
