@@ -45,14 +45,16 @@ export default {
     ],
   },
   'pan-jars': {
+    // [issue #70 review] the jars stand on low chrome wire stands, one row up off the floor: the crawl is under them
+    back: [{ stand: [4, 8, 34, 35] }, { stand: [14, 19, 34, 35] }, { stand: [40, 52, 34, 35] }],
     paint: [
       shelf(0, 0, 64, 7, '#8E6440'),                                                // the deep shelf board overhead
-      // [issue #70] real jars with lids and what's in them, each standing on the floor (the picture runs down over the
-      // crawl row under it: the cricket passes in front of its foot)
-      { obj: 'glass', x: 4, y: 29, w: 4, h: 5, color: '#C9D6C8', pic: 'jar-lentils', picBox: [0, 0, 0, 1] },   // a jar of red lentils (Hump's ledge)
-      { obj: 'glass', x: 14, y: 28, w: 5, h: 6, color: '#E0A43E', pic: 'jar-rice', picBox: [0, 0, 0, 1] },     // a clip-top jar of rice
-      { obj: 'glass', x: 46, y: 19, w: 6, h: 15, color: '#D9C49A', pic: 'jar-spaghetti', picBox: [0, 0, 0, 1] }, // the tall spaghetti jar
-      { obj: 'glass', x: 40, y: 27, w: 6, h: 7, color: '#C9B6D0', pic: 'jar-flour', picBox: [0, 0, 0, 1] },    // a jar of flour
+      // [issue #70] real jars with lids and what's in them, each its block (their own proportions), standing on low wire
+      // stands (look.back): the crawl row under them is under a stand
+      { obj: 'glass', x: 4, y: 29, w: 4, h: 5, color: '#C9D6C8', pic: 'jar-lentils', picBox: [0, 0, 0, 0] },   // a jar of red lentils (Hump's ledge)
+      { obj: 'glass', x: 14, y: 28, w: 5, h: 6, color: '#E0A43E', pic: 'jar-rice', picBox: [0, 0, 0, 0] },     // a clip-top jar of rice
+      { obj: 'glass', x: 46, y: 19, w: 6, h: 15, color: '#D9C49A', pic: 'jar-spaghetti', picBox: [0, 0, 0, 0] }, // the tall spaghetti jar
+      { obj: 'glass', x: 40, y: 27, w: 6, h: 7, color: '#C9B6D0', pic: 'jar-flour', picBox: [0, 0, 0, 0] },    // a jar of flour
       { obj: 'fabric', x: 54, y: 32, w: 6, h: 2, color: '#E6DCC6', stitch: true },  // flour sacks
     ],
   },

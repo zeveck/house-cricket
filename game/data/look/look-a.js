@@ -200,7 +200,7 @@ export default {
       { obj: 'wood', x: 30, y: 10, w: 54, h: 1, color: '#E0CFAE' },              // the window sill
       { obj: 'wood', x: 2, y: 10, w: 12, h: 1, color: '#E0CFAE' },               // the far end of the sill
       { obj: 'wood', x: 84, y: 8, w: 10, h: 1, color: '#C9A06A' },               // the ledge from the sink
-      { obj: 'wood', x: 53, y: 3, w: 4, h: 1, color: '#D0614A' },                // the curtain pelmet above the rod
+      { obj: 'wood', x: 53, y: 3, w: 4, h: 1, color: '#D0614A', pic: 'sash-fastener', picBox: [0, 0, 0, 0] }, // [issue #70] the sash window's brass fastener on its meeting rail (10 x 2.5 cm; was a red slab)
     ],
   },
   'kit-table': {

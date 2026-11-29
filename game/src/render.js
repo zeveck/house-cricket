@@ -400,6 +400,9 @@ export class Renderer {
       if (pimg) {
         const q = this.picRect(reg, pimg), X = (q.x - x0) * T, Y = (q.y - y0) * T;
         if (reg.picFlip) { g.save(); g.translate(X + q.w * T, Y); g.scale(-1, 1); g.drawImage(pimg, 0, 0, q.w * T, q.h * T); g.restore(); }
+        // [issue #70 review] picSlices: [[s0, s1, d0, d1], ...] parts of the picture (fractions of its width) drawn into parts
+        // of the box (fractions of its width), uncropped heights: a long picture cut to a shorter block without squashing
+        else if (reg.picSlices) for (const [s0, s1, d0, d1] of reg.picSlices) g.drawImage(pimg, s0 * pimg.width, 0, (s1 - s0) * pimg.width, pimg.height, X + d0 * q.w * T, Y, (d1 - d0) * q.w * T, q.h * T);
         else g.drawImage(pimg, X, Y, q.w * T, q.h * T);
         // [issue #70] picCut: a tile of the block that is open now (soil Digby dug out) shows as a hole in the picture
         if (reg.picCut) for (let y = reg.y; y < reg.y + reg.h; y++) for (let x = reg.x; x < reg.x + reg.w; x++) if (cls(x, y) !== kind) g.clearRect((x - x0) * T, (y - y0) * T, T, T);
@@ -572,6 +575,21 @@ export class Renderer {
           if (k % 2) { g.strokeStyle = '#3E3832'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x, y - 1); g.lineTo(x, y + 10); g.stroke(); }
           else { g.strokeStyle = '#4A433C'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y + 4.5, 3.6, 6, 0, 0, TAU0); g.stroke(); g.strokeStyle = 'rgba(230,220,200,0.45)'; g.lineWidth = 1; g.beginPath(); g.ellipse(x - 1, y + 4, 2.4, 4.6, 0, Math.PI * 0.9, Math.PI * 1.5); g.stroke(); }
         }
+        g.restore();
+      } else if (d.stand) {
+        // [issue #70 review] a low chrome wire stand (stand: [x0, x1, top row, floor row]): what the jars stand on, the
+        // crawl under it: a top rail under the jars, a stretcher low down, legs at the ends and every few tiles
+        const [xa, xb, ya, yb] = d.stand, l = X(xa), r = X(xb), top = Y(ya), bot = Y(yb);
+        if (r < -T || l > SCREEN_W * T + T || bot < -T || top > SCREEN_H * T + T) return;
+        g.save(); g.lineCap = 'round';
+        const legs = [], n = Math.max(1, Math.round((xb - xa) / 4));
+        for (let k = 0; k <= n; k++) legs.push(l + 4 + (r - l - 8) * k / n);
+        const bar = (x0, y0, x1, y1, w) => { g.strokeStyle = '#4A4E58'; g.lineWidth = w + 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = '#C3C8CF'; g.lineWidth = w; g.stroke(); };
+        for (const x of legs) bar(x, top + 2, x, bot, 3);
+        bar(l, bot - 9, r, bot - 9, 2);                                      // the stretcher
+        bar(l, top + 3, r, top + 3, 4);                                      // the top rail
+        g.strokeStyle = 'rgba(74,78,88,0.55)'; g.lineWidth = 1;             // the wire grid's ends under the rail
+        for (let x = l + 6; x < r - 2; x += 7) { g.beginPath(); g.moveTo(x, top + 6); g.lineTo(x, top + 10); g.stroke(); }
         g.restore();
       } else if (d.bail) {
         const [xa, xb, y] = d.bail, l = X(xa), r = X(xb), by = Y(y);

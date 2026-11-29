@@ -54,7 +54,11 @@ for (const [id, L] of Object.entries(LOOK)) {
     } else if (p.bail) {
       const [x0, x1, y] = p.bail;
       if (!(x1 > x0) || x0 < 0 || x1 > W || y < 0 || y > H) { console.log(`!! ${id} ${tag}: bad bail`); bad++; }
-    } else { console.log(`!! ${id} ${tag}: needs obj, chain or bail`); bad++; }
+    } else if (p.stand) { // [issue #70 review] a low wire stand under jars: its feet on a solid floor row
+      const [x0, x1, y0, y1] = p.stand;
+      if (!(x1 > x0) || !(y1 > y0) || x0 < 0 || x1 > W || y0 < 0 || y1 >= H) { console.log(`!! ${id} ${tag}: bad stand`); bad++; }
+      else for (const x of [Math.floor(x0), Math.ceil(x1) - 1]) if (!SOLID.has(r.grid[y1]?.[x])) { console.log(`!! ${id} ${tag}: a foot at ${x} stands on nothing (row ${y1})`); bad++; }
+    } else { console.log(`!! ${id} ${tag}: needs obj, chain, bail or stand`); bad++; }
   });
   if (show === id) {
     const g = r.grid.map((row) => row.split(''));

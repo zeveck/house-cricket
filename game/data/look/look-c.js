@@ -98,8 +98,9 @@ export default {
   'sun-bench': {
     paint: [
       // [issue #70] a slatted seed-tray rack (was an open frame box): its top rail (cols 32-42; the gap at 30-31 stays
-      // open), the seed tray on it, the end post and bottom shelf (drawn by the picture)
-      { obj: 'wood', x: 32, y: 20, w: 11, h: 1, color: '#9A6A44', grain: 'h', pic: 'seed-tray-rack', picBox: [0, -1.73, 0, 4.34] },
+      // open), the seed tray on it, the end post and bottom shelf (drawn by the picture). The picture is 17 tiles long:
+      // its open left tile and its right 10 tiles are drawn (unsquashed), the middle 6 left out
+      { obj: 'wood', x: 32, y: 20, w: 11, h: 1, color: '#9A6A44', grain: 'h', pic: 'seed-tray-rack', picBox: [0, -1.73, 0, 4.34], picSlices: [[0, 1 / 17, 0, 1 / 11], [7 / 17, 1, 1 / 11, 1]] },
       { obj: 'wood', x: 32, y: 21, w: 11, h: 4, color: '#9A6A44', grain: 'h', under: 'seed-tray-rack' },
       { obj: 'wood', x: 24, y: 20, w: 19, h: 5, color: '#9A6A44', grain: 'h' },          // the thermostat cubby + bench top (left)
       { obj: 'wood', x: 2, y: 24, w: 2, h: 1, color: '#9A6A44', grain: 'h' },            // bench top (left of the seed tray)
