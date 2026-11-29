@@ -158,9 +158,11 @@ export default {
 
   // ---- zone 6: the Living room ----
   'liv-armchair': {
-    racks: [{ x: 24, y: 45, w: 3, h: 7, color: '#8A5E44' }], // [cracks] its one-way slats drawn as the rack's
+    // [issue #73] the ladder leaning on the chair is a small wooden magazine rack: its slats are the one-way rows (bare)
+    back: [{ pic: 'magazine-rack', x: 22.5, y: 43, w: 5, h: 9 }],
+    bare: [46, 48, 50].map((y) => ({ x: 24, y, w: 3, h: 1 })),
     paint: [
-      { obj: 'fabric', x: 1, y: 50, w: 2, h: 2, color: '#E8964A', pattern: 'knit' }, // a footstool
+      { obj: 'fabric', x: 1, y: 50, w: 2, h: 2, color: '#E8964A', pattern: 'knit', pic: 'yarn-ball', picBox: [0, 0, 0, 0] }, // [issue #73] a ball of wool, needles stuck in (was a 5 cm "footstool")
       { obj: 'fabric', x: 3, y: 43, w: 3, h: 9, color: '#B86A6E', pattern: 'plain' }, // the armchair's back
       { obj: 'fabric', x: 21, y: 44, w: 3, h: 8, color: '#B86A6E', pattern: 'plain' }, // its arm
       // [issue #63] the bouncy cushion, exactly over its spring (cols 10-19, row 47); the rest of row 47 is the seat's frame
@@ -174,6 +176,7 @@ export default {
     ],
   },
   'liv-rug': {
+    bare: [{ x: 26, y: 10, w: 11, h: 1 }], // [issue #73] the coffee-table plank is the dog-bowl stand's top (its picture, back)
     paint: [
       { obj: 'wood', x: 4, y: 1, w: 1, h: 13, color: '#8A5E44', grain: 'v' },       // the side table's legs
       { obj: 'wood', x: 8, y: 1, w: 1, h: 13, color: '#8A5E44', grain: 'v' },
@@ -182,6 +185,8 @@ export default {
     back: [ // [issue #67] the side table's legs carry on down to the floor behind the cricket's path under the table
       { obj: 'wood', x: 4, y: 14, w: 1, h: 2, color: '#8A5E44', grain: 'v', join: 'top' },
       { obj: 'wood', x: 8, y: 14, w: 1, h: 2, color: '#8A5E44', grain: 'v', join: 'top' },
+      // [issue #73] a raised dog-bowl stand (was a coffee table 15 cm off the rug): open under it for the vacuum
+      { pic: 'dog-bowl-stand', x: 26, y: 10, w: 11, h: 6 },
     ],
   },
   'liv-basket': {
@@ -199,29 +204,40 @@ export default {
     ],
   },
   'liv-piano': {
+    // [issue #73] the kid's toy piano and its stool (a toy piano really is this size), painted behind the girders it
+    // was: its lid, top board and side are those solids (drawn by the picture, lightly hazed so the cabinet doesn't
+    // read as a wall); the cricket moves in front of it in the open rows; the key pads are its jutting key bed
+    back: [{ pic: 'toy-piano', x: 12, y: 4, w: 39, h: 30, haze: 0.15 }],
     paint: [
       { obj: 'paper', x: 55, y: 29, w: 2, h: 5, books: 'stack', spines: ['#6E4A5E', '#8C8F55', '#E8964A', '#D48A8A'] }, // music books
       { obj: 'paper', x: 57, y: 30, w: 2, h: 4, books: 'stack', spines: ['#8C8F55', '#D48A8A', '#6E4A5E'] },            // [cracks] shorter piles
       { obj: 'paper', x: 59, y: 32, w: 2, h: 2, books: 'stack', spines: ['#E8964A', '#6E4A5E'] },
-      { obj: 'wood', x: 6, y: 28, w: 6, h: 6, color: '#4E3438', drawers: 1 },       // the piano bench
-      { obj: 'wood', x: 24, y: 20, w: 5, h: 5, color: '#5A3C40' },                  // the cubby beside the keys
-      { obj: 'wood', x: 23, y: 4, w: 13, h: 4, color: '#4E3438', grain: 'h' },      // the open top (lid and props)
-      { obj: 'wood', x: 19, y: 8, w: 32, h: 1, color: '#4E3438', grain: 'h' },      // the piano top
-      { obj: 'wood', x: 50, y: 9, w: 1, h: 21, color: '#4E3438', grain: 'v' },      // the piano's side
+      { obj: 'wood', x: 6, y: 28, w: 6, h: 6, color: '#4E3438', drawers: 1, pic: 'piano-stool', picBox: [0, 0, 0, 0] }, // the toy piano's stool
+      // the cubby beside the keys: a small photo frame on the piano front (its middle clear: the crumbs show in it); its
+      // left side is the lid gate (drawn as a gate while shut, left out of the picture once open: picGap)
+      { obj: 'wood', x: 24, y: 20, w: 5, h: 5, color: '#5A3C40', pic: 'photo-frame', picBox: [0, 0, 0, 0], picGap: [24, 21, 1, 3], picHole: [25, 21, 3, 3] },
+      { obj: 'wood', x: 23, y: 4, w: 13, h: 4, color: '#4E3438', grain: 'h', under: 'toy-piano' },      // the open top (lid and props)
+      { obj: 'wood', x: 19, y: 8, w: 32, h: 1, color: '#4E3438', grain: 'h', under: 'toy-piano' },      // the piano top
+      { obj: 'wood', x: 50, y: 9, w: 1, h: 21, color: '#4E3438', grain: 'v', under: 'toy-piano' },      // the piano's side
       shelf(1, 16, 9, 1, '#8A5E44'),                                                // the ledge from the basket
     ],
   },
   'liv-lamp': {
+    // [issue #73] a table lamp (55 cm, a pleated drum shade) standing on two big art books: the shade's top rim and the
+    // pole are the solids, its tripod foot stands on the books (the cricket passes between the legs)
+    back: [{ pic: 'table-lamp', x: 8, y: 10, w: 12, h: 22 }],
     paint: [
-      { obj: 'fabric', x: 8, y: 10, w: 12, h: 1, color: '#E8C48A', pattern: 'plain' }, // the lampshade
-      { obj: 'metal', x: 13, y: 11, w: 2, h: 18, color: '#B08A4E', axis: 'v' },     // the pole (brass)
-      { obj: 'metal', x: 9, y: 32, w: 10, h: 2, color: '#9A7A48', axis: 'h' },      // the base
+      { obj: 'fabric', x: 8, y: 10, w: 12, h: 1, color: '#E8C48A', pattern: 'plain', under: 'table-lamp' }, // the lampshade
+      { obj: 'metal', x: 13, y: 11, w: 2, h: 18, color: '#B08A4E', axis: 'v', under: 'table-lamp' },     // the pole (brass)
+      { obj: 'metal', x: 9, y: 32, w: 10, h: 2, color: '#9A7A48', axis: 'h', pic: 'book-pair', picBox: [0, 0, 0, 0] }, // two hardbacks lying flat (was a brass "base")
       { obj: 'brick', x: 24, y: 32, w: 8, h: 2, color: '#A85A44' },                 // the hearth step up to the mantel
     ],
   },
   'liv-hearth': {
+    // [issue #73] the firebox between the brick columns: soot-dark firebrick, a fire basket of cold ash, the throat
+    back: [{ pic: 'firebox-back', x: 12, y: 0, w: 8, h: 34 }],
     paint: [
-      shelf(0, 14, 8, 1, '#7A5240'),                                                // the mantel ([cracks] 8 wide)
+      { ...shelf(0, 14, 8, 1, '#7A5240'), pic: 'mantel-shelf', picBox: [0, 0, 0, 1.4] }, // the mantel ([cracks] 8 wide): [issue #73] a painted shelf end on its corbel
       { obj: 'brick', x: 10, y: 0, w: 12, h: 30, color: '#9C4F3B' },                // the chimney breast, lips, smoke shelf
       { obj: 'brick', x: 22, y: 32, w: 4, h: 2, color: '#A85A44' },                 // the hearth step
     ],
@@ -231,7 +247,7 @@ export default {
       { obj: 'cardboard', x: 6, y: 15, w: 3, h: 1, color: '#B0413E', label: true, tape: false, pic: 'card-box', picH: 1.1, picW: 1.05 }, // [issue #64] a box of playing cards lying flat (was a pouf)
       { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150' },               // the sofa's left arm
       { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150' },               // the right arm
-      { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046' },                 // a dropped coaster
+      { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046', pic: 'toffee', picBox: [-0.5, 0, 0.5, 0] }, // [issue #73] a wrapped toffee, the couch potato's snack (was a cube "coaster")
       // [issue #63] three seat cushions, each over its spring and the seat base below it (their own springs)
       ...[15, 26, 37].map((x) => ({ obj: 'fabric', x, y: 14, w: 10, h: 2, color: '#A3A66B', pattern: 'quilt', accent: '#D48A8A', seat: true, radius: 20 })),
       { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain' }, // the seat base (shows between the cushions)

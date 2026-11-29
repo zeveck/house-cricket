@@ -1967,18 +1967,6 @@
 117
 ]
 },
-"props/piano-key.webp": {
-"src": "b336254814b45aa43a8bf61406cfed4d728ca021",
-"set": {
-"q": 90,
-"m": 6,
-"max": null
-},
-"size": [
-448,
-141
-]
-},
 "props/piano-stool.webp": {
 "src": "51057ad39465ddd76e5a253a71ea58f2f1552175",
 "set": {

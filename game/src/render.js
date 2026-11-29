@@ -408,7 +408,11 @@ export class Renderer {
         // [issue #70 review] picSlices: [[s0, s1, d0, d1], ...] parts of the picture (fractions of its width) drawn into parts
         // of the box (fractions of its width), uncropped heights: a long picture cut to a shorter block without squashing
         else if (reg.picSlices) for (const [s0, s1, d0, d1] of reg.picSlices) g.drawImage(pimg, s0 * pimg.width, 0, (s1 - s0) * pimg.width, pimg.height, X + d0 * q.w * T, Y, (d1 - d0) * q.w * T, q.h * T);
-        else g.drawImage(pimg, X, Y, q.w * T, q.h * T);
+        else if (reg.picGap && [...Array(reg.picGap[2] * reg.picGap[3]).keys()].some((i) => o.game.grid.at(reg.picGap[0] + (i % reg.picGap[2]), reg.picGap[1] + Math.floor(i / reg.picGap[2])) === K.EMPTY)) {
+          // [issue #73] picGap: [x, y, w, h] tiles of the picture that are a gate (the photo frame's side): left out while it is open
+          const [gx, gy, gw, gh] = reg.picGap; g.save(); const cp = new Path2D(); cp.rect(X, Y, q.w * T, q.h * T); cp.rect((gx - x0) * T, (gy - y0) * T, gw * T, gh * T);
+          g.clip(cp, 'evenodd'); g.drawImage(pimg, X, Y, q.w * T, q.h * T); g.restore();
+        } else g.drawImage(pimg, X, Y, q.w * T, q.h * T);
         // [issue #70] picCut: a tile of the block that is open now (soil Digby dug out) shows as a hole in the picture
         if (reg.picCut) for (let y = reg.y; y < reg.y + reg.h; y++) for (let x = reg.x; x < reg.x + reg.w; x++) if (cls(x, y) !== kind) g.clearRect((x - x0) * T, (y - y0) * T, T, T);
         return;

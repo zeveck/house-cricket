@@ -1,7 +1,7 @@
 // Render-only drawing for the engine mechanics (src/mechanics.js) and enemy extras (projectiles,
 // silk, the vacuum's intake). Installed by main.js as renderer.drawMech; render.js calls it after
 // the enemies (one commented hook). Reads the sim, never writes it. Uses props when present
-// (coil-spring ends, steam-vent, steam-puff, mister-nozzle, dryer-vent, piano-key, thermostat-lock,
+// (coil-spring ends, steam-vent, steam-puff, mister-nozzle, dryer-vent, piano-key-front, thermostat-lock,
 // pull-chain, damper-plate, mister-head, soap-cube; [issue #70] look.gatePics), else ink-and-wash shapes.
 import * as S from './sprites.js';
 import { TILE } from '../data/movement.js';
@@ -240,7 +240,9 @@ export function drawMech(c, game, t) {
     }
     for (const pn of m.pianos) for (let i = 0; i < pn.n; i++) {
       const x = (pn.x + i * pn.kw) * TILE, y = pn.y * TILE + pn.sink[i] * 0.6, w = pn.kw * TILE;
-      if (!prop(c, 'piano-key', x + w / 2, y + TILE, TILE)) {
+      // [issue #73] the key's front (two white keys and a black one between), its top on the pad, 2 tiles wide
+      const kh = TILE * 0.65 * pn.kw;
+      if (!prop(c, 'piano-key-front', x + w / 2, y + kh, kh)) {
         c.fillStyle = '#F4EBDD'; c.strokeStyle = INK; c.lineWidth = 2; c.fillRect(x + 1, y, w - 2, TILE); c.strokeRect(x + 1, y, w - 2, TILE);
       }
       if (pn.melody.includes(i) && !pn.solved) { c.fillStyle = 'rgba(200,86,75,0.5)'; c.beginPath(); c.arc(x + w / 2, y + 10, 4, 0, 7); c.fill(); }
@@ -327,7 +329,7 @@ export function mechArt(e) {
   switch (e.type) {
     case 'spring': return e.seat ? [] : ['coil-spring-bottom', 'coil-spring-top']; // [issue #63] a seat is its own spring
     case 'gate': return e.card === 'damper' ? ['damper-plate'] : [];
-    case 'piano': return ['piano-key'];
+    case 'piano': return ['piano-key-front'];
     case 'thermostat': return ['thermostat-lock'];
     case 'lift': return [liftBase(e.kind || 'steam'), 'steam-puff'];
     case 'switch': return chainSwitch(e, e.by || 'kick') ? ['pull-chain'] : [];
