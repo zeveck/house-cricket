@@ -219,6 +219,7 @@ console.log(`${n} signs (${notes} notes, ${cards} cards), ${script.length} scrip
     'dragon-lair pull-chain@76,7': 'the chain of the hanging lamp (the light entity draws the shade on it)',
     'bed-desk pin@4.5,31.6': 'a big push pin stuck in the top of the painted tin (the tin is drawn taller than its tiles)',
     'hall-top pull-chain@38,3': 'hangs from the light fixture painted on the hall ceiling (the hall opens upward there)',
+    'kit-sink kitchen-tap@24.66,29': '[issue #72] the tap\'s foot is on the left counter at the basin\'s edge (cols 21-23, row 30); its gooseneck reaches out over the water',
   };
   // point props drawn standing on their tile's floor (main.js drawMetaWorld, render.js, mech-draw.js); hooks,
   // thermostats, switches, sound holes and lights are on walls and ceilings; springs and pianos are platforms

@@ -170,8 +170,13 @@ export default {
     ],
   },
   'kit-stove': {
+    // [issue #72] the oven drawer's front: a chrome towel rail is the row-25 ledge (x 14-47); past the cooker's side the
+    // ledge carries on as a plank (x 48-51)
+    rails: [{ x: 14, y: 25, w: 34 }],
     paint: [
-      { obj: 'appliance', x: 14, y: 6, w: 34, h: 16, color: '#E2D4AE', door: 'oven', dials: 4 }, // the oven
+      // [issue #72] the range's oven under the hob (was an oven door hung on the wall): its control strip and door are the
+      // block, the storage drawer and plinth below are drawn behind the cricket down to the floor (rows 22-33 stay open)
+      { obj: 'appliance', x: 14, y: 6, w: 34, h: 16, color: '#E2D4AE', door: 'oven', dials: 4, pic: 'oven-front', picBox: [0, 0, 0, 12] },
       { obj: 'wood', x: 2, y: 6, w: 12, h: 24, color: '#A86E44', doors: 2 },     // the cabinet base (flush with the oven top)
       { obj: 'wood', x: 56, y: 16, w: 8, h: 1, color: '#C9A06A' },               // the counter from the fridge
     ],
@@ -182,8 +187,8 @@ export default {
       { obj: 'appliance', x: 14, y: 16, w: 34, h: 2, color: '#E2D4AE', panel: false }, // the stovetop (top of the oven)
       { obj: 'wood', x: 0, y: 16, w: 14, h: 2, color: '#C9A06A', grain: 'h' },   // the countertop
       { obj: 'wood', x: 52, y: 16, w: 12, h: 2, color: '#C9A06A', grain: 'h' },
-      { obj: 'metal', x: 54, y: 14, w: 5, h: 2, color: '#C27A45', axis: 'h' },   // the bread bin (copper)
-      { obj: 'wood', x: 4, y: 8, w: 20, h: 3, color: '#8EA67A', doors: 4 },      // the glass-fronted cabinets
+      { obj: 'metal', x: 54, y: 14, w: 5, h: 2, color: '#C27A45', axis: 'h', pic: 'butter-dish', picBox: [0, 0, 0, 0] }, // [issue #72] a butter dish (was a 13 cm "bread bin")
+      { obj: 'wood', x: 4, y: 8, w: 20, h: 3, color: '#8EA67A', doors: 4, pic: 'cookbook-shelf', picBox: [0, 0, 0, 0] }, // [issue #72] a narrow wall shelf of cookbooks lying flat (were 7 cm "wall cabinets")
       { obj: 'appliance', x: 52, y: 9, w: 10, h: 2, color: '#C9C5BE', panel: false, vents: true, pic: 'kitchen-roll', picBox: [0, 0, 0, 1.54] }, // [issue #70] a wall kitchen-roll holder (its holder and roll the block, the sheet hanging 1.5 T under)
     ],
   },
@@ -217,8 +222,10 @@ export default {
   },
   'kit-table': {
     paint: [
-      { obj: 'wood', x: 4, y: 16, w: 42, h: 1, color: '#A86E44', grain: 'h' },   // the table top
-      { obj: 'appliance', x: 80, y: 18, w: 10, h: 15, color: '#D4D0C6', door: 'front', dials: 2 }, // the dishwasher
+      // [issue #72] a farmhouse kitchen bench (45 cm seat, its legs drawn down to the floor; was a legless table plank)
+      { obj: 'wood', x: 4, y: 16, w: 42, h: 1, color: '#A86E44', grain: 'h', pic: 'kitchen-bench', picBox: [0, 0, 0, 17] },
+      // [issue #72] a pedal bin (25 x 37 cm: true; was a toy-sized "dishwasher"), its two small feet in the beetles' lane
+      { obj: 'appliance', x: 80, y: 18, w: 10, h: 15, color: '#D4D0C6', door: 'front', dials: 2, pic: 'pedal-bin', picBox: [0, 0, 0, 1] },
       { obj: 'stone', x: 94, y: 0, w: 2, h: 30, color: '#E2C98A' },              // the painted wall (slick)
     ],
   },

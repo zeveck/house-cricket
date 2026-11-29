@@ -210,7 +210,7 @@ export default {
       grid: sink(),
       bg: { v: 'a', mirror: true, x: 0.3, y: 0.3 },
       decor: [
-        { prop: 'faucet-handle', x: 22.5, y: 29, h: 1.6, layer: 'back', haze: 0.3 }, // [issue 40] on the counter at the basin's edge, its spout over the water (it hung in mid-air)
+        { prop: 'kitchen-tap', x: 24.66, y: 29, h: 12, layer: 'back', haze: 0.2 }, // [issue #72] a tall gooseneck mixer tap (30 cm: was a 4 cm handle), its foot on the counter at the basin's edge, the spout over the water
         { prop: 'spice-rack', x: 18, y: 29, h: 4.2, layer: 'back', haze: 0.25 },
         { prop: 'pebble-chip', x: 6, y: 17, h: 0.6, layer: 'mid' },
         { prop: 'grape', x: 6, y: 9, h: 0.8, layer: 'mid' },

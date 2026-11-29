@@ -40,7 +40,7 @@ export const DECOR_KINDS = {
   'clock-radio': { role: 'mechanic', of: 'alarm decoy', at: ['alarm decoy'] },   // the Study's "Bip-bip" clock radio (cubby 2)
   'furnace-grate': { role: 'placed', zones: ['z09-basement', 'lair'], at: ['peeper decoy'] }, // the furnace's, or Peeper's floor register
   'mesh-lid': { role: 'placed', rooms: ['bed-dresser', 'bed-lair', 'dragon-lair'] },             // on the real tanks
-  'faucet-handle': { role: 'placed', rooms: ['bath-sink', 'bath-steam', 'laun-sink', 'kit-sink'] }, // on taps, never the stove
+  'faucet-handle': { role: 'placed', rooms: ['bath-sink', 'bath-steam', 'laun-sink'] }, // on taps, never the stove ([issue #72] kit-sink has a whole tap now)
   // a hiding spot's art (data/hide-art.js; render.js draws a spot with no art as a crack in code). [request 29, issue #62]
   // the hide kinds are never decor (`onSpot` with no zones): only the spot draws them. A decor copy sitting on its
   // spot doubled it (the Bedroom's logs over a sock), anywhere else it reads as a hiding spot
@@ -80,6 +80,7 @@ export const DECOR_SCALE = {
   'remote-side': { cm: 2.7, h: [1, 1.2], mount: 'floor', piece: true },       // 18 cm long, side-on: 7 long
   'wooden-spoon': { cm: 4.5, h: [1.6, 1.9], mount: 'floor', piece: true, noFight: 'cinnamon-stick (Big Tok\'s 9 cm decoy; this is the counter\'s 30 cm spoon)' },   // 30 cm long, lying side-on: 12 long at h 1.87
   'hat-box': { cm: 15, h: [5.8, 6.2], mount: 'floor', piece: true },         // [issue #70] a 20 x 15 cm hat box
+  'kitchen-tap': { cm: 30, h: [11.5, 12.5], mount: 'floor' },                // [issue #72] a tall gooseneck mixer tap on the sink's counter (was faucet-handle)
   'wash-tub-back': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                 // [issue #70] the washing-up tub round laun-washer's water (its own rule: it holds
   'wash-tub-front': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                //   the water, back behind it and front over it)
   'dehumidifier-big': { cm: 45, h: [18, 18], mount: 'floor', piece: true },   // part B (behind)
@@ -88,7 +89,7 @@ export const DECOR_SCALE = {
   // grown with their own art (rule 3 for the flat-topped floor ones)
   spool: { cm: 5.5, h: [1.8, 2.2], mount: 'floor', flat: true },
   'drawer-pull': { cm: 4, h: [0.9, 1.5], mount: 'wall' },                    // 1.5 on drawer fronts; 0.9 as a hinge or a small door's knob
-  'faucet-handle': { cm: 6, h: [1.6, 2.5], mount: 'wall', flat: true },       // on taps; kit-sink's stays 1.6 (no room)
+  'faucet-handle': { cm: 6, h: [1.6, 2.5], mount: 'wall', flat: true },       // on taps
   // kept: true-scale small things (also the refill kinds) and the rest of the audit's keeps
   marble: { cm: 1.6, h: [0.65, 0.65], mount: 'floor' },
   pin: { cm: 1.4, h: [0.5, 0.6], mount: 'wall' },

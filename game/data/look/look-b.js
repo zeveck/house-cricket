@@ -6,13 +6,16 @@ export default {
     paint: [
       shelf(13, 20, 12, 1, '#B08452'),                                              // shelf on top of the upright
       { obj: 'wood', x: 24, y: 21, w: 1, h: 11, color: '#9A6E44', grain: 'v' },     // the shelf upright
-      { obj: 'wood', x: 28, y: 17, w: 3, h: 1, color: '#E2D2B4' },                  // the door frame (painted)
-      { obj: 'wood', x: 28, y: 18, w: 4, h: 12, color: '#E2D2B4', grain: 'v', doors: 1 },
+      // [issue #72] a base-cupboard door (was a 30 cm "door"): the open rows under it are its toe-kick
+      { obj: 'wood', x: 28, y: 17, w: 3, h: 1, color: '#E2D2B4', under: 'cupboard-door' },
+      { obj: 'wood', x: 28, y: 18, w: 4, h: 12, color: '#E2D2B4', grain: 'v', doors: 1, pic: 'cupboard-door', picBox: [0, -1, 0, 0] },
     ],
   },
   'pan-high': {
     paint: [
-      { obj: 'wood', x: 7, y: 15, w: 2, h: 2, color: '#9A6E44', planks: 14 },       // a crate onto the cereal boxes
+      { obj: 'wood', x: 7, y: 15, w: 2, h: 2, color: '#9A6E44', planks: 14, pic: 'tin-stock', picBox: [0, 0, 0, 0] }, // [issue #72] a stock-cube tin onto the cereal box
+      // [issue #72] the cube of loose cereal: a small cereal box torn open, O's spilling (broken tiles show as holes)
+      { obj: 'cardboard', x: 2, y: 12, w: 5, h: 5, color: '#D99A3E', pic: 'cereal-box-torn', picBox: [0, 0, 0, 0], picCut: true },
       { obj: 'glass', x: 26, y: 13, w: 5, h: 4, color: '#D99A3E' },                 // jars of preserves
     ],
   },
@@ -22,12 +25,13 @@ export default {
       { obj: 'cardboard', x: 49, y: 10, w: 8, h: 1, color: '#C98A34', tape: false },              // its bottom edge
       { obj: 'fabric', x: 30, y: 9, w: 6, h: 3, color: '#C9A57A', stitch: true },   // rice sack
       { obj: 'fabric', x: 44, y: 10, w: 5, h: 2, color: '#BC9868', stitch: true },  // rice sack
-      { obj: 'fabric', x: 36, y: 11, w: 1, h: 1, color: '#C9A57A', stitch: true },  // a spilled grain bag
+      { obj: 'fabric', x: 36, y: 11, w: 1, h: 1, color: '#C9A57A', stitch: true, pic: 'chickpea', picBox: [0, 0, 0, 0] }, // [issue #72] a dried chickpea (was a one-tile "grain bag")
       shelf(6, 0, 58, 4, '#8E6440'),                                                // the shelf board overhead
       shelf(15, 12, 48, 1, '#A8794C'),                                              // the low shelf over the sneak
-      { obj: 'wood', x: 6, y: 12, w: 4, h: 4, color: '#B58A58', planks: 16 },       // crates: steps up on the left
-      { obj: 'wood', x: 10, y: 14, w: 4, h: 2, color: '#9C7046', planks: 16 },
-      { obj: 'wood', x: 4, y: 14, w: 2, h: 2, color: '#9C7046', planks: 16 },        // a step back up from the jar wall
+      // [issue #72] tins for the toy-sized crates: steps up on the left
+      { obj: 'wood', x: 6, y: 12, w: 4, h: 4, color: '#B58A58', planks: 16, pic: 'tin-tomatoes', picBox: [0, 0, 0, 0] },
+      { obj: 'wood', x: 10, y: 14, w: 4, h: 2, color: '#9C7046', planks: 16, pic: 'tin-tuna', picBox: [0, 0, 0, 0] },
+      { obj: 'wood', x: 4, y: 14, w: 2, h: 2, color: '#9C7046', planks: 16, pic: 'tin-stock', picBox: [0, 0, 0, 0] }, // a step back up from the jar wall
     ],
   },
   'pan-shelves': {
@@ -63,8 +67,8 @@ export default {
     paint: [
       shelf(1, 5, 58, 1, '#A8794C'),                                                // the top shelf
       shelf(1, 11, 55, 1, '#B08452'),                                               // the middle shelf
-      { obj: 'wood', x: 56, y: 12, w: 4, h: 4, color: '#9C7046', planks: 16 },      // crates up from the floor
-      { obj: 'wood', x: 60, y: 14, w: 3, h: 2, color: '#B58A58', planks: 16 },
+      { obj: 'wood', x: 56, y: 12, w: 4, h: 4, color: '#9C7046', planks: 16, pic: 'tin-beans', picBox: [0, 0, 0, 0] }, // [issue #72] tins up from the floor (were crates)
+      { obj: 'wood', x: 60, y: 14, w: 3, h: 2, color: '#B58A58', planks: 16, pic: 'tin-tuna', picBox: [0, 0, 0, 0] },
     ],
   },
 

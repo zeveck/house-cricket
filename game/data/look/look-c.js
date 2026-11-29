@@ -15,6 +15,8 @@ export default {
   },
   'stu-desk': {
     paint: [
+      // [issue #72] the cereal block: a mini cereal box on its side, its torn end spilling O's (broken tiles: holes)
+      { obj: 'cardboard', x: 42, y: 20, w: 6, h: 2, color: '#D99A3E', pic: 'cereal-box-side', picBox: [0, 0, 0, 0], picCut: true },
       { obj: 'appliance', x: 13, y: 21, w: 9, h: 3, color: '#5E7F6A', panel: false, seams: 2 }, // the typewriter
       { obj: 'wood', x: 42, y: 22, w: 8, h: 2, color: '#7A4E3A' },                       // the pin box round the plaster patch
       books(33, 21, 6, 1, 'stack', ['#8A3B32']),                                         // the cracked book (crack stays)

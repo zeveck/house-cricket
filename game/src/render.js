@@ -329,12 +329,16 @@ export class Renderer {
     const bare = look.bare || [];
     const bareAt = (tx, ty) => bare.some((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);
     for (const r of racks) this.paintRackPosts(g, r, x0, y0);
+    // [issue #72] rails (look.rails: [{x, y, w}]): one-way tiles inside are a chrome towel rail (the cooker's front)
+    const rails = look.rails || [];
+    const railAt = (tx, ty) => rails.some((r) => tx >= r.x && tx < r.x + r.w && ty === r.y);
     // one-way planks, tacks, cracks (drawn over)
     for (let ty = -1; ty <= SCREEN_H; ty++) for (let tx = -1; tx <= SCREEN_W; tx++) {
       const k = at(x0 + tx, y0 + ty);
       const px = tx * TILE, py = ty * TILE;
       const rk = k === K.ONEWAY && racks.length ? rackAt(x0 + tx, y0 + ty) : null;
-      if (rk) this.paintRackSlat(g, px, py, at(x0 + tx - 1, y0 + ty) !== K.ONEWAY, at(x0 + tx + 1, y0 + ty) !== K.ONEWAY, rk, x0 + tx, y0 + ty);
+      if (k === K.ONEWAY && railAt(x0 + tx, y0 + ty)) this.paintRail(g, px, py, at(x0 + tx - 1, y0 + ty) !== K.ONEWAY || !railAt(x0 + tx - 1, y0 + ty), at(x0 + tx + 1, y0 + ty) !== K.ONEWAY || !railAt(x0 + tx + 1, y0 + ty));
+      else if (rk) this.paintRackSlat(g, px, py, at(x0 + tx - 1, y0 + ty) !== K.ONEWAY, at(x0 + tx + 1, y0 + ty) !== K.ONEWAY, rk, x0 + tx, y0 + ty);
       else if (k === K.ONEWAY && bare.length && bareAt(x0 + tx, y0 + ty)) { /* drawn by its prop */ }
       else if (k === K.ONEWAY) this.paintPlank(g, px, py, at(x0 + tx - 1, y0 + ty) !== K.ONEWAY, at(x0 + tx + 1, y0 + ty) !== K.ONEWAY, col, tex, ox, oy, rnd);
       else if (k === K.HAZARD && burner(x0 + tx, y0 + ty)) { if (at(x0 + tx - 1, y0 + ty) !== K.HAZARD || tx === -1) this.paintBurner(g, game, x0, y0, tx, ty); }
@@ -630,6 +634,24 @@ export class Renderer {
       g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(x, top, 16, bot - top);
       g.fillStyle = wood; g.beginPath(); g.ellipse(x + 8, top, 9, 4, 0, 0, TAU0); g.fill(); g.stroke();
     }
+  }
+  // [issue #72] a chrome towel rail along the one-way row's top (rounded ends, a stand-off bracket at each end)
+  paintRail(g, px, py, leftEnd, rightEnd) {
+    const h = 11, l = px - (leftEnd ? -3 : 0.5), r = px + TILE + (rightEnd ? -3 : 0.5);
+    g.save();
+    if (leftEnd || rightEnd) { // the bracket back to the cooker's front
+      const bx = leftEnd ? px + 8 : px + TILE - 14;
+      g.fillStyle = '#8E949C'; g.strokeStyle = '#3E4248'; g.lineWidth = 1.4; g.fillRect(bx, py - 7, 6, 9); g.strokeRect(bx, py - 7, 6, 9);
+    }
+    const p = new Path2D(); p.roundRect(l, py, r - l, h, [leftEnd ? 5 : 0, rightEnd ? 5 : 0, rightEnd ? 5 : 0, leftEnd ? 5 : 0]);
+    const gr = g.createLinearGradient(0, py, 0, py + h);
+    gr.addColorStop(0, '#9AA0A8'); gr.addColorStop(0.3, '#F2F4F6'); gr.addColorStop(0.6, '#B8BEC6'); gr.addColorStop(1, '#6E747C');
+    g.fillStyle = gr; g.fill(p);
+    g.strokeStyle = '#3E4248'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(l, py); g.lineTo(r, py); g.moveTo(l, py + h); g.lineTo(r, py + h); g.stroke();
+    if (leftEnd) { g.beginPath(); g.arc(l + 5, py + h / 2, h / 2, Math.PI / 2, Math.PI * 1.5); g.stroke(); }
+    if (rightEnd) { g.beginPath(); g.arc(r - 5, py + h / 2, h / 2, -Math.PI / 2, Math.PI / 2); g.stroke(); }
+    g.restore();
   }
   paintRackSlat(g, px, py, leftEnd, rightEnd, r, tx, ty) {
     const wood = r.slat || '#B07A4C', ink = '#3A2618';
