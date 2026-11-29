@@ -77,8 +77,6 @@ export default {
         {"prop": "furnace-grate", "x": 30, "y": 33.4, "h": 1.0, "layer": "back"},
         {"prop": "bottle-cap", "x": 30, "y": 23, "h": 0.6, "layer": "mid"},
         {"prop": "book-tent", "x": 27, "y": 23, "h": 2.6, "layer": "back", "haze": 0.25},
-        {"prop": "drawer-pull", "x": 45, "y": 27, "h": 1.5, "layer": "mid"},
-        {"prop": "drawer-pull", "x": 45, "y": 29.35, "h": 1.5, "layer": "mid"},
         {"prop": "pin", "x": 11, "y": 23, "h": 0.6, "layer": "mid"},
         {"prop": "bottle-cap", "x": 26, "y": 23, "h": 0.6, "layer": "mid"},
         {"prop": "marble", "x": 19, "y": 4, "h": 0.65, "layer": "mid"},

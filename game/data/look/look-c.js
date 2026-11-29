@@ -101,7 +101,8 @@ export default {
   },
   'sun-bench': {
     // [issue #74] the potting bench's plank stands on two upturned slatted fruit crates (it floated 25 cm up)
-    back: [{ pic: 'crate-upturned', x: 2, y: 26, w: 16, h: 8 }, { pic: 'crate-upturned', x: 26, y: 26, w: 16, h: 8, flip: true }],
+    // (hazed: the floor lane runs in front of them, rows 26-33)
+    back: [{ pic: 'crate-upturned', x: 2, y: 26, w: 16, h: 8, haze: 0.35 }, { pic: 'crate-upturned', x: 26, y: 26, w: 16, h: 8, flip: true, haze: 0.35 }],
     paint: [
       // [issue #70] a slatted seed-tray rack (was an open frame box): its top rail (cols 32-42; the gap at 30-31 stays
       // open), the seed tray on it, the end post and bottom shelf (drawn by the picture). The picture is 17 tiles long:
@@ -174,7 +175,9 @@ export default {
     ],
     back: [ // [issue #67] the ribbed tin over the tacks hangs by its wire handle from a chain on a screw eye under the bench
       { chain: [47.5, 20, 29.2] }, { bail: [46.35, 48.65, 30] },
-      { pic: 'cinder-blocks', x: 12, y: 20, w: 8, h: 14 }, { pic: 'cinder-blocks', x: 76, y: 20, w: 8, h: 14, flip: true }, // [issue #74]
+      // [issue #74] the door's ends rest on cinder-block piers as wide as the solid aprons (cols 18-19, 82-83), ending at
+      // row 26 over the floor lane (the lane under them stays open)
+      { pic: 'cinder-blocks', x: 18, y: 20, w: 2, h: 6, src: [0.04, 0, 0.5, 1] }, { pic: 'cinder-blocks', x: 82, y: 20, w: 2, h: 6, src: [0.04, 0, 0.5, 1], flip: true },
     ],
   },
   'bas-sump': {
@@ -186,6 +189,8 @@ export default {
     ],
   },
   'bas-coal': {
+    // [issue #74 review] the lumps are steps up a coal heap: its slope behind them (hazed: the floor runs in front)
+    back: [{ pic: 'coal-slope', x: 14, y: 19, w: 14, h: 15, haze: 0.35 }],
     paint: [
       { obj: 'metal', x: 43, y: 0, w: 9, h: 17, color: '#5A5E66', axis: 'v', bands: 80 }, // the sheet-iron coal chute and its lips
       { obj: 'metal', x: 51, y: 17, w: 1, h: 11, color: '#5A5E66', axis: 'v', bands: 80 }, // ... its right wall's foot

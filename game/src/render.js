@@ -554,7 +554,7 @@ export class Renderer {
   //     a leg or post run down to the floor, a board behind pins and hooks
   //   { chain: [x, y0, y1] }  a hanging chain at column x (tiles, x is the chain's middle) with a screw eye at y0
   //   { bail: [x0, x1, y] }   a wire handle arched over a box top at row y
-  //   { pic, x, y, w, h, haze?: 0..1 (default 0), flip? }  [issue #71] a picture filling that box (room tiles), behind the
+  //   { pic, x, y, w, h, haze?: 0..1 (default 0), flip?, src?: [sx0, sy0, sx1, sy1] }  [issue #71] a picture filling that box (room tiles), behind the
   //     platforms: a bench's legs, an airer, a toy piano the cricket walks in front of; haze washes only its own pixels
   paintBack(g, game, list, x0, y0, col, tex) {
     if (!list?.length) return;
@@ -564,16 +564,24 @@ export class Renderer {
         const img = S.get(propPath(d.pic));
         if (!img || d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
         const W = d.w * T, H = d.h * T, hz = d.haze || 0;
-        let src = img;
-        if (hz > 0) { // washed toward the paper on the picture's own pixels (source-atop), never on its clear ground
-          const sc = Math.min(2, img.width / W), cv = document.createElement('canvas'); // at most 2x the drawn size
-          cv.width = Math.max(1, Math.round(W * sc)); cv.height = Math.max(1, Math.round(H * sc));
-          const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height);
-          c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(244,235,221,${hz})`; c.fillRect(0, 0, cv.width, cv.height);
-          src = cv;
+        // [issue #74 review] src: [sx0, sy0, sx1, sy1] the part of the picture drawn (fractions: a cinder block's edge)
+        const [a, b, c1, d1] = d.src || [0, 0, 1, 1], sx = a * img.width, sy = b * img.height, sw = (c1 - a) * img.width, sh = (d1 - b) * img.height;
+        let src = img, box = [sx, sy, sw, sh];
+        if (hz > 0) { // washed toward the paper on the picture's own pixels (source-atop), never on its clear ground; baked once per size
+          const key = `back|${d.pic}|${d.src || ''}|${hz}|${Math.round(W)}x${Math.round(H)}`;
+          let cv = this.hazeCache.get(key);
+          if (!cv) {
+            const sc = Math.min(2, sw / W); cv = document.createElement('canvas'); // at most 2x the drawn size
+            cv.width = Math.max(1, Math.round(W * sc)); cv.height = Math.max(1, Math.round(H * sc));
+            const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+            c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(244,235,221,${hz})`; c.fillRect(0, 0, cv.width, cv.height);
+            if (this.hazeCache.size > 24) this.hazeCache.clear();
+            this.hazeCache.set(key, cv);
+          }
+          src = cv; box = [0, 0, cv.width, cv.height];
         }
-        if (d.flip) { g.save(); g.translate(X(d.x) + W, Y(d.y)); g.scale(-1, 1); g.drawImage(src, 0, 0, W, H); g.restore(); }
-        else g.drawImage(src, X(d.x), Y(d.y), W, H);
+        if (d.flip) { g.save(); g.translate(X(d.x) + W, Y(d.y)); g.scale(-1, 1); g.drawImage(src, ...box, 0, 0, W, H); g.restore(); }
+        else g.drawImage(src, ...box, X(d.x), Y(d.y), W, H);
       } else if (d.obj) {
         if (d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
         const b = { L: X(d.x), T: Y(d.y), W: d.w * T, H: d.h * T };

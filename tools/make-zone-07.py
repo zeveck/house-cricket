@@ -78,7 +78,7 @@ r.deco('dryer-vent', 62, 20, 1.2, layer='back', flip=True)
 r.deco('furnace-grate', 30, 33.4, 1.0, layer='back')
 r.deco('bottle-cap', 30, 23, 0.6, layer='mid')        # [request 28 #59] in the cubby (books there were cricket-sized)
 r.deco('book-tent', 27, 23, 2.6, layer='back', haze=0.25)  # [request 28 #59] books at house scale: an open one face-down on the desk
-r.deco('drawer-pull', 45, 27, 1.5, layer='mid'); r.deco('drawer-pull', 45, 29.35, 1.5, layer='mid')
+# [issue #74 review] the floor desk's picture has its own drawer pulls: no decor pulls on them
 r.deco('pin', 11, 23, 0.6, layer='mid')
 r.deco('bottle-cap', 26, 23, 0.6, layer='mid')  # [issue 40] a bottle cap, not a die
 r.deco('marble', 19, 4, 0.65, layer='mid'); r.deco('cork', 25, 10, 0.9, layer='mid')  # [issue 40] on the shelves, not under them
