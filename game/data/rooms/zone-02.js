@@ -28,19 +28,29 @@ function steam() {
 }
 // ---------------------------------------------------------------- bath-toilet (11,4) 2x2
 function toilet() {
+  // [issue #77] a real toilet seen side-on, its back to the boxed-in pipe, facing right: seat 40 cm up (row 18), the
+  // cistern's lid at 70 cm (row 6). The left tile pillar is a towel hanging from a high rail; the right one the
+  // cistern's feed pipe, boxed in tiles, with the gap onto the lid at rows 3-5
   const g = grid(2, 2);
   g.clear(2, 1, 60, 33);
   g.box(2, 1, 16, 21, '#');                    // the tiled wall above the door side
   g.clear(0, 30, 2, 4);                        // from the door (left, rows 30-33)
-  g.clear(62, 10, 2, 4).clear(62, 30, 2, 4);   // to the sink: tank lid (rows 10-13) and floor (rows 30-33)
+  g.clear(62, 10, 2, 4).clear(62, 30, 2, 4);   // to the sink: the shelf (rows 10-13) and floor (rows 30-33)
   g.clear(21, 0, 3, 1);                        // up the shaft to the mirror ledge (Booties)
-  g.box(18, 1, 3, 31, '#');                    // tile pillar (left side of the shaft; crawl under it)
-  g.box(24, 1, 2, 9, '#').box(24, 14, 2, 20, '#'); // tile pillar (right side), a gap onto the tank lid
-  g.box(26, 14, 16, 12, 'G');                  // the cistern (porcelain)
-  g.box(26, 26, 12, 8, 'G');                   // the bowl
-  g.box(38, 26, 4, 8, '%').clear(39, 33, 2, 1); // behind the bowl: a Mote crack, crumbs inside
-  g.row(44, 14, 20, '#');                      // the vanity-side shelf (on to the sink)
-  g.put(10, 33, 'k').put(32, 13, 'k').put(52, 33, 'k').put(52, 13, 'k');
+  g.box(18, 1, 3, 31, '#');                    // the towel (left side of the shaft; crawl under its hem)
+  g.box(24, 1, 2, 2, '#').box(24, 6, 2, 28, '#'); // the boxed-in pipe (right side), a gap onto the cistern lid
+  g.box(26, 6, 9, 12, 'G');                    // the cistern (porcelain; its lid row 6)
+  g.box(26, 18, 21, 1, 'G');                   // the seat and lid (40 cm up)
+  g.box(26, 19, 20, 5, 'G').row(26, 24, 19, 'G'); // the bowl (its belly curving in)
+  g.box(26, 25, 14, 9, 'G');                   // the pedestal
+  g.row(40, 25, 3, 'G').box(40, 26, 2, 2, 'G'); // the pedestal's neck under the bowl
+  g.row(35, 8, 3, '=');                        // the flush handle
+  g.row(39, 10, 5, '=');                       // the toilet-roll holder
+  g.box(45, 12, 4, 2, '#');                    // a spare roll on the shelf
+  g.row(45, 14, 19, '#');                      // the vanity-side shelf (on to the sink)
+  g.box(40, 28, 2, 6, '%').row(42, 30, 1, '%').row(42, 31, 1, '%').box(42, 32, 2, 2, '%'); // the pedestal's cracked foot (Mote)
+  g.clear(41, 33, 2, 1);                       // the pocket inside it, crumbs in it
+  g.put(10, 33, 'k').put(30, 5, 'k').put(52, 33, 'k').put(52, 13, 'k');
   return g.rows();
 }
 // ---------------------------------------------------------------- bath-cabinet (11,3) 2x1
@@ -168,18 +178,17 @@ export default {
       id: 'bath-toilet', name: 'The Toilet', x: 11, y: 4,
       grid: toilet(),
       bg: { v: 'b', mirror: true, x: 0.5, y: 0.5 },
-      decor: [
-        { prop: 'spool', x: 48, y: 13, h: 2.2, layer: 'back', haze: 0.3 }, // [issue 40] on the ledge, not under it
-        { prop: 'steam-puff', x: 34, y: 12.5, h: 1.2, alpha: 0.5, layer: 'back' },
+      decor: [ // [issue #77] the spool (now the spare roll) and the steam puff (inside the new cistern) retired
+        { prop: 'soap-dish', x: 57, y: 13, h: 0.9 }, // a spare soap dish on the shelf
       ],
       paint: [],
       entities: [
         { type: 'sign', x: 20, y: 33, w: 4, text: S.wallJump },
-        { type: 'silverfish', x: 46, y: 33, range: [42, 60] },
+        { type: 'silverfish', x: 46, y: 33, range: [44, 60] }, // [issue #77] clear of the crack (cols 40-43)
         { type: 'silverfish', x: 8, y: 33, range: [2, 17] },
         { type: 'hide', x: 6, y: 33, w: 1, art: 'crack' },
-        { type: 'crumbs', x: 39, y: 33, n: 25 },
-        { type: 'crumbs', x: 34, y: 13, n: 5 }, // [issue 40] on the floor, not over the checkpoint's flag
+        { type: 'crumbs', x: 41, y: 33, n: 25 }, // [issue #77] in the crack at the pedestal's foot
+        { type: 'crumbs', x: 32, y: 5, n: 5 }, // [issue #77] on the cistern lid, clear of the checkpoint's flag
       ],
     },
     {
@@ -201,7 +210,8 @@ export default {
       grid: sink(),
       bg: { v: 'a', mirror: true, x: 0.7, y: 0.5 },
       decor: [
-        { prop: 'faucet-handle', x: 7.8, y: 15, h: 1.6, haze: 0.3 },
+        { prop: 'basin-tap', x: 8.1, y: 15, h: 6.5, haze: 0.15 }, // [issue #77] a basin mixer at true size (was a 4-cm handle)
+        { prop: 'toothbrush-cup', x: 18, y: 11, h: 3.5, layer: 'mid' }, // [issue #77] on the splash-back ledge
         { prop: 'soap-dish', x: 16, y: 13, h: 0.9 }, // [issue 40] on the plank, not under it
         { prop: 'drawer-pull', x: 13, y: 30.25, h: 1.5 },
         { prop: 'sponge', x: 27, y: 51, h: 1.0 },

@@ -85,14 +85,17 @@ export default {
     ],
   },
   'laun-sink': {
+    back: [{ pic: 'crate-low', x: 12, y: 13, w: 9, h: 3 }], // [issue #77] the low crate under the washing-up bowl
     gatePics: { 'laun-thermo-door': '@flap' }, // [issue #70] the pet flap's hinged flap (mech-draw.js drawGatePic)
     paint: [
-      { obj: 'porcelain', x: 12, y: 10, w: 9, h: 3 },                               // the utility sink
-      { obj: 'cardboard', x: 21, y: 12, w: 3, h: 4, color: '#5E8FC4', label: true }, // a detergent box
-      { obj: 'metal', x: 24, y: 14, w: 3, h: 2, color: '#9CA6B4', axis: 'v', bands: 34 }, // a bucket
-      { obj: 'metal', x: 5, y: 14, w: 3, h: 2, color: '#8E9AAE', axis: 'v', bands: 34 },  // a bucket
-      { obj: 'wood', x: 8, y: 12, w: 3, h: 4, color: '#A2805E', planks: 16 },       // a crate under the sill
-      { obj: 'metal', x: 11, y: 14, w: 2, h: 2, color: '#8E9AAE', axis: 'v', bands: 34 }, // a pail under the sink
+      // [issue #77] a plastic washing-up bowl on a low upturned crate (was a toy-sized utility sink), shoe-polish tins,
+      // a pot of clothes pegs and a stack of two tins (were 5-cm buckets and boxes)
+      { obj: 'porcelain', x: 12, y: 10, w: 9, h: 3, pic: 'wash-bowl', picBox: [0, 0, 0, 0] },
+      { obj: 'cardboard', x: 21, y: 12, w: 3, h: 4, color: '#C46A44', pic: 'peg-pot', picBox: [0, 0, 0, 0] },
+      { obj: 'metal', x: 24, y: 14, w: 3, h: 2, color: '#7A3438', axis: 'v', bands: 34, pic: 'polish-tin-b', picBox: [0, 0, 0, 0] },
+      { obj: 'metal', x: 5, y: 14, w: 3, h: 2, color: '#2E2C30', axis: 'v', bands: 34, pic: 'polish-tin', picBox: [0, 0, 0, 0] },
+      { obj: 'wood', x: 8, y: 12, w: 3, h: 4, color: '#2E2C30', planks: 16, pic: 'polish-tin-stack', picBox: [0, 0, 0, 0] },
+      { obj: 'metal', x: 11, y: 14, w: 2, h: 2, color: '#2E2C30', axis: 'v', bands: 34, pic: 'polish-tin-small', picBox: [0, 0, 0, 0] },
       // [issue #70] a child's wooden step stool (was a box on two legs): the picture is the box and its legs, open between
       { obj: 'appliance', x: 46, y: 7, w: 5, h: 6, color: '#C9C3CC', panel: false, seams: 2, pic: 'step-stool', picBox: [0, 0, 0, 3] },
       { obj: 'metal', x: 46, y: 13, w: 5, h: 3, color: '#6F7487', axis: 'v', under: 'step-stool' }, // its legs
@@ -113,9 +116,14 @@ export default {
   },
   'laun-basket': {
     paint: [
-      { obj: 'fabric', x: 20, y: 24, w: 4, h: 2, color: '#E8B4A8', pattern: 'stripe', accent: '#F4EBDD' }, // a towel heap
-      { obj: 'fabric', x: 9, y: 26, w: 15, h: 8, color: '#A9C8E0', pattern: 'stripe', accent: '#F4EBDD' }, // towels in the basket
-      { obj: 'wood', x: 8, y: 22, w: 17, h: 12, color: '#C9A46A', grain: 'v' },     // the wicker basket's sides
+      // [issue #77] a wicker laundry basket with a smooth plastic rim and liner (its slick walls: nothing to cling to),
+      // the clothes in it to row 26 and a folded shirt heaped on them (was a striped box)
+      { obj: 'fabric', x: 20, y: 24, w: 4, h: 2, color: '#A9C8E0', pic: 'clothes-heap', picBox: [0, 0, 0, 0] },
+      { obj: 'fabric', x: 9, y: 26, w: 15, h: 8, color: '#C9A46A', pic: 'wicker-basket', picBox: [-1, 0, 1, 0] },
+      { obj: 'porcelain', x: 8, y: 26, w: 1, h: 8, color: '#EDE3CF', under: 'wicker-basket' }, // its walls (in the picture)
+      { obj: 'porcelain', x: 24, y: 26, w: 1, h: 8, color: '#EDE3CF', under: 'wicker-basket' },
+      { obj: 'appliance', x: 8, y: 22, w: 1, h: 4, color: '#EFE6D2', panel: false }, // the rim's raised ends: its handles (smooth plastic)
+      { obj: 'appliance', x: 24, y: 22, w: 1, h: 4, color: '#EFE6D2', panel: false },
       { obj: 'fabric', x: 27, y: 31, w: 4, h: 3, color: '#B7A6D3', pattern: 'dots', accent: '#F4EBDD' }, // a sock pile
       { obj: 'wood', x: 1, y: 26, w: 2, h: 6, color: '#D8D0DC' },                   // the baseboard
     ],
@@ -129,10 +137,10 @@ export default {
       { prop: 'wash-tub-front', x: 56.6, y: 15, h: 4.3, layer: 'front' },
     ],
     paint: [
-      { obj: 'wood', x: 14, y: 13, w: 5, h: 3, color: '#C9A46A', grain: 'v' },      // a laundry basket
+      { obj: 'fabric', x: 14, y: 13, w: 5, h: 3, color: '#9A9AB8', pic: 'sock-ball', picBox: [0, 0, 0, 0] }, // [issue #77] a balled pair of socks (was a 13-cm basket)
       { obj: 'cardboard', x: 30, y: 13, w: 3, h: 3, color: '#C49A66', tape: true }, // a box
-      { obj: 'fabric', x: 19, y: 15, w: 1, h: 1, color: '#B7A6D3', pattern: 'dots', accent: '#F4EBDD' }, // a sock
-      { obj: 'fabric', x: 33, y: 15, w: 1, h: 1, color: '#E8B4A8', pattern: 'stripe', accent: '#F4EBDD' }, // a sock
+      { obj: 'fabric', x: 19, y: 15, w: 1, h: 1, color: '#A8A6AE', pattern: 'fluff', pic: 'lint-ball', picBox: [0, 0, 0, 0] }, // [issue #77] lint balls (were one-tile socks)
+      { obj: 'fabric', x: 33, y: 15, w: 1, h: 1, color: '#A8A6AE', pattern: 'fluff', pic: 'lint-ball', picBox: [0, 0, 0, 0] },
     ],
   },
   'laun-shelf': {

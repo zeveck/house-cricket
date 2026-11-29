@@ -65,7 +65,7 @@ const FLOW = {
     new: 'floss swing, steam vents (lifts), silverfish and mosquitoes. Decoy: Chikchak\'s chirp leads into her lair.',
     flow: [
       'bath-door (start, save 1) from the Hall.',
-      'bath-toilet: first real wall-jump test (toilet tank G, tile wall #); up to the tank lid.',
+      'bath-toilet: first real wall-jump test (a side-on toilet G, towel and boxed pipe #); up the shaft to the cistern lid, down the flush handle, roll holder and spare roll to the shelf.',
       'bath-sink: climb the vanity (#) to the counter: the Floss Line, sound hole = overflow hole.',
       'Floss tutorial at bath-cabinet (towel hooks) - optional loop back via the radiator (bath-steam).',
       'bath-sink y 4: save 2 + Ready card -> bath-lair (Chikchak). After Katy: the right edge opens onto stair-landing (exact link).',

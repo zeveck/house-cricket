@@ -474,7 +474,7 @@ z01 far-a paints the tank on a nightstand (a second tank, and far-a-clear still 
 
 | ID | File (source -> served) | Box (room tiles) | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
-| toilet-side | 1474x1964 | bath-toilet 26..47, 6..34 over the cistern (26,6) 9x12, seat (26,18) 21x1, bowl (26,19) 20x6, pedestal (26,25) 14x9 (fitted: lid row 6, seat row 18, the lever on the cistern face at row 8) | a white close-coupled toilet side-on, facing right | 1 | $0.07 |
+| toilet-side | 1474x1964 | bath-toilet 26..47, 6..34 over the cistern (26,6) 9x12, seat (26,18) 21x1, bowl (26,19) 20x6, pedestal (26,25) 14x9 (fitted: lid row 6, seat row 18, the lever on the cistern face at row 8; the part B builder moved the lever up 27 px and stretched its rod to col 38 in PIL, so the one-way (35,8) 3x1 is drawn: a 7.5 cm lever, true size) | a white close-coupled toilet side-on, facing right | 1 | $0.07 |
 | towel-hanging | 364x3844 -> 273x2880 | bath-toilet (18,1) 3x31: box 18..21, 0..32 (the rail in row 0, the hem at row 32; middle stretched) | an aqua bath towel hanging doubled from a chrome rail | 1 | $0.04 |
 | towel-rail-fold | 604 -> 270 | bath-cabinet (18,15) 3x3 | the towel folded over its rail | 1 | $0.06 |
 | toilet-roll-holder | 904x455 -> 450x226 | bath-toilet (39,10): 5 x 2.5, the roll's top on row 10 | a roll on a chrome wall holder | 1 | $0.04 |

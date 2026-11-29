@@ -80,6 +80,9 @@ export const DECOR_SCALE = {
   'remote-side': { cm: 2.7, h: [1, 1.2], mount: 'floor', piece: true },       // 18 cm long, side-on: 7 long
   'wooden-spoon': { cm: 4.5, h: [1.6, 1.9], mount: 'floor', piece: true, noFight: 'cinnamon-stick (Big Tok\'s 9 cm decoy; this is the counter\'s 30 cm spoon)' },   // 30 cm long, lying side-on: 12 long at h 1.87
   'hat-box': { cm: 15, h: [5.8, 6.2], mount: 'floor', piece: true },         // [issue #70] a 20 x 15 cm hat box
+  'basin-tap': { cm: 16, h: [6, 7], mount: 'floor' },                        // [issue #77] a basin mixer on the bathroom counter (was faucet-handle)
+  'toothbrush-cup': { cm: 9, h: [3.2, 3.8], mount: 'floor' },                // [issue #77] a cup of toothbrushes on the splash-back ledge
+  'fan-heater': { cm: 16.5, h: [6.2, 7], mount: 'floor' },                   // [issue #77] a small fan heater on the laundry floor (the warm end)
   'kitchen-tap': { cm: 30, h: [11.5, 12.5], mount: 'floor' },                // [issue #72] a tall gooseneck mixer tap on the sink's counter (was faucet-handle)
   'wash-tub-back': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                 // [issue #70] the washing-up tub round laun-washer's water (its own rule: it holds
   'wash-tub-front': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                //   the water, back behind it and front over it)
@@ -146,9 +149,6 @@ export const SEAT_LOOK_EXEMPT = [
   { room: 'bed-bedtop', x: 50, y: 18, why: 'a bed pillow standing against the headboard (as above)' },
   { room: 'liv-armchair', x: 6, y: 48, why: 'the armchair seat\'s own base, under its cushion: the same seat; the cushion above it is the spring' },
   { room: 'bath-shelf', x: 10, y: 10, why: 'folded towels on a shelf: towel stripes, flat folds' },
-  { room: 'laun-basket', x: 20, y: 24, why: 'a towel heap in the laundry basket' },
-  { room: 'laun-basket', x: 9, y: 26, why: 'towels in the laundry basket (15 x 8: the basket\'s load, not a cushion)' },
-  { room: 'laun-washer', x: 33, y: 15, why: 'a sock (1 x 1 tile)' },
   { room: 'hall-floor', x: 0, y: 34, why: 'the Hall\'s runner rug: the floor itself, 64 x 2' },
 ];
 

@@ -238,8 +238,10 @@ if (want('zone-02-path')) {
   a.wait(5);
   travel(a, 1, (g) => g.room.id === 'bath-toilet').log('toilet');
   travel(a, 1, (g) => g.player.cx > 22 * T, 600).log('the shaft');
-  wallClimb(a, 1, (g) => g.room.id === 'bath-toilet' && g.player.y + g.player.h < 13.6 * T, 40, 1).log('cistern lid');
-  walkTo(a, 41.3); jumpTo(a, 46, 14);
+  // [issue #77] up the shaft to the gap in the boxed pipe (rows 3-5), onto the cistern's lid (row 6), then down the
+  // flush handle, the roll holder and the spare roll to the shelf
+  wallClimb(a, 1, (g) => g.room.id === 'bath-toilet' && g.player.y + g.player.h < 5.6 * T, 40, 1).log('cistern lid');
+  walkTo(a, 36.5).log('flush handle'); walkTo(a, 41.5).log('roll holder'); walkTo(a, 47).log('spare roll');
   travel(a, 1, (g) => g.room.id === 'bath-sink', 600).log('sink');
   walkTo(a, 3).log('on the towel bar');
   wallClimb(a, 1, (g) => g.room.id === 'bath-sink' && g.player.y + g.player.h < 15.6 * T, 40, 1).log('counter');

@@ -127,10 +127,10 @@ export default {
       // (src/beacon.js) goes up by the pipe door or the shaft, never up through it
       noWay: [{ from: [0, 0, 64, 18], to: [53, 0, 10, 1] }],
       bg: { v: 'a', x: 0.2, y: 0.6 },
-      fx: [{ kind: 'steam', x: 48, y: 6, every: 6 }],
+      fx: [{ kind: 'steam', x: 53.8, y: 9.4, every: 6 }], // [issue #77] the fan heater's warm shimmer (the warm end's source)
       decor: [
-        { prop: 'faucet-handle', x: 16, y: 9, h: 2.5, layer: 'back', haze: 0.3 },
-        { prop: 'sponge', x: 19, y: 9, h: 0.6, layer: 'mid' },
+        { prop: 'sponge', x: 19, y: 9, h: 0.6, layer: 'mid' }, // on the washing-up bowl's rim ([issue #77] the tap retired: no tap on a bowl)
+        { prop: 'fan-heater', x: 53.75, y: 15, h: 6.6, layer: 'back' }, // [issue #77] a small fan heater beside the stool, clear of the pipe door (58,15)
         { gecko: 'peridot', x: 25, y: 15, len: 280, layer: 'mid', after: 'hump' },
       ],
       entities: [

@@ -105,21 +105,33 @@ export default {
     ],
   },
   'bath-toilet': {
+    // [issue #77] a real toilet side-on (seat 40 cm, cistern lid 70 cm): one picture over the cistern, the seat, the
+    // bowl and the pedestal (26..47, 6..34; the flush lever on the cistern's face is the one-way at row 8); the roll
+    // holder's roll is the one-way at row 10; the left pillar is a towel on a high rail, the right one the boxed pipe
+    // (far-b paints a high-level cistern and its pipe: a second toilet behind the real one; far-a, mirrored: the tub and a
+    // pedestal basin)
+    bg: { v: 'a', mirror: true, x: 0.5, y: 0.5 },
+    back: [{ pic: 'toilet-roll-holder', x: 39, y: 10, w: 5, h: 2.5 }],
+    bare: [{ x: 35, y: 8, w: 3, h: 1 }, { x: 39, y: 10, w: 5, h: 1 }],
     paint: [
-      { obj: 'porcelain', x: 26, y: 14, w: 16, h: 12, color: '#E2E6E8' },         // the cistern
-      { obj: 'porcelain', x: 26, y: 26, w: 12, h: 8, color: '#DCE2E4' },          // the bowl
-      { obj: 'wood', x: 44, y: 14, w: 18, h: 1, color: '#B89270' },               // the vanity-side shelf
+      { obj: 'porcelain', x: 26, y: 6, w: 9, h: 12, color: '#E2E6E8', pic: 'toilet-side', picBox: [0, 0, 12, 16] }, // the cistern (and the picture)
+      { obj: 'porcelain', x: 26, y: 18, w: 21, h: 1, color: '#E2E6E8', under: 'toilet-side' }, // the seat and lid
+      { obj: 'porcelain', x: 26, y: 19, w: 20, h: 6, color: '#E2E6E8', under: 'toilet-side' }, // the bowl
+      { obj: 'porcelain', x: 26, y: 25, w: 18, h: 9, color: '#DCE2E4', under: 'toilet-side' }, // the pedestal, its neck and its cracked foot (the Mote crack)
+      { obj: 'fabric', x: 45, y: 12, w: 4, h: 2, color: '#F2EFE8', pic: 'toilet-roll', picBox: [0, 0, 0, 0] }, // a spare roll
+      { obj: 'wood', x: 45, y: 14, w: 17, h: 1, color: '#B89270' },               // the vanity-side shelf
       { obj: 'porcelain', x: 2, y: 1, w: 16, h: 21, color: '#7FB3AE', seams: 2 }, // the tiled wall
-      { obj: 'porcelain', x: 18, y: 1, w: 3, h: 31, color: '#86B9B3', seams: 2 }, // tile pillar (left of the shaft)
-      { obj: 'porcelain', x: 24, y: 1, w: 2, h: 9, color: '#86B9B3' },            // tile pillar (right, top)
-      { obj: 'porcelain', x: 24, y: 14, w: 2, h: 20, color: '#86B9B3' },          // tile pillar (right, bottom)
+      { obj: 'fabric', x: 18, y: 1, w: 3, h: 31, color: '#86B9B3', pic: 'towel-hanging', picBox: [0, -1, 0, 0] }, // the towel (its rail in row 0)
+      { obj: 'porcelain', x: 24, y: 1, w: 2, h: 2, color: '#86B9B3', seams: 2 },  // the boxed-in pipe (top)
+      { obj: 'porcelain', x: 24, y: 6, w: 2, h: 28, color: '#86B9B3', seams: 2 }, // the boxed-in pipe
     ],
   },
   'bath-cabinet': {
     paint: [
-      { obj: 'wood', x: 6, y: 7, w: 10, h: 5, color: '#A9C4C4', doors: 2 },       // the mirror (medicine) cabinet
+      // [issue #77] a round shaving mirror tilted back on a wall arm (its plate at col 5), its top the platform
+      { obj: 'glass', x: 6, y: 7, w: 10, h: 5, color: '#A9C4C4', pic: 'shaving-mirror', picBox: [-1, 0, 0, 0] },
       { obj: 'stone', x: 0, y: 1, w: 2, h: 9, color: '#9CC7C2' },                 // slick paint by the radiator
-      { obj: 'porcelain', x: 18, y: 15, w: 3, h: 3, color: '#86B9B3' },           // the tile pillar coming up from the toilet
+      { obj: 'fabric', x: 18, y: 15, w: 3, h: 3, color: '#86B9B3', pic: 'towel-rail-fold', picBox: [0, 0, 0, 0] }, // [issue #77] the towel's rail and fold
       // the two shelves under the mirror (row 15) are real glass: left as glass
     ],
   },
