@@ -172,9 +172,9 @@ export default {
     ],
   },
   'kit-stove': {
-    // [issue #72] the oven drawer's front: a chrome towel rail is the row-25 ledge (x 14-47); past the cooker's side the
-    // ledge carries on as a plank (x 48-51)
-    rails: [{ x: 14, y: 25, w: 34 }],
+    // [issue #72] the oven drawer's bar handle is the row-25 ledge (x 14-47: bare, the picture draws it); past the
+    // cooker's side the ledge carries on as a plank (x 48-51)
+    bare: [{ x: 14, y: 25, w: 34, h: 1 }],
     paint: [
       // [issue #72] the range's oven under the hob (was an oven door hung on the wall): its control strip and door are the
       // block, the storage drawer and plinth below are drawn behind the cricket down to the floor (rows 22-33 stay open)
