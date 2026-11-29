@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) = **about $36.57**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.00 scale pass batch 2 (#71-#75: room swaps and 12 far paintings) = **about $40.57**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -345,3 +345,114 @@ Beep (512 px), Soot (512), Velvet (512) and Katy (256 px base) are big enough fo
 |---|---|---|---|---|---|
 | sash-fastener | props/sash-fastener 1276x319 -> 480x120 | kit-window block 4x1 at (53,3), filling it exactly (replaces the rejected oven-glove: a 10 cm glove is nonsense); the lever's knob bulges a few px above the top edge | a brass sash-window fastener front-on, crescent lever along a flat bar, two screws (squeezed 4.7:1 -> 4:1); refs drawer-pull + kitchen crop | 1 | $0.03 |
 | clock-radio | props/clock-radio 1479x709 -> 600x288 | stu-shelves cubby 2, the decor at (15.5, 24): ~5 T wide x 2.4 T (12.5 x 6 cm), bottom-centred on the 4-tile plank (row 25), overhanging it by ~0.5 T each side (replaces smoke-alarm-wall there) | a small vintage cream-and-walnut clock radio, slotted grille, red glowing "7:00" digits only, no brand or letters | 1 | $0.05 |
+
+## Scale pass batch 2 (#71-#75): room things and far paintings at house size (2026-11-29)
+
+Batch budget $20; spent **about $4.00**: 58 imagegen2 images ($2.80 from the reported `usage`) and 12 nanogen 2.1 2K
+paintings (~$0.10 each, 2.1's 2K price isn't listed: counted as before). Running total **about $40.57**. The asset list
+(what each picture is for, the block it fits, its box in room tiles, the drawn size, and what was flagged instead):
+`.gamegen/scale/art-71-75.md`. Candidates, prompts (`p-*.txt`, `common.txt`, `common-block.txt`, `common-set.txt`,
+`bg/common-bg.txt`), `jobs*.txt`, `runjobs.sh`, `bg/runbg.sh`, `costs.log`, the reshapes (`finalize.py`, `make_books.py`,
+`make_airer.py`) and the mocks (`mock2.py`, `mocks7x.py`: each picture in its box over the room's tiles and painting, Pip
+standing on it) in `.gamegen/candidates/scale2/`. Props: imagegen2 gpt-image-2.6-flare **medium**, native alpha,
+`--no-history`; refs: an ink-weight prop + a 512 px crop of the zone's far painting. Each pick cropped to its alpha box,
+reshaped in PIL to its block's exact aspect (piecewise where a band must land on a row), padded 2 px into `art/props/`,
+capped in `art/max-size.json` at about 1.5x its largest drawn size at 1920x1080, built with `tools/build-art.py`. Far
+paintings: nanogen edit mode with the zone's own far painting as the style reference, 16:9 2K (2752x1536), written as
+`game/assets/bg/<folder>/far-<v>.webp` + a 1920x1072 `-phone` copy (WebP q70, 68-227 KB, in line with the existing far paintings). Not wired in: the look/room data (the
+builder), `node tools/list-assets.mjs`.
+
+### #71 Bedroom
+
+| ID | File (source -> served) | Box (room tiles) and drawn size | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| plush-caterpillar | props/plush-caterpillar 904x304 -> 540x182 | bed-bedtop (36,24) 6x2 | a plush caterpillar lying flat | 1 | $0.03 |
+| plush-chick | props/plush-chick 644x644 -> 360x360 | (42,22) 4x4 | a round plush chick | 1 | $0.06 |
+| plush-bunny | props/plush-bunny 644x964 -> 361x540 | (46,20) 4x6 | a lop-eared plush bunny sitting | 1 | $0.05 |
+| plush-teddy | props/plush-teddy 724x1284 -> 406x720 | (50,18) 4x8, drawn 4.5 x 8 (picBox [-0.5,0,0,0]: it leans over the bunny), flipped so its back is to the headboard | a teddy sitting side-on | 1 | $0.05 |
+| bookcase-headboard | props/bookcase-headboard 904x904 -> 900x900 | (54,16) 10x10 (was a wardrobe) | the bed's pine headboard end, corner posts, flat top rail | 2 (`headboard-a`: a blue box with a cubby, read as a cabinet) | $0.12 |
+| clothes-airer | props/clothes-airer 840x960 (exact canvas, 60 px/T) | bed-rug x 9..23, rows 0..16: posts on cols 9 and 22, rail tops on rows 0,2,..,14 | a wooden folding airer front-on; one rail and the posts cut out and recomposed (`make_airer.py`) | 1 | $0.07 |
+| schoolbag | props/schoolbag 1204x604 -> 720x361 | bed-desk x 3..11, rows 48..52; its strap loop on row 50 | a small canvas schoolbag lying on its back, strap looped along its side | 1 | $0.04 |
+| peg-tray | props/peg-tray 904x293 -> 270x88 | bed-desk 3x1 at x 11, rows 22..46 step 4: drawn 3 T wide; the tray rim is the block top, the crayons stick up ~0.4 T | a cream pegboard tray with crayons, a hook | 1 | $0.03 |
+| closet-books-2..18 | props/closet-books-<h> -> 360 x 90h (the 2: 540x180) | bed-closet's nine step columns, each its block (x, y, 4, h; the last 6x2) | stacks of kids' paperbacks and comics spine-on: book bands cut from 3 stacks and restacked to each height (`make_books.py`) | 3 sources | $0.12 |
+
+### #72 Kitchen and Pantry
+
+| ID | File (source -> served) | Box and drawn size | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| kitchen-bench | props/kitchen-bench 2188x940 -> same | kit-table x 4..46, rows 16..34: the seat is the top 1/18 (row 16), splayed legs to the floor; the take's low stretcher erased (it would read as a platform) | a farmhouse pine bench | 1 | $0.05 |
+| pedal-bin | props/pedal-bin 904x1444 -> 901x1440 | kit-table x 80..90, rows 18..34 (two small feet in row 33, the lane open) | a cream enamel pedal bin | 1 | $0.05 |
+| cookbook-shelf | props/cookbook-shelf 1804x274 -> 1800x273 | kit-counter (4,8) 20x3 | cookbooks lying flat in level piles on a wall shelf (the piles repeated to 6.6:1) | 1 | $0.03 |
+| butter-dish | props/butter-dish 1004x404 -> 450x181 | kit-counter (54,14) 5x2 | a cream butter dish, flat lid | 1 | $0.05 |
+| wall-microwave | props/wall-microwave 2044x964 -> same | kit-stove (14,6) 34x16 | an over-the-range wall microwave, no numbers | 1 | $0.06 |
+| kitchen-tap | props/kitchen-tap 869x1540 -> 609x1080 | kit-sink decor (replaces faucet-handle at 22.5,29): base on the counter at x ~22.5 (row 30), ~12 T tall, the spout reaching ~5 T right over the basin | a chrome gooseneck mixer tap | 1 | $0.05 |
+| cupboard-door | props/cupboard-door 644x2084 -> 362x1170 | pan-door x 28..32, rows 17..30 | a cream panelled cupboard door, small knob | 1 | $0.04 |
+| tin-tomatoes / tin-beans | props/tin-tomatoes, tin-beans 804x804 -> 360x360 | pan-floor (6,12) 4x4; pan-lair (56,12) 4x4 | tins with painted labels, no letters (beans: an edit of the tomato tin) | 1 + 1 | $0.11 |
+| tin-tuna | props/tin-tuna 1204x604 -> 360x181 | pan-floor (10,14) 4x2; pan-lair (60,14) 3x2 (squeezed) | a ring-pull tuna tin, a painted fish | 1 | $0.05 |
+| tin-stock | props/tin-stock 704x704 -> 180x180 | pan-floor (4,14) 2x2; pan-high (7,15) 2x2 | a small square stock-cube tin | 1 | $0.06 |
+| chickpea | props/chickpea 404x404 -> 160x160 | pan-floor (36,11) 1x1 | one dried chickpea | 1 | $0.06 |
+| cereal-box-torn | props/cereal-box-torn 804x804 -> 450x450 | pan-high 'C' (2,12) 5x5, `picCut` | a small cereal box torn open at the top, O's heaped and spilling | 1 | $0.06 |
+| cereal-box-side | props/cereal-box-side 1204x404 -> 540x181 | stu-desk 'C' (42,20) 6x2, `picCut` | a mini cereal box on its side, torn end spilling O's | 1 | $0.03 |
+
+### #73 Living Room
+
+| ID | File (source -> served) | Box and drawn size | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| toy-piano | props/toy-piano 1759x1354 -> same | liv-piano x 12..51, rows 4..34 (back): the lid open over rows 4-8, the cabinet top on row 8 from x 19, its right side on col 50, the key bed jutting left to x 13 with the key tops on row 24, legs to the floor (resampled piecewise) | a red toy upright piano, its key bed sticking out at the left | 2 (`piano-a`: keys halfway up, the key bed inside the cabinet) | $0.12 |
+| piano-key-front | props/piano-key-front 1505x976 -> 180x117 | each of the 5 pads (13,24) kw 2: 2 T wide, ~1.3 T tall, its top on the pad | two white key fronts and a black key, front view | 1 | $0.05 |
+| piano-stool | props/piano-stool 904x904 -> 540x540 | liv-piano (6,28) 6x6 | a red toy piano stool | 1 | $0.06 |
+| photo-frame | props/photo-frame 904x904 -> 450x450 | the cubby (24,20) 5x5: its middle transparent (the gate is its right side) | a small gilt-and-walnut frame, empty | 1 | $0.06 |
+| table-lamp | props/table-lamp 844x1544 -> same | liv-lamp x 8..20, rows 10..32: the shade's top rim on row 10, the pole on cols 13-14, the tripod's feet on row 32 (the cricket passes between the legs) | a pleated drum-shade table lamp on a brass tripod foot | 1 | $0.05 |
+| book-pair | props/book-pair 2004x404 -> 900x181 | liv-lamp (9,32) 10x2 (was the brass "base"; the lamp stands on it) | two big hardbacks lying flat | 1 | $0.03 |
+| firebox-back | props/firebox-back 724x3064 -> 723x3060 | liv-hearth x 12..20, rows 0..34 (back) | sooty firebrick, a fire basket of cold ash, the dark throat | 1 | $0.04 |
+| mantel-shelf | props/mantel-shelf 1444x436 -> 720x217 | liv-hearth (0,14) 8x1: the shelf is the top 1 T of an 8 x 2.4 picture, the corbel under it | a mantel shelf end on a carved corbel | 1 | $0.03 |
+| dog-bowl-stand | props/dog-bowl-stand 1434x784 -> 990x541 | liv-rug x 26..37, rows 10..16 (back): the top board on row 10 | a raised dog-bowl stand, two steel bowls | 1 | $0.05 |
+| yarn-ball | props/yarn-ball 804x804 -> 180x180 | liv-armchair (1,50) 2x2 | a coral ball of wool with needles | 1 | $0.06 |
+| magazine-rack | props/magazine-rack 554x994 -> 451x810 | liv-armchair x 22.5..27.5, rows 43..52 (back, replaces the rack painter): its slats' tops on rows 46, 48, 50, magazines above | a little X-frame wooden magazine rack | 1 | $0.05 |
+| toffee | props/toffee 804x404 -> 180x90 | liv-lair (52,15) 1x1: drawn 2 x 1, the twists overhanging half a tile each side | a cellophane-wrapped toffee | 1 | $0.04 |
+
+### #74 Study, Sunroom, Basement, Attic
+
+| ID | File (source -> served) | Box and drawn size | Prompt (short) | Tries | Est. cost |
+|---|---|---|---|---|---|
+| floor-desk | props/floor-desk 2204x554 -> same | stu-desk x 10..50, rows 24..34: the top 2 rows the desktop, a leg at the left, the drawer pedestal on the right 10 T to the floor (rows 30-33 behind the cricket) | a low walnut floor desk, two drawers | 1 | $0.04 |
+| crate-upturned | props/crate-upturned 1444x724 -> 1440x722 | sun-bench, back, 16 x 8 each under the plank (e.g. x 3..19 and 23..39, rows 26..34; flip the second) | an upturned slatted fruit crate | 1 | $0.05 |
+| door-bench | props/door-bench 6504x204 -> 5850x183 | bas-workbench '#' (19,18) 65x2 | an old door edge-on: mint paint, hinges, latch plate (middle stretched to 32:1) | 1 | $0.03 |
+| cinder-blocks | props/cinder-blocks 884x1544 -> 721x1260 | bas-workbench, back, 8 x 14 under each end (x 15..23 and 79..87, rows 20..34; flip one) | two cinder blocks stacked | 1 | $0.05 |
+| furnace-burner | props/furnace-burner 1364x1764 -> same | bas-furnace (30,30) 17x18 + feet: x 30..47, rows 30..52 | the burner cabinet on four steel feet | 1 | $0.05 |
+| furnace-body | props/furnace-body 1003x1014 -> same | bas-furnace, set piece behind: ~26 x 26, x 26..52, its bottom on row 30 (rows 4..30), the flue riser reading as one of its arms | an old octopus furnace's riveted body, duct arms | 1 | $0.07 |
+| coal-bin | props/coal-bin 1334x1124 -> same | bas-coal x 28..47, rows 18..34: the bin rows 18-30, stout feet rows 30-33 (the path open between) | a plank coal bin heaped with coal | 1 | $0.06 |
+| coal-lump-a / -b | props/coal-lump-a, -b 1004x504 -> 180x90 | bas-coal's seven 2x1 steps, alternating | coal lumps | 1 + 1 | $0.07 |
+| paint-pot / -b | props/paint-pot, paint-pot-b 704x704 -> 180x180 | bas-storage (15,32), (61,32) 2x2 | paint tins with blue / ochre dribbles | 1 + 1 | $0.12 |
+| parcel | props/parcel 904x604 -> 270x180 | bas-storage (37,32), (76,32) 3x2 (flip one) | a brown-paper parcel, string, wax seal | 1 | $0.05 |
+| steel-beam | props/steel-beam 4204x204 -> 3780x183 | bas-lair (6,9) 42x2 (was a mid-air brick bridge) | a riveted steel I-beam (middle stretched to 21:1) | 1 | $0.03 |
+| biscuit-tin / -b | props/biscuit-tin, -b 1404x804 -> 630x361 | att-trunks (44,12), (70,12) 7x4 | old round biscuit tins: blue with roses, red tartan | 1 + 1 | $0.11 |
+| cigar-box / -b | props/cigar-box, -b 1324x884 -> 540x361 | att-trunks (18,12), (96,12) 6x4 | a cedar cigar box (plain crest band), a mahogany tobacco box | 1 + 1 | $0.11 |
+| attic-books-8..18 | props/attic-books-<h> -> 360 x 90h | att-boxes' six step columns (46-4i, 28-2i, 4, 8+2i) | stacks of old paperbacks and magazines, as the closet's | 2 sources | $0.07 |
+
+### #75 Far paintings
+
+| ID | File (served 2752x1536 + 1920x1072 phone) | Room (look `bg`) | What it shows | Tries | Est. cost |
+|---|---|---|---|---|---|
+| far-closet | bg/z01-bedroom/far-closet | bed-closet `{ v: 'closet' }` | coats, a dressing gown and dresses hanging huge, shoes and boots along the back, a shelf of jumpers, the door's crack of light | 1 | $0.10 |
+| far-tub | bg/z02-bathroom/far-tub | bath-tub `{ v: 'tub' }` | inside the tub: the curved enamel wall, the rim overhead, the chrome spout, the plug on its chain, steam | 1 | $0.10 |
+| far-undersink | bg/z03-kitchen/far-undersink | kit-undersink `{ v: 'undersink' }` | inside the cabinet: label-less bottles, a brush, a sponge, faint pipes, light between the doors | 1 | $0.10 |
+| far-backdoor | bg/z03-kitchen/far-backdoor | kit-pantrydoor `{ v: 'backdoor' }` | the back door with its glazed top, a doormat, wellies, a raincoat, a mop and bucket | 1 | $0.10 |
+| far-window | bg/z03-kitchen/far-window | kit-window `{ v: 'window', y: 0.5 }` (mirror off) | the window wall: the painted sill at 50% of the painting's height, so with y 0.5 it lines up with the sill plank on row 10 | 1 | $0.10 |
+| far-storage | bg/z09-basement/far-storage | bas-storage `{ v: 'storage' }` | metal shelving of boxes, paint tins, jars, a hose; a coal heap with a shovel; a bare bulb | 1 | $0.10 |
+| far-workbench | bg/z09-basement/far-workbench | bas-workbench `{ v: 'workbench' }` | a pegboard of tools, shelves of screw jars, a high cellar window, a lamp | 1 | $0.10 |
+| far-sump | bg/z09-basement/far-sump | bas-sump `{ v: 'sump' }` | the sump pit and pump, a rusty water heater, dripping pipes, a puddle | 1 | $0.10 |
+| hall far-a | bg/hall/far-a | hall-floor (with #15; zone `bg: 'hall'`) | the hall at night: a striped runner, skirting, a radiator, an open bedroom door's light, a hall table, a coat stand | 1 | $0.10 |
+| hall far-b | bg/hall/far-b | hall-top (with #15) | the upper hall from below: picture frames, a ceiling light, the attic hatch | 1 | $0.10 |
+| stairwell far-a | bg/stairwell/far-a | stair-flight, stair-foot (with #15; zone `bg: 'stairwell'`) | carpeted stairs from the bottom step: huge risers, a red-and-green runner, brass rods, spindles like trunks | 1 | $0.10 |
+| stairwell far-b | bg/stairwell/far-b | stair-landing (with #15) | the landing: the newel post, spindles, a window, a fern | 1 | $0.10 |
+
+**Checks.** Every pick has clean alpha and no text, letters or logos (the cigar box's band is a plain painted crest).
+Mocks at 30 px a tile with each room's tiles and its painting, Pip on every top (`mock71.jpg`-`mock74b.jpg`, scratch):
+the plush pile steps up to the headboard; the airer's rails sit on the one-way rows; the book stacks read as
+stacks of books at every height; the bench, bin, microwave, tap and tins read at true size beside the 1.6 T cricket; the
+toy piano's top, side and key row land on their blocks; the lamp's shade top and tripod feet land on rows 10 and 32;
+the coal bin and furnace stand on feet over the open path; the beam, door, tins and boxes fill their blocks.
+
+**Rejects** (in the candidates folder): `headboard-a` (a blue box), `piano-a` (keys halfway up, no jutting key bed).
+
