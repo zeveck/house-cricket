@@ -100,10 +100,15 @@ export default {
   // darker; flight B (the near flight) in full colour over its panelled side (under-stair-panelling). The things on
   // the steps are back pictures over hidden one-way rows (`bare`): each top is a ledge.
   'stair-landing': {
-    bg: { folder: 'stairwell', v: 'b', x: 0.3, y: 0.2 },
+    bg: { folder: 'stairwell', v: 'c', x: 0.3, y: 0.2 },
     back: [
       // the newel post at the stair head (115 cm: its cap is out of frame above the room), the gate fixed to it
       ...newel(23, 34),
+    ],
+    // [review] the bookcase (its shelves the one-way rows, between two uprights) and the stair side's spindles and rails
+    racks: [
+      { x: 7, y: 12, w: 7, h: 22, color: '#7A5236', slat: '#9C6B45' },
+      { x: 24, y: 12, w: 5, h: 22, color: '#8A5E3C', slat: '#A8784E' },
     ],
     paint: [
       { obj: 'glass', x: 22, y: 10, w: 1, h: 24, color: '#E6EEF0', pic: 'pet-gate', picBox: [-1, 0, 1, 0] }, // the 60-cm pet gate, edge-on
@@ -113,23 +118,28 @@ export default {
     ],
   },
   'stair-flight': {
-    bg: { folder: 'stairwell', v: 'b', x: 0.5, y: 0.5 },
+    bg: { folder: 'stairwell', v: 'c', x: 0.5, y: 0.5 },
     // the things on the steps: slippers and a hairbrush (A1), three hardbacks (A2), a plant pot on a paperback (the
     // half-landing), the toy train (B2's, its top two ledges here)
     bare: [
       { x: 28, y: 4, w: 3, h: 1 }, { x: 29, y: 2, w: 3, h: 1 }, { x: 28, y: 0, w: 3, h: 1 },
-      { x: 37, y: 12, w: 3, h: 1 }, { x: 38, y: 10, w: 3, h: 1 }, { x: 37, y: 8, w: 3, h: 1 },
-      { x: 44, y: 20, w: 3, h: 1 }, { x: 45, y: 18, w: 3, h: 1 }, { x: 44, y: 16, w: 3, h: 1 },
+      { x: 37, y: 12, w: 4, h: 1 }, { x: 38, y: 10, w: 4, h: 1 }, { x: 37, y: 8, w: 4, h: 1 },
+      { x: 44, y: 20, w: 3, h: 1 }, { x: 45, y: 18, w: 3, h: 1 }, { x: 44, y: 16, w: 4, h: 1 },
       { x: 32, y: 32, w: 4, h: 1 }, { x: 33, y: 34, w: 3, h: 1 },
     ],
     back: [
       { pic: 'landing-underside', x: 1, y: 7, w: 35, h: 28 },                                  // the space under the landing: its joists, the wall, a picture
-      { pic: 'far-flight-string', x: 0, y: 0, w: 52, h: 26 },                       // flight A's side board, behind
+      // [review] flight A's string, its foot a diagonal along the pitch, an apron under the half-landing; the half-landing
+      // and B1 boxed in below, down to the hall floor (on in stair-foot)
+      { pic: 'far-flight-string', x: 0, y: 0, w: 52, h: 26 },
+      { pic: 'half-landing-panelling', x: 36, y: 25, w: 16, h: 11, src: [0, 0, 1, 11 / 45] },
       { pic: 'slippers-brush', x: 27, y: 0, w: 6, h: 6 },
       { pic: 'hardback-stack', x: 37, y: 8, w: 5, h: 6 },
       { pic: 'paperback-pair', x: 44, y: 20, w: 3.7, h: 2 }, { pic: 'glazed-pot', x: 44, y: 16, w: 4, h: 4 },
       { pic: 'toy-train-stack', x: 32, y: 32, w: 5, h: 4, src: [0, 0, 1, 4 / 6] },            // (its bottom block in stair-foot)
-      { pic: 'coat-hanger', x: 35, y: 2, w: 3, h: 1.85 },                                    // hooked on A's handrail
+      // a coat hanger hooked on a spindle of A's balustrade (the spindle runs up out of frame to the handrail)
+      { pic: 'spindle', x: 35.7, y: -1, w: 1.6, h: 7, src: [0, 0.18, 1, 0.68], haze: 0.25 },
+      { pic: 'coat-hanger', x: 35, y: 2, w: 3, h: 1.85 },
     ],
     paint: [
       // the dressing gown hung over A2's edge: its side is the wall-jump's other wall (the Booties), its hem over B1
@@ -145,23 +155,28 @@ export default {
     ],
   },
   'stair-foot': {
-    bg: { folder: 'stairwell', v: 'b', x: 0.6, y: 0.8 },
+    bg: { folder: 'stairwell', v: 'c', x: 0.6, y: 0.8 },
     // shoes kicked off at the foot, folded towels, a spindle's collars, a stack of hardbacks, the toy train's tunnel
     bare: [
-      { x: 1, y: 32, w: 3, h: 1 }, { x: 1, y: 30, w: 3, h: 1 }, { x: 1, y: 28, w: 3, h: 1 },
-      { x: 8, y: 24, w: 3, h: 1 }, { x: 9, y: 22, w: 3, h: 1 }, { x: 8, y: 20, w: 3, h: 1 },
+      { x: 2, y: 32, w: 3, h: 1 }, { x: 2, y: 30, w: 3, h: 1 }, { x: 2, y: 28, w: 3, h: 1 },
+      { x: 8, y: 24, w: 4, h: 1 }, { x: 9, y: 22, w: 3, h: 1 }, { x: 8, y: 20, w: 4, h: 1 },
       { x: 18, y: 16, w: 2, h: 1 }, { x: 18, y: 14, w: 2, h: 1 }, { x: 18, y: 12, w: 2, h: 1 },
-      { x: 25, y: 8, w: 3, h: 1 }, { x: 24, y: 6, w: 3, h: 1 }, { x: 25, y: 4, w: 3, h: 1 },
+      { x: 24, y: 8, w: 4, h: 1 }, { x: 23, y: 6, w: 4, h: 1 }, { x: 24, y: 4, w: 4, h: 1 },
       { x: 33, y: 0, w: 3, h: 1 },
     ],
     back: [
-      // flight B's closed side: panelling with the under-stair cupboard, its top stepped under each tread; at its left
-      // end the bottom step and its newel, drawn (the hall floor runs in front of it)
-      { pic: 'under-stair-panelling', x: 0, y: 2, w: 37, h: 32 },
-      { pic: 'ankle-boot', x: 1, y: 28, w: 3, h: 6 }, { pic: 'trainer', x: 1, y: 30, w: 3, h: 4 }, { pic: 'slipper', x: 1, y: 32, w: 3, h: 2 },
+      // flight B's closed side: panelling with the under-stair cupboard, its top stepped under each tread, from the
+      // bottom step (col 4: [review] its left end cut so its board starts where B5 does) on under B1 and the half-landing
+      { pic: 'half-landing-panelling', x: 36, y: 0, w: 16, h: 34, src: [0, 11 / 45, 1, 1] },
+      { pic: 'under-stair-panelling', x: 4, y: 2, w: 33, h: 32, src: [4 / 37, 0, 1, 1] },
+      ...newel(2.5, 34),                                                                       // the newel at the foot of the stairs
+      { pic: 'ankle-boot', x: 2, y: 28, w: 3, h: 6 }, { pic: 'trainer', x: 2, y: 30, w: 3, h: 4 }, { pic: 'slipper', x: 2, y: 32, w: 3, h: 2 },
       { pic: 'towel-pile', x: 8, y: 20, w: 5, h: 6 },
-      { pic: 'spindle', x: 18, y: 4, w: 2, h: 14 },                                            // a spare spindle stood on B4: its collars on rows 12, 14, 16
-      { pic: 'hardback-stack', x: 23, y: 4, w: 5, h: 6, flip: true },
+      // a spindle of B's balustrade on B4: its collars on rows 12, 14, 16; [review] it runs on up out of frame to the
+      // handrail (its flat cap cut off: it read as a step)
+      { pic: 'spindle', x: 18, y: 6, w: 2, h: 12, src: [0, 2 / 14, 1, 1] },
+      { pic: 'spindle', x: 18, y: -1, w: 2, h: 7, src: [0, 0.18, 1, 0.68] },
+      { pic: 'hardback-stack', x: 23, y: 4, w: 5, h: 6, flip: true },                         // books 4 wide: ledges cols 24-27, 23-26, 24-27
       { pic: 'toy-train-stack', x: 32, y: 0, w: 5, h: 2, src: [0, 4 / 6, 1, 1] },             // the tunnel's bottom block (the train is in stair-flight)
     ],
     paint: [

@@ -1560,15 +1560,15 @@
 ]
 },
 "props/far-flight-string.webp": {
-"src": "74b52fbec7dc26632e5d16217d9e13770c28e051",
+"src": "74fea475a55247c487fafe753ceb654b2d9b5036",
 "set": {
 "q": 90,
 "m": 6,
 "max": 3124
 },
 "size": [
-3124,
-1564
+3120,
+1560
 ]
 },
 "props/faucet-handle.webp": {
@@ -1713,6 +1713,18 @@
 "size": [
 165,
 200
+]
+},
+"props/half-landing-panelling.webp": {
+"src": "3b34df5724783aecd104f0754921a14a0c77b98d",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+960,
+2700
 ]
 },
 "props/hardback-stack.webp": {
