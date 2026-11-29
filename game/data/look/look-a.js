@@ -63,6 +63,7 @@ export default {
     bare: [{ x: 3, y: 48, w: 8, h: 1 }, { x: 4, y: 50, w: 6, h: 1 }],
   },
   'bed-closet': {
+    bg: { v: 'closet', mirror: false, x: 0.2, y: 0.5 }, // [issue #75] inside the closet: coats and dresses hanging huge, shoes along the back (was the bedroom's painting)
     paint: [
       // shoe boxes stacked up to the bed side
       ...[[32, 32, 37], [30, 28, 31], [28, 24, 27], [26, 20, 23], [24, 16, 19], [22, 12, 15], [20, 8, 11], [18, 4, 7], [16, 0, 3]]
@@ -150,6 +151,7 @@ export default {
     ],
   },
   'bath-tub': {
+    bg: { v: 'tub', mirror: false, x: 0.2, y: 0.25 }, // [issue #75] inside the tub: its curved enamel wall rising (was the tub seen from outside)
     paint: [
       { kind: 'cereal', x: 46, y: 15, w: 4, h: 1 },                              // keep the hair-and-soap plug as it was
       { obj: 'wood', x: 28, y: 11, w: 4, h: 1, color: '#B89270' },               // the soap ledge
@@ -205,6 +207,7 @@ export default {
     ],
   },
   'kit-undersink': {
+    bg: { v: 'undersink', mirror: false, x: 0.15, y: 0.75 }, // [issue #75] inside the under-sink cabinet (was the open kitchen with the fridge)
     paint: [
       { obj: 'metal', x: 18, y: 1, w: 3, h: 9, color: '#9AA3AA', axis: 'v' },    // the drain pipe
       { obj: 'metal', x: 18, y: 9, w: 10, h: 2, color: '#9AA3AA', axis: 'h' },   // the U-bend
@@ -213,6 +216,7 @@ export default {
     ],
   },
   'kit-window': {
+    bg: { v: 'window', mirror: false, x: 0.2, y: 0.5 }, // [issue #75] the window wall, its painted sill on the row-10 plank (the window was painted far above its sill)
     paint: [
       { obj: 'wood', x: 30, y: 10, w: 54, h: 1, color: '#E0CFAE' },              // the window sill
       { obj: 'wood', x: 2, y: 10, w: 12, h: 1, color: '#E0CFAE' },               // the far end of the sill
@@ -230,6 +234,7 @@ export default {
     ],
   },
   'kit-pantrydoor': {
+    bg: { v: 'backdoor', mirror: false, x: 0.9, y: 0.6 }, // [issue #75] the back door with its mat and boots (was the open kitchen with the fridge)
     paint: [
       { obj: 'wood', x: 48, y: 21, w: 12, h: 1, color: '#8C5E3C' },              // the boot shelf
     ],

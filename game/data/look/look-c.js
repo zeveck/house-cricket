@@ -143,6 +143,7 @@ export default {
     ],
   },
   'bas-storage': {
+    bg: { v: 'storage', mirror: false, x: 0.5, y: 0.5 }, // [issue #75] metal shelving, paint tins and a coal corner (was the furnace again)
     paint: [
       // the tops of the stacked storage boxes over the beetle corridor
       box(8, 11, 10, 4, '#B4855A', { label: true }), box(18, 11, 12, 4, '#C49A66', { marks: true }),
@@ -157,6 +158,7 @@ export default {
     ],
   },
   'bas-workbench': {
+    bg: { v: 'workbench', mirror: false, x: 0.6, y: 0.5 }, // [issue #75] a pegboard of tools and a high cellar window (was the furnace again)
     paint: [
       { obj: 'metal', x: 27, y: 32, w: 3, h: 2, color: '#8E969E', axis: 'v', bands: 0 }, // the tin
       { obj: 'metal', x: 46, y: 30, w: 3, h: 3, color: '#5E6A7A', axis: 'v', bands: 20 }, // the vise
@@ -176,6 +178,7 @@ export default {
     ],
   },
   'bas-sump': {
+    bg: { v: 'sump', mirror: false, x: 0.3, y: 0.7 }, // [issue #75] the sump pit, a water heater and dripping pipes (was the furnace again)
     paint: [
       ...[[20, 2], [33, 1], [47, 3], [60, 1], [71, 2]].map(([x, h]) => ({ obj: 'metal', x, y: 19, w: 2, h, color: '#8A7A6A', axis: 'v', bands: 0 })), // dripping pipe stubs
       { obj: 'appliance', x: 85, y: 32, w: 4, h: 2, color: '#6A8270', panel: false },     // the sump pump (crack stays)
