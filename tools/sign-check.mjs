@@ -218,7 +218,7 @@ console.log(`${n} signs (${notes} notes, ${cards} cards), ${script.length} scrip
   const SPOT = {
     'dragon-lair pull-chain@76,7': 'the chain of the hanging lamp (the light entity draws the shade on it)',
     'bed-desk pin@4.5,31.6': 'a big push pin stuck in the top of the painted tin (the tin is drawn taller than its tiles)',
-    'hall-top pull-chain@38,3': 'hangs from the light fixture painted on the hall ceiling (the hall opens upward there)',
+    'hall-top pull-chain@46.4,5.5': '[issue #80] the loft hatch\'s pull cord, hanging from the ring catch on its open panel (the loft-hatch picture)',
     'kit-sink kitchen-tap@24.66,29': '[issue #72] the tap\'s foot is on the left counter at the basin\'s edge (cols 21-23, row 30); its gooseneck reaches out over the water',
   };
   // point props drawn standing on their tile's floor (main.js drawMetaWorld, render.js, mech-draw.js); hooks,

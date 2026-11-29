@@ -89,10 +89,10 @@ export const ROOMS = [
 
   // ===== Hall (link; Bedroom palette and paintings) =====
   R('hall-top', 'hall', 'The Hall, Up High', 8, 3, 2, 1, { purpose: ['link', 'notCricket', 'shortcut'],
-    brief: 'You arrive on top of the bedroom door frame (a ledge at row 14 on the left). The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).',
+    brief: 'You arrive through the gap at the ajar bedroom door\'s latch edge (rows 10-13; the door, side-on, is the solid cut wall at cols 0-6 running up out of frame) onto its lever handle, 95 cm up (the top of the door below the gap, row 14). Beside it the coat stand\'s turned top (cols 10-11, row 14) is hidden in the coats hanging over it; between them the 3-wide shaft drops onto the dehumidifier. The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room, its 65-cm frame G cols 26-35 and 42-51, its panel hanging open with a pull cord on the ring catch): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).',
     notCricket: 'hallAlarm', props: ['smoke-alarm'] }),
   R('hall-floor', 'hall', 'The Hall', 8, 4, 2, 2, { purpose: ['link', 'loud', 'secret'],
-    brief: 'Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps on its charging dock mid-hall (harmless, it never moves; its wheels on the floor, a blinking charge light): its lid is a hidden one-way row (row 32, cols 28-34) you can stand on, and a Rubber Band super-jump from it reaches the row-24 frame (a second way up; the Band always comes after the Booties). A knee-high dehumidifier (18 tiles) stands behind the bedroom door, the coat-stand pole and the linen shelf; its intake grille, at cricket level in the linen-closet nook (left, y 5), is a loud zone with a low ceiling and its own hum; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.',
+    brief: 'Nothing half-size: the bedroom door (cols 0-6) runs up out of frame. A 45-cm dehumidifier (G, slick: cols 7-15, rows 16-31) stands against the door on its casters; the crawl under it (rows 32-33, a cul-de-sac against the door) is its intake, a loud zone with its own hum; with the Cotton Earplugs you crawl in from the right to a song-seed rolled under it. The coat stand\'s pole (cols 10-11, rows 0-13) stands behind it, so a 3-wide # shaft (cols 7-9) rises from the machine\'s top to the door handle (Booties back up). Beside it a slatted pine shoe bench (one-way slats: the seat row 17, shelves rows 23 and 29; walk under it) with a slipper and a trainer on each shelf: every step up is 2 rows (Jump 2). The robot vacuum sleeps on its charging dock under the bench (harmless, it never moves; a blinking charge light): its lid (row 32, cols 28-34) and the dock\'s top (row 31) are hidden one-way rows, the first steps back up; a Rubber Band super-jump from the lid reaches the bench\'s slats. Long runner rug to the Bathroom door (right, y 5).',
     loud: true, secrets: ['hall-songseed-closet'], enemies: [], props: [] }),
 
   // ===== z02 Bathroom (x 10-15, y 3-5) =====
@@ -360,7 +360,7 @@ export const LINKS = [
   L('bed-dresser', 'bed-lair', 'top', [6, 4], [20, 27], null, { note: '[issue #79] up through the torn vent in the tank\'s base frame (the flap), from the crawl over the plan chest' }),
   X('bed-lair', 'hall-top', 'right', [7, 3], [10, 13], { kind: 'rescue', cricket: 'stripe', where: 'a' }, { note: 'floor row 14 on both sides; the boss module opens it when Stripe is freed' }),
   // hall
-  L('hall-top', 'hall-floor', 'bottom', [8, 3], [0, 31], { kind: 'oneWay', oneWay: 'a->b', note: 'drop down; going back up needs Booties (G walls near the hatch), or the Rubber Band from the sleeping vacuum\'s lid (req28 #58; the Band always comes after the Booties)' }),
+  L('hall-top', 'hall-floor', 'bottom', [8, 3], [0, 31], { kind: 'oneWay', oneWay: 'a->b', note: 'drop down; going back up needs Booties (the shaft above the dehumidifier, reached over the shoe bench; G walls near the hatch)' }),
   X('hall-floor', 'bath-door', 'right', [9, 5], DOOR),
   X('att-hatch', 'hall-top', 'bottom', [9, 2], [4, 9], { kind: 'cereal', item: 'thimble', oneWay: 'a->b', where: 'a' }, { note: 'the attic hatch latch: C tiles in att-hatch rows 16-17, cols 4-9 of cell x 9; hall-top leaves its top row open there (no clingable walls within 12 tiles below)' }),
   // bathroom
@@ -476,7 +476,7 @@ export const SECRETS = [
   S('bed-seedheart-sill', 'bed-bedtop', 'seedHeart', 'band', 'the window sill above the headboard (in view from the start)'),
   S('bed-mote', 'bed-carrier', 'songSeed', 'crack', 'the baseboard crack behind the Carrier'),
   // hall
-  S('hall-songseed-closet', 'hall-floor', 'songSeed', 'earplugs', 'past the dehumidifier\'s grille in the linen closet'),
+  S('hall-songseed-closet', 'hall-floor', 'songSeed', 'earplugs', 'rolled under the dehumidifier, at the far end of its loud crawl'),
   // z02
   S('bath-mote', 'bath-toilet', 'crumbs', 'crack', 'at the pedestal\'s foot'),
   S('bath-songseed-cabinet', 'bath-cabinet', 'songSeed', 'band', 'top of the shaving mirror'),

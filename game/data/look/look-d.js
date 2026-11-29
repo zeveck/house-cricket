@@ -7,23 +7,56 @@ const flue = (h) => [
   { obj: 'brick', x: 0, y: 0, w: 32, h, color: '#9C4F3B' },                                  // the flue walls
 ];
 export default {
-  // ---- the Hall (the Bedroom's paintings: variant b, the curtained window, no gecko tank) ----
+  // ---- the Hall ([issue #80] its own paintings, bg/hall: the attic hatch and frames up high, the runner below) ----
+  // The bedroom door is the cut end wall, side-on (cols 0-6), drawn by one repeatable door-edge strip running on from
+  // hall-top into hall-floor (global row g = hall-top row, or 18 + hall-floor row; the strip repeats every 21 rows),
+  // a lamp-lit crack down its latch edge; the coat stand's pole (cols 10-11) runs on down behind the dehumidifier.
   'hall-top': {
-    bg: { v: 'b', mirror: true, x: 0.5, y: 0.2 },
+    bg: { folder: 'hall', v: 'b', x: 0.5, y: 0.2 },
+    back: [
+      { pic: 'coats-hanging', x: 3, y: 0, w: 16, h: 14, src: [0, 0.5, 1, 1] },                   // (its lower half: the room's top cuts it) coats, a scarf and a hat over the stand's top
+      { pic: 'coat-stand-pole', x: 10, y: 14, w: 2, h: 4, src: [0, 0, 1, 4 / 21] },
+      { pic: 'door-edge', x: 0, y: 0, w: 7, h: 10, src: [0, 0, 1, 10 / 21] },                   // the door above the gap
+      { pic: 'door-edge', x: 0, y: 14, w: 7, h: 4, src: [0, 14 / 21, 1, 18 / 21] },             // and below it
+      { pic: 'door-crack-light', x: 5.5, y: 0, w: 2, h: 18 },                                   // the bedroom lamp's light down the latch edge
+      { pic: 'loft-hatch', x: 26, y: 0, w: 26, h: 5 },                                          // the frame on row 0, the panel hanging open
+    ],
     paint: [
-      { obj: 'wood', x: 30, y: 0, w: 18, h: 1, color: '#B08A62', grain: 'h' },                // the attic hatch's frame
-      { obj: 'wood', x: 0, y: 14, w: 7, h: 4, color: '#E6DCCB', grain: 'v' },                 // the bedroom door frame (painted)
-      { obj: 'wood', x: 10, y: 14, w: 2, h: 4, color: '#6E4B33', grain: 'v' },                // the coat-stand pole's top
+      { obj: 'wood', x: 0, y: 0, w: 7, h: 10, color: '#E6DCCB', grain: 'v', under: 'door-edge' },
+      // where you arrive: the lever handle and latch plate on the door's edge, the lever's top on row 14 (95 cm up)
+      { obj: 'wood', x: 0, y: 14, w: 7, h: 4, color: '#E6DCCB', grain: 'v', pic: 'lever-handle', picBox: [0, -0.25, 0, -1.98] },
+      { obj: 'wood', x: 10, y: 14, w: 2, h: 4, color: '#6E4B33', grain: 'v', under: 'coat-stand-pole' }, // the pole's top (in the coats)
+      { obj: 'wood', x: 26, y: 0, w: 10, h: 1, color: '#B08A62', grain: 'h', under: 'loft-hatch' },      // the attic hatch's frame
+      { obj: 'wood', x: 42, y: 0, w: 10, h: 1, color: '#B08A62', grain: 'h', under: 'loft-hatch' },
       { obj: 'stone', x: 63, y: 0, w: 1, h: 18, color: '#7C98C4' },                           // the far wall (painted plaster)
     ],
   },
   'hall-floor': {
-    bare: [{ x: 28, y: 32, w: 7, h: 1 }, { x: 35, y: 31, w: 2, h: 1 }], // [request 28 #58] the sleeping vacuum's lid and its dock's tower top: one-way rows their pictures draw
+    bg: { folder: 'hall', v: 'a', x: 0.4, y: 0.6 },
+    // the bench's slats (seat row 17, shelves 23 and 29) and its shoes, then [request 28 #58] the sleeping vacuum's lid
+    // and its dock's tower top: one-way rows their pictures draw
+    bare: [
+      { x: 16, y: 17, w: 28, h: 1 }, { x: 17, y: 23, w: 26, h: 1 }, { x: 17, y: 29, w: 26, h: 1 },
+      { x: 21, y: 19, w: 3, h: 1 }, { x: 24, y: 21, w: 3, h: 1 }, { x: 21, y: 25, w: 3, h: 1 }, { x: 24, y: 27, w: 3, h: 1 },
+      { x: 28, y: 32, w: 7, h: 1 }, { x: 35, y: 31, w: 2, h: 1 },
+    ],
+    back: [
+      { pic: 'coat-stand-pole', x: 10, y: 0, w: 2, h: 21 },                                    // on down behind the dehumidifier
+      { pic: 'coat-stand-pole', x: 10, y: 21, w: 2, h: 10, src: [0, 0, 1, 10 / 21] },
+      { pic: 'coat-stand-feet', x: 7, y: 30, w: 8, h: 4 },                                     // its feet on the runner, under the machine
+      { pic: 'door-edge', x: 0, y: 0, w: 7, h: 3, src: [0, 18 / 21, 1, 1] },
+      { pic: 'door-edge', x: 0, y: 3, w: 7, h: 21 },
+      { pic: 'door-edge', x: 0, y: 24, w: 7, h: 10, src: [0, 0, 1, 10 / 21] },
+      { pic: 'door-crack-light', x: 5.5, y: 0, w: 2, h: 34 },
+      { pic: 'shoe-bench', x: 16, y: 17, w: 28, h: 17 },                                       // a slatted pine shoe bench, its slats on rows 17, 23, 29
+      { pic: 'trainer', x: 21, y: 19, w: 3, h: 4 }, { pic: 'slipper', x: 24, y: 21, w: 3, h: 2 }, // its shoes, toe-on: the steps
+      { pic: 'trainer', x: 21, y: 25, w: 3, h: 4 }, { pic: 'slipper', x: 24, y: 27, w: 3, h: 2 },
+    ],
     paint: [
-      { obj: 'wood', x: 0, y: 0, w: 7, h: 30, color: '#7C98C4', grain: 'v', planks: 60, knobs: [[4, 20]] }, // the bedroom door (painted blue)
-      { obj: 'wood', x: 7, y: 30, w: 9, h: 2, color: '#E6DCCB', grain: 'h' },                 // the linen shelf
-      { obj: 'wood', x: 0, y: 30, w: 7, h: 2, color: '#E6DCCB', grain: 'h' },                 // the door frame's foot
-      { obj: 'wood', x: 10, y: 0, w: 2, h: 28, color: '#6E4B33', grain: 'v' },                // the coat-stand pole
+      { obj: 'wood', x: 0, y: 0, w: 7, h: 34, color: '#E6DCCB', grain: 'v', under: 'door-edge' }, // the bedroom door, side-on
+      { obj: 'wood', x: 10, y: 0, w: 2, h: 14, color: '#6E4B33', grain: 'v', under: 'coat-stand-pole' }, // the coat-stand pole
+      // the dehumidifier (45 cm, as before) against the door on its casters: the crawl under it is its loud intake
+      { obj: 'appliance', x: 7, y: 16, w: 9, h: 16, color: '#E8E2D6', pic: 'dehumidifier-face', picBox: [0, 0, 0, 0] },
       { obj: 'fabric', x: 0, y: 34, w: 64, h: 2, color: '#C8564B', pattern: 'stripe', accent: '#F2C46D' }, // the runner rug
     ],
   },

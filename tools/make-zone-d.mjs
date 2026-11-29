@@ -58,13 +58,17 @@ const deco = (prop, x, y, h, o = {}) => ({ prop, x, y, h, ...o });
 // THE HALL (cells x 8-9, y 3-5; the Bedroom's palette and paintings)
 // =================================================================================================
 function hallTop() {
-  // 64x18. In from the bed-lair (left, rows 10-13, floor row 14) onto the bedroom door frame.
+  // 64x18. [issue #80] In from the bed-lair (left, rows 10-13, floor row 14) through the ajar bedroom door's gap, onto its
+  // lever handle 95 cm up (the top of # (0,14)). The door is the cut end wall, side-on (cols 0-6), running up out of
+  // frame; only the part by the handle stands open. The coat stand's turned top (cols 10-11, row 14) is in the coats
+  // hanging over it; the loft hatch has its real 65-cm frame (G cols 26-35 and 42-51) round the opening (cols 36-41).
   const g = new G(2, 1).border('#');
+  g.box(0, 0, 7, 10, '#');                               // the door above the gap (up out of frame)
   g.open('left', 10, 13);
-  g.box(30, 0, 18, 1, 'G').open('top', 36, 41);           // the attic hatch (C latch is in att-hatch); G around it
-  g.box(0, 14, 7, 4, '#');                               // the door frame (a ledge at row 14)
+  g.box(26, 0, 10, 1, 'G').box(42, 0, 10, 1, 'G').open('top', 36, 41); // the attic hatch's frame (the C latch is in att-hatch)
+  g.box(0, 14, 7, 4, '#');                               // the door below the gap: its top is the lever handle
   g.box(7, 17, 56, 1, '.');                              // the whole floor is open: drop into the Hall
-  g.box(10, 14, 2, 4, '#');                              // the coat-stand pole's top (flush with the door frame)
+  g.box(10, 14, 2, 4, '#');                              // the coat-stand pole's top (in the coats)
   g.box(63, 0, 1, 18, 'G');                              // far wall (G: nothing to climb near the hatch)
   g.mark(3, 13, 'k');
   return {
@@ -72,7 +76,7 @@ function hallTop() {
     bg: { v: 'a', x: 0.5, y: 0.15 },
     decor: [
       deco('smoke-alarm', 22, 3.1, 3.1, { layer: 'mid' }), // [issue #69] 13 cm across, on the ceiling
-      deco('pull-chain', 38, 3, 2.6),
+      deco('pull-chain', 46.4, 5.5, 2.6),                  // [issue #80] the hatch's pull cord, hanging from its ring catch (loft-hatch)
       deco('marble', 2, 13, 0.65, { layer: 'mid' }),
     ],
     fx: [{ kind: 'dust', x: 8, y: 2, w: 50, h: 12 }],
@@ -84,55 +88,48 @@ function hallTop() {
   };
 }
 function hallFloor() {
-  // 64x36. Drop down picture-frame ledges to the runner rug; the Bathroom door is right
-  // (rows 30-33); the linen-closet nook (left, low) is the bottom of a knee-high dehumidifier standing behind the
-  // door, the pole and the shelf: its intake grille is the loud zone (it guards the song-seed).
-  // [request 28 #58] The robot vacuum (the Rug's) sleeps on its charging dock out on the hall floor: its lid is a
-  // hidden one-way row you can stand on (look-d.js `bare`).
+  // 64x36. [issue #80] Nothing half-size: the bedroom door (cols 0-6) runs up out of frame; a 45-cm dehumidifier (G
+  // (7,16) 9x16, plastic: slick) stands against it on casters, its loud crawl underneath (rows 32-33, a cul-de-sac
+  // against the door) guarding the song-seed; the coat stand's pole (cols 10-11, rows 0-13) stands behind it, so a
+  // 3-wide shaft (cols 7-9) rises from the machine's top to the handle (Booties back up). Beside it a slatted pine shoe
+  // bench (one-way slats: the seat row 17, shelves rows 23 and 29; legs drawn behind, walk under it), its shoes the
+  // 2-row steps between the shelves, and the robot vacuum (the Rug's) asleep on its dock under it: its lid is a hidden
+  // one-way row (look-d.js `bare`). Long runner rug to the Bathroom door (right, rows 30-33).
   const g = new G(2, 2).border('#');
   g.box(7, 0, 56, 1, '.');                               // open to hall-top
   g.box(0, 34, 64, 2, '#').open('right', 30, 33);        // the floor (runner rug); the Bathroom door
-  g.box(0, 0, 7, 32, '#');                               // the bedroom door and its frame
-  g.box(10, 0, 2, 28, '#');                              // the coat-stand pole: a 3-wide # shaft with the door (Booties back up)
-  g.box(7, 30, 9, 2, '#');                               // the linen shelf: the nook's low ceiling
-  g.box(1, 32, 15, 2, '.');                              // the nook (2 tiles high)
-  g.box(16, 32, 3, 1, '=');                              // a folded-towel step up to the shelf top
-  // picture-frame ledges (one-way), all downhill from the door frame. [issue 57] The row-13 ledge was a
-  // "coat hook" with a hook drawn on it: hooks are the floss mechanic, so it is a plain ledge now
-  g.box(14, 3, 6, 1, '=').box(21, 8, 6, 1, '=').box(15, 13, 4, 1, '=').box(23, 18, 6, 1, '=').box(30, 24, 6, 1, '=');
-  g.box(40, 32, 7, 1, '=');                              // a low shoe rack (walk under it)
-  // [request 28 #58] the sleeping vacuum's lid: walk past it on the floor, jump on, Down+Jump to drop off. (A Rubber
-  // Band super-jump from it reaches the row-24 frame: a second way up for Band owners, who always have the Booties.)
+  g.box(0, 0, 7, 34, '#');                               // the bedroom door, side-on
+  g.box(10, 0, 2, 14, '#');                              // the coat-stand pole: a 3-wide # shaft with the door (Booties back up)
+  g.box(7, 16, 9, 16, 'G');                              // the dehumidifier (its crawl, rows 32-33, open under it)
+  // the shoe bench: the seat and two shelves (one-way slats), and its shoes, toe-on: a slipper (2 rows) and a trainer
+  // (4 rows) on each shelf, so every step up is 2 rows (Jump 2)
+  g.box(16, 17, 28, 1, '=').box(17, 23, 26, 1, '=').box(17, 29, 26, 1, '=');
+  g.box(24, 27, 3, 1, '=').box(21, 25, 3, 1, '=').box(24, 21, 3, 1, '=').box(21, 19, 3, 1, '=');
+  // [request 28 #58] the sleeping vacuum's lid (now under the bench): walk past it on the floor, jump on, Down+Jump to
+  // drop off; a Rubber Band super-jump from it reaches the bench's slats (owners of the Band always have the Booties)
   g.box(28, 32, 7, 1, '=');
   g.box(35, 31, 2, 1, '=');                              // [req28 review] the dock's tower top, a tile above the lid: a step, so it holds you
-  g.mark(30, 33, 'P').mark(22, 33, 'k').mark(24, 7, 'k').mark(48, 33, 'k');
+  g.mark(30, 33, 'P').mark(22, 33, 'k').mark(38, 16, 'k').mark(48, 33, 'k');
   return {
     id: 'hall-floor', name: 'The Hall', x: 8, y: 4,
-    // [request 28 #58] the dehumidifier's own hum, louder near its grille, muffled with the Earplugs (audio.js loopAt)
-    bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dehumidifier-hum'], loopAt: { 'dehumidifier-hum': { x: 9, y: 33, near: 16, far: 4, r: 30 } },
+    // [request 28 #58] the dehumidifier's own hum, louder near its intake over the crawl, muffled with the Earplugs (audio.js loopAt)
+    bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dehumidifier-hum'], loopAt: { 'dehumidifier-hum': { x: 11, y: 33, near: 16, far: 4, r: 30 } },
     decor: [
-      deco('drawer-pull', 4, 20, 1.5),                     // the bedroom door's knob
-      // [request 28 #58] knee-high (45 cm = 18 tiles); its casters sink 0.3 tile into the runner's pile. Hazed from 0.1
-      // at the grille to 0.45 higher up, so it is never a dark slab. It stands over its loud nook (the loud zone, cols
-      // 6-11), where its hum comes from (569af81); the coat-stand pole and the linen shelf still cross it (issue #80)
-      deco('dehumidifier-big', 10.4, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
       // its dock behind its rear end (drawn first), its green charge light blinking. [req28 review] Its tower top reads
-      // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`; a Band charge from it reaches
-      // only the row-24 frame, as from the lid)
+      // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`)
       deco('vacuum-dock', 34.76, 33, 3.0, { layer: 'back', behind: true, lid: [35, 31, 2], light: [0.497, 0.181, '#7CE08A', 150] }), // its tower top (cols 35-36) is a hidden one-way row too
       // asleep: wheels on the runner, its lid on the hidden row 32 (cols 28-34), a contact shadow, a darker lid edge,
       // the blue ring breathing every 4 s; landing on it dips it 1 px with a sleepy bloop (render.js, audio.js)
-      deco('sprites/enemies/vacuum/0.webp', 31, 33.145, 2.21, { layer: 'back', lid: [28, 32, 7], shadow: [0.92, 0], edge: [0.035, 0.1, 0.9], breathe: [0.103, 0.26, 0.875, '#7FD6E8', 240] }),
-      deco('bottle-cap', 44, 31, 0.6, { layer: 'mid' }), // [issue 40] was a die
+      deco('sprites/enemies/vacuum/0.webp', 31, 33.145, 2.21, { layer: 'mid', lid: [28, 32, 7], shadow: [0.92, 0], edge: [0.035, 0.1, 0.9], breathe: [0.103, 0.26, 0.875, '#7FD6E8', 240] }),
+      deco('bottle-cap', 46, 33, 0.6, { layer: 'mid' }), // [issue 40] was a die
       deco('pillow-hill', 54.75, 33, 3, { layer: 'back', haze: 0.3 }), // [request 28 #59] the throw pillow at house scale: a hill by the Bathroom door
     ],
-    paint: [{ kind: 'plaster', x: 7, y: 30, w: 9, h: 2 }],
     grid: g,
     entities: [
-      { type: 'loud', x: 6, y: 32, w: 6, h: 2, what: 'The dehumidifier', lint: true },
-      { type: 'secret', id: 'hall-songseed-closet', x: 2, y: 33 },
-      sign(7, 29, 4, TEXT.signs.wallJump),
-      sign(18, 33, 6, TEXT.signs.earplugsHall),
+      { type: 'loud', x: 7, y: 32, w: 9, h: 2, what: 'The dehumidifier', lint: true },
+      { type: 'secret', id: 'hall-songseed-closet', x: 8, y: 33 },
+      sign(7, 15, 3, TEXT.signs.wallJump),
+      sign(17, 33, 6, TEXT.signs.earplugsHall),
     ],
   };
 }

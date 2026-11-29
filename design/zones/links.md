@@ -57,30 +57,30 @@ Spans are in the local tiles of the shared cell: rows 0-17 for a left/right edge
 
 Cell 8,3, 2x1 screens (64x18 tiles). Purpose: link, notCricket, shortcut.
 
-You arrive on top of the bedroom door frame (a ledge at row 14 on the left). The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).
+You arrive through the gap at the ajar bedroom door's latch edge (rows 10-13; the door, side-on, is the solid cut wall at cols 0-6 running up out of frame) onto its lever handle, 95 cm up (the top of the door below the gap, row 14). Beside it the coat stand's turned top (cols 10-11, row 14) is hidden in the coats hanging over it; between them the 3-wide shaft drops onto the dehumidifier. The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room, its 65-cm frame G cols 26-35 and 42-51, its panel hanging open with a pull cord on the ring catch): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).
 
 - Not-Cricket / gag: hallAlarm (TEXT.npcs.hallAlarm or TEXT.oneLiners.hallAlarm)
 - props: smoke-alarm
 
 Exits:
 - left -> **bed-lair** (z01-bedroom, builder A) at cell 7,3 right of bed-lair, rows 10-13 **(exact)**; gate: rescue (stripe freed) built in the first room. floor row 14 on both sides; the boss module opens it when Stripe is freed
-- bottom -> **hall-floor** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (G walls near the hatch), or the Rubber Band from the sleeping vacuum's lid (req28 #58; the Band always comes after the Booties))
+- bottom -> **hall-floor** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (the shaft above the dehumidifier, reached over the shoe bench; G walls near the hatch))
 - top -> **att-hatch** (z10-attic, builder D) at cell 9,2 bottom of att-hatch, cols 4-9 **(exact)**; gate: cereal (Thimble Helmet) one-way a->b built in the first room. the attic hatch latch: C tiles in att-hatch rows 16-17, cols 4-9 of cell x 9; hall-top leaves its top row open there (no clingable walls within 12 tiles below)
 
 ### hall-floor: The Hall
 
 Cell 8,4, 2x2 screens (64x36 tiles). Purpose: link, loud, secret.
 
-Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps on its charging dock mid-hall (harmless, it never moves; its wheels on the floor, a blinking charge light): its lid is a hidden one-way row (row 32, cols 28-34) you can stand on, and a Rubber Band super-jump from it reaches the row-24 frame (a second way up; the Band always comes after the Booties). A knee-high dehumidifier (18 tiles) stands behind the bedroom door, the coat-stand pole and the linen shelf; its intake grille, at cricket level in the linen-closet nook (left, y 5), is a loud zone with a low ceiling and its own hum; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.
+Nothing half-size: the bedroom door (cols 0-6) runs up out of frame. A 45-cm dehumidifier (G, slick: cols 7-15, rows 16-31) stands against the door on its casters; the crawl under it (rows 32-33, a cul-de-sac against the door) is its intake, a loud zone with its own hum; with the Cotton Earplugs you crawl in from the right to a song-seed rolled under it. The coat stand's pole (cols 10-11, rows 0-13) stands behind it, so a 3-wide # shaft (cols 7-9) rises from the machine's top to the door handle (Booties back up). Beside it a slatted pine shoe bench (one-way slats: the seat row 17, shelves rows 23 and 29; walk under it) with a slipper and a trainer on each shelf: every step up is 2 rows (Jump 2). The robot vacuum sleeps on its charging dock under the bench (harmless, it never moves; a blinking charge light): its lid (row 32, cols 28-34) and the dock's top (row 31) are hidden one-way rows, the first steps back up; a Rubber Band super-jump from the lid reaches the bench's slats. Long runner rug to the Bathroom door (right, y 5).
 
 - loud zone(s): `{type:'loud'}` with a low ceiling across the passage
 
 Exits:
-- top -> **hall-top** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (G walls near the hatch), or the Rubber Band from the sleeping vacuum's lid (req28 #58; the Band always comes after the Booties))
+- top -> **hall-top** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (the shaft above the dehumidifier, reached over the shoe bench; G walls near the hatch))
 - right -> **bath-door** (z02-bathroom, builder A) at cell 9,5 right of hall-floor, rows 12-15 **(exact)**; gate: open
 
 Secrets:
-- `hall-songseed-closet` songSeed: past the dehumidifier's grille in the linen closet; needs **earplugs**
+- `hall-songseed-closet` songSeed: rolled under the dehumidifier, at the far end of its loud crawl; needs **earplugs**
 
 ### stair-landing: The Landing
 

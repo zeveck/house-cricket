@@ -24,20 +24,41 @@ function climb(a, done, first = R) {
   return a;
 }
 
-// ---- link-hall: from the bedroom door frame down to the Bathroom door, then back up with the Booties ----
+// ---- link-hall: [issue #80] in through the bedroom door's gap onto its handle, down the shaft onto the dehumidifier and
+// along the shoe bench's seat to the Bathroom door; then back up over the bench (the vacuum's lid, its dock, the shoes on the
+// shelves, the seat), onto the dehumidifier and up the shaft with the Booties to the handle ----
+// Hop onto the one-way row `top` (feet in tiles) at column x: walk there, then jump until standing on it. With `hop`
+// ('R' or 'L'), walk to x and jump on across that way (onto a step beside the one you stand on).
+function stepTo(a, x, top, label, hop) {
+  const dir = tx(a.g) < x ? R : L;
+  a.down(dir).until((g) => (dir === R ? tx(g) >= x : tx(g) <= x), 600, `${label}: to ${x}`).up(dir).wait(3);
+  if (hop) { const h = hop === 'R' ? R : L; a.down(h).tap(J, 16).until((g) => ground(g), 90, `${label}: landed`).up(h).wait(3); }
+  for (let i = 0; i < 4 && ty(a.g) > top + 0.1; i++) a.tap(J, 16).until((g) => ground(g), 90, `${label}: landed`).wait(2);
+  if (Math.abs(ty(a.g) - top) > 0.1) throw new Error(`${label}: not on row ${top} ${JSON.stringify(a.state())}`);
+  return a.log(label);
+}
 if (want('hall')) {
   const a = new Author({ room: 'hall-top', x: 3, y: 13, items: ['booties'], party: ['duo'] });
-  a.wait(20).down(R).until((g) => tx(g) > 7.6, 120, 'off the ledge').up(R)
-    .until((g) => g.room.id === 'hall-floor' && ground(g), 300, 'down the shaft').log('on the shelf')
-    .down(R).until((g) => ground(g) && ty(g) > 33.9, 200, 'on the floor').log('floor')
-    .until((g) => tx(g) > 60, 900, 'at the bathroom door').up(R).log('bathroom door')
-    .down(L).until((g) => tx(g) < 19.6, 900, 'back at the towel step').up(L).wait(2)
-    .down(L).tap(J, 14).until((g) => ground(g) && ty(g) < 32.5, 60, 'on the towel step').log('towel step')
-    .tap(J, 14).until((g) => ground(g) && ty(g) < 30.5, 60, 'on the shelf').up(L).log('shelf top')
-    .down(L).until((g) => tx(g) < 8.6, 120, 'in the shaft').up(L);
+  // (Duo, Jump 2 and Speed 2, can't clear the 3-wide shaft to the pole's top: he drops down it onto the dehumidifier)
+  a.wait(20).down(R).until((g) => tx(g) > 7.6, 120, 'off the handle').up(R)
+    .until((g) => g.room.id === 'hall-floor' && ground(g), 300, 'down the shaft').log('on the dehumidifier')
+    .down(R).until((g) => ground(g) && ty(g) > 16.9 && tx(g) > 17, 200, 'onto the seat').log('on the seat')
+    .until((g) => ground(g) && ty(g) > 33.9, 600, 'on the floor').log('floor')
+    .until((g) => tx(g) > 60, 900, 'at the bathroom door').up(R).log('bathroom door');
+  stepTo(a, 33.5, 32, 'the vacuum\'s lid');
+  stepTo(a, 34.2, 31, 'the dock', 'R');
+  stepTo(a, 36.5, 29, 'the lower shelf');
+  stepTo(a, 25.5, 27, 'slipper');
+  stepTo(a, 24.6, 25, 'trainer', 'L');
+  stepTo(a, 22, 23, 'the upper shelf');
+  stepTo(a, 25.5, 21, 'slipper');
+  stepTo(a, 24.6, 19, 'trainer', 'L');
+  stepTo(a, 22, 17, 'the seat');
+  stepTo(a, 16.6, 16, 'the dehumidifier', 'L');
+  a.down(L).until((g) => tx(g) < 8.6, 120, 'in the shaft').up(L);
   climb(a, (g) => g.room.id === 'hall-top' && ground(g), L);
-  a.log('pole top').wait(6).down(R).wait(8).up(R).down(L).until((g) => g.player.x < 384, 60).tap(J, 16)
-    .until((g) => ground(g) && tx(g) < 7, 90, 'on the ledge').up(L).log('ledge').end();
+  a.log('top of the shaft').wait(6).down(R).wait(8).up(R).down(L).until((g) => g.player.x < 384, 60).tap(J, 16)
+    .until((g) => ground(g) && tx(g) < 7, 90, 'on the handle').up(L).log('handle').end();
   a.save('link-hall', { room: 'hall-top' });
 }
 
