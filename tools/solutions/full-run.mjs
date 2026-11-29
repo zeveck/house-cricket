@@ -141,18 +141,22 @@ chapter('to-kitchen', () => {
   // off the glass ledge, under it, out to the stairwell landing
   a.down(L).until((g) => tx(g) < 56, 120, 'off the ledge').up(L).until(ground, 120, 'floor');
   travel(a, 1, (g) => g.room.id === 'stair-landing' && tx(g) > 3, 600, 'to the landing').log('landing');
-  // link-stairs (zone-d.mjs): over the baby gate with the Floss, down both flights
+  // [issue #80] link-stairs: up the bookcase to its top shelf (row 12), H1 (14,8), H2 (19,8), over the pet gate, down the big steps
   a.down(R).until((g) => tx(g) > 9.4, 200, 'at the bookcase').up(R).log('bookcase');
-  hopUp(24).log('top shelf');
+  hopUp(12).log('top shelf');
   a.down(R).until((g) => tx(g) > 13.4, 60, 'shelf end').up(R).wait(2).tap(J, 16).wait(4);
   grab(60, 'H1').log('H1');
-  swingFling(1, 0.75, 'fling to H2').wait(4);
-  grab(60, 'H2').log('H2');
-  swingFling(1, 0.75, 'fling to the post').until(ground, 90, 'landed past the gate').log('past the gate')
-    .until((g) => tx(g) > 27.5, 200, 'ledge').log('picture ledge');
-  a.until((g) => g.room.id === 'stair-flight' && ground(g), 300, 'on flight A').log('flight A')
-    .until((g) => g.room.id === 'stair-flight' && tx(g) > 55.2, 600, 'end of flight A').up(R).log('turn').wait(4)
-    .down(L).until((g) => g.room.id === 'stair-foot' && ground(g) && ty(g) > 33.9, 1200, 'the foot').up(L).log('foot');
+  swingFling(1, 1.1, 'fling to H2');
+  a.down(R); for (let i = 0; i < 60 && a.p.state !== 'swing'; i++) a.tap('KeyV', 1); a.up(R);
+  grab(2, 'H2').log('H2');
+  swingFling(1, 0.6, 'fling over the gate').until(ground, 120, 'landed past the gate').log('past the gate');
+  a.down(R).until((g) => ground(g) && ty(g) > 23.9 && tx(g) > 30, 300, 'the picture ledge').up(R).log('picture ledge');
+  const dropOff = (dir, label) => { const k = dir < 0 ? L : R; a.down(k).until((g) => g.player.state === 'air', 300, label + ' off').up(k).until(ground, 200, label).wait(3); return a.log(label); };
+  dropOff(1, 'A2'); dropOff(1, 'half-landing'); dropOff(-1, 'B1');
+  a.down(L).until((g) => tx(g) < 37, 200, "B1's front").up(L);
+  dropOff(-1, 'toy train');
+  while (!(a.g.room.id === 'stair-foot' && ty(a.g) > 25.9)) dropOff(-1, 'down');
+  dropOff(-1, 'ankle boot'); dropOff(-1, 'foot (off the boot by the wall)');
   travel(a, -1, (g) => g.room.id === 'kit-fridge', 900, 'to the Kitchen').log('kitchen');
   viaCarrier(57);
 });
@@ -389,16 +393,41 @@ chapter('living', () => {
 });
 
 chapter('to-study', () => {
-  // up the stairs: the foot's flight, the turn, flight A, then a super-jump onto the landing
-  walkTo(a, 11.2); settle();
-  const steps = [];
-  for (let i = 0; i <= 16; i++) steps.push([13 + 2 * i, i === 16 ? 36 : 32 - 2 * i]); // the top step: feet in stair-flight (row 36)
-  climb(a, steps).log('top of the lower flight');
-  climb(a, [[47, 34], [49, 32], [51, 30], [53, 28], [55, 26], [53, 24], [51, 22], [49, 20], [47, 18], [45, 16], [43, 14], [41, 12], [39, 10], [37, 8], [35, 6], [33, 4], [31, 2]]).log('top of flight A');
-  walkTo(a, 30.6); settle();
-  a.down('KeyV').wait(24).up('KeyV').until((g) => g.room.id === 'stair-landing' && ty(g) < 33, 90, 'super-jump').down(L).until(ground, 120, 'landed').up(L).log('landing floor');
-  if (ty(a.g) > 34.5) jumpTo(a, 26.5, 34);   // out of the notch beside the floor
-  walkTo(a, 26); climb(a, [[26, 32], [26, 30], [26, 28], [26, 26], [27, 24]]).log('picture ledge');
+  // [issue #80] up the 9 big steps: each riser by the things on it, the gown's wall-jump, then the stair side
+  const G0 = { 'stair-landing': 54, 'stair-flight': 90, 'stair-foot': 126 }, gy = (room, r) => (G0[room] ?? 999) + r;
+  const walk = (x) => { const d = tx(a.g) < x ? R : L; a.down(d).until((g) => (d === R ? tx(g) >= x : tx(g) <= x) || g.player.state !== 'ground', 600, 'walk ' + x).up(d).wait(3); };
+  const hop = (x, top, room, dir = null, hd = 4, label = '') => {
+    if (x != null) walk(x);
+    for (let i = 0; i < 4; i++) {
+      a.down(J); a.wait(hd); if (dir) a.down(dir); a.wait(16 - hd); a.up(J); a.until(ground, 120, label + ' landed'); if (dir) a.up(dir); a.wait(3);
+      if (Math.abs(gy(a.g.room.id, ty(a.g)) - gy(room, top)) < 0.1) return a.log(label);
+    }
+    throw new Error(label + ' ' + JSON.stringify(a.state()));
+  };
+  const F = 'stair-foot', FL = 'stair-flight', LA = 'stair-landing';
+  { // past the silverfish under the stairs to the shoes at the foot, hopping it
+    const fish = (g) => g.enemies.find((e) => e.type === 'silverfish' && e.state !== 'flipped' && Math.abs(e.x + e.w / 2 - g.player.cx) < 400);
+    a.down(L);
+    for (let i = 0; i < 8 && tx(a.g) > 3.5; i++) {
+      a.until((g) => tx(g) <= 3.5 || (fish(g) && Math.abs(fish(g).x + fish(g).w / 2 - g.player.cx) < 60 && ground(g)), 600, 'shoes or fish');
+      if (tx(a.g) > 3.5) a.tap(J, 14).until(ground, 60, 'hopped');
+    }
+    a.up(L).wait(3).log('at the shoes');
+  }
+  hop(3.5, 32, F, null, 4, 'slipper'); hop(null, 30, F, null, 4, 'trainer'); hop(null, 28, F, null, 4, 'boot'); hop(3.2, 26, F, R, 2, 'B5');
+  hop(9.5, 24, F, null, 4, 'towel'); hop(10.5, 22, F, null, 4, 'towel'); hop(9.5, 20, F, null, 4, 'towel'); hop(10, 18, F, R, 2, 'B4');
+  hop(18.9, 16, F, null, 4, 'collar'); hop(null, 14, F, null, 4, 'collar'); hop(null, 12, F, null, 4, 'collar'); hop(18, 10, F, R, 2, 'B3');
+  hop(25.5, 8, F, null, 4, 'book'); hop(24.5, 6, F, null, 4, 'book'); hop(25.5, 4, F, null, 4, 'book'); hop(27, 2, F, R, 2, 'B2');
+  hop(34.5, 34, FL, null, 4, 'tunnel'); hop(33.5, 32, FL, null, 4, 'train'); hop(34.5, 30, FL, R, 2, 'B1');
+  walk(42.5);
+  { let dir = R; a.down(dir).tap(J, 10);
+    for (let i = 0; i < 40 && !(ground(a.g) && ty(a.g) < 22.1); i++) { a.until((g) => g.player.state === 'cling' || ground(g), 90, 'cling'); if (ground(a.g) && ty(a.g) < 22.1) break; a.up(dir); dir = dir === R ? L : R; a.down(dir).tap(J, 6); }
+    a.up(dir); a.wait(3); }
+  a.log('half-landing (the gown)');
+  hop(45.5, 20, FL, null, 4, 'paperback'); hop(46.5, 18, FL, null, 4, 'pot'); hop(45.5, 16, FL, null, 4, 'pot rim'); hop(44.5, 14, FL, L, 2, 'A2');
+  hop(38.5, 12, FL, null, 4, 'book'); hop(39.5, 10, FL, null, 4, 'book'); hop(38.5, 8, FL, null, 4, 'book'); hop(37.5, 6, FL, L, 2, 'A1');
+  hop(29.5, 4, FL, null, 4, 'slippers'); hop(30.5, 2, FL, null, 4, 'slippers'); hop(29.5, 0, FL, null, 4, 'brush'); hop(28.5, 34, LA, L, 2, 'the landing');
+  hop(26, 32, LA, null, 4, 'rung'); hop(null, 30, LA, null, 4, 'rung'); hop(null, 28, LA, null, 4, 'rung'); hop(null, 26, LA, null, 4, 'rung'); hop(null, 24, LA, null, 4, 'picture ledge');
   // link-stairs-glide (zone-d.mjs): off the ledge end, glide across the stairwell to the Study door
   a.down(R).until((g) => tx(g) > 42.2, 300, 'ledge end').down(J).wait(2)
     .until((g) => g.room.id === 'stu-door', 600, 'across').wait(10).up(R).up(J).until(ground, 120, 'landed').log('Study');
