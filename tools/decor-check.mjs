@@ -473,7 +473,7 @@ const SEAT_PATTERNS = new Set(ZONES.flatMap((z) => z.rooms).flatMap((d) => [...(
         for (const k of props) {
           const f = k.includes('/') ? k : `props/${k}.webp`;
           if (!files.has(f)) errs.push(`${where}: draws ${k}, no picture ${f}`);
-          if (DECOR_SCALE[k]?.noFight) errs.push(`${where}: draws ${k}, retired from the fights (now ${DECOR_SCALE[k].retired})`);
+          if (DECOR_SCALE[k]?.noFight) errs.push(`${where}: draws ${k}, retired from the fights (now ${typeof DECOR_SCALE[k].noFight === 'string' ? DECOR_SCALE[k].noFight : DECOR_SCALE[k].retired})`); // [issue #68] noFight may name what the fight draws instead
         }
         if (errs.length) { fail += errs.length; failures.push(...errs); } else pass++;
       }

@@ -18,12 +18,16 @@ import { TILE as T, DT, FPS } from '../../data/movement.js';
 import { TEXT } from '../../data/text.js';
 import { makeBoss } from './base.js';
 import * as Geckos from '../geckos.js';
+import * as S from '../sprites.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const FLOOR = 16 * T, LEN = 320;
 const LAMPS = constant([16, 48, 76]);                       // lamp x (tiles); each lights a third of the room
 const CHAINS = constant([14, 46, 74]);                      // the pull-chains hang beside them
+// [issue #68] render only: the lampholders (4.5 T from the ceiling) hang so their switch (0.74 of the picture's width,
+// drawn mirrored) is over the chain
+const CEIL = 4 * T, LAMP_H = 4.5 * T, lampX = (i) => CHAINS[i] * T + 0.47 * T;
 const THIRD = (x) => Math.max(0, Math.min(2, Math.floor(x / (32 * T))));
 const HUMP = constant({ x: 91.2 * T, y: 15 * T - 6, w: 1.6 * T, h: T + 6 }); // under Beep's wall plate
 const RUN = 4.5 * T, LUNGE = 15 * T, YAWN = 2 * FPS;
@@ -33,7 +37,7 @@ function onFloor(p) { return Math.abs(p.y + p.h - FLOOR) < 6 && p.state !== 'air
 
 export default makeBoss('peridot', {
   sfx: ['crinkle', 'gecko-chomp', 'gecko-growl', 'gecko-snore', 'hinge-creak'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
-  art: () => ({ props: ['pull-chain'], crickets: { hump: ['idle', 'kick'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
+  art: () => ({ props: ['pull-chain', 'lampholder-on', 'lampholder-off'], crickets: { hump: ['idle', 'kick'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
   phases: 3, len: LEN,
   start(b, g) {
     b.lit = litFor(b.phase, false);
@@ -162,23 +166,26 @@ export default makeBoss('peridot', {
     const t = b.game.frame;
     // lamp light (lit thirds) and darkness (pulled ones)
     for (let i = 0; i < 3; i++) {
-      const x0 = i * 32 * T, lx = LAMPS[i] * T;
+      const x0 = i * 32 * T, lx = lampX(i);
       if (b.lit[i] && !(i === 0 && b.flicker > 0 && (b.flicker >> 2) & 1)) { // [final-G] the first tug flickers it
         const gr = c.createRadialGradient(lx, 5 * T, 10, lx, 9 * T, 15 * T);
         gr.addColorStop(0, 'rgba(255,236,170,0.45)'); gr.addColorStop(1, 'rgba(255,236,170,0)');
         c.fillStyle = gr; c.fillRect(x0, 4 * T, 32 * T, 12 * T);
       } else { c.fillStyle = 'rgba(24,22,48,0.5)'; c.fillRect(x0, 0, 32 * T, 18 * T); }
     }
-    // the lamps and their chains
+    // the lamps and their chains: [issue #68] a bare bulb in a porcelain pull-chain lampholder (11 cm) on the ceiling,
+    // its chain hanging from the holder's switch (the chain's place is the sim's: the holder hangs just beside it)
     for (let i = 0; i < 3; i++) {
-      const lx = LAMPS[i] * T, cx = CHAINS[i] * T, sw = Math.sin(t / 7) * b.swing[i] * 0.6;
+      const lx = lampX(i), cx = CHAINS[i] * T, sw = Math.sin(t / 7) * b.swing[i] * 0.6;
+      const on = b.lit[i] && !(i === 0 && b.flicker > 0 && (b.flicker >> 2) & 1);
       c.save(); c.strokeStyle = '#5A4632'; c.lineWidth = 3;
-      c.fillStyle = b.lit[i] ? '#F7E7A8' : '#8C8AA8';
-      c.beginPath(); c.moveTo(lx - 30, 4.6 * T); c.quadraticCurveTo(lx, 3.6 * T, lx + 30, 4.6 * T); c.closePath(); c.fill(); c.stroke();
-      c.beginPath(); c.arc(lx, 4.7 * T, 9, 0, 7); c.fillStyle = b.lit[i] ? '#FFF6D0' : '#6F7487'; c.fill(); c.stroke();
-      // chain: beads down to a pull
+      const im = S.get(`props/lampholder-${on ? 'on' : 'off'}.webp`);
+      if (im) { const h = LAMP_H, w = h * im.width / im.height; c.save(); c.translate(lx, CEIL); c.scale(-1, 1); c.drawImage(im, -w / 2, 0, w, h); c.restore(); }
+      else { c.beginPath(); c.arc(lx, CEIL + 0.7 * LAMP_H, 14, 0, 7); c.fillStyle = on ? '#FFF6D0' : '#6F7487'; c.fill(); c.stroke(); }
+      // chain: beads from the switch down to a pull
       c.fillStyle = '#B9BDC4';
-      for (let k = 0; k < 14; k++) { const y = 4.6 * T + k * 13, x = cx + sw * k / 14; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
+      const top = CEIL + 0.36 * LAMP_H, n = Math.round((9.3 * T - top) / 13);
+      for (let k = 0; k < n; k++) { const y = top + k * 13, x = cx + sw * k / n; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); }
       if (!r.drawProp(c, 'pull-chain', cx + sw, 9.6 * T, 0.9 * T)) { c.beginPath(); c.arc(cx + sw, 9.4 * T, 6, 0, 7); c.fill(); c.stroke(); }
       c.restore();
     }

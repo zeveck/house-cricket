@@ -169,6 +169,28 @@
      300
     ]
    }
+  ],
+  "chew-cinnamon": [
+   {
+    "file": "anim/chew-cinnamon/00.webp",
+    "at": [
+     7,
+     8
+    ],
+    "size": [
+     668,
+     1162
+    ],
+    "pivot": [
+     281,
+     1120
+    ],
+    "scale": 1.0,
+    "mouth": [
+     560,
+     255
+    ]
+   }
   ]
  },
  "mouth": [

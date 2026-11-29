@@ -335,7 +335,7 @@ export class Renderer {
     const solidAny = (tx, ty) => cls(x0 + tx, y0 + ty) != null;
     const reg = kind.startsWith('obj:') ? o.regions[+kind.slice(4)] : null;
     const oe = reg && (OBJ_EDGE[reg.obj] || OBJ_EDGE.stone);
-    const lumpy = reg ? oe[2] : kind === 'cereal';
+    const lumpy = reg ? oe[2] : kind === 'cereal' || kind === 'hoard' || kind === 'rubble'; // [issue #68] the hoard's coins, the plaster rubble's chunks
     const amp = reg ? oe[1] : lumpy ? 6 : kind === 'syrup' ? 2.5 : 3.2, base = reg ? oe[0] : lumpy ? 1.5 : 0.4;
     const N = (x, y) => base + amp * wob(x + ox, y + oy, lumpy);
     const fill = new Path2D(), ink = new Path2D(), tops = new Path2D(), bottoms = new Path2D();
@@ -404,7 +404,7 @@ export class Renderer {
       if (pat.setTransform) pat.setTransform(new DOMMatrix().translate(-ox % (texImg.width * sc), -oy % (texImg.height * sc)).scale(sc));
       g.fillStyle = pat;
     } else {
-      const fb = { cereal: '#B07A3A', soil: '#5E4430', sand: '#B9965E', plaster: '#BFAE92', 'crumbling-floor': '#8A6440', syrup: '#C0721E' }[kind];
+      const fb = { cereal: '#B07A3A', soil: '#5E4430', sand: '#B9965E', plaster: '#BFAE92', 'crumbling-floor': '#8A6440', syrup: '#C0721E', rubble: '#B4A68C', hoard: '#B08A3A' }[kind];
       g.fillStyle = fb || rgb(col.dark);
     }
     g.fillRect(-60, -60, VW + 120, VH + 120);
@@ -428,7 +428,7 @@ export class Renderer {
     g.restore();
     // ink edge and a lighter wet rim on top surfaces
     g.lineJoin = 'round'; g.lineCap = 'round';
-    const inkCol = kind === 'zone' ? col.edge : kind === 'slick' ? mix(col.edge, [120, 150, 170], 0.3) : { cereal: [92, 52, 18], soil: [40, 26, 16], sand: [110, 80, 40], plaster: [110, 90, 66], 'crumbling-floor': [70, 44, 24], syrup: [120, 50, 10] }[kind] || col.edge;
+    const inkCol = kind === 'zone' ? col.edge : kind === 'slick' ? mix(col.edge, [120, 150, 170], 0.3) : { cereal: [92, 52, 18], soil: [40, 26, 16], sand: [110, 80, 40], plaster: [110, 90, 66], 'crumbling-floor': [70, 44, 24], syrup: [120, 50, 10], rubble: [100, 84, 64], hoard: [96, 64, 20] }[kind] || col.edge;
     g.strokeStyle = rgb(inkCol, 0.88); g.lineWidth = 2.6; g.stroke(ink);
     g.strokeStyle = rgb(inkCol, 0.25); g.lineWidth = 5; g.stroke(ink);
     const rim = kind === 'syrup' ? 'rgba(255,236,190,0.75)' : kind === 'zone' ? rgb(mix(col.pal[1], col.paper, 0.4), 0.45) : 'rgba(255,245,225,0.35)';
@@ -461,8 +461,8 @@ export class Renderer {
   }
 
   kindMarks(g, kind, edges, rnd, tiles) {
-    if (kind === 'plaster' || kind === 'crumbling-floor') { // cracks
-      g.strokeStyle = kind === 'plaster' ? 'rgba(90,70,50,0.6)' : 'rgba(40,24,12,0.7)'; g.lineWidth = 1.3;
+    if (kind === 'plaster' || kind === 'crumbling-floor' || kind === 'rubble') { // cracks
+      g.strokeStyle = kind === 'crumbling-floor' ? 'rgba(40,24,12,0.7)' : 'rgba(90,70,50,0.6)'; g.lineWidth = 1.3;
       for (const e of edges) {
         if (!e.open || rnd() > 0.45) continue;
         const p = e.pts[1 + Math.floor(rnd() * (e.pts.length - 2))];
@@ -470,7 +470,7 @@ export class Renderer {
         for (let i = 0; i < 4; i++) { x += -e.nx * (5 + rnd() * 6) + (rnd() - 0.5) * 8 * (e.ny ? 1 : 0); y += -e.ny * (5 + rnd() * 6) + (rnd() - 0.5) * 8 * (e.nx ? 1 : 0); g.lineTo(x, y); }
         g.stroke();
       }
-      if (kind === 'crumbling-floor') { g.fillStyle = 'rgba(30,18,10,0.35)'; for (const [tx, ty] of tiles) if (rnd() < 0.4) { g.beginPath(); g.arc(tx * TILE + rnd() * TILE, ty * TILE + rnd() * TILE, 1.5 + rnd() * 2, 0, 7); g.fill(); } }
+      if (kind !== 'plaster') { g.fillStyle = 'rgba(30,18,10,0.35)'; for (const [tx, ty] of tiles) if (rnd() < 0.4) { g.beginPath(); g.arc(tx * TILE + rnd() * TILE, ty * TILE + rnd() * TILE, 1.5 + rnd() * 2, 0, 7); g.fill(); } }
     } else if (kind === 'soil' || kind === 'sand') { // speckle, denser near the open edges
       for (const e of edges) {
         if (!e.open) continue;
@@ -480,7 +480,7 @@ export class Renderer {
           g.fillRect(p[0] - e.nx * d + (rnd() - 0.5) * 6, p[1] - e.ny * d + (rnd() - 0.5) * 6, 2, 2);
         }
       }
-    } else if (kind === 'cereal') { // knobbly bumps: shaded rims along open edges
+    } else if (kind === 'cereal' || kind === 'hoard') { // knobbly bumps: shaded rims along open edges
       g.strokeStyle = 'rgba(255,225,160,0.35)'; g.lineWidth = 2;
       for (const e of edges) if (e.open) for (const p of e.pts) if (rnd() < 0.5) { g.beginPath(); g.arc(p[0] - e.nx * 5, p[1] - e.ny * 5, 4 + rnd() * 3, 0, 7); g.stroke(); }
     }

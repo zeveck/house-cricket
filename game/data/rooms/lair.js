@@ -80,7 +80,7 @@ export default {
         {"prop": "mesh-lid", "x": 48, "y": 1, "h": 0.9, "layer": "back", "alpha": 0.7},
         {"prop": "pull-chain", "x": 76, "y": 7, "h": 6.0, "layer": "back"},
       ],
-      paint: [{"kind": "cereal", "x": 30, "y": 32, "w": 4, "h": 2}, {"kind": "cereal", "x": 34, "y": 30, "w": 4, "h": 4}, {"kind": "cereal", "x": 38, "y": 28, "w": 20, "h": 6}, {"kind": "cereal", "x": 58, "y": 26, "w": 4, "h": 8}, {"kind": "cereal", "x": 62, "y": 24, "w": 4, "h": 10}, {"kind": "cereal", "x": 66, "y": 22, "w": 4, "h": 12}, {"kind": "cereal", "x": 70, "y": 20, "w": 10, "h": 14}, {"kind": "cereal", "x": 80, "y": 22, "w": 8, "h": 12}, {"kind": "cereal", "x": 88, "y": 24, "w": 7, "h": 10}, {"kind": "sand", "x": 1, "y": 34, "w": 94, "h": 2}],
+      paint: [{"kind": "hoard", "x": 30, "y": 32, "w": 4, "h": 2}, {"kind": "hoard", "x": 34, "y": 30, "w": 4, "h": 4}, {"kind": "hoard", "x": 38, "y": 28, "w": 20, "h": 6}, {"kind": "hoard", "x": 58, "y": 26, "w": 4, "h": 8}, {"kind": "hoard", "x": 62, "y": 24, "w": 4, "h": 10}, {"kind": "hoard", "x": 66, "y": 22, "w": 4, "h": 12}, {"kind": "hoard", "x": 70, "y": 20, "w": 10, "h": 14}, {"kind": "hoard", "x": 80, "y": 22, "w": 8, "h": 12}, {"kind": "hoard", "x": 88, "y": 24, "w": 7, "h": 10}, {"kind": "sand", "x": 1, "y": 34, "w": 94, "h": 2}],
       grid: [
         'GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG',
         'G..............................................................................................G',

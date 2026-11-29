@@ -35,6 +35,10 @@ const STONES = constant([
 const VOICE_COLOR = constant({ low: '#9DB2E0', mid: '#E8B85A', high: '#E8846F' });
 const VOICE_NAME = constant({ low: 'low', mid: 'middle', high: 'high' });
 const BEAT = 50, BEATS = 16, WINDOW = 9;               // 72 BPM; +/-150 ms
+// [issue #68] render only: each music stone drawn about true size (tiles tall: a 14 cm tuning fork on its block, an
+// 11 cm glass, an 11 cm bell), towering over the cricket; its kick box stays the tile at its foot
+const STONE_H = { fork: 5.5, glass: 4.5, bell: 4.5 };
+const STONE_W = { fork: 5.5 * 193 / 434, glass: 4.5 * 270 / 366, bell: 4.5 * 254 / 433 };
 const STONE_HEAR = 9;                                  // [fixer] tiles: a stone hears its voice this far (was 6)
 const NC_VOICE = constant({ peeper: 'peeper', soot: 'swift-chitter', velvet: 'bat-squeaks', beep: 'alarm' });
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -208,7 +212,7 @@ export default makeBoss('nana', {
     const y = cam.y + vh * 0.27 - eye.y + (b.asleep ? Math.sin(t / 40) * 5 : 0);
     // [polish-V] keep her face clear of the music stones (the bell sat on it): slide her along the wall
     // to the nearest place where her head (top third of the body) misses every stone and its tag
-    const stones = (b.stones || []).map((st) => ({ x0: (st.x + 0.5) * T - 50, x1: (st.x + 0.5) * T + 50, y0: (st.y + 1) * T - 110, y1: (st.y + 1) * T + 6 }));
+    const stones = (b.stones || []).map((st) => ({ x0: (st.x + 0.5 - STONE_W[st.id] / 2) * T - 10, x1: (st.x + 0.5 + STONE_W[st.id] / 2) * T + 10, y0: (st.y + 1 - STONE_H[st.id]) * T - 40, y1: (st.y + 1) * T + 6 }));
     const clear = (xx) => { const bx = rig.box(xx, y, s, facing), hd = { x0: bx.x, x1: bx.x + bx.w, y0: bx.y - 20, y1: bx.y + bx.h * 0.36 }; return !stones.some((r) => r.x0 < hd.x1 && r.x1 > hd.x0 && r.y0 < hd.y1 && r.y1 > hd.y0); };
     for (let d = 0; d <= 900; d += 30) { if (clear(wantX - d)) { wantX -= d; break; } if (clear(wantX + d)) { wantX += d; break; } }
     b._dx = b._dx == null ? wantX : b._dx + (wantX - b._dx) * 0.06;
@@ -295,16 +299,17 @@ export default makeBoss('nana', {
       if (b.phase === 2 && !s.sung && !b.done) glow = VOICE_COLOR[s.voice];
       else if (s.sung) glow = '#FFF3C8';
       else if (s.lit) glow = '#F2C46D';
+      const H = (STONE_H[s.id] || 1.6) * T, gy = y - H * 0.45, gr0 = H * 0.75;
       if (glow) {
         const pulse = 0.55 + 0.3 * Math.sin(t / 8 + s.note);
-        const gr = c.createRadialGradient(x, y - 24, 4, x, y - 24, 70);
+        const gr = c.createRadialGradient(x, gy, 4, x, gy, gr0);
         gr.addColorStop(0, glow); gr.addColorStop(1, 'rgba(255,255,255,0)');
-        c.save(); c.globalAlpha = pulse; c.fillStyle = gr; c.beginPath(); c.arc(x, y - 24, 70, 0, 7); c.fill(); c.restore();
+        c.save(); c.globalAlpha = pulse; c.fillStyle = gr; c.beginPath(); c.arc(x, gy, gr0, 0, 7); c.fill(); c.restore();
       }
-      if (!R.drawProp?.(c, s.prop, x, y, 1.6 * T)) { c.save(); c.fillStyle = glow || '#A9B8C2'; c.strokeStyle = '#5A4632'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 24, 18, 0, 7); c.fill(); c.stroke(); c.restore(); }
+      if (!R.drawProp?.(c, s.prop, x, y, H)) { c.save(); c.fillStyle = glow || '#A9B8C2'; c.strokeStyle = '#5A4632'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 24, 18, 0, 7); c.fill(); c.stroke(); c.restore(); }
       if (b.phase === 2 && !s.sung && !b.done) { // a voice tag over the stone
         c.save(); c.font = 'bold 20px Nunito, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = 'rgba(42,32,26,0.8)'; c.fillStyle = glow;
-        const lbl = VOICE_NAME[s.voice]; c.strokeText(lbl, x, y - 78); c.fillText(lbl, x, y - 78); c.restore();
+        const lbl = VOICE_NAME[s.voice]; c.strokeText(lbl, x, y - H - 14); c.fillText(lbl, x, y - H - 14); c.restore();
       }
     }
 

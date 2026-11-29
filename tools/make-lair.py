@@ -64,7 +64,7 @@ tops = [
 ]
 for x0, x1, top in tops:
     d.fill(x0, top, x1 - x0 + 1, 34 - top, '#')
-    d.paint_box('cereal', x0, top, x1 - x0 + 1, 34 - top)   # the hoard: knobbly heaps, not stone
+    d.paint_box('hoard', x0, top, x1 - x0 + 1, 34 - top)    # the hoard: coins, buttons and bottle caps (issue #68), not stone
 # toppled coin stacks on the floor: one-way stepping stones (flow, and a teaser line up)
 d.plat(12, 30, 3); d.plat(20, 29, 3)
 d.plat(45, 24, 3)                                  # a button ledge over tier 2 (a peek spot, open view)

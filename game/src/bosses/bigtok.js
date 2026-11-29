@@ -5,7 +5,7 @@
 // it came from. He bites anything that moves within his reach (the tell first; keep moving). Kick a
 // decoy into the sink: he chomps it and his jaw is stuck for 5 s: no bellows, no bites.
 //   Phase 1: kick the cork off the right counter; raft across while he chews; climb to ledge 1.
-//   Phase 2: two shockwaves per bellow (a short and a tall one). Kick the wooden spoon off ledge 1
+//   Phase 2: two shockwaves per bellow (a short and a tall one). Kick the cinnamon stick off ledge 1
 //            and climb the jars (in his reach) to ledge 2.
 //   Phase 3: kick the sponge off ledge 2, climb to the top of the spice rack, kick Duo's jar loose
 //            (rescue).
@@ -27,15 +27,15 @@ const EVERY = constant([0, 4.5, 4, 3.5].map((s) => Math.round(s * FPS)));
 const DECOYS = constant([
   null,
   { kind: 'cork', x: 39.5 * T, y: COUNTER, h: 0.9 * T },
-  { kind: 'wooden-spoon', x: 9 * T, y: SHELF[1], h: 0.55 * T },
+  { kind: 'cinnamon-stick', x: 9 * T, y: SHELF[1], h: 0.6 * T }, // [issue #68] a 9 cm stick off the spice rack (was a wooden spoon drawn 9 cm: the counter's is 30 cm)
   { kind: 'sponge', x: 9 * T, y: SHELF[2], h: 0.9 * T },
 ]);
 const JAR = constant({ x: 3.6 * T, y: SHELF[3] });
 const reach = (p) => p.cx > 10 * T && p.cx < 52 * T;
 // [issue 47] render-only timing (frames): a lunge goes out, holds the snap, pulls back; the spat decoy's arc
 const OUT = { bite: 4, chomp: 16 }, SNAP = { bite: 2, chomp: 0 }, BACK = 18, SPIT_T = 28, LOCK = 12;
-const CHEW = { cork: 'chew-cork', 'wooden-spoon': 'chew-spoon', sponge: 'chew-sponge' };
-const JAW = { cork: 1.9, 'wooden-spoon': 1.65, sponge: 1.65 }; // how big each decoy is painted in his jaws (x its prop size): the spat one shrinks back to it
+const CHEW = { cork: 'chew-cork', 'cinnamon-stick': 'chew-cinnamon', sponge: 'chew-sponge' };
+const JAW = { cork: 1.9, 'cinnamon-stick': 1.65, sponge: 1.65 }; // how big each decoy is painted in his jaws (x its prop size): the spat one shrinks back to it
 
 export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue() emits geckos.<name>.post
   sfx: ['bigtok-bellow', 'gecko-chomp', 'gecko-growl', 'raft-splash', 'gecko-skitter', 'gecko-chew', 'gecko-spit'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
@@ -227,10 +227,10 @@ export default makeBoss('bigtok', { postLines: true, // [playtest] base.rescue()
         }
         c.restore();
       }
-      // crumbs (cork, sponge) or drips (spoon) flick off his jaws as he chews
+      // crumbs (cork, cinnamon bark, sponge) flick off his jaws as he chews
       if (mode === 'stuck' && !lunging) {
         const per = b.stuck > 90 ? 20 : 10, ph = (b.stuck % per) / per, mo = rig.point('mouth', q.x, q.y, sc * swell, b.facing), n = STUCK - b.stuck;
-        c.save(); c.fillStyle = b.decoy?.kind === 'wooden-spoon' ? 'rgba(160,190,215,0.85)' : b.decoy?.kind === 'sponge' ? '#E7C44E' : '#A9784A';
+        c.save(); c.fillStyle = b.decoy?.kind === 'cinnamon-stick' ? '#8E4E2A' : b.decoy?.kind === 'sponge' ? '#E7C44E' : '#A9784A';
         for (let i = 0; i < 3; i++) { const sd = ((Math.floor(n / per) * 3 + i) * 7919) % 97 / 97, dx = (sd - 0.5) * 70, t = ph; c.beginPath(); c.arc(mo.x + dx * t, mo.y + 10 + 60 * t * t - 20 * t, 3.5 * (1 - t * 0.5), 0, 7); c.fill(); }
         c.restore();
       }

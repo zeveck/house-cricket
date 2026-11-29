@@ -35,6 +35,23 @@ const SURF = constant([[0, 34], [30, 32], [34, 30], [38, 28], [58, 26], [62, 24]
 const surfaceAt = (x) => { let y = 34; for (const [c, r] of SURF) if (x >= c * T) y = r; return y * T; };
 
 function feet(p) { return p.y + p.h; }
+// [issue #68] the head pictures end in a straight cut across his beard and neck: drawn with that bottom edge faded
+// out (the lowest 28%), so the beard sinks into the hoard instead of stopping at a hard line. Cached per picture.
+const FADED = new Map();
+function faded(im) {
+  if (FADED.has(im)) return FADED.get(im);
+  let out = im;
+  try {
+    const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+    const gr = g.createLinearGradient(0, im.height * 0.72, 0, im.height);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, im.height * 0.72, im.width, im.height * 0.28);
+    out = cv;
+  } catch { /* no canvas (node): the plain picture */ }
+  FADED.set(im, out);
+  return out;
+}
 // The gaze: a patch of light (where his eye is looking) sweeping along the hoard, from tier 2 out
 // to the door and back (one pass = eyeSweep 3 s): returns its centre x (px).
 export function gazeAt(sweepT) {
@@ -189,7 +206,7 @@ export default makeBoss('barty', {
       const head = img(b.beard ? 'black' : 'head');
       const w = HEAD.w, h = head ? w * head.height / head.width : 780;
       const top = E.y - 0.2 * h - bob + (b.friend ? 30 : 0);
-      if (head) c.drawImage(head, HEAD.left, top, w, h);
+      if (head) c.drawImage(faded(head), HEAD.left, top, w, h);
     }
     // phase 2: the claw (lifting = the tell; sweeping right to left)
     if (b.claw) {

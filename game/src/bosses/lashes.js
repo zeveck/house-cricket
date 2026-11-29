@@ -6,8 +6,8 @@
 //   Phase 1: kick the hanging grape down into his path, pass him going left (ends: you're on the
 //            left end of the middle shelf).
 //   Phase 2: faster, random turns. Super-jump up through the hole in the top shelf and kick the
-//            tipped jam jar: jam drips through onto his shelf. Get past him to the stairs at the
-//            right (ends: you're on the stairs; the pickle jar at their top slides aside).
+//            tipped jam cup: jam drips through onto his shelf. Get past him to the stairs at the
+//            right (ends: you're on the stairs; the tea caddy at their top slides aside).
 //   Phase 3: up on the top shelf he snaps up through its holes when you cross one above his head.
 //            Kick the banana slice down through a hole for him; chirp the fruit-fly swarm apart
 //            (it re-forms in 3 s) and kick the lid of Frost's jar (ends: rescue).
@@ -16,6 +16,7 @@ import { TILE as T, DT, FPS } from '../../data/movement.js';
 import { makeBoss } from './base.js';
 import * as Mech from '../mechanics.js';
 import * as Geckos from '../geckos.js';
+import * as S from '../sprites.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -38,7 +39,7 @@ function makeFruit(phase) {
 
 export default makeBoss('lashes', {
   sfx: ['gecko-chomp', 'pillow-bonk', 'splat', 'unlock'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
-  art: () => ({ props: ['grape', 'banana-slice', 'jam-blob'], crickets: { frost: ['idle', 'chirp'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
+  art: () => ({ props: ['grape', 'banana-slice', 'jam-blob', 'jam-cup', 'jam-cup-empty'], crickets: { frost: ['idle', 'chirp'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
   phases: 3, len: LEN,
   start(b, g) {
     const [r0, r1] = RANGES[b.phase];
@@ -167,9 +168,13 @@ export default makeBoss('lashes', {
         if (!r.drawProp(c, f.kind === 'grape' ? 'grape' : 'banana-slice', f.x, f.y, f.h, { rot: sway })) { c.fillStyle = f.kind === 'grape' ? '#7B4A8C' : '#F2D27A'; c.beginPath(); c.arc(f.x, f.y - f.h / 2, f.w / 2, 0, 7); c.fill(); }
         if (f === b.eating) drawSlurp(c, f.x, f.y - f.h - 6, t);
       } else if (f.kind === 'jam') {
+        // [issue #68] a single-serve jam portion cup (4 x 2.5 cm, its foil lid peeled back), bottom-centred on its box;
+        // kicked over it lies tipped, pouring, then empty (a smear left)
+        const cup = S.get(`props/${f.state === 'empty' ? 'jam-cup-empty' : 'jam-cup'}.webp`);
         c.save(); c.translate(f.x, f.y);
         if (f.state !== 'jar') c.rotate(0.9);
-        drawJar(c, { x: -f.w / 2, y: -f.h, w: f.w, h: f.h }, 1, '#B4413A');
+        if (cup) { const w = 1.75 * T, h = w * cup.height / cup.width; c.drawImage(cup, -w / 2, -h, w, h); }
+        else drawJar(c, { x: -f.w / 2, y: -f.h, w: f.w, h: f.h }, 1, '#B4413A');
         c.restore();
         if (f.state === 'tipped') { c.fillStyle = '#B4413A'; c.fillRect(HOLES[0] - 6, TOP, 12, Math.min(f.drip * 6, MID - TOP)); }
       } else if (f.kind === 'jamblob') {

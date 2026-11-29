@@ -253,7 +253,7 @@ export const ROOMS = [
     enemies: ['mosquito'], secrets: ['sun-mote'] }),
   R('sun-canopy', 'z08-sunroom', 'The Canopy', 26, 5, 4, 2, { purpose: ['traversal', 'secret'],
     brief: '4x2 under the glass roof (G: never clingable). Hanging baskets on chains (hooks), macrame hangers, misters that puff on a timer (a mist puff pushes you up 3 tiles: dynamic). Glide basket to basket (gaps of 8-10 tiles: the Glider is the gate). Wasps hover then dive on a line. Drop through the bottom (y 6, x 28-29) onto the potting bench top. A far basket 14 tiles out only Katy\'s long glide reaches (song-seed). The roof ridge: a flutter (Swift Feather) reaches a song-seed.',
-    enemies: ['wasp'], secrets: ['sun-katy', 'sun-songseed-ridge'], props: ['mister-nozzle', 'leaf-glider', 'hook'], gates: ['glide'] }),
+    enemies: ['wasp'], secrets: ['sun-katy', 'sun-songseed-ridge'], props: ['mister-head', 'leaf-glider', 'hook'], gates: ['glide'] }),
   R('sun-pots', 'z08-sunroom', 'The Potted Plants', 26, 7, 2, 2, { purpose: ['notCricket', 'secret'],
     brief: 'Floor of big pots and a plant stand: soft soil (s) patches. Peeper the spring peeper sits in a pot, peeping once a second (the decoy) and runs a chirp-off (match his rhythm with Chirp). Digby can dig the deepest soil patch (perk) to a song-seed. Aphids.',
     notCricket: 'peeper', enemies: ['aphid'], secrets: ['sun-peeper', 'sun-digby'] }),
@@ -609,23 +609,23 @@ export const LAIRS = {
       'Phase 3: faucet 3 is on the shower riser: wall-jump the tiles up to it inside a cloud. Water floods the rim, she retreats to dry tile by the door and shakes off there, and the floss hooks to the soap dish are clear: swing to Katy. Ends: rescue. Reaching Katy unseen earlier, in any phase, counts too.',
     ], hides: ['grout cracks (3)', 'steam clouds'], timings: { tell: 0.8, steamEvery: 4, steamLasts: 3, sightRange: '10 tiles' } },
   bigtok: { room: 'kit-sink', cricket: 'duo', arena: [2, 2], chirp: { radius: 4, stun: 1 }, verb: 'distract',
-    props: ['cork', 'wooden-spoon', 'sponge', 'spice-rack', 'bottle-cap'],
+    props: ['cork', 'cinnamon-stick', 'sponge', 'spice-rack', 'bottle-cap'], // [issue #68] the cinnamon stick (was a wooden spoon)
     layout: '2x2: the counter (lower floor), the sink basin full of water (~, the Raft floats it), the backsplash tiles, Big Tok clinging to the wall above the faucet (tall frame), the spice rack high on the right wall with Duo stuck behind a jar. Three decoys sit along the counter edge.',
     phases: [
       'Phase 1: his "TO-KAY!" bellow sends a floor-level shockwave along the counter (jump it; 1 heart). He bites anything that moves on the counter. Kick the cork off the counter edge: he chomps it and his jaw is stuck for 5 s. Raft across the sink to the first spice-rack ledge. Ends: on ledge 1.',
-      'Phase 2: two shockwaves per bellow (a short and a tall one). Kick the wooden spoon; raft to ledge 2. Ends: on ledge 2.',
+      'Phase 2: two shockwaves per bellow (a short and a tall one). Kick the cinnamon stick; raft to ledge 2. Ends: on ledge 2.',
       'Phase 3: the bellow also ripples the sink (the raft bobs: time your jump). Kick the sponge, raft and climb to the top of the spice rack, kick Duo\'s jar loose. Ends: rescue.',
     ], hides: [], timings: { tell: 0.8, jawStuck: 5, shockSpeed: '9 tiles/s' } },
   lashes: { room: 'pan-lair', cricket: 'frost', arena: [2, 1], chirp: { radius: 5, stun: 2 }, verb: 'distract with fruit',
     props: ['grape', 'jam-blob', 'banana-slice', 'hook'],
-    layout: 'Three shelves stacked (floors at rows 16, 11, 6), Lashes patrolling the middle shelf. Fruit hangs above each shelf (a grape on a stem, a jam jar tipped at the edge, a banana slice) reachable by floss hooks and a super-jump spot. Frost is in a jar at the far end of the top shelf.',
+    layout: 'Three shelves stacked (floors at rows 16, 11, 6), Lashes patrolling the middle shelf. Fruit hangs above each shelf (a grape on a stem, a jam portion cup at the edge, a banana slice) reachable by floss hooks and a super-jump spot. Frost is in a jar at the far end of the top shelf.',
     phases: [
       'Phase 1: he patrols the middle shelf and licks his eye between steps (*slurp*: while licking he isn\'t looking: a safe window of 1 s). Swing above him and kick the grape down into his path at the right moment: he stops to lick it (6 s). Pass him. Ends: past him on the middle shelf.',
-      'Phase 2: he patrols faster and turns at random ends; super-jump to the jam jar and kick it so it drips into his path. Ends: past him to the top shelf stairs.',
+      'Phase 2: he patrols faster and turns at random ends; super-jump to the jam cup and kick it so it drips into his path. Ends: past him to the top shelf stairs.',
       'Phase 3: a fruit-fly swarm blocks the top shelf (chirp to scatter it, then it re-forms in 3 s). Drop the banana slice for him and run the top shelf to Frost\'s jar; kick its lid. Ends: rescue.',
     ], hides: ['behind a cereal box (2)'], timings: { tell: 0.8, lickWindow: 1, eatsFor: 6, swarmReform: 3 } },
   peridot: { room: 'laun-lair', cricket: 'hump', arena: [3, 1], chirp: { radius: 4, stun: 1.5 }, verb: 'put her to sleep',
-    props: ['pull-chain', 'dryer-vent', 'smoke-alarm-wall', 'sock'],
+    props: ['pull-chain', 'lampholder-on', 'lampholder-off', 'dryer-vent', 'smoke-alarm', 'sock'], // [issue #68, #69] pull-chain lampholders, a 13 cm alarm
     layout: '3x1: the laundry ceiling. Three light fixtures with pull-chains hang at the left, middle and right. The dryer\'s exhaust duct runs along the ceiling and leaks warm updrafts (glide lifts) at five seams. Beep (the smoke alarm) is on the far-right wall with Hump under her; Hump taps his case when you\'re near.',
     phases: [
       'Phase 1: she\'s wide awake in the light, running laps of the duct and lunging (tell first). Glide on the updrafts to the left pull-chain and pull it (kick it): a third of the room goes dark and she slows to half speed there. Ends: chain 1.',
@@ -633,8 +633,8 @@ export const LAIRS = {
       'Phase 3: only the right lamp is on and she guards it. Lure her into the dark side (she yawns there: 2 s), double back on the updrafts and pull the last chain: full dark, she naps (snore). Hop to the smoke alarm: Hump is underneath. Ends: rescue; then Beep\'s gag scene.',
     ], hides: ['in the dark (she can\'t see you there)', 'a sock on the duct'], timings: { tell: 0.8, yawn: 2, darkSlow: 0.5 } },
   gargy: { room: 'liv-lair', cricket: 'jam', arena: [2, 1], chirp: { radius: 4, stun: 1 }, verb: 'stun',
-    props: ['popcorn', 'card-box', 'tv-remote'], // [issue #64] popcorn and a card box (were cricket-sized throw pillows and a pouf)
-    layout: 'The sofa: three seat cushions (bouncy floors), two arms (ledges at the sides), the sofa back (a ledge 7 tiles up), Gargy lounging along the back. The TV remote in a caddy on the right arm with Jam stuck in the battery slot. Spilled popcorn sits on the cushions (pieces about a tile across: a real piece is 2 cm), and a box of playing cards lies flat on the floor by the left arm (the 3 x 1 step up).',
+    props: ['popcorn', 'card-box', 'remote-open'], // [issue #64] popcorn and a card box (were cricket-sized throw pillows and a pouf); [issue #68] the 18 cm remote
+    layout: 'The sofa: three seat cushions (bouncy floors), two arms (ledges at the sides), the sofa back (a ledge 7 tiles up), Gargy lounging along the back. The TV remote lying open on the floor by the right arm with Jam stuck in its battery bay. Spilled popcorn sits on the cushions (pieces about a tile across: a real piece is 2 cm), and a box of playing cards lies flat on the floor by the left arm (the 3 x 1 step up).',
     phases: [
       'Phase 1: he swats at you when you\'re on a cushion under him (tell first; the swat knocks you off the sofa: 1 heart). Ground-pound the cushion next to the one with popcorn on it: the popcorn pops up and bonks him (dazed 3 s: a soft "bonk", never hurt). Ends: 1 bonk.',
       'Phase 2: he rolls along the back to follow you, and swats twice. Popcorn on two cushions, two cushions to choose from. Ends: 2 bonks.',
@@ -649,7 +649,7 @@ export const LAIRS = {
       'Phase 3: he relocates twice between chirps and strikes (tell first) when you pass his spot without seeing him. Ends: tag 3; he concedes and opens the cage.',
     ], hides: [], timings: { tell: 0.8, glint: 1, relocate: [3, 2, 1.5] } },
   kite: { room: 'sun-lair', cricket: 'digby', arena: [2, 2], chirp: { radius: 5, stun: 0 }, verb: 'chase',
-    props: ['leaf-glider', 'hook', 'mister-nozzle'],
+    props: ['leaf-glider', 'hook', 'mister-head'],
     layout: '2x2 canopy: hanging baskets (floors), chains (hooks), misters (lifts), a loop path round the room. Kite glides on his skin flaps holding the big leaf (leaf-glider) Digby clings to; he lands on a basket, then takes off on a fixed loop. Soil beds on the floor.',
     phases: [
       'Phase 1: he glides a slow loop. Race along the baskets (glide, swing) and chirp when within 5 tiles: startled, he drops 3 tiles lower and lands for 2 s. Ends: startle 1.',

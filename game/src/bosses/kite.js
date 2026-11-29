@@ -21,6 +21,9 @@ const T = TILE;
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const TAU = Math.PI * 2;
 const LOOP = constant([10, 8, 7]);                      // seconds per lap, by phase
+// [issue #68] render only: the leaf's drawn height (3.5 T long: the picture is 449 x 288), its foot and Digby's middle
+// below Kite's (px from the bottom of his gliding picture)
+const LEAF = { h: 3.5 * T * 288 / 449, foot: 70, digby: 82 };
 const SOIL = constant({ x0: 27, x1: 39, y: 34 });       // the soil bed Digby drops into (tiles; y = its surface row)
 
 // path position (px) at lap fraction u (0..1), by phase
@@ -140,7 +143,8 @@ export default makeBoss('kite', { postLines: true, // [playtest] base.rescue() e
     const glide = S.get('sprites/geckos/kite/glide.webp');
     const perched = b.mode === 'landed' || b.mode === 'nap';
     // Digby: clinging to the leaf under him, or falling into the soil
-    if (b.digby) r.drawCricketAt(c, 'digby', b.digby.x, b.digby.y, 1, { look: 'leap', scale: 0.9 });
+    // (render only: he lets go from under the leaf, below where the sim starts his fall, and catches up with it)
+    if (b.digby) r.drawCricketAt(c, 'digby', b.digby.x, b.digby.y + 90 * Math.max(0, 1 - b.digby.t / 14), 1, { look: 'leap', scale: 0.9 });
     if (perched && !b.done) {
       // clinging to a basket chain, startled (rig idle) with the leaf and Digby still under him
       if (!b.rig) { b.rig = Geckos.create('kite'); Geckos.preload('kite'); }
@@ -169,8 +173,9 @@ export default makeBoss('kite', { postLines: true, // [playtest] base.rescue() e
     // the big leaf hangs from his feet, Digby clinging underneath
     if (!b.done && !b.digby) {
       const sw = Math.sin(t / 14) * 0.06;
-      r.drawProp(c, 'leaf-glider', b.x, b.y + h * 0.5 + 34, 56, { rot: b.bank * 0.5 + sw, flip: b.facing > 0 });
-      r.drawCricketAt(c, 'digby', b.x - 6 * b.facing, b.y + h * 0.5 + 18, b.facing, { look: 'cling', at: 'center', scale: 1, t, rot: sw + 0.2 * b.facing });
+      // [issue #68] a 9 cm leaf (3.5 T long), big enough for Digby to hang under (was 1.4 T: smaller than him)
+      r.drawProp(c, 'leaf-glider', b.x, b.y + h * 0.5 + LEAF.foot, LEAF.h, { rot: b.bank * 0.5 + sw, flip: b.facing > 0 });
+      r.drawCricketAt(c, 'digby', b.x - 6 * b.facing, b.y + h * 0.5 + LEAF.digby, b.facing, { look: 'cling', at: 'center', scale: 1, t, rot: sw + 0.2 * b.facing });
     }
     return true;
   },

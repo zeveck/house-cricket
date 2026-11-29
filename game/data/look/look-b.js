@@ -108,6 +108,7 @@ export default {
     ],
   },
   'laun-washer': {
+    terrainKinds: { C: 'rubble' }, // [issue #68] the plaster rubble over the basement stairs: its own chunks and dust (was cereal)
     paint: [
       { obj: 'wood', x: 14, y: 13, w: 5, h: 3, color: '#C9A46A', grain: 'v' },      // a laundry basket
       { obj: 'cardboard', x: 30, y: 13, w: 3, h: 3, color: '#C49A66', tape: true }, // a box

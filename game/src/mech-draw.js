@@ -2,11 +2,13 @@
 // silk, the vacuum's intake). Installed by main.js as renderer.drawMech; render.js calls it after
 // the enemies (one commented hook). Reads the sim, never writes it. Uses props when present
 // (coil-spring ends, steam-vent, steam-puff, mister-nozzle, dryer-vent, piano-key, thermostat-lock,
-// pull-chain, damper, smoke-alarm-wall), else ink-and-wash shapes.
+// pull-chain, damper-plate, mister-head, soap-cube; [issue #70] look.gatePics), else ink-and-wash shapes.
 import * as S from './sprites.js';
 import { TILE } from '../data/movement.js';
 import { paintObject } from './objpaint.js'; // [polish] painted push boxes and music boxes
 import { seeded } from './world.js';
+import { K } from './physics.js';
+import { roomLook } from './render.js'; // [issue #70] look.gatePics: a gate drawn as a picture
 
 const INK = '#5A4632';
 // [issue #55] the robot vacuum's intake: a faint draught of dust curling into its nose over its reach (e.T.suck tiles,
@@ -219,11 +221,13 @@ export function drawMech(c, game, t) {
   const m = game.mech;
   let dip = 0;
   if (m) {
-    for (const L of m.lifts) drawLift(c, L, t);
+    for (const L of m.lifts) drawLift(c, L, t, game);
     dip = drawSprings(c, game, m);
+    const gatePics = roomLook(game.room).gatePics || {};
     for (const g of m.gates) if (!g.open) {
       const { x, y, w, h } = g.px;
-      if (g.card === 'damper') { prop(c, 'damper', x + w / 2, y + h, Math.min(h, TILE * 1.2)); continue; }
+      if (g.card === 'damper' && drawDamper(c, x, y, w, h)) continue;
+      if (gatePics[g.id] && drawGatePic(c, gatePics[g.id], x, y, w, h)) continue;
       c.strokeStyle = 'rgba(90,70,50,0.75)'; c.lineWidth = 2;
       for (let i = 1; i < w / 12; i++) { c.beginPath(); c.moveTo(x + i * 12, y + 4); c.lineTo(x + i * 12 - 6, y + h - 4); c.stroke(); }
       c.fillStyle = g.opens.rescued || g.opens.rescues ? '#C8564B' : g.opens.side ? '#7C98C4' : '#F2C46D';
@@ -274,15 +278,55 @@ export function drawMech(c, game, t) {
   return { dip };
 }
 
+// [issue #68] the chimney damper: a cast-iron plate the whole width of the flue (its 8 x 1 T gate), seen edge-on, its
+// lever standing up over it (the picture's bottom 1 T is the plate); a tall gate (the entities room) turns it on end
+function drawDamper(c, x, y, w, h) {
+  const img = S.get('props/damper-plate.webp'); if (!img) return false;
+  c.save();
+  if (h > w) { c.translate(x + w, y); c.rotate(Math.PI / 2); [w, h] = [h, w]; x = 0; y = 0; }
+  const ph = w * img.height / img.width;
+  c.drawImage(img, x, y + h - ph, w, ph); c.restore();
+  return true;
+}
+// [issue #70] a gate drawn as a picture while it is shut (look.gatePics: {gate id: prop}): the picture fills the gate's
+// box (the tea caddy, the duct hatch's door); '@flap': the pet flap's hinged flap, drawn here
+function drawGatePic(c, name, x, y, w, h) {
+  if (name === '@flap') {
+    c.save(); c.lineJoin = 'round';
+    c.fillStyle = 'rgba(214,206,190,0.82)'; c.strokeStyle = '#4A3A2E'; c.lineWidth = 2.5;
+    c.beginPath(); c.roundRect(x + 5, y + 7, w - 10, h - 10, [3, 3, 9, 9]); c.fill(); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x + 9, y + 14, 4, h - 30);           // a sheen down the plastic
+    c.fillStyle = '#6E6458'; c.fillRect(x + 2, y + 2, w - 4, 7); c.strokeRect(x + 2, y + 2, w - 4, 7); // the hinge bar
+    c.fillStyle = '#4A3A2E'; c.beginPath(); c.arc(x + w / 2, y + h - 16, 3, 0, 7); c.fill();  // the magnet catch
+    c.restore();
+    return true;
+  }
+  const img = S.get(`props/${name}.webp`); if (!img) return false;
+  c.drawImage(img, x, y, w, h);
+  return true;
+}
+// [issue #68] the mister's feed: a thin copper line from the top of its picture up to the ceiling over it
+function feedLine(c, game, x, top) {
+  const grid = game?.grid; if (!grid) return;
+  const tx = Math.floor(x / TILE); let ty = Math.floor(top / TILE) - 1;
+  while (ty > 0 && grid.at(tx, ty) === K.EMPTY) ty--;
+  const ceil = (ty + 1) * TILE; if (ceil >= top) return;
+  c.save(); c.lineCap = 'butt';
+  c.strokeStyle = '#5A3520'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(x, ceil); c.lineTo(x, top + 2); c.stroke();
+  c.strokeStyle = '#B8683C'; c.lineWidth = 3; c.beginPath(); c.moveTo(x, ceil); c.lineTo(x, top + 2); c.stroke();
+  c.strokeStyle = 'rgba(255,214,170,0.7)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 0.7, ceil); c.lineTo(x - 0.7, top + 2); c.stroke();
+  c.restore();
+}
+
 // [art] the drawing rules, shared with room-art.js through mechArt()
-const liftBase = (kind) => ({ steam: 'steam-vent', updraft: 'dryer-vent', mister: 'mister-nozzle' }[kind] || 'steam-vent');
+const liftBase = (kind) => ({ steam: 'steam-vent', updraft: 'dryer-vent', mister: 'mister-head' }[kind] || 'steam-vent');
 const chainSwitch = (def, by) => def?.draw !== false && (by === 'up' || by === 'touch');
-const pushProp = (def, kind) => def.prop || (kind === 'dice' ? 'dice' : kind === 'spool' ? 'spool' : null);
+const pushProp = (def, kind) => def.prop || (kind === 'dice' ? 'dice' : kind === 'spool' ? 'spool' : kind === 'box' ? 'soap-cube' : null); // [issue #68] Duo's box: a cube of soap
 // the props a mechanics entity (room data) draws, as props/ names
 export function mechArt(e) {
   switch (e.type) {
     case 'spring': return e.seat ? [] : ['coil-spring-bottom', 'coil-spring-top']; // [issue #63] a seat is its own spring
-    case 'gate': return e.card === 'damper' ? ['damper'] : [];
+    case 'gate': return e.card === 'damper' ? ['damper-plate'] : [];
     case 'piano': return ['piano-key'];
     case 'thermostat': return ['thermostat-lock'];
     case 'lift': return [liftBase(e.kind || 'steam'), 'steam-puff'];
@@ -292,10 +336,11 @@ export function mechArt(e) {
   }
 }
 
-function drawLift(c, L, t) {
+function drawLift(c, L, t, game) {
   const base = liftBase(L.kind);
   const bx = L.x + L.w / 2, by = L.y + L.h;
-  if (L.kind === 'mister') prop(c, base, bx, L.y + TILE * 0.2, TILE * 0.9, { flipY: false });
+  // [issue #68] a brass misting nozzle at the lift's top on its copper feed pipe (3 T), the pipe run on to the ceiling
+  if (L.kind === 'mister') { const foot = L.y + TILE * 0.2; if (prop(c, base, bx, foot, TILE * 3)) feedLine(c, game, bx, foot - TILE * 3); }
   else prop(c, base, bx, by, TILE * 0.8);
   if (!L.active && !L.warn) return;
   const n = Math.max(3, Math.round(L.h / 50)), a = L.active ? 0.38 : 0.15;
@@ -328,7 +373,7 @@ function drawPush(c, b) {
   const name = pushProp(b.def, b.kind);
   if (name) {
     const img = S.get(`props/${name}.webp`);
-    if (img) { c.drawImage(img, x - 2, y - 2, w + 4, h + 4); return; }
+    if (img) { if (name === 'soap-cube') c.drawImage(img, x, y, w, h); else c.drawImage(img, x - 2, y - 2, w + 4, h + 4); return; }
   }
   if (b.kind === 'box') { // [polish] a painted detergent box (cardboard painter, cached) with its label band
     c.drawImage(painted('cardboard', w, h, { color: '#7C98C4', tape: false, marks: false, label: true, flaps: true }), x - 6, y - 6);

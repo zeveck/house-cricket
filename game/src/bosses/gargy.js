@@ -15,6 +15,7 @@ import { TILE as T, DT, FPS } from '../../data/movement.js';
 import { TEXT } from '../../data/text.js';
 import { makeBoss } from './base.js';
 import * as Geckos from '../geckos.js';
+import * as S from '../sprites.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -22,7 +23,10 @@ const LEN = 360, BACK = 7 * T, SEAT = 14 * T;
 const CUSH = constant([{ x0: 15, x1: 24 }, { x0: 26, x1: 35 }, { x0: 37, x1: 46 }].map((c) => ({ ...c, cx: (c.x0 + c.x1 + 1) / 2 * T })));
 const PILLOWS = constant({ 1: [1], 2: [0, 2], 3: [0, 1, 2] });
 const DAZED = 3 * FPS;
-const REMOTE = constant({ x: 49.8 * T, y: 13 * T });
+// [issue #68] the TV remote (18 cm: 7 T) lying open on the floor by the sofa's right arm, its battery bay (the right
+// quarter of the picture) where Jam is stuck; drawn behind the platforms (drawBack), so the crumpled paper beside it
+// (a hiding spot) stays in front
+const REMOTE = constant({ x: 59.5 * T, y: 16 * T, len: 7 * T, bay: 0.845 });
 // [issue #64] how a heap of popcorn is drawn (render only: the sim's "pillow" and its 48 x 40 hit box are unchanged):
 // [picture, dx px from the heap's middle, foot dy px, height in tiles, spin rate, flip]
 const POP = constant(['popcorn-a', 'popcorn-b', 'popcorn-c']);
@@ -32,7 +36,7 @@ const head = (b) => b.x + b.facing * LEN * 0.4;
 
 export default makeBoss('gargy', {
   sfx: ['gecko-growl', 'pillow-bonk'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
-  art: () => ({ props: [...POP, 'tv-remote'], crickets: { jam: ['idle', 'chirp'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
+  art: () => ({ props: [...POP, 'remote-open'], crickets: { jam: ['idle', 'chirp'] } }), // [art] what the fight draws (room-art.js loads it before the lair shows)
   phases: 3, len: LEN,
   start(b, g) {
     b.y = BACK; b.x = [0, 31, 31, 31][b.phase] * T; b.facing = -1;
@@ -124,6 +128,14 @@ export default makeBoss('gargy', {
     if (b.dozing) { b.pose = 'sleep'; return; } // [final-2]
     b.pose = 'walk'; b.facing = 1; b.x += 2 * T * DT; b.alpha = Math.max(0, b.alpha - 0.006);
   },
+  // [issue #68] the TV remote on the floor with Jam stuck in its open battery bay (behind the platforms and the hiding spot)
+  drawBack(b, c, r) {
+    const t = b.game.frame, im = S.get('props/remote-open.webp');
+    if (!im) return;
+    const w = REMOTE.len, h = w * im.height / im.width;
+    c.drawImage(im, REMOTE.x - w / 2, REMOTE.y - h + 2, w, h);
+    if (!b.done && r.drawCricketAt) r.drawCricketAt(c, 'jam', REMOTE.x - w / 2 + w * REMOTE.bay, REMOTE.y - h * 0.42, -1, { look: Math.floor(t / 40) % 3 === 0 ? 'chirp' : 'idle', scale: 0.75 });
+  },
   draw(b, c, r) {
     const t = b.game.frame;
     // [issue #64] the popcorn: each heap is 2-3 pieces; popped, they spread only a touch (they stay inside the hit box) and spin (each its own way),
@@ -146,9 +158,6 @@ export default makeBoss('gargy', {
       for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(cx + k * 60 - 14, SEAT - 6); c.quadraticCurveTo(cx + k * 60, SEAT - 22, cx + k * 60 + 14, SEAT - 6); c.stroke(); }
       c.restore();
     }
-    // the TV remote with Jam stuck in the battery slot
-    r.drawProp(c, 'tv-remote', REMOTE.x, REMOTE.y, 0.9 * T, { rot: -0.15 });
-    if (!b.done && r.drawCricketAt) r.drawCricketAt(c, 'jam', REMOTE.x + 6, REMOTE.y - 14, -1, { look: Math.floor(t / 40) % 3 === 0 ? 'chirp' : 'idle', scale: 0.75 });
     // Gargy
     if (!b.rig) { b.rig = Geckos.create('gargy'); Geckos.preload('gargy'); }
     if (b._wiggle) { b.rig.wiggle(b._wiggle); b._wiggle = 0; }

@@ -41,7 +41,7 @@ PALETTES = {
     'chimney':      ['#A0523D', '#E0873A', '#B9C6D6', '#3A2F2A'],
 }
 NEAR_BLACK = (22, 17, 15)
-TERRAIN = ['cereal', 'plaster', 'crumbling-floor', 'soil', 'sand', 'syrup']
+TERRAIN = ['cereal', 'plaster', 'crumbling-floor', 'soil', 'sand', 'syrup', 'rubble', 'hoard'] # [issue #68] rubble (laun-washer's plaster), hoard (the dragon's)
 
 
 def hex2rgb(h):
@@ -178,7 +178,7 @@ def terrain_texture(kind):
     img = Image.open(src).convert('RGB').resize((256, 256), Image.LANCZOS)
     tile = seamless(img)
     # deepen a little so pale swatches (plaster, sand) still read against light paintings
-    deep = {'plaster': 0.30, 'sand': 0.22, 'cereal': 0.10, 'crumbling-floor': 0.12, 'soil': 0.0, 'syrup': 0.08}.get(kind, 0.1)
+    deep = {'plaster': 0.30, 'sand': 0.22, 'cereal': 0.10, 'crumbling-floor': 0.12, 'soil': 0.0, 'syrup': 0.08, 'rubble': 0.30, 'hoard': 0.10}.get(kind, 0.1)
     if deep:
         tile = Image.blend(tile, Image.new('RGB', tile.size, (70, 52, 38)), deep)
     os.makedirs(OUT, exist_ok=True)

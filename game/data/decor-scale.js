@@ -29,9 +29,9 @@ export const DECOR_KINDS = {
   'coil-spring-bottom': { role: 'mechanic', of: 'spring', self: true },
   'coil-spring-top': { role: 'mechanic', of: 'spring', self: true },
   'steam-vent': { role: 'mechanic', of: 'steam lift', self: true },
-  'mister-nozzle': { role: 'mechanic', of: 'mister lift', self: true },
+  'mister-head': { role: 'mechanic', of: 'mister lift', self: true },   // [issue #68] a brass nozzle on its copper feed (was mister-nozzle)
   'thermostat-lock': { role: 'mechanic', of: 'thermostat', self: true },
-  damper: { role: 'mechanic', of: 'damper gate', self: true },
+  'damper-plate': { role: 'mechanic', of: 'damper gate', self: true }, // [issue #68] the plate the whole flue wide (was damper)
   'save-crack': { role: 'mechanic', of: 'save crack', self: true },
   'sound-hole': { role: 'mechanic', of: 'sound hole', self: true },
   // an updraft lift draws its own vent; a decor vent pictures where a sound comes through
@@ -75,7 +75,10 @@ export const DECOR_SCALE = {
   'book-tent': { cm: 7, h: [2.5, 3], mount: 'floor', piece: true },           // an open hardback face-down: 9-10.5 wide
   'spice-rack': { cm: 12, h: [3.5, 5], mount: 'floor', piece: true },         // 18 x 12 cm, standing on a shelf, jar or counter
   'remote-side': { cm: 2.7, h: [1, 1.2], mount: 'floor', piece: true },       // 18 cm long, side-on: 7 long
-  'wooden-spoon': { cm: 4.5, h: [1.6, 1.9], mount: 'floor', piece: true },   // 30 cm long, lying side-on: 12 long at h 1.87
+  'wooden-spoon': { cm: 4.5, h: [1.6, 1.9], mount: 'floor', piece: true, noFight: 'cinnamon-stick (Big Tok\'s 9 cm decoy; this is the counter\'s 30 cm spoon)' },   // 30 cm long, lying side-on: 12 long at h 1.87
+  'hat-box': { cm: 15, h: [5.8, 6.2], mount: 'floor', piece: true },         // [issue #70] a 20 x 15 cm hat box
+  'wash-tub-back': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                 // [issue #70] the washing-up tub round laun-washer's water (its own rule: it holds
+  'wash-tub-front': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                //   the water, back behind it and front over it)
   'dehumidifier-big': { cm: 45, h: [18, 18], mount: 'floor', piece: true },   // part B (behind)
   'vacuum-dock': { cm: 7.5, h: [3, 3], mount: 'floor', piece: true },         // part B (behind)
   'sprites/enemies/vacuum/0.webp': { role: 'standable', h: [2, 2.3], mount: 'floor' }, // part B: the sleeping vacuum
@@ -118,7 +121,10 @@ export const DECOR_SCALE = {
   'book-spine': { retired: 'book-row / book-tent (books at house scale), or a true-scale small thing' },
   // [issue #64] nor drawn by a fight: Gargy's fight bonks with popcorn (only the Bedroom's blurred near-layer silhouette)
   'throw-pillow': { retired: 'pillow-hill (scenery); Gargy\'s fight draws popcorn', noFight: true },
-  'tv-remote': { retired: 'remote-side' },
+  'tv-remote': { retired: 'remote-side (scenery); Gargy\'s fight draws remote-open, 18 cm', noFight: true },
+  // [issue #68] replaced: the mister lift draws mister-head, the damper gate damper-plate
+  'mister-nozzle': { retired: 'mister-head (the mister lift\'s nozzle on its feed pipe)', noFight: true },
+  damper: { retired: 'damper-plate (the damper gate, the whole flue wide)', noFight: true },
   // [request 29, issue #63] never a spring, a hiding spot or decor (only the Living Room's blurred near-layer silhouette)
   // [request 29, issue #62] a cricket-sized whole sock / magazine: a hiding spot draws a sock's cuff, the Rug a ruck
   sock: { retired: 'sock-long (scenery) or a sock-cuff hiding spot' },
