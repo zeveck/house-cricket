@@ -260,14 +260,14 @@ export default {
   },
   'liv-hearth': {
     // [issue #78 / #65] a small cast-iron fireplace at true size, drawn on the wall behind the play: the arched insert in
-    // a tiled surround (6..26, 4..34: the arch's inside top on row 12) over the firebox (the soot-dark throat and fire
-    // basket, cols 10..22), the chimney breast above it cut open over the throat (the climb stays in view), the
+    // a tiled surround (6..26, 4..34: an open round arch, its crown on row 8) over the firebox (the soot-dark throat and
+    // fire basket, cols 10..22), the chimney breast above it cut open over the throat (cols 10-21, down to the crown) (the climb stays in view), the
     // mantel's underside and corbels overhead; the brick columns' rows 12-29 are the insert's iron cheeks. Beside it, a
     // stack of logs in the alcove: the top log is the shelf from the lamp, the ledges are log ends sticking out
     back: [
       { pic: 'firebox-back', x: 10, y: 0, w: 12, h: 34 },
       { pic: 'fireplace-surround', x: 6, y: 4, w: 20, h: 30 },
-      { pic: 'breast-cut', x: 8, y: 0, w: 16, h: 12 },
+      { pic: 'breast-cut', x: 10, y: 0, w: 12, h: 8, src: [0.125, 0, 0.875, 8 / 12] }, // the cut's brick and flue only, down to the arch's crown
       { pic: 'mantel-underside', x: 4, y: 0, w: 24, h: 3 },
       { pic: 'log-stack', x: 0, y: 15, w: 9, h: 19 },
       ...[[6, 16], [2, 17], [5, 19], [2, 21], [5, 23], [2, 25], [5, 27], [2, 29], [5, 31]].map(([x, y], i) => ({ pic: i % 2 ? 'log-end' : 'log-end-b', x, y: y - 0.1, w: 3, h: 1.2 })),
