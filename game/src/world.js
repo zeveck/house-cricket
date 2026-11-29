@@ -202,7 +202,8 @@ export class Camera {
       else ty = (B.y0 + B.y1) / 2 < p.cy ? P.y1 - s.b * vh : P.y0 - s.t * vh;
       // zoom out (to 0.8x) when they don't fit; back in when they do
       const k0 = this.fz, need = Math.min(sw / uw, sh / Math.max(1, uh)) * k0;
-      this._fzT = this.fitH ? Math.max(intro ? 0.5 : 0.8, Math.min(1, need)) : 1; // (the tank keeps its zoom)
+      // [#81] a boss's focus rect may carry minZoom (render only): how far out this fight may frame (Barty: 0.68)
+      this._fzT = this.fitH ? Math.max(intro ? Math.min(0.5, B.minZoom ?? 0.5) : (B.minZoom ?? 0.8), Math.min(1, need)) : 1; // (the tank keeps its zoom)
     }
     return { tx, ty, ahead };
   }

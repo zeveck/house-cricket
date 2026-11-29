@@ -90,7 +90,12 @@ export default makeBoss('barty', {
   sfx: ['crinkle', 'dragon-hiss', 'gecko-growl'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
   art: () => ({ props: Object.values(IMG) }), // [art] what the fight draws (room-art.js loads it before the lair shows)
   phases: 3, len: 900,
-  focus() { return { x0: 79.5 * T, y0: 17.2 * T, x1: 92 * T, y1: 22.6 * T }; }, // [polish-V] the arena camera frames him ([#81] head to hips)
+  // [polish-V] the arena camera frames him ([#81] head to hips). [#81 follow-up] while you climb (phases 1-2) it frames
+  // his head, raking foot and shoulders and may zoom out to 0.68x, so from tier 2 up you see him lift his foot and rake
+  focus(b) {
+    if (b && !b.done && b.phase < 3) return { x0: 79.4 * T, y0: 17.4 * T, x1: 88 * T, y1: 22.4 * T, minZoom: 0.68 };
+    return { x0: 79.5 * T, y0: 17.2 * T, x1: 92 * T, y1: 22.6 * T };
+  },
   start(b, g) {
     b.beard = false; b.spotT = 0; b.cool = 60; b.sweepT = 0; b.hearT = 0; b.waveF = -1; b.say = 240;
     b.mode = b.phase === 1 ? 'search' : b.phase === 2 ? 'rest' : 'watch';
@@ -202,6 +207,8 @@ export default makeBoss('barty', {
   },
 
   // ---------------------------------------------------------------- drawing (render only)
+  // [#81 follow-up] behind the hoard: his shadow on the back wall at the view's edge while he's out of view (phases 1-2)
+  drawBack(b, c, r) { if (!b.done && !b.friend && b.phase < 3) presence(b, c, r.t); },
   draw(b, c, r) {
     const t = r.t, g = b.game, p = g.player;
     const img = (k) => S.get(IMG[k]);
@@ -220,7 +227,7 @@ export default makeBoss('barty', {
     // upset one in the fight, a steady lift while he stares, a slow basking nod as a friend
     const bobRaw = b.friend ? 3 + Math.sin(t / 40) * 3
       : b.phase === 1 ? (Math.floor(t / 150) % 2 ? Math.abs(Math.sin(t / 6)) * 9 : 0)
-      : b.mode === 'watch' ? 8 + Math.abs(Math.sin(t / 7)) * 3 : Math.abs(Math.sin(t / 7)) * 5;
+      : b.mode === 'watch' ? 8 + Math.abs(Math.sin(t / 7)) * 3 : b.mode === 'lift' ? 9 + Math.sin(t / 3) * 2 : Math.abs(Math.sin(t / 7)) * 5;
     const bob = Math.min(BOB, bobRaw);
     const dark = fight && b.phase === 1 ? 0.5 : fight && b.phase === 2 ? 0.15 : 0;
 
@@ -233,7 +240,7 @@ export default makeBoss('barty', {
     // the forefoot: lifted for the rake's tell, then raked down through the hoard as the slide starts
     let leg = 0;
     if (b.mode === 'lift' && b.claw) leg = 0.45 * Math.min(1, (1 - b.mt / Math.max(1, b.tellFrames)) * 3) + Math.sin(t / 3) * 0.03;
-    else if (b.mode === 'sweep' && b.claw) { const f = (90 * T - b.claw.x) / (CLAW_V * DT); leg = f < 5 ? 0.45 - 0.11 * f : Math.min(0, -0.1 + (f - 5) * 0.01); }
+    else if (b.mode === 'sweep' && b.claw) { const f = (90 * T - b.claw.x) / (CLAW_V * DT); leg = f < 5 ? 0.45 - 0.11 * f : -0.1 + 0.16 * Math.abs(Math.sin((f - 5) / 7)); } // a rake, then he keeps pawing the hoard down
 
     // after the wave: the wave pose (beard black, paling), held a moment, then he settles back to bask
     const since = b.waveF >= 0 ? g.frame - b.waveF : 1e9;
@@ -245,7 +252,9 @@ export default makeBoss('barty', {
       c.translate(LIE.x, LIE.y); c.scale(LIE.k, LIE.k);
       const body = lay(black ? 'bodyBlack' : 'body');
       if (!body) { c.fillStyle = '#C98A45'; c.beginPath(); c.ellipse(680, 300, 640, 110, 0, 0, 7); c.fill(); }
-      c.save(); c.translate(0, -bob / LIE.k); lay('head'); lay(black ? 'beardBlack' : 'beard'); c.restore();
+      // at the rake's tell he rears and his beard puffs out (head and beard swell about the neck)
+      const puff = b.mode === 'lift' && b.claw ? 1.07 + Math.sin(t / 3) * 0.015 : 1;
+      c.save(); c.translate(0, -bob / LIE.k); c.translate(230, 260); c.scale(puff, puff); c.translate(-230, -260); lay('head'); lay(black ? 'beardBlack' : 'beard'); c.restore();
       c.save(); c.translate(LEG.x, LEG.y); c.rotate(leg); c.translate(-LEG.x, -LEG.y); lay('foreleg'); c.restore();
       c.restore();
     }
@@ -293,7 +302,7 @@ export default makeBoss('barty', {
     }
     // phase 2: the slide of coins, buttons and caps (the claw box: 4 x 2.5 T at your height, right to left).
     // It comes out from under his foot; where the hoard stands higher than its line it is a shiver over the top.
-    if (b.claw && !b.claw.lift) slide(c, b.claw, t, r);
+    if (b.claw && !b.claw.lift) { stream(c, b.claw, t); slide(c, b.claw, t, r); }
     // your wave: little motion arcs by the cricket
     if (b.waveF >= 0 && g.frame - b.waveF < 60) {
       c.strokeStyle = 'rgba(244,235,221,0.85)'; c.lineWidth = 2.5;
@@ -353,4 +362,67 @@ function slide(c, claw, t, r) {
   c.globalAlpha = 1;
   c.restore();
   if (!buried && t % 4 === 0) r.fx.dust(x0 + 20, base - 10);
+}
+
+// [#81 follow-up] the pour: coins, buttons and caps kicked up from under his raking foot and tumbling down the hoard's
+// steps to the slide's front (drawing only; the hit box is the slide). Pieces flow right to left along the surface.
+function stream(c, claw, t) {
+  const front = Math.min(79 * T, claw.x + 2 * T), len = 79.5 * T - front;
+  if (len <= 0) return;
+  const n = Math.min(40, Math.ceil(len / 26));
+  for (let i = 0; i < n; i++) {
+    const d = ((t * 7 + i * 53.7) % len + len) % len;            // distance travelled from his foot
+    const x = 79.5 * T - d;
+    const kick = d < 1.2 * T ? Math.sin((d / (1.2 * T)) * Math.PI) * 30 : 0; // flung up over the summit's shoulder
+    const y = (d < 1.2 * T ? 21.6 * T - (21.6 * T - 20 * T) * (d / (1.2 * T)) : surfaceAt(x)) - 7 - kick - Math.abs(Math.sin(t * 0.3 + i * 1.9)) * 9;
+    c.globalAlpha = 0.95; coin(c, x, y, 9 + (i * 5) % 5, i, t * 0.3 + i);
+  }
+  c.globalAlpha = 1;
+  // his raking foot throws up a spray where it digs in
+  for (let i = 0; i < 5; i++) { const a = t * 0.4 + i * 1.3; coin(c, 80 * T - 10 - (a * 11 % 40), 21.6 * T - 10 - Math.abs(Math.sin(a)) * 26, 6, i + 2, a); }
+}
+// [#81 follow-up] when the camera can't fit him (you're far down the hoard), his presence comes in from the right edge:
+// the lamp throws his shadow across the back wall, his eye glints at the edge in the gloom, and at the rake's tell the
+// shadow's foot lifts and its beard flares. Drawn in room px at the view's right edge (render only).
+const SIL = new Map();
+function silhouette(im) {
+  if (SIL.has(im.src)) return SIL.get(im.src);
+  let out = im;
+  try {
+    const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#140C08'; g.fillRect(0, 0, im.width, im.height);
+    out = cv;
+  } catch { /* node */ }
+  SIL.set(im.src, out);
+  return out;
+}
+function presence(b, c, t) {
+  const img = (k) => S.get(IMG[k]), ex = EYE_D.x;
+  const cam = b.game.camera;
+  if (!cam || !Number.isFinite(cam.vw)) return;
+  const edge = cam.x + cam.vw;
+  const off = ex - edge + T;                    // how far his eye is past the view's right edge (px)
+  if (off <= 0) return;
+  const k = Math.min(1, off / (2 * T));         // fades in as he leaves the view (gone while his real head shows)
+  const tell = b.mode === 'lift' || b.mode === 'hear' || b.spotT > 0;
+  const flare = tell ? 1.12 + Math.sin(t / 3) * 0.03 : 1;
+  const s = LIE.k * 1.5, top = cam.y + cam.vh * 0.18;
+  c.save();
+  c.globalAlpha = 0.42 * k;
+  c.translate(edge - 6.5 * T, top); c.scale(s, s);
+  const lay = (key) => { const im = img(key); if (im) c.drawImage(silhouette(im), 0, 0, 1360, 442); };
+  lay('body');
+  c.save(); c.translate(150, 170); c.scale(flare, flare); c.translate(-150, -170); lay('head'); lay('beardBlack'); c.restore();
+  const leg = b.mode === 'lift' ? 0.5 + Math.sin(t / 3) * 0.04 : b.mode === 'sweep' ? -0.1 + 0.16 * Math.abs(Math.sin(t / 7)) : 0;
+  c.save(); c.translate(LEG.x, LEG.y); c.rotate(leg); c.translate(-LEG.x, -LEG.y); lay('foreleg'); c.restore();
+  c.restore();
+  // the eye at the edge, glinting (red when he has seen or heard you)
+  const eyX = edge - 6.5 * T + 179 * s, eyY = top + 53 * s;
+  c.save(); c.globalAlpha = k;
+  const gl = c.createRadialGradient(eyX, eyY, 3, eyX, eyY, 60);
+  gl.addColorStop(0, tell ? 'rgba(255,110,70,0.9)' : 'rgba(255,205,110,0.85)'); gl.addColorStop(1, 'rgba(255,190,100,0)');
+  c.fillStyle = gl; c.beginPath(); c.arc(eyX, eyY, 60, 0, 7); c.fill();
+  if ((t % 260) >= 8) { c.fillStyle = 'rgba(255,248,225,0.95)'; c.beginPath(); c.arc(eyX + 4, eyY - 5, 5, 0, 7); c.fill(); }
+  c.restore();
 }
