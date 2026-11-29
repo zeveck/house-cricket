@@ -659,6 +659,18 @@
 361
 ]
 },
+"props/bleach-bottle.webp": {
+"src": "5fd5cab4d628a1a4ce871cef714ed7b74ef1b87b",
+"set": {
+"q": 90,
+"m": 6,
+"max": 720
+},
+"size": [
+181,
+720
+]
+},
 "props/bolster-bed.webp": {
 "src": "ce984d2a43fe32ca4e523584ed9f0d3e58ee9fb1",
 "set": {
@@ -743,6 +755,18 @@
 153
 ]
 },
+"props/bottle-crate.webp": {
+"src": "f4b9c1d2e7707b410cf5686c48429c3f9bbeab29",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
+]
+},
 "props/bread-crust.webp": {
 "src": "e8671d0ee3e1ac65858e45bb268fe716d14cac58",
 "set": {
@@ -765,6 +789,30 @@
 "size": [
 1440,
 1081
+]
+},
+"props/broom-head.webp": {
+"src": "4322ffa82f5d21e4df460b3e0534bcaa2f05600a",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
+]
+},
+"props/bulb-box.webp": {
+"src": "a7df4232326c867b3a4df2ec73d957aaaaa9da12",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
 ]
 },
 "props/butter-dish.webp": {
@@ -813,6 +861,18 @@
 "size": [
 640,
 440
+]
+},
+"props/cellar-stringer.webp": {
+"src": "d52c70821fc5378ae843c4af7c684b07cdc6ab96",
+"set": {
+"q": 90,
+"m": 6,
+"max": 930
+},
+"size": [
+930,
+778
 ]
 },
 "props/cereal-box-side.webp": {
@@ -1835,6 +1895,18 @@
 113
 ]
 },
+"props/jar-preserves.webp": {
+"src": "72e055be5fc805654e3ba2fbbfe2e3108e22765e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
+]
+},
 "props/jar-rice.webp": {
 "src": "97b7950970d30a53c8c59cc8d7a0bd636024390b",
 "set": {
@@ -1895,6 +1967,18 @@
 1080
 ]
 },
+"props/knotted-rope.webp": {
+"src": "2c0d6e2025b81623d9db343a9101d1db8f326d61",
+"set": {
+"q": 90,
+"m": 6,
+"max": 675
+},
+"size": [
+182,
+675
+]
+},
 "props/lampholder-off.webp": {
 "src": "8917c41d485bbbecc92a65555c880c0ddde4c6a8",
 "set": {
@@ -1919,6 +2003,18 @@
 540
 ]
 },
+"props/landing-face.webp": {
+"src": "f8e99227964839a0339940b1115a87c1f3bf4125",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1924
+},
+"size": [
+1924,
+664
+]
+},
 "props/landing-underside.webp": {
 "src": "362fca48dc909c931ef51abb16a82df3dc45af64",
 "set": {
@@ -1929,6 +2025,18 @@
 "size": [
 2104,
 1684
+]
+},
+"props/laun-flight-back.webp": {
+"src": "83ed4b24c687ccf8a5b76fc436c48c9c4b882f48",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1404
+},
+"size": [
+1404,
+704
 ]
 },
 "props/leaf-glider.webp": {
@@ -2639,6 +2747,18 @@
 97
 ]
 },
+"props/rope-coil.webp": {
+"src": "532f110a21c7b59a5756d6f98ad55569317307e2",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
+]
+},
 "props/rug-corner.webp": {
 "src": "df92884ef1ff8a66867583dedf5055a93aa5b416",
 "set": {
@@ -2915,6 +3035,18 @@
 199
 ]
 },
+"props/softener-bottle.webp": {
+"src": "c993c5b6af0e187df5745a4f3a38576da4dd1efc",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+181,
+540
+]
+},
 "props/sound-hole.webp": {
 "src": "9fd508d6adc63ec75be6ef96f5823854a4274d5b",
 "set": {
@@ -2973,6 +3105,18 @@
 "size": [
 335,
 394
+]
+},
+"props/starch-can.webp": {
+"src": "36df54156b6237adf9398dd3db24970701d25f66",
+"set": {
+"q": 90,
+"m": 6,
+"max": 900
+},
+"size": [
+182,
+900
 ]
 },
 "props/steam-puff.webp": {
