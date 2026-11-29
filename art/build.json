@@ -587,6 +587,18 @@
 120
 ]
 },
+"props/basin-tap.webp": {
+"src": "42e38d2ecbc6e9d1d0e5552c350bfc188997d749",
+"set": {
+"q": 90,
+"m": 6,
+"max": 585
+},
+"size": [
+479,
+585
+]
+},
 "props/bath-scale.webp": {
 "src": "930e41d3b9bd51b7ec4572069e0c4efeb7e509c5",
 "set": {
@@ -971,6 +983,18 @@
 960
 ]
 },
+"props/clothes-heap.webp": {
+"src": "29d5d913d239c6918a1c407d19987e48f120e82f",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+360,
+181
+]
+},
 "props/coal-bin.webp": {
 "src": "0596be6b34ca696c65dbe72ec6d6591002fbf410",
 "set": {
@@ -1077,6 +1101,18 @@
 "size": [
 240,
 168
+]
+},
+"props/crate-low.webp": {
+"src": "74d879e97f1388c89cf0dda7ac5666c8cf400225",
+"set": {
+"q": 90,
+"m": 6,
+"max": 810
+},
+"size": [
+810,
+272
 ]
 },
 "props/crate-upturned.webp": {
@@ -1281,6 +1317,18 @@
 "size": [
 418,
 384
+]
+},
+"props/fan-heater.webp": {
+"src": "be21355509169cc3d35e361eb47a863d5656adb3",
+"set": {
+"q": 90,
+"m": 6,
+"max": 720
+},
+"size": [
+587,
+720
 ]
 },
 "props/faucet-handle.webp": {
@@ -1655,6 +1703,18 @@
 288
 ]
 },
+"props/lint-ball.webp": {
+"src": "3135e9f94222c6f1afa0d80a8093bec9f62d3828",
+"set": {
+"q": 90,
+"m": 6,
+"max": 160
+},
+"size": [
+160,
+160
+]
+},
 "props/loo-roll-tube.webp": {
 "src": "b9d53e591afd8873ab8afe32b1adc10484f3c0b3",
 "set": {
@@ -1907,6 +1967,18 @@
 1440
 ]
 },
+"props/peg-pot.webp": {
+"src": "4e76e0ff054a0781d84b78dc388bc52e7923d539",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+270,
+360
+]
+},
 "props/peg-tray.webp": {
 "src": "7a834b190bbd8f175d48c0c29df631f8b45f7164",
 "set": {
@@ -2061,6 +2133,54 @@
 "size": [
 406,
 720
+]
+},
+"props/polish-tin-b.webp": {
+"src": "fd035d761d882ff55fd74c19942bec1af75997e9",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
+]
+},
+"props/polish-tin-small.webp": {
+"src": "db170ffa5f311b542f89ad03f66f714986ce9336",
+"set": {
+"q": 90,
+"m": 6,
+"max": 180
+},
+"size": [
+180,
+180
+]
+},
+"props/polish-tin-stack.webp": {
+"src": "3a70a6eecbc73d06522b8e4e07e748efaed247a8",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+270,
+360
+]
+},
+"props/polish-tin.webp": {
+"src": "42d1d4af7fde44cb226fa82895c96bcd85b20fa6",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+180
 ]
 },
 "props/popcorn-a.webp": {
@@ -2231,6 +2351,18 @@
 636
 ]
 },
+"props/shaving-mirror.webp": {
+"src": "f6e913880c17cab68e8e13807f0ae1c7260f99e0",
+"set": {
+"q": 90,
+"m": 6,
+"max": 990
+},
+"size": [
+990,
+452
+]
+},
 "props/sheet-fold.webp": {
 "src": "8bbb4e52b6f504611fe64f1615d01124b103d702",
 "set": {
@@ -2289,6 +2421,18 @@
 "size": [
 459,
 220
+]
+},
+"props/sock-ball.webp": {
+"src": "1bdf7758e56cc8c026e8c6955812cfc58e58f707",
+"set": {
+"q": 90,
+"m": 6,
+"max": 450
+},
+"size": [
+450,
+271
 ]
 },
 "props/sock-cuff-b.webp": {
@@ -2579,6 +2723,42 @@
 90
 ]
 },
+"props/toilet-roll-holder.webp": {
+"src": "a00ee33193f7e921122bc6ee827e0db9400db041",
+"set": {
+"q": 90,
+"m": 6,
+"max": 450
+},
+"size": [
+450,
+226
+]
+},
+"props/toilet-roll.webp": {
+"src": "ef08e5636c8f328ecc75e9847cbf5969a8ce8aa1",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+360,
+181
+]
+},
+"props/toilet-side.webp": {
+"src": "f8f82007ed2993b76d0a68cabbe13179b7b451d1",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1964
+},
+"size": [
+1474,
+1964
+]
+},
 "props/tongs.webp": {
 "src": "1f27768fb9200efa08ac85f889b84b3bb27ae695",
 "set": {
@@ -2589,6 +2769,42 @@
 "size": [
 68,
 474
+]
+},
+"props/toothbrush-cup.webp": {
+"src": "68cb3782c7959666847ad318441d9427988b62e0",
+"set": {
+"q": 90,
+"m": 6,
+"max": 315
+},
+"size": [
+178,
+315
+]
+},
+"props/towel-hanging.webp": {
+"src": "9c3de8ae306925c72ed49b1ce10a48d75665283f",
+"set": {
+"q": 90,
+"m": 6,
+"max": 2880
+},
+"size": [
+273,
+2880
+]
+},
+"props/towel-rail-fold.webp": {
+"src": "61c7a644ea0ff241ea48eae581539489cd3b34d7",
+"set": {
+"q": 90,
+"m": 6,
+"max": 270
+},
+"size": [
+270,
+270
 ]
 },
 "props/toy-piano.webp": {
@@ -2651,6 +2867,18 @@
 265
 ]
 },
+"props/wash-bowl.webp": {
+"src": "1765a148281b663469764593a896952e2ed9fcee",
+"set": {
+"q": 90,
+"m": 6,
+"max": 810
+},
+"size": [
+810,
+272
+]
+},
 "props/wash-tub-back.webp": {
 "src": "84721a20b7753e4790013487cf8b6dce4ff6ed45",
 "set": {
@@ -2685,6 +2913,18 @@
 "size": [
 463,
 212
+]
+},
+"props/wicker-basket.webp": {
+"src": "2d30827dbf379fe46f0b7f25453417531ceb1931",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1530
+},
+"size": [
+1530,
+722
 ]
 },
 "props/wooden-spoon.webp": {
