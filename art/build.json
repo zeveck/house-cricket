@@ -3107,6 +3107,18 @@
 512
 ]
 },
+"props/wall-bracket.webp": {
+"src": "2c56a048658e27b61a9ccc9c95042e22b2213dc6",
+"set": {
+"q": 90,
+"m": 6,
+"max": 804
+},
+"size": [
+804,
+644
+]
+},
 "props/wall-shelf-short.webp": {
 "src": "b6102e3a9a3491c5c4e741b1b1cd6a6fb102a6fb",
 "set": {

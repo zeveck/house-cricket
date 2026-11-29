@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.17 scale pass batch 3 (#77-#79 and the fireplace) = **about $42.81**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) = **about $42.87**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -458,8 +458,8 @@ the coal bin and furnace stand on feet over the open path; the beam, door, tins 
 
 ## Scale pass batch 3 (#77, #79, #78 + the fireplace) (2026-11-29)
 
-Batch budget $20; spent **about $2.17**: 45 imagegen2 medium images ($2.07 from the reported `usage`) and one nanogen 2.1
-2K edit (~$0.10). Running total **about $42.81**. The asset list (each picture's block and box in the plan's new grids):
+Batch budget $20; spent **about $2.23**: 46 imagegen2 medium images ($2.13 from the reported `usage`) and one nanogen 2.1
+2K edit (~$0.10). Running total **about $42.87**. The asset list (each picture's block and box in the plan's new grids):
 `.gamegen/scale/art-batch3.md`; the plan: `design/changes/scale-batch3.md`. Candidates, prompts, `jobs*.txt`, `costs.log`,
 the fits (`finalize3.py`), the plan grids parsed into `tiles.json` and the mocks (`mocks3.py`: every picture over the new
 layout with Pip) in `.gamegen/candidates/scale3/`. Same practice as batch 2 (native alpha, `--no-history`, refs: an
@@ -511,6 +511,7 @@ z01 far-a paints the tank on a nightstand (a second tank, and far-a-clear still 
 | mantel-underside | 2164x274 -> 2160x273 | liv-hearth 4..28, 0..3: the shelf and its corbels, cut away over cols 12-19 | a cream mantel shelf with corbels | 1 | $0.03 |
 | log-stack | 904x1904 -> 812x1710 | liv-hearth 0..9, 15..34 (back) | split oak and birch logs of mixed sizes, end-on | 1 | $0.07 |
 | log-top | 1204x214 -> 720x128 | liv-hearth (0,14) 8x1: 8 x 1.4 | a split log lying lengthwise | 2 (2304x512 refused: over 3:1) | $0.03 |
+| wall-bracket | props/wall-bracket 804x644 -> 804x644 | bas-workbench, the door-bench's ends: box 18..28, 18..26 at the left (its vertical arm fills the 2x8 solid at cols 18-19, rows 18-25; the top arm and diagonal brace under the bench top, rows 20-26, drawn behind); flipped at 74..84, 18..26 for the right (arm on cols 82-83). Replaces the cinder blocks: the bench is wall-mounted, nothing implied on the floor | a black cast-iron knee bracket, side-on, riveted vertical arm, diagonal brace (the vertical arm widened to 2/10 and the top arm set under the bench in PIL) | 1 | $0.06 |
 | log-end / -b | 604x244 -> 270x109 | the nine = 3x1 ledges (6,16) .. (5,31): 3 x 1.2, raised 0.1, alternating | a birch log; an oak log, sticking out of the stack | 1 + 1 | $0.07 |
 
 **Checks.** Clean alpha, no text or logos. Mocks at 30 px a tile over the plan's new grids and the rooms' paintings, Pip on
