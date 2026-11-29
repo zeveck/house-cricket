@@ -311,6 +311,18 @@
 477
 ]
 },
+"items/battery-9v.webp": {
+"src": "9c5b56db8efeb9de40bf8061b39abcd413f22259",
+"set": {
+"q": 90,
+"m": 6,
+"max": 240
+},
+"size": [
+132,
+240
+]
+},
 "items/battery.webp": {
 "src": "abc644ae6db8fddf3b354ca2d15a1adc3fff489f",
 "set": {
@@ -503,6 +515,18 @@
 120
 ]
 },
+"props/bath-scale.webp": {
+"src": "930e41d3b9bd51b7ec4572069e0c4efeb7e509c5",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1800
+},
+"size": [
+1800,
+270
+]
+},
 "props/book-row.webp": {
 "src": "1dbd695c2d0730c11306d5aba372326c4ae166c1",
 "set": {
@@ -599,6 +623,18 @@
 440
 ]
 },
+"props/cinnamon-stick.webp": {
+"src": "6d62503dece66de5577dba2677af113681f17c88",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+480,
+76
+]
+},
 "props/coal-lumps.webp": {
 "src": "5b0786e8e5ee4fb7fc9e3ad0535be3ff75527b86",
 "set": {
@@ -683,6 +719,18 @@
 88
 ]
 },
+"props/curio-case.webp": {
+"src": "1a3d48c80526b482c2611bc2c873a38aef3c82bc",
+"set": {
+"q": 90,
+"m": 6,
+"max": 630
+},
+"size": [
+547,
+630
+]
+},
 "props/cushion.webp": {
 "src": "0469dd84ffaa94b09a62939cbc0ad3313a4e8c98",
 "set": {
@@ -693,6 +741,18 @@
 "size": [
 486,
 234
+]
+},
+"props/damper-plate.webp": {
+"src": "70eb6be0d0bc4bb5c044a5a191ebc24745b96840",
+"set": {
+"q": 90,
+"m": 6,
+"max": 960
+},
+"size": [
+960,
+266
 ]
 },
 "props/damper.webp": {
@@ -753,6 +813,30 @@
 "size": [
 445,
 292
+]
+},
+"props/duct-hatch-door.webp": {
+"src": "83e1b50aab00d27f1e553ac617fb645ae8637697",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+120,
+480
+]
+},
+"props/duct-hatch.webp": {
+"src": "d1c52e2acd6c32bd97e368ed68a8f8cc442b860b",
+"set": {
+"q": 90,
+"m": 6,
+"max": 600
+},
+"size": [
+600,
+594
 ]
 },
 "props/fake-plant.webp": {
@@ -839,6 +923,18 @@
 200
 ]
 },
+"props/hat-box.webp": {
+"src": "e096d54848953553625828308f13d84db876a591",
+"set": {
+"q": 90,
+"m": 6,
+"max": 720
+},
+"size": [
+720,
+596
+]
+},
 "props/hide-log.webp": {
 "src": "5f277ceb8d8f23bb90704ba0b0bb36afd5fe66a0",
 "set": {
@@ -911,6 +1007,54 @@
 114
 ]
 },
+"props/jam-cup-empty.webp": {
+"src": "f3436ce9cbb6154e8332f0df320bf504dc5cbfae",
+"set": {
+"q": 90,
+"m": 6,
+"max": 240
+},
+"size": [
+240,
+238
+]
+},
+"props/jam-cup.webp": {
+"src": "a62ef60b95d6973f5ee09400646aa62d985e149a",
+"set": {
+"q": 90,
+"m": 6,
+"max": 240
+},
+"size": [
+240,
+239
+]
+},
+"props/jar-flour.webp": {
+"src": "6486a3a0378d6e50400eec70549a6e432f4de6dc",
+"set": {
+"q": 90,
+"m": 6,
+"max": 840
+},
+"size": [
+715,
+840
+]
+},
+"props/jar-lentils.webp": {
+"src": "c232ddbc9fe86aa338248d0a79f10c333b49afd3",
+"set": {
+"q": 90,
+"m": 6,
+"max": 600
+},
+"size": [
+477,
+600
+]
+},
 "props/jar-lid-b.webp": {
 "src": "774d444a40476f530a77cd496d9015d05d83a8ff",
 "set": {
@@ -935,16 +1079,88 @@
 113
 ]
 },
+"props/jar-rice.webp": {
+"src": "97b7950970d30a53c8c59cc8d7a0bd636024390b",
+"set": {
+"q": 90,
+"m": 6,
+"max": 720
+},
+"size": [
+599,
+720
+]
+},
+"props/jar-spaghetti.webp": {
+"src": "48da8ce063db8352cb5946a8fca89895ac1b149f",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1350
+},
+"size": [
+535,
+1350
+]
+},
+"props/kitchen-roll.webp": {
+"src": "07c05d3049df2c419dd31f74a130b1684954fa2a",
+"set": {
+"q": 90,
+"m": 6,
+"max": 900
+},
+"size": [
+900,
+319
+]
+},
+"props/lampholder-off.webp": {
+"src": "8917c41d485bbbecc92a65555c880c0ddde4c6a8",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+235,
+540
+]
+},
+"props/lampholder-on.webp": {
+"src": "0daf3b356e90d0dbfd02a8823a1a20b2d56e7804",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+235,
+540
+]
+},
 "props/leaf-glider.webp": {
 "src": "b104aaf8c4285125fb913c1bca8fc504dd005dcb",
 "set": {
 "q": 90,
 "m": 6,
-"max": 304
+"max": 449
 },
 "size": [
-304,
-195
+449,
+288
+]
+},
+"props/loo-roll-tube.webp": {
+"src": "b9d53e591afd8873ab8afe32b1adc10484f3c0b3",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+360,
+240
 ]
 },
 "props/marble.webp": {
@@ -971,6 +1187,18 @@
 79
 ]
 },
+"props/mister-head.webp": {
+"src": "5bc18f297e657ca0e4396ae274debcec0af4519e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 360
+},
+"size": [
+89,
+360
+]
+},
 "props/mister-nozzle.webp": {
 "src": "74b937a216ff464b39ea5274a4cb38510859467c",
 "set": {
@@ -988,11 +1216,11 @@
 "set": {
 "q": 90,
 "m": 6,
-"max": 224
+"max": 434
 },
 "size": [
-131,
-224
+254,
+433
 ]
 },
 "props/music-stone-fork.webp": {
@@ -1000,11 +1228,11 @@
 "set": {
 "q": 90,
 "m": 6,
-"max": 224
+"max": 434
 },
 "size": [
-100,
-224
+193,
+434
 ]
 },
 "props/music-stone-glass.webp": {
@@ -1012,11 +1240,23 @@
 "set": {
 "q": 90,
 "m": 6,
-"max": 224
+"max": 434
 },
 "size": [
-165,
-224
+270,
+366
+]
+},
+"props/oven-glove.webp": {
+"src": "591a2785741d1cd9a00fba3ce7e40c87700d98d1",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+480,
+240
 ]
 },
 "props/paint-lid.webp": {
@@ -1103,6 +1343,18 @@
 217
 ]
 },
+"props/pet-flap.webp": {
+"src": "6a07b71d109e61608613ad3499e50533573dcb8e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+480,
+477
+]
+},
 "props/piano-key.webp": {
 "src": "b336254814b45aa43a8bf61406cfed4d728ca021",
 "set": {
@@ -1137,6 +1389,18 @@
 "size": [
 288,
 154
+]
+},
+"props/planter-trough.webp": {
+"src": "cca94a37111dd615e97d604d145efd4ae9fefcc8",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1350
+},
+"size": [
+1350,
+374
 ]
 },
 "props/popcorn-a.webp": {
@@ -1185,6 +1449,18 @@
 "size": [
 90,
 455
+]
+},
+"props/remote-open.webp": {
+"src": "016366d41aad5fd5585570524f2f7126ac3ca9c5",
+"set": {
+"q": 90,
+"m": 6,
+"max": 840
+},
+"size": [
+840,
+163
 ]
 },
 "props/remote-side.webp": {
@@ -1259,6 +1535,18 @@
 224
 ]
 },
+"props/seed-tray-rack.webp": {
+"src": "d1f9bd24f6f3619164e53db224762963f81a527e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1530
+},
+"size": [
+1530,
+636
+]
+},
 "props/sheet-fold.webp": {
 "src": "8bbb4e52b6f504611fe64f1615d01124b103d702",
 "set": {
@@ -1281,6 +1569,30 @@
 "size": [
 175,
 224
+]
+},
+"props/smoke-alarm.webp": {
+"src": "deecbe6f9f0539f9b34398461c80516399778f33",
+"set": {
+"q": 90,
+"m": 6,
+"max": 500
+},
+"size": [
+500,
+283
+]
+},
+"props/soap-cube.webp": {
+"src": "32a9001ef8f113d58fd1afd240e161ef07bc1533",
+"set": {
+"q": 90,
+"m": 6,
+"max": 240
+},
+"size": [
+234,
+240
 ]
 },
 "props/soap-dish.webp": {
@@ -1415,6 +1727,18 @@
 336
 ]
 },
+"props/step-stool.webp": {
+"src": "d95f33b84f3c5e688698a48e24e6cfcf36710504",
+"set": {
+"q": 90,
+"m": 6,
+"max": 810
+},
+"size": [
+451,
+810
+]
+},
 "props/store-cup-tipped.webp": {
 "src": "c2d658afd0c9718d378723483004ab97f1011c4e",
 "set": {
@@ -1449,6 +1773,18 @@
 "size": [
 344,
 135
+]
+},
+"props/tea-caddy.webp": {
+"src": "66439edf0019bee66aa456a7fb7f7994f5e19530",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+258,
+480
 ]
 },
 "props/thermostat-lock.webp": {
@@ -1509,6 +1845,54 @@
 "size": [
 556,
 512
+]
+},
+"props/wall-shelf-short.webp": {
+"src": "b6102e3a9a3491c5c4e741b1b1cd6a6fb102a6fb",
+"set": {
+"q": 90,
+"m": 6,
+"max": 480
+},
+"size": [
+480,
+353
+]
+},
+"props/wall-shelf.webp": {
+"src": "a288ff8eb45fb0074cf419cc3be6352b7325de45",
+"set": {
+"q": 90,
+"m": 6,
+"max": 810
+},
+"size": [
+810,
+265
+]
+},
+"props/wash-tub-back.webp": {
+"src": "84721a20b7753e4790013487cf8b6dce4ff6ed45",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1260
+},
+"size": [
+1260,
+376
+]
+},
+"props/wash-tub-front.webp": {
+"src": "ee6c1c8a76a199718fec87209d4b625e1f604426",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1260
+},
+"size": [
+1260,
+376
 ]
 },
 "props/water-dish.webp": {
@@ -5132,6 +5516,18 @@
 },
 "size": [
 663,
+1162
+]
+},
+"sprites/geckos/bigtok/anim/chew-cinnamon/00.webp": {
+"src": "d010750e6c56ab55c0bafa43ee99192abf9a9b83",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+668,
 1162
 ]
 },
