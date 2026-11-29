@@ -247,7 +247,7 @@ export default {
       { obj: 'cardboard', x: 6, y: 15, w: 3, h: 1, color: '#B0413E', label: true, tape: false, pic: 'card-box', picH: 1.1, picW: 1.05 }, // [issue #64] a box of playing cards lying flat (was a pouf)
       { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150' },               // the sofa's left arm
       { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150' },               // the right arm
-      { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046', pic: 'toffee', picBox: [-0.5, 0, 0.5, 0] }, // [issue #73] a wrapped toffee, the couch potato's snack (was a cube "coaster")
+      { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046', pic: 'toffee', picBox: [-0.25, 0.25, 0.25, 0] }, // [issue #73] a wrapped toffee, the couch potato's snack (was a cube "coaster")
       // [issue #63] three seat cushions, each over its spring and the seat base below it (their own springs)
       ...[15, 26, 37].map((x) => ({ obj: 'fabric', x, y: 14, w: 10, h: 2, color: '#A3A66B', pattern: 'quilt', accent: '#D48A8A', seat: true, radius: 20 })),
       { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain' }, // the seat base (shows between the cushions)
