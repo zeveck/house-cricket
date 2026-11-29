@@ -165,20 +165,38 @@ export default {
 
   // ---- zone 6: the Living room ----
   'liv-armchair': {
-    // [issue #73] the ladder leaning on the chair is a small wooden magazine rack: its slats are the one-way rows (bare)
-    back: [{ pic: 'magazine-rack', x: 22.5, y: 43, w: 5, h: 9 }],
-    bare: [46, 48, 50].map((y) => ({ x: 24, y, w: 3, h: 1 })),
+    // [issue #78] a real armchair front-on (15..47, 13..52), drawn behind: its arms, seat and back are the solids and
+    // one-ways on top (left unpainted: the picture is them): the back's top rail row 14, the back cushions row 24, the
+    // arm tops row 26, the seat row 34, the legs under it to the floor. The throw's folds are its own pictures. A glazed
+    // plant pot by the door (the Band wall), its fig behind it; a lamp table, its books and a picture ledge to the right.
+    // [issue #73] the magazine rack's slats are the one-way rows by the right arm
+    back: [
+      { pic: 'pot-plant', x: 1, y: 14, w: 14, h: 29 },
+      { pic: 'armchair-front', x: 15, y: 13, w: 32, h: 39 },
+      ...[[23, 22], [29, 20], [23, 18], [29, 16]].map(([x, y]) => ({ pic: 'throw-fold', x, y: y - 0.2, w: 5, h: 1.4 })),
+      { pic: 'side-table', x: 50, y: 30, w: 10, h: 22 },
+      { pic: 'magazine-rack', x: 45.5, y: 43, w: 5, h: 9 },
+    ],
+    bare: [
+      { x: 17, y: 14, w: 28, h: 1 }, { x: 21, y: 24, w: 20, h: 1 },                    // the back's rail and cushions
+      ...[[23, 22], [29, 20], [23, 18], [29, 16]].map(([x, y]) => ({ x, y, w: 5, h: 1 })), // the throw's folds
+      ...[46, 48, 50].map((y) => ({ x: 47, y, w: 3, h: 1 })),                          // the rack's slats
+    ],
     paint: [
       { obj: 'fabric', x: 1, y: 50, w: 2, h: 2, color: '#E8964A', pattern: 'knit', pic: 'yarn-ball', picBox: [0, 0, 0, 0] }, // [issue #73] a ball of wool, needles stuck in (was a 5 cm "footstool")
-      { obj: 'fabric', x: 3, y: 43, w: 3, h: 9, color: '#B86A6E', pattern: 'plain' }, // the armchair's back
-      { obj: 'fabric', x: 21, y: 44, w: 3, h: 8, color: '#B86A6E', pattern: 'plain' }, // its arm
-      // [issue #63] the bouncy cushion, exactly over its spring (cols 10-19, row 47); the rest of row 47 is the seat's frame
-      { obj: 'fabric', x: 10, y: 47, w: 10, h: 1, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8', seat: true, radius: 18 }, // the seat cushion
-      { obj: 'fabric', x: 6, y: 47, w: 4, h: 1, color: '#B86A6E', pattern: 'plain', round: true, radius: 4, folds: false, stitch: false }, // the seat's frame and welt: a clean flat top (a small-radius box, not torn tile edges)
-      { obj: 'fabric', x: 20, y: 47, w: 1, h: 1, color: '#B86A6E', pattern: 'plain', round: true, radius: 4, folds: false, stitch: false },
-      { obj: 'fabric', x: 6, y: 48, w: 15, h: 4, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8' }, // the seat base
+      { obj: 'porcelain', x: 3, y: 43, w: 9, h: 9, color: '#2E7A6E', pic: 'glazed-pot', picBox: [0, 0, 0, 0] }, // the glazed pot
+      // [issue #63] the bouncy cushion, exactly over its spring (cols 24-39, row 34): drawn by the chair's picture
+      { obj: 'fabric', x: 24, y: 34, w: 16, h: 1, color: '#D48A8A', pattern: 'stripe', accent: '#F2D2B8', seat: true, radius: 18, under: 'armchair-front' },
+      { obj: 'fabric', x: 15, y: 26, w: 6, h: 21, color: '#C87A78', pattern: 'plain', under: 'armchair-front' }, // the left arm
+      { obj: 'fabric', x: 41, y: 26, w: 6, h: 21, color: '#C87A78', pattern: 'plain', under: 'armchair-front' }, // the right arm
+      { obj: 'fabric', x: 21, y: 34, w: 20, h: 13, color: '#C87A78', pattern: 'plain', under: 'armchair-front' }, // the seat
+      { obj: 'wood', x: 50, y: 30, w: 10, h: 1, color: '#C98E6A', under: 'side-table' },  // the lamp table's top
+      { obj: 'wood', x: 50, y: 31, w: 1, h: 17, color: '#C98E6A', grain: 'v', under: 'side-table' }, // its end (the leg)
+      // a stack of books on the table, level with the arm (two pairs; each picture's two ends: the books, shorter)
+      { obj: 'paper', x: 50, y: 26, w: 4, h: 2, books: 'stack', spines: ['#8C8F55', '#E8964A'], pic: 'book-pair', picBox: [0, 0, 0, 0], picSlices: [[0.8, 1, 0, 0.5], [0, 0.2, 0.5, 1]] },
+      { obj: 'paper', x: 50, y: 28, w: 4, h: 2, books: 'stack', spines: ['#6E4A5E', '#8C8F55'], pic: 'book-pair', picBox: [0, 0, 0, 0], picSlices: [[0, 0.2, 0, 0.5], [0.8, 1, 0.5, 1]] },
+      { obj: 'wood', x: 48, y: 17, w: 10, h: 1, color: '#EDE3D2', pic: 'wall-shelf', picBox: [0, 0, 0, 2.27] }, // a picture ledge on iron brackets
       { obj: 'wood', x: 0, y: 8, w: 7, h: 1, color: '#7A5A4A' },                    // the curtain pelmet
-      shelf(40, 22, 10, 1, '#8A5E44'),                                              // a bookshelf
       { obj: 'stone', x: 0, y: 0, w: 1, h: 48, color: '#C99A9A' },                  // the papered wall by the stairs
     ],
   },
@@ -264,15 +282,19 @@ export default {
     ],
   },
   'liv-lair': {
+    // [issue #78] Gargy's "sofa" is a big bolster dog bed (105 cm): the bolster back painted behind, its top the high bar
+    // (row 7), its padded front joining the bar to the cushion, the ends rolled round to the front (the arms). The
+    // couch potato has taken the dog's bed
+    back: [{ pic: 'bolster-bed', x: 10, y: 7, w: 42, h: 9 }],
     paint: [
       { obj: 'cardboard', x: 6, y: 15, w: 3, h: 1, color: '#B0413E', label: true, tape: false, pic: 'card-box', picH: 1.1, picW: 1.05 }, // [issue #64] a box of playing cards lying flat (was a pouf)
-      { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150' },               // the sofa's left arm
-      { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150' },               // the right arm
+      { obj: 'fabric', x: 10, y: 13, w: 4, h: 3, color: '#7E8150', under: 'bolster-bed' }, // the bolster's left end
+      { obj: 'fabric', x: 48, y: 13, w: 4, h: 3, color: '#7E8150', under: 'bolster-bed' }, // the right end
       { obj: 'wood', x: 52, y: 15, w: 1, h: 1, color: '#9C7046', pic: 'toffee', picBox: [-0.25, 0.25, 0.25, 0] }, // [issue #73] a wrapped toffee, the couch potato's snack (was a cube "coaster")
-      // [issue #63] three seat cushions, each over its spring and the seat base below it (their own springs)
+      // [issue #63] three cushion puffs, each over its spring and the bed's base below it (their own springs)
       ...[15, 26, 37].map((x) => ({ obj: 'fabric', x, y: 14, w: 10, h: 2, color: '#A3A66B', pattern: 'quilt', accent: '#D48A8A', seat: true, radius: 20 })),
-      { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain' }, // the seat base (shows between the cushions)
-      { obj: 'fabric', x: 14, y: 7, w: 34, h: 1, color: '#8C8F55' },               // the sofa back's top
+      { obj: 'fabric', x: 14, y: 15, w: 34, h: 1, color: '#8C8F55', pattern: 'plain' }, // the bed's base (shows between the cushions)
+      { obj: 'fabric', x: 14, y: 7, w: 34, h: 1, color: '#8C8F55', under: 'bolster-bed' }, // the bolster's top
     ],
   },
 };

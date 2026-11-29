@@ -40,7 +40,7 @@ Spans are in the local tiles of the shared cell: rows 0-17 for a left/right edge
 | stair-landing (D) | stu-door (C) | right, 17,4 | 8-11 exact | glide (Dryer-Sheet Glider) built in the first room | stu-door has its ledge (floor) at row 12; the landing side is >= 10 tiles of void before the opening |
 | stair-flight (D) | liv-armchair (B) | right, 17,6 | 4-7 exact | glide (Dryer-Sheet Glider) built in the first room | the curtain pelmet ledge in liv-armchair at row 8 (cols 0-6); >= 8 tiles of open air from the nearest step |
 | stair-foot (D) | kit-fridge (A) | left, 16,8 | 12-15 exact | open |  |
-| stair-foot (D) | liv-armchair (B) | right, 17,8 | 12-15 exact | height (Rubber Band) built in the second room | the armchair back: G, 9 tiles tall, its foot 2+ tiles inside liv-armchair |
+| stair-foot (D) | liv-armchair (B) | right, 17,8 | 12-15 exact | height (Rubber Band) built in the second room | the glazed plant pot: G, 9 tiles tall, its foot 3 tiles inside liv-armchair |
 | kit-pantrydoor (A) | pan-door (B) | left, 5,8 | 12-15 exact | water (Bottle-Cap Raft) built in the first room | the spill (~) is inside kit-pantrydoor; pan-door's floor at rows 16-17 |
 | kit-pantrydoor (A) | laun-stairs (B) | bottom, 5,8 | 18-19 exact | water (Bottle-Cap Raft) built in the first room | the head of the laundry stairs; laun-stairs leaves its top row open at cols 18-25 of x 5 ([playtest] the kitchen side opens at 18-19 over a ladder of one-way rungs: an 8-wide hole cut the Pantry off, and the Laundry had no way back up) |
 | laun-washer (B) | bas-stairs (C) | bottom, 8,10 | 12-17 exact | cereal (Thimble Helmet) built in the first room | C rubble in laun-washer rows 16-17, cols 12-17; bas-stairs is dark (needs glow) |
@@ -60,27 +60,27 @@ Cell 8,3, 2x1 screens (64x18 tiles). Purpose: link, notCricket, shortcut.
 You arrive on top of the bedroom door frame (a ledge at row 14 on the left). The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).
 
 - Not-Cricket / gag: hallAlarm (TEXT.npcs.hallAlarm or TEXT.oneLiners.hallAlarm)
-- props: smoke-alarm-wall
+- props: smoke-alarm
 
 Exits:
 - left -> **bed-lair** (z01-bedroom, builder A) at cell 7,3 right of bed-lair, rows 10-13 **(exact)**; gate: rescue (stripe freed) built in the first room. floor row 14 on both sides; the boss module opens it when Stripe is freed
-- bottom -> **hall-floor** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (G walls near the hatch))
+- bottom -> **hall-floor** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (G walls near the hatch), or the Rubber Band from the sleeping vacuum's lid (req28 #58; the Band always comes after the Booties))
 - top -> **att-hatch** (z10-attic, builder D) at cell 9,2 bottom of att-hatch, cols 4-9 **(exact)**; gate: cereal (Thimble Helmet) one-way a->b built in the first room. the attic hatch latch: C tiles in att-hatch rows 16-17, cols 4-9 of cell x 9; hall-top leaves its top row open there (no clingable walls within 12 tiles below)
 
 ### hall-floor: The Hall
 
 Cell 8,4, 2x2 screens (64x36 tiles). Purpose: link, loud, secret.
 
-Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps parked on its dock mid-hall (decor: harmless, it never moves; its wheels on the floor). The dehumidifier in the linen-closet nook (left, y 5) hums: a loud zone with a low ceiling; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.
+Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps on its charging dock mid-hall (harmless, it never moves; its wheels on the floor, a blinking charge light): its lid is a hidden one-way row (row 32, cols 28-34) you can stand on, and a Rubber Band super-jump from it reaches the row-24 frame (a second way up; the Band always comes after the Booties). A knee-high dehumidifier (18 tiles) stands behind the bedroom door, the coat-stand pole and the linen shelf; its intake grille, at cricket level in the linen-closet nook (left, y 5), is a loud zone with a low ceiling and its own hum; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.
 
 - loud zone(s): `{type:'loud'}` with a low ceiling across the passage
 
 Exits:
-- top -> **hall-top** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (G walls near the hatch))
+- top -> **hall-top** (hall, builder D) at cell 8,3 bottom of hall-top, cols 0-31 (suggested); gate: oneWay one-way a->b (drop down; going back up needs Booties (G walls near the hatch), or the Rubber Band from the sleeping vacuum's lid (req28 #58; the Band always comes after the Booties))
 - right -> **bath-door** (z02-bathroom, builder A) at cell 9,5 right of hall-floor, rows 12-15 **(exact)**; gate: open
 
 Secrets:
-- `hall-songseed-closet` songSeed: past the humming dehumidifier in the linen closet; needs **earplugs**
+- `hall-songseed-closet` songSeed: past the dehumidifier's grille in the linen closet; needs **earplugs**
 
 ### stair-landing: The Landing
 
@@ -108,7 +108,7 @@ Exits:
 
 Cell 16,7, 2x2 screens (64x36 tiles). Purpose: link, save, hub.
 
-The hallway floor at the bottom. A save crack (the hub between the Kitchen and the Living Room). Left (y 8): the Kitchen doorway, open. Right (y 8): the Living Room doorway, where the back of the armchair stands right inside (the Rubber Band's 9-tile G wall: the other way into the Living Room). Silverfish.
+The hallway floor at the bottom. A save crack (the hub between the Kitchen and the Living Room). Left (y 8): the Kitchen doorway, open. Right (y 8): the Living Room doorway, where a glazed plant pot stands right inside (the Rubber Band's 9-tile G wall: the other way into the Living Room). Silverfish.
 
 - save cracks: 1 (`S`)
 - enemies: silverfish
@@ -116,7 +116,7 @@ The hallway floor at the bottom. A save crack (the hub between the Kitchen and t
 Exits:
 - top -> **stair-flight** (stairwell, builder D) at cell 16,6 bottom of stair-flight, cols 0-31 (suggested); gate: open
 - left -> **kit-fridge** (z03-kitchen, builder A) at cell 16,8 left of stair-foot, rows 12-15 **(exact)**; gate: open
-- right -> **liv-armchair** (z06-living, builder B) at cell 17,8 right of stair-foot, rows 12-15 **(exact)**; gate: height (Rubber Band) built in the second room. the armchair back: G, 9 tiles tall, its foot 2+ tiles inside liv-armchair
+- right -> **liv-armchair** (z06-living, builder B) at cell 17,8 right of stair-foot, rows 12-15 **(exact)**; gate: height (Rubber Band) built in the second room. the glazed plant pot: G, 9 tiles tall, its foot 3 tiles inside liv-armchair
 
 ### chim-flue: The Flue
 

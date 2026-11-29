@@ -129,7 +129,7 @@ export const ROOMS = [
     brief: 'Carpeted steps (2 tiles high each, walkable both ways) zig-zag down. The banister rail runs above with spindle-top hooks (optional fun swings). Halfway down, a gap in the spindles on the right looks out over the Living Room: the curtain pelmet ledge (right edge, y 6) is 8+ tiles across open air from the nearest step: glide in (Glider; one of the two ways into the Living Room).',
     gates: ['glide'] }),
   R('stair-foot', 'stairwell', 'The Foot of the Stairs', 16, 7, 2, 2, { purpose: ['link', 'save', 'hub'],
-    brief: 'The hallway floor at the bottom. A save crack (the hub between the Kitchen and the Living Room). Left (y 8): the Kitchen doorway, open. Right (y 8): the Living Room doorway, where the back of the armchair stands right inside (the Rubber Band\'s 9-tile G wall: the other way into the Living Room). Silverfish.',
+    brief: 'The hallway floor at the bottom. A save crack (the hub between the Kitchen and the Living Room). Left (y 8): the Kitchen doorway, open. Right (y 8): the Living Room doorway, where a glazed plant pot stands right inside (the Rubber Band\'s 9-tile G wall: the other way into the Living Room). Silverfish.',
     save: 1, enemies: ['silverfish'] }),
 
   // ===== z03 Kitchen (x 5-15, y 6-8) =====
@@ -201,7 +201,7 @@ export const ROOMS = [
 
   // ===== z06 Living Room (x 18-24, y 6-8) =====
   R('liv-armchair', 'z06-living', 'The Armchair', 18, 6, 2, 3, { purpose: ['start', 'save', 'traversal'],
-    brief: 'The two ways in. (a) From the stair foot (left, y 8): the back of the armchair stands right inside, a 9-tile G wall: super-jump it (Rubber Band). (b) From the stairs (left, y 6): glide in onto the curtain pelmet (Glider) and drop down the curtain. Both land on the armchair seat (y 7), where save crack 1 is (zone start). Bouncy seat cushion (a spring: dynamic). Leaving is free: drop off the back to the floor. The curtain rod above the pelmet holds a song-seed (Rubber Band, for players who came by glider: teaser).',
+    brief: 'The two ways in, and a real armchair (front-on: seat 45 cm, arms 65 cm, back 95 cm) as the room\'s climb. (a) From the stair foot (left, y 8): a glazed plant pot stands right inside, a 9-tile G wall: super-jump it off the ball of wool (Rubber Band), drop off its far side to the floor and walk under the chair. (b) From the stairs (left, y 6): glide in onto the curtain pelmet (Glider), then on to the chair\'s back and down the throw\'s folds and the back cushions to the seat. Save crack 1 (zone start) is on the seat\'s left end; its middle is the bouncy seat cushion (a spring: dynamic), which throws you onto an arm. The climb from the floor: the magazine rack\'s slats, a wall-jump up the gap between the right arm and the lamp table, the stack of books, the right arm, the back cushions, the throw, the back\'s top rail; a picture ledge with crumbs beside it. Leaving for the stairs is free: along the back cushions to the left arm, drop onto the pot, then into the doorway. The curtain rod above the pelmet holds a song-seed (Rubber Band from the pelmet, for players who came by glider: teaser).',
     save: 1, secrets: ['liv-songseed-rod'], props: ['cushion', 'save-crack'], gates: ['height', 'glide'] }),
   R('liv-rug', 'z06-living', 'The Rug', 20, 8, 2, 1, { purpose: ['sneak', 'save', 'lairDoor', 'notCricket'],
     brief: 'Sneak section: the robot vacuum sweeps a looping route across the rug (unbeatable; no hum zone: if it reaches you in the open, its intake sucks you up and spits you out at the room\'s checkpoint). Hide under a rug corner, the rug fringe, a ruck in the rug (a first-entry tip names them). Dust bunnies roll and grow (ground-pound them apart once you have the Thimble). The squeaky dog toy (one-line gag decoy). Save crack 2 and the "Ready?" card at the right end: the lair door (right edge, y 8). The Cellophane Cloak lets you cross the vacuum lane openly.',
@@ -218,7 +218,7 @@ export const ROOMS = [
   R('liv-hearth', 'z06-living', 'The Fireplace', 24, 7, 1, 2, { purpose: ['traversal', 'hub', 'secret'],
     brief: 'The mantel (y 7, from the lamp), then down the brick side to the hearth (y 8). Three ways on: (1) right (y 8): the Sunroom threshold, plugged with fallen plaster (C): pound it (Thimble). (2) the hearth floor\'s ash-dump door (bottom edge, cols 14-17): a soot plug (C); pound it and drop into the dark ash pit (Glow Bead) to the Basement\'s chimney base. (3) up the flue (top edge, cols 12-19): the chimney (Swift Feather). A Mote crack (%) between bricks: crumb cache.',
     secrets: ['liv-mote'], gates: ['cereal', 'chimney'] }),
-  R('liv-lair', 'z06-living', 'The Sofa', 22, 8, 2, 1, { purpose: ['arena'],
+  R('liv-lair', 'z06-living', 'The Dog Bed', 22, 8, 2, 1, { purpose: ['arena'],
     brief: 'Gargy\'s arena (boss: gargy). See LAIRS.', boss: 'gargy', cage: 'jam' }),
 
   // ===== z07 Study (x 18-23, y 3-5) =====
@@ -383,7 +383,7 @@ export const LINKS = [
   L('stair-flight', 'stair-foot', 'bottom', [16, 6], [0, 31]),
   X('stair-flight', 'liv-armchair', 'right', [17, 6], [4, 7], { kind: 'glide', item: 'glider', where: 'a' }, { note: 'the curtain pelmet ledge in liv-armchair at row 8 (cols 0-6); >= 8 tiles of open air from the nearest step' }),
   X('stair-foot', 'kit-fridge', 'left', [16, 8], DOOR),
-  X('stair-foot', 'liv-armchair', 'right', [17, 8], DOOR, { kind: 'height', item: 'band', where: 'b' }, { note: 'the armchair back: G, 9 tiles tall, its foot 2+ tiles inside liv-armchair' }),
+  X('stair-foot', 'liv-armchair', 'right', [17, 8], DOOR, { kind: 'height', item: 'band', where: 'b' }, { note: 'the glazed plant pot: G, 9 tiles tall, its foot 3 tiles inside liv-armchair' }),
   // kitchen
   L('kit-fridge', 'kit-counter', 'left', [14, 6], [8, 15]),
   L('kit-fridge', 'kit-stove', 'left', [14, 8], DOOR),
@@ -510,7 +510,7 @@ export const SECRETS = [
   S('laun-duo', 'laun-shelf', 'crumbs', 'perk:shove', 'under the detergent box Duo shoves'),
   S('laun-beep-battery', 'laun-lair', 'notCricket', 'battery', 'give Beep the spare battery from the Basement workbench (after Peridot)', { who: 'beep' }),
   // z06
-  S('liv-songseed-rod', 'liv-armchair', 'songSeed', 'band', 'the curtain rod above the pelmet'),
+  S('liv-songseed-rod', 'liv-armchair', 'songSeed', 'band', 'the curtain rod above the pelmet: up from the pelmet (came in on the Glider)'),
   S('liv-cloak', 'liv-rug', 'shortcut', 'cloak', 'cross the vacuum lane in the open'),
   S('liv-crumbs-dark', 'liv-basket', 'crumbs', 'glow', 'the dark shadow under the side table'),
   S('liv-crumbs-keys', 'liv-piano', 'crumbs', 'thimble', 'pound three keys in order (the melody on the music stand) to open the lid'),
@@ -634,7 +634,7 @@ export const LAIRS = {
     ], hides: ['in the dark (she can\'t see you there)', 'a sock on the duct'], timings: { tell: 0.8, yawn: 2, darkSlow: 0.5 } },
   gargy: { room: 'liv-lair', cricket: 'jam', arena: [2, 1], chirp: { radius: 4, stun: 1 }, verb: 'stun',
     props: ['popcorn', 'card-box', 'remote-open'], // [issue #64] popcorn and a card box (were cricket-sized throw pillows and a pouf); [issue #68] the 18 cm remote
-    layout: 'The sofa: three seat cushions (bouncy floors), two arms (ledges at the sides), the sofa back (a ledge 7 tiles up), Gargy lounging along the back. The TV remote lying open on the floor by the right arm with Jam stuck in its battery bay. Spilled popcorn sits on the cushions (pieces about a tile across: a real piece is 2 cm), and a box of playing cards lies flat on the floor by the left arm (the 3 x 1 step up).',
+    layout: 'A big bolster dog bed (105 cm; Gargy has taken the dog\'s bed): three cushion puffs (bouncy floors), the bolster\'s two rolled ends (ledges at the sides), the bolster back (a ledge 7 tiles up, its padded front joining it to the cushion), Gargy lounging along the bolster. The TV remote lying open on the floor by the right arm with Jam stuck in its battery bay. Spilled popcorn sits on the cushions (pieces about a tile across: a real piece is 2 cm), and a box of playing cards lies flat on the floor by the left arm (the 3 x 1 step up).',
     phases: [
       'Phase 1: he swats at you when you\'re on a cushion under him (tell first; the swat knocks you off the sofa: 1 heart). Ground-pound the cushion next to the one with popcorn on it: the popcorn pops up and bonks him (dazed 3 s: a soft "bonk", never hurt). Ends: 1 bonk.',
       'Phase 2: he rolls along the back to follow you, and swats twice. Popcorn on two cushions, two cushions to choose from. Ends: 2 bonks.',

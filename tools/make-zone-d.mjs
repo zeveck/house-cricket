@@ -211,7 +211,7 @@ function stairFlight() {
 function stairFoot() {
   // 64x36. The hall floor at the foot of the stairs: save crack (the hub between the Kitchen and
   // the Living Room). Left (rows 30-33): the Kitchen. Right (rows 30-33): the Living Room, where
-  // the back of the armchair (in liv-armchair) is the Rubber Band's wall. Silverfish.
+  // the glazed plant pot (in liv-armchair) is the Rubber Band's wall. Silverfish.
   const g = new G(2, 2);
   g.box(0, 0, 1, 36, '#').open('left', 30, 33);
   g.box(63, 0, 1, 36, 'G').open('right', 30, 33);

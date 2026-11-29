@@ -1,7 +1,7 @@
 // Zone 6: the Living Room (builder B). Brief: design/zones/z06.md. Rooms at their house.js cells;
 // grids drawn with b-kit rectangles (local tile coordinates; 32x18 per screen).
-// Two ways in, both landing in the armchair: super-jump the armchair back from the stair foot
-// (Rubber Band) or glide onto the curtain pelmet from the stairs (Glider). Then the rug (robot
+// Two ways in: super-jump the glazed plant pot from the stair foot (Rubber Band) or glide onto
+// the curtain pelmet from the stairs (Glider) and on to the armchair. Then the rug (robot
 // vacuum sneak) -> up the side-table leg to the sewing basket (Thimble; pound the cracker plug
 // straight back down) -> the rug's right end -> liv-lair (Gargy). Onward: basket -> piano ->
 // floor lamp -> fireplace (Sunroom, ash pit, flue).
@@ -16,14 +16,19 @@ ac.r(1, 2, 9, 1, '=');                                // the curtain rod (a song
 ac.r(0, 48, 1, 4, '.');                               // the stair foot (exact, rows 12-15 of cell 18,8)
 ac.r(0, 52, 64, 2);                                   // the floor
 ac.r(63, 48, 1, 4, '.');                              // right: the rug
-ac.r(1, 50, 2, 2);                                    // a footstool by the door
-ac.r(3, 43, 3, 9, 'G');                               // the armchair's back: 9 tiles of slick upholstery
-ac.r(6, 47, 15, 5);                                   // the seat
-ac.r(21, 44, 3, 8, 'G');                              // its arm
-for (const y of [50, 48, 46]) ac.r(24, y, 3, 1, '='); // [cracks] a magazine rack's slats up the arm's outside: without the Rubber
-                                                     // Band nobody got back over the armchair to the stairs (glider route: stuck)
-ac.r(26, 36, 8, 1, '=').r(36, 31, 8, 1, '=');         // a side table and the window sill above the seat
-ac.r(40, 22, 10, 1);                                  // a bookshelf (crumbs)
+ac.r(1, 50, 2, 2);                                    // [issue #73] a ball of wool by the door (the hop up to the pot)
+// [issue #78] a real armchair, front-on (seat 45 cm, arms 65 cm, back 95 cm), standing 3 columns clear of a glazed plant
+// pot: the pot is the Band wall from the stair foot (9 up, 7 off the wool); over it you drop to the floor (cols 12-14)
+ac.r(3, 43, 9, 9, 'G');                               // the glazed plant pot (22 cm), its plant behind
+ac.r(15, 26, 6, 21).r(41, 26, 6, 21);                 // the arms and side panels (upholstered: clingable); legs below row 46
+ac.r(21, 34, 20, 13);                                 // the seat cushion between them (its middle the spring)
+ac.r(21, 24, 20, 1, '=');                             // the loose back cushions' tops (the back is drawn behind)
+for (const [x, y] of [[23, 22], [29, 20], [23, 18], [29, 16]]) ac.r(x, y, 5, 1, '='); // the folds of a throw down the back
+ac.r(17, 14, 28, 1, '=');                             // the back's top rail
+for (const y of [50, 48, 46]) ac.r(47, y, 3, 1, '='); // [issue #73] a magazine rack's slats, in the gap by the right arm
+ac.r(50, 30, 10, 1).r(50, 31, 1, 17);                 // a lamp table: its top and end panel (open under its apron, row 48 on)
+ac.r(50, 26, 4, 4);                                   // a stack of books on it, level with the arm
+ac.r(48, 17, 10, 1);                                  // a picture ledge on the wall (crumbs)
 
 // ---- liv-rug (cell 20,8, 2x1): the robot vacuum sneak ----
 const rg = grid(2, 1).frame('#');
@@ -108,7 +113,7 @@ hr.r(6, 16, 3, 1, '=');                               // [cracks] the top ledge:
                                                       // climb ended 3 below the 1-wide gap; now 2 below a 2-wide one (Jump 2 makes it)
 hr.r(1, 33, 1, 1, '.').r(2, 33, 1, 1, '%').r(1, 32, 2, 1); // a crack between the bricks (Mote)
 
-// ---- liv-lair (cell 22,8, 2x1): Gargy's sofa ----
+// ---- liv-lair (cell 22,8, 2x1): Gargy's sofa, [issue #78] drawn as a big bolster dog bed ----
 const lr = grid(2, 1).frame('#');
 lr.r(0, 12, 1, 4, '.');                               // left: the rug (the lair door)
 lr.r(0, 16, 64, 2);
@@ -130,23 +135,23 @@ export default {
     {
       id: 'liv-armchair', name: 'The Armchair', x: 18, y: 6,
       grid: ac.rows(),
-      bg: { v: 'a', x: 0.3, y: 0.5 },
+      bg: { v: 'a-clear', x: 0.3, y: 0.5 }, // [issue #78] the painting without its own armchair and fire
       fx: [{ kind: 'motes', x: 6, y: 10, w: 30, h: 20 }],
       decor: [
-        { prop: 'marble', x: 22, y: 43, h: 0.65, layer: 'mid' },
-        { prop: 'fake-plant', x: 46, y: 51, h: 5, layer: 'back' },
-        { prop: 'book-tent', x: 39.5, y: 30, h: 2.6, layer: 'back', haze: 0.25 },
-        { gecko: 'gargy', x: 14, y: 46, len: 300, layer: 'mid', after: 'jam' },
+        { prop: 'marble', x: 44, y: 25, h: 0.65, layer: 'mid' },     // on the right arm
+        { prop: 'bottle-cap', x: 13, y: 51, h: 0.6, layer: 'mid' },  // the floor between the pot and the chair
+        { prop: 'cork', x: 39, y: 51, h: 0.9, layer: 'mid', rot: 0.2 }, // rolled under the chair
+        { gecko: 'gargy', x: 31, y: 33, len: 300, layer: 'mid', after: 'jam' }, // dozing on the seat after his fight
       ],
       entities: [
-        { type: 'start', x: 7, y: 46 },
-        { type: 'save', x: 8, y: 46 },
-        { type: 'spring', x: 10, y: 47, w: 10, power: 9, seat: true }, // [issue #63] the seat cushion is the spring
+        { type: 'start', x: 22, y: 33 },
+        { type: 'save', x: 23, y: 33 },                               // [issue #78] on the seat's left end (was 8,46)
+        { type: 'spring', x: 24, y: 34, w: 16, power: 9, seat: true }, // [issue #63] the seat cushion is the spring (all but the crack's end)
         { type: 'checkpoint', x: 2, y: 7 },
-        { type: 'checkpoint', x: 30, y: 51 },
+        { type: 'checkpoint', x: 33, y: 51 },                         // under the chair
         { type: 'secret', id: 'liv-songseed-rod', x: 5, y: 1 },
-        { type: 'crumbs', x: 45, y: 21, n: 5 },
-        { type: 'sign', x: 16, y: 46, w: 4, text: 'Cushions are bouncy. Hold {down} to land still.' },
+        { type: 'crumbs', x: 52, y: 16, n: 5 },
+        { type: 'sign', x: 27, y: 33, w: 4, text: 'Cushions are bouncy. Hold {down} to land still.' },
       ],
     },
     {
@@ -246,10 +251,10 @@ export default {
       ],
     },
     {
-      id: 'liv-lair', name: 'The Sofa', x: 22, y: 8,
+      id: 'liv-lair', name: 'The Dog Bed', x: 22, y: 8,
       grid: lr.rows(),
       music: 'boss',
-      bg: { v: 'a', x: 0.85, y: 0.55 },
+      bg: { v: 'a-clear', x: 0.85, y: 0.55 }, // [issue #78] the painting without its own armchair and fire (both are real now, in other rooms)
       entities: [
         { type: 'trigger', x: 1, y: 12, w: 2, h: 4, emit: 'ready', boss: 'gargy' },
         { type: 'spring', x: 15, y: 14, w: 10, power: 4, seat: true }, // [issue #63] seat cushions: their own springs

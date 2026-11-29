@@ -259,12 +259,9 @@ export function peridotFight(a = new Author({ room: 'laun-lair', x: 4, y: 9, ite
 
 // ======================================================================= zone 6: the Living Room
 const Z6 = ZONE_INFO[6];
-// from the armchair seat: bounce over the arm, the rug, up the side-table leg, the Thimble,
-// pound the cracker plug back down, the vacuum sneak, to the lair door
-function livingFromSeat(a) {
-  walkTo(a, 11, 'on the cushion');
-  a.down(R).tap(J, 4).until((g) => ground(g) && g.player.cx / T > 24, 300, 'bounced over the arm').log('over the arm');
-  a.until((g) => ground(g) && feet(a) > 51.5, 200, 'floor').up(R).log('floor by the armchair');
+// [issue #78] from the floor by the armchair: the rug, up the side-table leg, the Thimble, pound the cracker plug back
+// down, the vacuum sneak, to the lair door
+function livingFromFloor(a) {
   walkUntil(a, 1, inRoom('liv-rug'), 600, 'to the rug').log('liv-rug');
   walkTo(a, 6.5, 'the table leg');
   wallClimb(a, 1, (g) => g.room.id === 'liv-basket' && (g.player.y + g.player.h) / T < 14.6 && g.player.vx > 0, 'leg');
@@ -293,20 +290,44 @@ function livingFromSeat(a) {
   a.until((g) => g.player.cx / T > 60.2, 600, 'the lair door').up(R).log('at the lair door');
   return a;
 }
+// [issue #78] from the glide in: onto the armchair's back, down the throw and the back cushions to the seat (Down: land
+// still on the cushion), bounce onto the right arm, off it into the gap by the lamp table and down the rack's slats
+export function armchairFromPelmet(a) {
+  a.down(R).until((g) => g.player.state === 'air', 120, 'off the pelmet').down(J)
+    .until((g) => g.player.cx / T > 26 || ground(g), 400, 'glide over the chair back').up(R)   // let go over the back: every cricket's glide lands on it
+    .until((g) => ground(g), 400, 'down onto the chair back').up(J).log('on the chair back');
+  if (feet(a) > 15.5) throw new Error('missed the chair back ' + JSON.stringify(a.state()));
+  // down through the back cushions to the seat's left end, by the crack (Down + Jump through each one-way)
+  walkTo(a, 22.6, 'over the seat\'s left end');
+  for (let i = 0; i < 6 && feet(a) < 33.5; i++) a.down(D).tap(J, 3).up(D).until(ground, 120, 'down through the cushions');
+  a.log('seat');
+  if (Math.abs(feet(a) - 34) > 0.1) throw new Error('not on the seat ' + JSON.stringify(a.state()));
+  // along the cushion to its right end, a hop: it bounces you onto the right arm
+  walkTo(a, 37.5, 'the cushion\'s right end');
+  a.down(R).tap(J, 4).until((g) => ground(g) && g.player.cx / T > 40.5, 300, 'bounced onto the arm').up(R).log('right arm');
+  if (feet(a) > 26.1) throw new Error('missed the arm ' + JSON.stringify(a.state()));
+  // off the arm onto the books, the table, off its far end to the floor
+  walkUntil(a, 1, (g) => g.player.state === 'air', 300, 'off the arm').until(ground, 120, 'into the gap').log('the rack\'s top slat'); // let go: no cling
+  for (let i = 0; i < 4 && feet(a) < 51.5; i++) a.down(D).tap(J, 3).up(D).until(ground, 120, 'down the slats');
+  a.log('floor by the table');
+  if (feet(a) < 51.5) throw new Error('not on the floor ' + JSON.stringify(a.state()));
+  return a;
+}
 export function livingPathBand(a = new Author({ room: 'stair-foot', x: 60, y: 33, items: [...Z6.minItems[0]], party: ['duo'], rescued: Z6.rescued })) { // [playtest] a: an author already in place (tools/solutions/full-run.mjs)
   a.wait(10).log('stair foot');
   walkUntil(a, 1, inRoom('liv-armchair'), 200, 'doorway');
-  hopTo(a, 1, 0.3, 49, 10, 'footstool');
-  walkTo(a, 2.2, 'by the back');
-  a.down(USE).wait(18).up(USE).until((g) => (g.player.y + g.player.h) / T < 42.5, 60, 'up').down(R).until((g) => ground(g), 90, 'on the back').up(R).log('over the armchair back (super-jump)');
-  walkUntil(a, 1, (g) => ground(g) && feet(a) > 46.5, 200, 'onto the seat').log('seat');
-  return livingFromSeat(a);
+  hopTo(a, 1, 0.3, 49, 10, 'ball of wool');
+  walkTo(a, 2.2, 'by the pot');
+  a.down(USE).wait(18).up(USE).until((g) => (g.player.y + g.player.h) / T < 42.5, 60, 'up').down(R).until((g) => ground(g), 90, 'on the pot').up(R).log('over the plant pot (super-jump)');
+  // [issue #78] off the pot's far side to the floor, under the chair
+  walkUntil(a, 1, (g) => ground(g) && feet(a) > 51.5, 200, 'off the pot').log('floor by the armchair');
+  return livingFromFloor(a);
 }
 export function livingPathGlider(a = new Author({ room: 'stair-flight', x: 53, y: 23, items: [...Z6.minItems[1]], party: ['duo'], rescued: Z6.rescued })) { // [playtest] a: an author already in place (tools/solutions/full-run.mjs)
   a.wait(10).log('on the stairs');
   a.down(R).until((g) => g.player.state === 'air', 60, 'off').down(J).until((g) => g.room.id === 'liv-armchair' && g.player.cx / T > 1.5, 300, 'glide in').up(R).until(ground, 120, 'the pelmet').up(J).log('on the pelmet (glided in)');
-  a.down(R).until((g) => g.player.state === 'air', 120, 'off the pelmet').up(R).down(D).until(ground, 400, 'down the curtain').up(D).log('seat');
-  return livingFromSeat(a);
+  armchairFromPelmet(a);
+  return livingFromFloor(a);
 }
 
 export function gargyFight(a = new Author({ room: 'liv-lair', x: 5, y: 15, items: [...Z6.minItems[0], 'thimble'], party: ['duo'], rescued: Z6.rescued })) { // [playtest] a: an author already in place (tools/solutions/full-run.mjs)

@@ -127,7 +127,7 @@ const FLOW = {
     title: 'Zone 6: the Living Room',
     new: 'ground-pound (Thimble), bouncy cushions, piano keys, the robot vacuum sneak. Decoy: the squeaky dog toy.',
     flow: [
-      'Two ways in, both landing on the armchair seat (start, save 1): from stair-foot, super-jump the 9-tile G armchair back (Rubber Band); from stair-flight, glide onto the curtain pelmet (Glider).',
+      'Two ways in to liv-armchair (start, save 1 on the armchair seat): from stair-foot, super-jump the 9-tile G glazed plant pot (Rubber Band), drop off its far side and walk under the chair; from stair-flight, glide onto the curtain pelmet (Glider), on to the chair back, down the throw and cushions to the seat, bounce out.',
       'liv-rug: the vacuum sneak (it loops; hide under a rug corner, the rug fringe, a ruck in the rug).',
       'liv-basket: up the side-table leg (cling) and the yarn-ball hooks to the Thimble; sound hole = the wall register. Pound the cracker clump right after.',
       'Back to liv-rug\'s right end: save 2 + Ready card -> liv-lair (Gargy).',

@@ -25,10 +25,10 @@ const SHOTS = [
   { name: 'att-coil-bounce', room: 'att-insulation', x: 27.5, y: 29, bounce: 0, frames: [-1, 1, 2, 5, 9, 16, 30], crop: [24, 28.5, 31.5, 34.6] },
   { name: 'att-coil-standing', room: 'att-insulation', x: 27.5, y: 31, hold: 'ArrowDown', wait: 1600, crop: [24, 29.5, 31.5, 34.6] },
   { name: 'att-duct-and-coil', room: 'att-insulation', x: 18, y: 33 },
-  { name: 'armchair-rest', room: 'liv-armchair', x: 8.5, y: 46 },
-  { name: 'armchair-floor-sweep', room: 'liv-armchair', x: 4.5, y: 51 },
-  { name: 'armchair-bounce', room: 'liv-armchair', x: 14, y: 43, bounce: 0, frames: [-1, 1, 2, 5, 9, 12, 16, 24], crop: [5, 41, 22, 49.5] },
-  { name: 'armchair-standing', room: 'liv-armchair', x: 14, y: 45, hold: 'ArrowDown', wait: 1600, crop: [5, 42, 22, 49.5] },
+  { name: 'armchair-rest', room: 'liv-armchair', x: 23.5, y: 33 },          // [issue #78] the real chair's seat, by the crack
+  { name: 'armchair-floor-sweep', room: 'liv-armchair', x: 13.5, y: 51 },        // the floor between the pot and the chair
+  { name: 'armchair-bounce', room: 'liv-armchair', x: 31, y: 30, bounce: 0, frames: [-1, 1, 2, 5, 9, 12, 16, 24], crop: [14, 23, 48, 36.5] },
+  { name: 'armchair-standing', room: 'liv-armchair', x: 31, y: 32, hold: 'ArrowDown', wait: 1600, crop: [14, 23, 48, 36.5] },
   { name: 'gargy-seats-rest', room: 'liv-lair', x: 5, y: 15 },
   { name: 'gargy-seat-bounce', room: 'liv-lair', x: 19, y: 11, bounce: 0, frames: [-1, 1, 2, 5, 9, 12, 16, 24], crop: [9, 9, 53, 16.5] },
   { name: 'gargy-phase3-shoved', room: 'liv-lair', x: 5, y: 15, phase: 3, wait: 4000 },

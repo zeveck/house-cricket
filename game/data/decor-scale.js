@@ -147,7 +147,6 @@ export const SEAT_LOOK_EXEMPT = [
   { room: 'bed-bedtop', x: 1, y: 26, why: 'the bed\'s bedspread: 62 x 10 tiles, a bed at house scale, nothing like a seat cushion' },
   { room: 'bed-bedtop', x: 36, y: 24, why: 'a bed pillow among the pillows on the bed (no spring in the Bedroom; the pillows are climbed, not bounced)' },
   { room: 'bed-bedtop', x: 50, y: 18, why: 'a bed pillow standing against the headboard (as above)' },
-  { room: 'liv-armchair', x: 6, y: 48, why: 'the armchair seat\'s own base, under its cushion: the same seat; the cushion above it is the spring' },
   { room: 'bath-shelf', x: 10, y: 10, why: 'folded towels on a shelf: towel stripes, flat folds' },
   { room: 'hall-floor', x: 0, y: 34, why: 'the Hall\'s runner rug: the floor itself, 64 x 2' },
 ];
