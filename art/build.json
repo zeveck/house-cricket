@@ -1259,6 +1259,30 @@
 183
 ]
 },
+"props/drawer-lip-ajar.webp": {
+"src": "bccc1408b435582469899cfd8db11599f20d6c86",
+"set": {
+"q": 90,
+"m": 6,
+"max": 244
+},
+"size": [
+244,
+80
+]
+},
+"props/drawer-open.webp": {
+"src": "a3d5c5fd96a4d7874f6ce7c62921d7f75cf76381",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1710
+},
+"size": [
+1710,
+273
+]
+},
 "props/drawer-pull.webp": {
 "src": "dc8ce89f7b0ae962c6a3f01830d480682ccbf72f",
 "set": {
@@ -2075,6 +2099,18 @@
 154
 ]
 },
+"props/plan-chest-face.webp": {
+"src": "2ad3efcb10cf4dcb567d6832d6b484447332c63c",
+"set": {
+"q": 90,
+"m": 6,
+"max": 3364
+},
+"size": [
+3364,
+1864
+]
+},
 "props/planter-trough.webp": {
 "src": "cca94a37111dd615e97d604d145efd4ae9fefcc8",
 "set": {
@@ -2085,6 +2121,18 @@
 "size": [
 1350,
 374
+]
+},
+"props/plug-flex.webp": {
+"src": "17deee93d6dd7e4a4d70e470e7c888d14c51f251",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1530
+},
+"size": [
+273,
+1530
 ]
 },
 "props/plush-bunny.webp": {
@@ -2625,6 +2673,42 @@
 "size": [
 844,
 1544
+]
+},
+"props/tank-foot.webp": {
+"src": "5cfef1f96d1632e4f512c6d301ba233010746e06",
+"set": {
+"q": 90,
+"m": 6,
+"max": 160
+},
+"size": [
+160,
+160
+]
+},
+"props/tank-frame.webp": {
+"src": "0f3cc29ff1664c2b5137ac8bb0cf0bfd48b6dcab",
+"set": {
+"q": 90,
+"m": 6,
+"max": 3204
+},
+"size": [
+3204,
+104
+]
+},
+"props/tank-vent.webp": {
+"src": "1d7ee7c4922d901a8503653198be6abcc4637ab6",
+"set": {
+"q": 90,
+"m": 6,
+"max": 540
+},
+"size": [
+540,
+114
 ]
 },
 "props/tea-caddy.webp": {

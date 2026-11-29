@@ -209,5 +209,12 @@
  "props/lint-ball.png":160,
  "props/sock-ball.png":450,
  "props/wicker-basket.png":1530,
- "props/clothes-heap.png":360
+ "props/clothes-heap.png":360,
+ "props/plan-chest-face.png":3364,
+ "props/drawer-open.png":1710,
+ "props/drawer-lip-ajar.png":244,
+ "props/tank-frame.png":3204,
+ "props/tank-vent.png":540,
+ "props/tank-foot.png":160,
+ "props/plug-flex.png":1530
 }
