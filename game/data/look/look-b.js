@@ -117,13 +117,12 @@ export default {
   'laun-basket': {
     paint: [
       // [issue #77] a wicker laundry basket with a smooth plastic rim and liner (its slick walls: nothing to cling to),
-      // the clothes in it to row 26 and a folded shirt heaped on them (was a striped box)
-      { obj: 'fabric', x: 20, y: 24, w: 4, h: 2, color: '#A9C8E0', pic: 'clothes-heap', picBox: [0, 0, 0, 0] },
-      { obj: 'fabric', x: 9, y: 26, w: 15, h: 8, color: '#C9A46A', pic: 'wicker-basket', picBox: [-1, 0, 1, 0] },
-      { obj: 'porcelain', x: 8, y: 26, w: 1, h: 8, color: '#EDE3CF', under: 'wicker-basket' }, // its walls (in the picture)
-      { obj: 'porcelain', x: 24, y: 26, w: 1, h: 8, color: '#EDE3CF', under: 'wicker-basket' },
-      { obj: 'appliance', x: 8, y: 22, w: 1, h: 4, color: '#EFE6D2', panel: false }, // the rim's raised ends: its handles (smooth plastic)
-      { obj: 'appliance', x: 24, y: 22, w: 1, h: 4, color: '#EFE6D2', panel: false },
+      // the clothes in it to row 26 and a folded shirt heaped on them (was a striped box). The picture runs up to the
+      // rim at row 22 (its walls, cols 8 and 24, rows 22-33): the liner's back behind the clothes you walk on
+      { obj: 'fabric', x: 20, y: 24, w: 4, h: 2, color: '#A9C8E0', under: 'wicker-basket' }, // the folded shirt (clothes-heap, in the basket's picture)
+      { obj: 'fabric', x: 9, y: 26, w: 15, h: 8, color: '#C9A46A', pic: 'wicker-basket', picBox: [-1, -4, 1, 0] },
+      { obj: 'porcelain', x: 8, y: 22, w: 1, h: 12, color: '#EDE3CF', under: 'wicker-basket' }, // its walls (in the picture)
+      { obj: 'porcelain', x: 24, y: 22, w: 1, h: 12, color: '#EDE3CF', under: 'wicker-basket' },
       { obj: 'fabric', x: 27, y: 31, w: 4, h: 3, color: '#B7A6D3', pattern: 'dots', accent: '#F4EBDD' }, // a sock pile
       { obj: 'wood', x: 1, y: 26, w: 2, h: 6, color: '#D8D0DC' },                   // the baseboard
     ],

@@ -18,20 +18,20 @@ st.r(53, 7, 10, 11, '.');                            // the drop beside the ledg
 // way back up (its only other way out, to the Basement, needs the Glow Bead from the Study, which needs the Glider from here)
 st.r(18, 6, 2, 1, '=').r(18, 4, 2, 1, '=').r(18, 2, 2, 1, '=').r(18, 0, 2, 1, '=');
 
-// ---- laun-sink: the utility sink (cell 5,10, 2x1) ----
+// ---- laun-sink: the utility sink (cell 5,10, 2x1; [issue #77] drawn as a washing-up bowl on a crate, tins and pegs) ----
 const sk = grid(2, 1).frame('#');
 sk.r(3, 0, 4, 1, '.').r(53, 0, 10, 1, '.');          // up to the stairs (the shaft); the drop from the stair head
 sk.r(0, 12, 1, 4, '.').r(63, 12, 1, 4, '.');         // left: the dryer; right: the washer
 sk.r(0, 16, 64, 2);
 sk.r(2, 0, 1, 8).r(7, 0, 1, 8);                      // the shaft's walls (wall-jump up to the stairs)
 sk.r(1, 10, 11, 1, '=');                             // the window-well sill (drop through it with {down} + {jump})
-sk.r(12, 10, 9, 3, 'G');                             // the utility sink (porcelain, on the wall)
-sk.r(21, 12, 3, 4).r(24, 14, 3, 2);                  // a detergent box and a bucket: steps up to the rim
-sk.r(5, 14, 3, 2).r(8, 12, 3, 4);                    // a bucket and a crate under the sill (back up from the dryer door)
-sk.r(11, 14, 2, 2);                                  // [issue #4] a pail under the sink: back up out of the gap below it (was 4 up)
-sk.r(46, 7, 5, 6, 'G').r(46, 13, 1, 3).r(50, 13, 1, 3); // the water heater on its legs
+sk.r(12, 10, 9, 3, 'G');                             // the washing-up bowl (on a low crate: look-b)
+sk.r(21, 12, 3, 4).r(24, 14, 3, 2);                  // a pot of pegs and a polish tin: steps up to the rim
+sk.r(5, 14, 3, 2).r(8, 12, 3, 4);                    // a polish tin and a stack of two under the sill (back up from the dryer door)
+sk.r(11, 14, 2, 2);                                  // [issue #4] a small polish tin under the bowl: back up out of the gap below it (was 4 up)
+sk.r(46, 7, 5, 6, 'G').r(46, 13, 1, 3).r(50, 13, 1, 3); // the step stool ([issue #70]; was the water heater) on its legs
 sk.r(35, 12, 4, 1).r(38, 13, 1, 3);                  // the thermostat cubby (its gate is an entity)
-sk.r(39, 14, 2, 2);                                  // [issue #4] a jug beside the cubby: back up out of the gap by the water heater (was 4 up)
+sk.r(39, 14, 2, 2);                                  // [issue #4] a jug beside the cubby: back up out of the gap by the step stool (was 4 up)
 
 // ---- laun-dryer: the dryer (cell 3,9, 2x2) ----
 const dr = grid(2, 2).frame('#');
@@ -135,7 +135,7 @@ export default {
       ],
       entities: [
         { type: 'thermostat', id: 'laun-thermo', x: 33, y: 13, target: 72 },
-        // [playtest] the drop beside the stair head lands here, walled off by the water heater: climb the pipe back up
+        // [playtest] the drop beside the stair head lands here, walled off by the step stool: climb the pipe back up
         { type: 'door', x: 58, y: 15, to: 'laun-stairs', at: [50, 6], label: 'Climb the pipe' },
         { type: 'gate', id: 'laun-thermo-door', x: 35, y: 13, w: 1, h: 3, opens: { switch: 'laun-thermo' }, tile: '#' },
         { type: 'secret', id: 'laun-thermo', x: 36, y: 15 },

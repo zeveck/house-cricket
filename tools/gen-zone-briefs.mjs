@@ -73,7 +73,7 @@ const FLOW = {
     notes: [
       'Sneak sections: none here (the boss is the stealth lesson).',
       'Steam vents need a dynamic lift entity (see links.md, engine features). Until it exists, every steam spot must also be climbable by 2-tile fins.',
-      'Backtracking: the bath water (raft), the drain plug (thimble: Shelly), the mirror cabinet top (band), the towel shelf (glider), the laundry chute (thimble).',
+      'Backtracking: the bath water (raft), the drain plug (thimble: Shelly), the shaving mirror top (band), the towel shelf (glider), the laundry chute (thimble).',
     ],
   },
   'z03-kitchen': {
@@ -112,7 +112,7 @@ const FLOW = {
     new: 'the Dryer-Sheet Glider and warm updrafts; washer-flood currents. The beacon IS the smoke alarm (Beep); Hump taps under her.',
     flow: [
       'Down the stair hole from kit-pantrydoor onto laun-stairs (start, save 1 at the stair foot).',
-      'laun-sink: window well (cold) and water heater (warm): thermostat lock.',
+      'laun-sink: window well (cold) and the fan heater by the step stool (warm): thermostat lock.',
       'laun-dryer: climb the lint-trap ledges to the Glider; the dryer vent beside it is the sound hole (beeps + Hump\'s taps). Glide off the dryer right away.',
       'Back up laun-stairs: from the stair head glide 10 tiles to the lair door (save 2 + Ready card at the stair head) -> laun-lair (Peridot, Beep, Hump).',
     ],

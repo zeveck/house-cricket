@@ -140,9 +140,6 @@ export default {
     // [issue #77] a real toilet side-on (seat 40 cm, cistern lid 70 cm): one picture over the cistern, the seat, the
     // bowl and the pedestal (26..47, 6..34; the flush lever on the cistern's face is the one-way at row 8); the roll
     // holder's roll is the one-way at row 10; the left pillar is a towel on a high rail, the right one the boxed pipe
-    // (far-b paints a high-level cistern and its pipe: a second toilet behind the real one; far-a, mirrored: the tub and a
-    // pedestal basin)
-    bg: { v: 'a', mirror: true, x: 0.5, y: 0.5 },
     back: [{ pic: 'toilet-roll-holder', x: 39, y: 10, w: 5, h: 2.5 }],
     bare: [{ x: 35, y: 8, w: 3, h: 1 }, { x: 39, y: 10, w: 5, h: 1 }],
     paint: [
@@ -160,8 +157,11 @@ export default {
   },
   'bath-cabinet': {
     paint: [
-      // [issue #77] a round shaving mirror tilted back on a wall arm (its plate at col 5), its top the platform
-      { obj: 'glass', x: 6, y: 7, w: 10, h: 5, color: '#A9C4C4', pic: 'shaving-mirror', picBox: [-1, 0, 0, 0] },
+      // [issue #77] a round shaving mirror tilted back on a wall arm (its plate at col 5), its top the platform; the
+      // glass follows the oval (rows 7 and 11 cols 9-13, rows 8-10 cols 8-15): the picture fills 5..16, 7..12
+      { obj: 'glass', x: 8, y: 8, w: 8, h: 3, color: '#A9C4C4', pic: 'shaving-mirror', picBox: [-3, -1, 0, 1] },
+      { obj: 'glass', x: 9, y: 7, w: 5, h: 1, color: '#A9C4C4', under: 'shaving-mirror' },
+      { obj: 'glass', x: 9, y: 11, w: 5, h: 1, color: '#A9C4C4', under: 'shaving-mirror' },
       { obj: 'stone', x: 0, y: 1, w: 2, h: 9, color: '#9CC7C2' },                 // slick paint by the radiator
       { obj: 'fabric', x: 18, y: 15, w: 3, h: 3, color: '#86B9B3', pic: 'towel-rail-fold', picBox: [0, 0, 0, 0] }, // [issue #77] the towel's rail and fold
       // the two shelves under the mirror (row 15) are real glass: left as glass

@@ -63,7 +63,9 @@ function cabinet() {
   g.box(18, 15, 3, 3, '#');                    // the shaft from the toilet comes up here
   g.clear(21, 15, 3, 3);
   g.row(48, 15, 14, 'G').row(62, 14, 2, '#');  // the far glass shelf
-  g.box(6, 7, 10, 5, 'G');                     // the mirror cabinet (its top: 8 tiles over the shelf)
+  // [issue #77] a round shaving mirror tilted back on its wall arm, the glass following its oval (its top: 8 tiles
+  // over the shelf; was a 10 x 5 mirror cabinet)
+  g.row(9, 7, 5, 'G').box(8, 8, 8, 3, 'G').row(9, 11, 5, 'G');
   g.put(23, 10, 'H').put(28, 11, 'H').put(33, 11, 'H').put(38, 12, 'H').put(43, 12, 'H');
   g.put(8, 14, 'k').put(56, 14, 'k');
   return g.rows();
@@ -177,7 +179,7 @@ export default {
     {
       id: 'bath-toilet', name: 'The Toilet', x: 11, y: 4,
       grid: toilet(),
-      bg: { v: 'b', mirror: true, x: 0.5, y: 0.5 },
+      bg: { v: 'a', mirror: true, x: 0.5, y: 0.5 }, // [issue #77] the tub and a basin (far-b paints a high cistern: a second toilet)
       decor: [ // [issue #77] the spool (now the spare roll) and the steam puff (inside the new cistern) retired
         { prop: 'soap-dish', x: 57, y: 13, h: 0.9 }, // a spare soap dish on the shelf
       ],
