@@ -18,7 +18,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RunAuthor, BrowserAuthor } from '../author.mjs';
-import { R, L, U, D, J, KICK, CHIRP, T, walkTo, jumpTo, travel, climb, ground } from './nav.mjs';
+import { R, L, U, D, J, KICK, CHIRP, T, walkTo, jumpTo, travel, climb, ground, wallClimb } from './nav.mjs';
 import * as ZB from './zones-b.mjs';
 import { ENTER_WAIT } from '../../game/src/input.js';
 // [issue #27] Enter: a ↓ tap; it fires ENTER_WAIT samples after the press (the door, card or crack opens then)
@@ -89,8 +89,8 @@ const toStart = (name) => {
 };
 
 chapter('bedroom', () => {
-  a.play(sol('zone-01-path'), { cut: 3541 });
-  walkInto(2085, 2120);
+  a.play(sol('zone-01-path'), { cut: 3880 });   // [issue #79] where zone-01-path reaches the crawl over the plan chest
+  walkInto(485, 520);   // [issue #79] Duchess's door (12,2), beside the crack (14,2)
   enter(a);                       // Duchess's door: the Ready? card, Enter (into bed-lair)
   a.plan('complete', 'carrier');     // "Stripe is safe!": Return to the Carrier ([polish-T] planned first: the card opens as her lines close, inside the solution)
   a.play(sol('zone-01-boss'));       // ends on the rescue (her lines)
@@ -102,7 +102,7 @@ chapter('bedroom', () => {
 chapter('to-bathroom', () => {
   a.until((g) => !g.inCarrier, 10, 'back').wait(10).log('back at the bed-dresser crack');
   // [fullrun] "Return to the Carrier" now comes back to the lair's save crack (bed-dresser): in by Duchess's door again
-  walkInto(2085, 2120);
+  walkInto(485, 520);   // [issue #79] Duchess's door (12,2), beside the crack (14,2)
   enter(a);                       // a won lair's door goes straight in (no Ready? card, no lines)
   a.wait(10).log('in bed-lair');
   // off the middle block, up the leaves by the glass wall, over it, out to the Hall
@@ -210,6 +210,9 @@ const swapTo = (id) => {
   if (a.p.id !== id) throw new Error(`no ${id} in the trio ${a.p.trio}`);
   return a.log(`now ${id}`);
 };
+// [issue #78] liv-armchair: wall-jump up the 3-wide gap between the right arm (col 46) and the lamp table's book stack
+// (col 50) from the rack's top slat, out onto the arm's top (row 26) or the books' (then over to the arm)
+const climbGap = () => { wallClimb(a, -1, (g) => ground(g) && ty(g) < 26.5, 30); if (tx(a.g) > 49) jumpTo(a, 45, 26); return a; }; // off the books' top onto the arm if the last kick went there
 const dropThrough = () => { a.down(D).tap(J, 3).up(D); return a.wait(4); };
 
 // zones-b.mjs sneak, mirrored for going right: hide spot to hide spot until the leg ahead is clear
@@ -364,13 +367,21 @@ chapter('living', () => {
   if (a.p.health < hp0) throw new Error('hurt on the rug ' + JSON.stringify(a.state()));
   a.g.emit = emit0;
   if (caught) throw new Error('caught or dazed on the rug ' + JSON.stringify(a.state()));
-  // a super-jump onto the glass arm, down onto the seat (Down: land still on the cushion), a super-jump over the back
-  walkTo(a, 25); settle();
-  a.down('KeyV').wait(24).up('KeyV').down(L).until((g) => ground(g) && g.player.vy >= 0, 120, 'on the arm').up(L).log('on the arm');
-  if (ty(a.g) > 44.5) throw new Error('missed the arm ' + JSON.stringify(a.state()));
-  a.down(L).until((g) => tx(g) < 20.5, 120, 'off the arm').up(L).down(D).until(ground, 200, 'seat').up(D).log('seat');
-  walkTo(a, 8.5); settle();
-  a.down('KeyV').wait(24).up('KeyV').down(L).until((g) => ground(g) && g.player.vy >= 0, 120, 'over the back').up(L).log('over the back');
+  // [issue #78] back over the real armchair to the stair foot: up the magazine rack's slats, a wall-jump up the gap
+  // between the right arm and the lamp table, onto the arm, up onto the back cushions, along them to the left arm,
+  // off it onto the plant pot (the Band wall from the other side), down into the doorway
+  walkTo(a, 48.5); settle();
+  for (const row of [50, 48, 46]) { jumpTo(a, 48.5, row); }
+  a.log('top slat');
+  climbGap();
+  if (ty(a.g) > 26.1 || tx(a.g) > 46.9) throw new Error('missed the arm ' + JSON.stringify(a.state()));
+  a.log('right arm');
+  walkTo(a, 41.6); jumpTo(a, 39.3, 24); a.log('back cushions');
+  travel(a, -1, (g) => tx(g) < 21.2, 300, 'along the cushions');
+  a.down(L).until((g) => g.player.state === 'air', 60, 'off the cushions').until(ground, 120, 'the left arm').log('left arm');
+  if (ty(a.g) > 26.1) throw new Error('missed the left arm ' + JSON.stringify(a.state()));
+  a.until((g) => g.player.state === 'air', 120, 'off the arm').until(ground, 200, 'the pot').up(L).log('on the pot');
+  if (ty(a.g) > 43.1) throw new Error('missed the pot ' + JSON.stringify(a.state()));
   travel(a, -1, (g) => g.room.id === 'stair-foot' && ground(g), 600, 'to the stair foot').log('stair foot');
   // the stair-foot crack: the Carrier, Pip out front again
   viaCarrier(30, ['pip', 'stripe', 'katy']);
@@ -431,11 +442,9 @@ chapter('study-to-sunroom', () => {
   a.until((g) => g.room.id === 'stair-flight' && ty(g) > 18, 200, 'falling past the flight').down(R).down(J)
     .until((g) => g.room.id === 'liv-armchair', 200, 'into the living room').wait(4).up(J).up(R).until(ground, 200, 'landed').log('pelmet');
   if (ty(a.g) > 8.5) throw new Error('missed the pelmet ' + JSON.stringify(a.state()));
-  // livingPathGlider + livingFromSeat (zones-b.mjs) as far as the basket rim
-  a.down(R).until((g) => g.player.state === 'air', 120, 'off the pelmet').up(R).down(D).until(ground, 400, 'down the curtain').up(D).log('seat');
-  ZB.walkTo(a, 9, 'on the cushion');   // Pip jumps farther than Duo: take off sooner so the bounce is on the cushion
-  a.down(R).tap(J, 4).until((g) => ground(g) && g.player.cx / T > 24, 300, 'bounced over the arm').log('over the arm');
-  a.until((g) => ground(g) && ty(g) > 51.5, 200, 'floor').up(R);
+  // livingPathGlider (zones-b.mjs) as far as the basket rim: [issue #78] on to the armchair's back, down to the seat,
+  // bounce onto the right arm, down the rack's slats to the floor
+  ZB.armchairFromPelmet(a);
   ZB.walkUntil(a, 1, ZB.inRoom('liv-rug'), 600, 'to the rug');
   ZB.walkTo(a, 6.5, 'the table leg');
   ZB.wallClimb(a, 1, (g) => g.room.id === 'liv-basket' && (g.player.y + g.player.h) / T < 14.6 && g.player.vx > 0, 'leg');
