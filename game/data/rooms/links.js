@@ -16,7 +16,7 @@ export const hall = {
       x: 8,
       y: 3,
       bg: {"v":"a","x":0.5,"y":0.15},
-      decor: [{"prop":"smoke-alarm-wall","x":22,"y":2,"h":1.6,"layer":"mid"},{"prop":"pull-chain","x":38,"y":3,"h":2.6},{"prop":"marble","x":2,"y":13,"h":0.65,"layer":"mid"}],
+      decor: [{"prop":"smoke-alarm","x":22,"y":3.1,"h":3.1,"layer":"mid"},{"prop":"pull-chain","x":38,"y":3,"h":2.6},{"prop":"marble","x":2,"y":13,"h":0.65,"layer":"mid"}],
       fx: [{"kind":"dust","x":8,"y":2,"w":50,"h":12}],
       grid: [
         '##############################GGGGGG......GGGGGG###############G',

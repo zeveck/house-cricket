@@ -18,7 +18,7 @@ export const attic = {
       x: 22,
       y: 1,
       bg: {"v":"a","x":0.8,"y":0.3},
-      decor: [{"prop":"sprites/npcs/velvet.webp","x":22,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":26,"y":11,"h":1.1,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":31,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":35,"y":11,"h":0.8,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":39,"y":11,"h":1,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":43,"y":11,"h":0.9,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"spool","x":54,"y":33,"h":2.2,"layer":"back","haze":0.3},{"prop":"book-row","x":45,"y":33,"h":9,"layer":"back","haze":0.4,"hazeTop":[0.6,0.2,0.9]},{"prop":"marble","x":40,"y":33,"h":0.65,"layer":"mid"},{"prop":"spool","x":28,"y":33,"h":2.2,"haze":0.3}],
+      decor: [{"prop":"sprites/npcs/velvet.webp","x":4,"y":0,"h":3.4,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":9,"y":0,"h":3.8,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":14,"y":0,"h":3.2,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":48,"y":0,"h":3.6,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":53,"y":0,"h":3.3,"layer":"mid","rot":3.14,"flip":false,"alpha":0.85},{"prop":"sprites/npcs/velvet.webp","x":59,"y":0,"h":3.7,"layer":"mid","rot":3.14,"flip":true,"alpha":0.85},{"prop":"spool","x":54,"y":33,"h":2.2,"layer":"back","haze":0.3},{"prop":"book-row","x":45,"y":33,"h":9,"layer":"back","haze":0.4,"hazeTop":[0.6,0.2,0.9]},{"prop":"marble","x":40,"y":33,"h":0.65,"layer":"mid"},{"prop":"spool","x":28,"y":33,"h":2.2,"haze":0.3}],
       fx: [{"kind":"motes","x":46,"y":2,"w":16,"h":10},{"kind":"dust","x":2,"y":18,"w":60,"h":14}],
       grid: [
         '################################################################',
@@ -113,7 +113,7 @@ export const attic = {
         '###########.....................^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^################^^^^^^^^^^####################',
       ],
       entities: [
-        {"type":"npc","who":"velvet","x":63,"y":13,"recruit":"velvet"},
+        {"type":"npc","who":"velvet","x":63,"y":13,"size":144,"recruit":"velvet"},
         {"type":"wasp","x":72,"y":7},
         {"type":"light","x":20,"y":5},
         {"type":"clothesmoth","x":24,"y":8},

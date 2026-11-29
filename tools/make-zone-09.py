@@ -239,7 +239,7 @@ r.fill(12, 16, 4, 1, '#')                  # ash ledge back up to the walkway
 for i, y in enumerate(range(32, 17, -2)):  # ash steps up from the pit floor
     r.plat(22 if i % 2 == 0 else 16, y, 7 if i % 2 == 0 else 6)
 r.floor(34)
-r.ent('npc', who='soot', x=5, y=13, talk='npcs.soot.meet', recruit='soot')
+r.ent('npc', who='soot', x=5, y=13, size=192, talk='npcs.soot.meet', recruit='soot')  # [issue #69] a 12 cm swift (4.8 T), clinging to the bricks
 r.ent('item', item='feather', x=8, y=13)
 r.put(10, 13, 'B')
 r.ent('sign', x=6, y=33, w=8, text='Press {jump} again in the air to flutter.')

@@ -480,7 +480,7 @@ export default {
         '################################',
       ],
       entities: [
-        {"type": "npc", "who": "soot", "x": 5, "y": 13, "talk": "npcs.soot.meet", "recruit": "soot"},
+        {"type": "npc", "who": "soot", "x": 5, "y": 13, "size": 192, "talk": "npcs.soot.meet", "recruit": "soot"},
         {"type": "item", "item": "feather", "x": 8, "y": 13},
         {"type": "sign", "x": 6, "y": 33, "w": 8, "text": "Press {jump} again in the air to flutter."},
       ],

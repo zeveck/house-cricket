@@ -90,7 +90,7 @@ export const ROOMS = [
   // ===== Hall (link; Bedroom palette and paintings) =====
   R('hall-top', 'hall', 'The Hall, Up High', 8, 3, 2, 1, { purpose: ['link', 'notCricket', 'shortcut'],
     brief: 'You arrive on top of the bedroom door frame (a ledge at row 14 on the left). The smoke alarm on the ceiling (smoke-alarm-wall prop; not Beep, a cousin) chirps one high beep every 40 s: the first decoy, unreachable on the ceiling. The attic hatch is in the ceiling (cols 36-41 of the room): a C latch that can only be pounded from the attic side (shortcut down, late game). No walls within 12 tiles of the hatch are clingable (G).',
-    notCricket: 'hallAlarm', props: ['smoke-alarm-wall'] }),
+    notCricket: 'hallAlarm', props: ['smoke-alarm'] }),
   R('hall-floor', 'hall', 'The Hall', 8, 4, 2, 2, { purpose: ['link', 'loud', 'secret'],
     brief: 'Drop from the door frame down picture-frame ledges (one-way, no item needed downward; they do not climb back up past the door frame without Booties). Long runner rug to the Bathroom door (right, y 5). The robot vacuum sleeps on its charging dock mid-hall (harmless, it never moves; its wheels on the floor, a blinking charge light): its lid is a hidden one-way row (row 32, cols 28-34) you can stand on, and a Rubber Band super-jump from it reaches the row-24 frame (a second way up; the Band always comes after the Booties). A knee-high dehumidifier (18 tiles) stands behind the bedroom door, the coat-stand pole and the linen shelf; its intake grille, at cricket level in the linen-closet nook (left, y 5), is a loud zone with a low ceiling and its own hum; with the Cotton Earplugs you walk past it to a song-seed on the bottom linen shelf.',
     loud: true, secrets: ['hall-songseed-closet'], enemies: [], props: [] }),

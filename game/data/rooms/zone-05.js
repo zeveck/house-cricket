@@ -221,7 +221,7 @@ export default {
       music: 'boss',
       bg: { v: 'b', mirror: true, x: 0.6, y: 0.2 },
       decor: [
-        { prop: 'smoke-alarm-wall', x: 92, y: 12, h: 1.2, layer: 'back' },
+        { prop: 'smoke-alarm', x: 92, y: 12, h: 3, layer: 'back' }, // [issue #69] the alarm on its wall plate, 13 cm across (Beep, drawn the same size, covers it)
         { prop: 'cork', x: 13, y: 15, h: 0.9, layer: 'mid', rot: 0.2 }, { prop: 'pebble-chip', x: 15, y: 15, h: 0.5, layer: 'mid' }, // [issue 57] refill (req28 rule 4): true-scale small things where a mechanic lookalike went
       ],
       entities: [
@@ -235,7 +235,7 @@ export default {
         { type: 'lift', kind: 'updraft', x: 85, y: 4, w: 2, h: 12, vy: 6 },
         { type: 'hide', x: 23, y: 11, w: 1, art: 'sock-cuff' },
         { type: 'beacon', x: 92, y: 12, after: true },
-        { type: 'npc', who: 'beep', x: 92, y: 12, talk: 'npcs.beep.meet', give: 'battery', giveTalk: 'npcs.beep.battery', recruit: 'beep' },
+        { type: 'npc', who: 'beep', x: 92, y: 12, size: 144, /* [issue #69] 12.5 cm across (5.2 T): clear of the wall */ talk: 'npcs.beep.meet', give: 'battery', giveTalk: 'npcs.beep.battery', recruit: 'beep' },
         { type: 'boss', boss: 'peridot', x: Peridot.x, y: Peridot.y, cricket: 'hump', checkpoints: [[4, 9], [4, 9], [4, 9]] },
       ],
     },

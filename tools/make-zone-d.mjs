@@ -71,7 +71,7 @@ function hallTop() {
     id: 'hall-top', name: 'The Hall, Up High', x: 8, y: 3,
     bg: { v: 'a', x: 0.5, y: 0.15 },
     decor: [
-      deco('smoke-alarm-wall', 22, 2, 1.6, { layer: 'mid' }),
+      deco('smoke-alarm', 22, 3.1, 3.1, { layer: 'mid' }), // [issue #69] 13 cm across, on the ceiling
       deco('pull-chain', 38, 3, 2.6),
       deco('marble', 2, 13, 0.65, { layer: 'mid' }),
     ],
@@ -340,7 +340,9 @@ function attEntry() {
     id: 'att-entry', name: 'The Bat Roost', x: 22, y: 1,
     bg: { v: 'a', x: 0.8, y: 0.3 },
     decor: [
-      bat(22, 11), bat(26, 11, 1.1, true), bat(31, 11), bat(35, 11, 0.8, true), bat(39, 11, 1.0), bat(43, 11, 0.9, true),
+      // [issue #69] 9 cm bats (3.6 T) roosting from the roof boards either side of the beam (the 2-tile crawl under it
+      // is too low for a real bat)
+      bat(4, 0, 3.4), bat(9, 0, 3.8, true), bat(14, 0, 3.2), bat(48, 0, 3.6, true), bat(53, 0, 3.3), bat(59, 0, 3.7, true),
       deco('spool', 54, 33, 2.2, { layer: 'back', haze: 0.3 }), deco('book-row', 45, 33, 9, { layer: 'back', haze: 0.4, hazeTop: [0.6, 0.2, 0.9] }), deco('marble', 40, 33, 0.65, { layer: 'mid' }),
       deco('spool', 28, 33, 2.2, { haze: 0.3 }), // [issue 40] was Duo's dice stack (it belongs in the Carrier)
     ],
@@ -383,7 +385,7 @@ function attRafters() {
     fx: [{ kind: 'motes', x: 14, y: 2, w: 14, h: 30 }, { kind: 'motes', x: 60, y: 2, w: 12, h: 12 }, { kind: 'motes', x: 100, y: 2, w: 14, h: 28 }],
     grid: g,
     entities: [
-      { type: 'npc', who: 'velvet', x: 63, y: 13, recruit: 'velvet' },
+      { type: 'npc', who: 'velvet', x: 63, y: 13, size: 144, recruit: 'velvet' }, // [issue #69] a 9 cm bat (3.6 T)
       { type: 'wasp', x: 72, y: 7 },
       { type: 'light', x: 20, y: 5 },
       { type: 'clothesmoth', x: 24, y: 8 },

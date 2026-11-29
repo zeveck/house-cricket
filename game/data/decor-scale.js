@@ -36,7 +36,8 @@ export const DECOR_KINDS = {
   'sound-hole': { role: 'mechanic', of: 'sound hole', self: true },
   // an updraft lift draws its own vent; a decor vent pictures where a sound comes through
   'dryer-vent': { role: 'mechanic', of: 'vent', at: ['sound hole', 'decoy'] },
-  'smoke-alarm-wall': { role: 'mechanic', of: 'smoke alarm', at: ['alarm decoy'] },
+  'smoke-alarm': { role: 'mechanic', of: 'smoke alarm', at: ['alarm decoy'] },     // [issue #69] 13 cm across
+  'smoke-alarm-wall': { role: 'mechanic', of: 'smoke alarm', at: ['alarm decoy'] }, // only the Study's clock radio now (its own picture is wanted)
   'furnace-grate': { role: 'placed', zones: ['z09-basement', 'lair'], at: ['peeper decoy'] }, // the furnace's, or Peeper's floor register
   'mesh-lid': { role: 'placed', rooms: ['bed-dresser', 'bed-lair', 'dragon-lair'] },             // on the real tanks
   'faucet-handle': { role: 'placed', rooms: ['bath-sink', 'bath-steam', 'laun-sink', 'kit-sink'] }, // on taps, never the stove
@@ -106,11 +107,12 @@ export const DECOR_SCALE = {
   'hide-log': { cm: 5, h: [1.6, 2.2], mount: 'floor' },
   'mesh-lid': { cm: 3, h: [0.9, 1.6], mount: 'hang' },
   'pull-chain': { cm: 10, h: [2.6, 6], mount: 'hang' },
-  'sprites/npcs/velvet.webp': { role: 'character', h: [0.8, 1.1], mount: 'hang' },
+  'sprites/npcs/velvet.webp': { role: 'character', h: [3.2, 3.8], mount: 'hang' }, // [issue #69] 9 cm bats roosting
   'steam-puff': { cm: 4, h: [1.2, 2], mount: 'air' },
   'furnace-grate': { cm: 8, h: [1, 3.2], mount: 'wall' },
   'dryer-vent': { cm: 8, h: [1.2, 3.2], mount: 'wall' },
-  'smoke-alarm-wall': { cm: 4, h: [1.2, 1.6], mount: 'wall' },
+  'smoke-alarm': { cm: 7.4, h: [3, 3.2], mount: 'wall' },                    // [issue #69] 13 cm across (drawn 7.4 cm tall), on a ceiling or its wall plate
+  'smoke-alarm-wall': { cm: 4, h: [1.2, 1.2], mount: 'wall' },                // only the Study's clock-radio stand-in (cubby 2)
   'hoard-coins': { cm: 2.4, h: [1, 3.5], mount: 'any' },                      // the dragon's hoard (heaps of coins)
   'hoard-pile': { cm: 8, h: [2, 4], mount: 'any' },
   'hoard-buttons': { cm: 4, h: [1.6, 1.8], mount: 'any' },

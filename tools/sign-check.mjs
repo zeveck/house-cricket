@@ -211,7 +211,7 @@ console.log(`${n} signs (${notes} notes, ${cards} cards), ${script.length} scrip
   // of those, fittings that belong on furniture: a block must be behind them or touch their box
   const FITTING = new Set(['drawer-pull', 'faucet-handle']);
   // hanging: the top must be within half a tile of a solid tile or a one-way edge above (a ceiling, a shelf, a rafter)
-  const HANGS = { 'pull-chain': 'a pull chain, from the ceiling', 'mesh-lid': 'a mesh vent cover, on the ceiling', 'sprites/npcs/velvet.webp': 'a moth asleep under a rafter' };
+  const HANGS = { 'pull-chain': 'a pull chain, from the ceiling', 'mesh-lid': 'a mesh vent cover, on the ceiling', 'sprites/npcs/velvet.webp': 'a bat roosting under the roof boards', 'smoke-alarm': 'a smoke alarm, its mounting base on the ceiling (issue #69)' };
   // never resting by nature
   const AIRBORNE = { 'steam-puff': 'a puff of steam' };
   // single spots, 'room prop@x,y': why

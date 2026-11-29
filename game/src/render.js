@@ -34,7 +34,10 @@ const TEX_SCALE = 0.75;   // zone texture px -> world px
 export const ITEM_ART = {
   booties: 'tape-booties', floss: 'floss-line', raft: 'bottle-cap-raft', band: 'rubber-band', glider: 'dryer-sheet',
   thimble: 'thimble-helmet', glow: 'glow-bead', earplugs: 'cotton-earplugs', feather: 'swift-feather', cloak: 'cellophane-cloak',
+  battery: 'battery-9v', // [issue #69] a smoke alarm takes a 9-volt (was a coin cell)
 };
+// [issue #69] an item drawn taller than the usual 1-tile pickup, standing on its tile's floor: px tall
+const ITEM_TALL = { battery: 2 * TILE };
 export const itemArt = (id) => `items/${ITEM_ART[id] || id}.webp`;
 
 // Near-layer props per bg folder (zone modules may set `near: ['spool', ...]` instead).
@@ -1467,6 +1470,7 @@ export class Renderer {
   // [issue 34] A tip's marker (was #9's propped "!" paper): a round paper badge with an ink "?",
   // hovering at about head height over the note's spot (notes.js markerSpot), bobbing gently with a
   // soft warm glow and a small tail pointing down at the spot. Unread, it's bright and its glow
+      if (img && ITEM_TALL[it.item]) { const h = ITEM_TALL[it.item], w = h * img.width / img.height; c.drawImage(img, cx - w / 2, it.y + it.h - h + bob * 0.3, w, h); continue; }
   // pulses; read, it's dimmer (still plain to see) and still. A script note's marker drops in and settles.
   drawNote(c, game, sg) {
     const read = this.view?.tipRead ? this.view.tipRead(sg) : false, t = this.t;
