@@ -282,6 +282,19 @@ const DETAIL = {
       }
     }
     if (r.knobs) for (const [kx, ky] of r.knobs) knob(g, L + kx * T, Tp + ky * T, 6, c);
+    // [issue #80] tread: a worn pine stair plank side-on (the cellar stair): a rounded nosing (a lit top lip over a
+    // shadowed underside), the middle of the top worn pale by feet, and nail heads where it is fixed to its stringers
+    // (nails: [tile x, ...] relative to the room)
+    if (r.tread) {
+      const wg = g.createLinearGradient(L, 0, L + W, 0);
+      wg.addColorStop(0, rgb(c.lighter, 0)); wg.addColorStop(0.3, rgb(c.lighter, 0.38)); wg.addColorStop(0.7, rgb(c.lighter, 0.38)); wg.addColorStop(1, rgb(c.lighter, 0));
+      g.fillStyle = wg; g.fillRect(L, Tp, W, Math.min(H, T) * 0.32);
+      g.strokeStyle = rgb(c.lighter, 0.7); g.lineWidth = 2.2; line(g, L + 4, Tp + 3, L + W - 4, Tp + 3);
+      const ug = g.createLinearGradient(0, Tp + H - 12, 0, Tp + H); ug.addColorStop(0, rgb(c.deep, 0)); ug.addColorStop(1, rgb(c.deep, 0.55));
+      g.fillStyle = ug; g.fillRect(L, Tp + H - 12, W, 12);
+      for (const e of [L, L + W]) { const eg = g.createRadialGradient(e, Tp + H * 0.5, 2, e, Tp + H * 0.5, Math.min(H, T)); eg.addColorStop(0, rgb(c.deep, 0.45)); eg.addColorStop(1, rgb(c.deep, 0)); g.fillStyle = eg; g.fillRect(e - T, Tp, 2 * T, H); }
+      for (const nx of r.nails || []) for (const dy of [0.35, 0.7]) { const x = L + (nx - r.x) * T, y = Tp + Math.min(H, T) * dy; g.fillStyle = 'rgba(40,36,34,0.85)'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); g.fillStyle = rgb(c.lighter, 0.6); g.beginPath(); g.arc(x - 0.8, y - 0.8, 1, 0, 7); g.fill(); }
+    }
   },
   fabric(g, r, c, b, o) {
     const { L, W, H } = b, Tp = b.T, pat = r.pattern || 'plain';
@@ -321,19 +334,6 @@ const DETAIL = {
   },
   cardboard(g, r, c, b, o) {
     const { L, W, H } = b, Tp = b.T;
-    // [issue #80] tread: a worn pine stair plank side-on (the cellar stair): a rounded nosing (a lit top lip over a
-    // shadowed underside), the middle of the top worn pale by feet, and nail heads where it is fixed to its stringers
-    // (nails: [tile x, ...] relative to the room)
-    if (r.tread) {
-      const wg = g.createLinearGradient(L, 0, L + W, 0);
-      wg.addColorStop(0, rgb(c.lighter, 0)); wg.addColorStop(0.3, rgb(c.lighter, 0.38)); wg.addColorStop(0.7, rgb(c.lighter, 0.38)); wg.addColorStop(1, rgb(c.lighter, 0));
-      g.fillStyle = wg; g.fillRect(L, Tp, W, Math.min(H, T) * 0.32);
-      g.strokeStyle = rgb(c.lighter, 0.7); g.lineWidth = 2.2; line(g, L + 4, Tp + 3, L + W - 4, Tp + 3);
-      const ug = g.createLinearGradient(0, Tp + H - 12, 0, Tp + H); ug.addColorStop(0, rgb(c.deep, 0)); ug.addColorStop(1, rgb(c.deep, 0.55));
-      g.fillStyle = ug; g.fillRect(L, Tp + H - 12, W, 12);
-      for (const e of [L, L + W]) { const eg = g.createRadialGradient(e, Tp + H * 0.5, 2, e, Tp + H * 0.5, Math.min(H, T)); eg.addColorStop(0, rgb(c.deep, 0.45)); eg.addColorStop(1, rgb(c.deep, 0)); g.fillStyle = eg; g.fillRect(e - T, Tp, 2 * T, H); }
-      for (const nx of r.nails || []) for (const dy of [0.35, 0.7]) { const x = L + (nx - r.x) * T, y = Tp + Math.min(H, T) * dy; g.fillStyle = 'rgba(40,36,34,0.85)'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); g.fillStyle = rgb(c.lighter, 0.6); g.beginPath(); g.arc(x - 0.8, y - 0.8, 1, 0, 7); g.fill(); }
-    }
     // corrugated edge hatching on the right side, flaps at the top, a tape strip
     g.strokeStyle = rgb(c.shade, 0.35); g.lineWidth = 1;
     for (let y = Tp + 4; y < Tp + H; y += 5) line(g, L + W - 7, y, L + W - 2, y + 2);
