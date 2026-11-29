@@ -33,7 +33,7 @@ Builder **C**. Module: `game/data/rooms/lair.js` (export `{ id: 'lair', n: 'lair
 ## Notes
 
 - Needs the Glow Bead (lair-gap is dark) and the Thimble (to reach the Basement at all).
-- Music: lair.mp3. Background: assets/lair.webp. Sir Bartholomew is made of parts: sprites/npcs/barty-eye, barty-claw, barty-head, barty-head-black (beard black when he spots you), barty.
+- Music: lair.mp3. Background: assets/lair.webp. Sir Bartholomew (#81) is a whole dragon lying on his hoard, drawn from layers on one canvas: sprites/npcs/barty-lying-body (-body-black), barty-lying-head, barty-lying-beard (-beard-black: the fight), barty-lying-foreleg (the rake); the wave is barty (black beard) fading to barty-wave-pale. barty-head is the dialog portrait; barty-eye, -claw, -head-black stay for the Gallery.
 - The Cloak opens the cloak secrets (BACKTRACK.cloak) and counts for 100%. Carrier arrival 23: hoard-corner.
 
 ## Rooms

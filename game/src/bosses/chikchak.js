@@ -247,7 +247,7 @@ export default makeBoss('chikchak', { postLines: true, // [playtest] base.rescue
     c.lineCap = 'round'; c.lineJoin = 'round';
     const mark = (txt, x, y, col) => {
       c.font = `bold ${Math.round(64 * K)}px "Patrick Hand", "Comic Sans MS", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      c.lineWidth = 9; c.strokeStyle = 'rgba(244,235,221,0.95)'; c.strokeText(txt, x, y); c.fillStyle = col; c.fillText(txt, x, y);
+      c.lineWidth = 9 * K; c.strokeStyle = 'rgba(244,235,221,0.95)'; c.strokeText(txt, x, y); // [#81 review] the halo scales with the font c.fillStyle = col; c.fillText(txt, x, y);
     };
     if (b.mode === 'lost' || (b.mode === 'back' && b.search)) {
       mark('?', hx - b.facing * 50 * K, hy + Math.sin(t / 6) * 4, '#5A4632');

@@ -207,7 +207,7 @@ export default makeBoss('barty', {
   },
 
   // ---------------------------------------------------------------- drawing (render only)
-  // [#81 follow-up] behind the hoard: his shadow on the back wall at the view's edge while he's out of view (phases 1-2)
+  // [#81 follow-up] behind the hoard: his shadow on the back wall (a fixed spot) while he's out of view (phases 1-2)
   drawBack(b, c, r) { if (!b.done && !b.friend && b.phase < 3) presence(b, c, r.t); },
   draw(b, c, r) {
     const t = r.t, g = b.game, p = g.player;
@@ -259,7 +259,8 @@ export default makeBoss('barty', {
       c.restore();
     }
     if (waveA > 0) {
-      const w = 16.4 * T, x = 79.3 * T, y = 13.3 * T;
+      // [#81 review] at the lying dragon's scale (its head and body depth match: 12 T wide), feet on the row-22 tier
+      const w = 12 * T, x = 79.2 * T, y = 15.5 * T;
       const pale = b.friend ? 1 : Math.max(0, Math.min(1, (since - 20) / 70));
       const a = img('wave'), bp = img('wavePale');
       c.save();
@@ -381,9 +382,11 @@ function stream(c, claw, t) {
   // his raking foot throws up a spray where it digs in
   for (let i = 0; i < 5; i++) { const a = t * 0.4 + i * 1.3; coin(c, 80 * T - 10 - (a * 11 % 40), 21.6 * T - 10 - Math.abs(Math.sin(a)) * 26, 6, i + 2, a); }
 }
-// [#81 follow-up] when the camera can't fit him (you're far down the hoard), his presence comes in from the right edge:
-// the lamp throws his shadow across the back wall, his eye glints at the edge in the gloom, and at the rake's tell the
-// shadow's foot lifts and its beard flares. Drawn in room px at the view's right edge (render only).
+// [#81 follow-up, review] while he's out of view (you're far down the hoard) the basking lamp throws his shadow onto the
+// back wall above the climb, at a fixed spot (room px, not tied to the camera): it comes into view as you climb and fades
+// out once his real head is in view. His eye glints in it (red when he has seen or heard you); at the rake's tell the
+// shadow's foot lifts and its beard flares. Drawn behind the hoard (drawBack, render only).
+const SHADOW = constant({ x: 63 * T, y: 10 * T, k: LIE.k * 1.5 }); // head over the climb (cols ~63-69, rows ~10-17), clear of the steps
 const SIL = new Map();
 function silhouette(im) {
   if (SIL.has(im.src)) return SIL.get(im.src);
@@ -401,16 +404,15 @@ function presence(b, c, t) {
   const img = (k) => S.get(IMG[k]), ex = EYE_D.x;
   const cam = b.game.camera;
   if (!cam || !Number.isFinite(cam.vw)) return;
-  const edge = cam.x + cam.vw;
-  const off = ex - edge + T;                    // how far his eye is past the view's right edge (px)
+  const off = ex - (cam.x + cam.vw) + T;        // how far his real eye is past the view's right edge (px)
   if (off <= 0) return;
   const k = Math.min(1, off / (2 * T));         // fades in as he leaves the view (gone while his real head shows)
   const tell = b.mode === 'lift' || b.mode === 'hear' || b.spotT > 0;
   const flare = tell ? 1.12 + Math.sin(t / 3) * 0.03 : 1;
-  const s = LIE.k * 1.5, top = cam.y + cam.vh * 0.18;
+  const s = SHADOW.k, top = SHADOW.y;
   c.save();
   c.globalAlpha = 0.42 * k;
-  c.translate(edge - 6.5 * T, top); c.scale(s, s);
+  c.translate(SHADOW.x, top); c.scale(s, s);
   const lay = (key) => { const im = img(key); if (im) c.drawImage(silhouette(im), 0, 0, 1360, 442); };
   lay('body');
   c.save(); c.translate(150, 170); c.scale(flare, flare); c.translate(-150, -170); lay('head'); lay('beardBlack'); c.restore();
@@ -418,7 +420,7 @@ function presence(b, c, t) {
   c.save(); c.translate(LEG.x, LEG.y); c.rotate(leg); c.translate(-LEG.x, -LEG.y); lay('foreleg'); c.restore();
   c.restore();
   // the eye at the edge, glinting (red when he has seen or heard you)
-  const eyX = edge - 6.5 * T + 179 * s, eyY = top + 53 * s;
+  const eyX = SHADOW.x + 179 * s, eyY = top + 53 * s;
   c.save(); c.globalAlpha = k;
   const gl = c.createRadialGradient(eyX, eyY, 3, eyX, eyY, 60);
   gl.addColorStop(0, tell ? 'rgba(255,110,70,0.9)' : 'rgba(255,205,110,0.85)'); gl.addColorStop(1, 'rgba(255,190,100,0)');
