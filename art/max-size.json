@@ -136,7 +136,6 @@
  "props/pedal-bin.png":1440,
  "props/cookbook-shelf.png":1800,
  "props/butter-dish.png":450,
- "props/wall-microwave.png":2044,
  "props/kitchen-tap.png":1080,
  "props/cupboard-door.png":1170,
  "props/tin-tomatoes.png":360,
@@ -189,5 +188,6 @@
  "props/attic-books-12.png":1080,
  "props/attic-books-14.png":1260,
  "props/attic-books-16.png":1440,
- "props/attic-books-18.png":1620
+ "props/attic-books-18.png":1620,
+ "props/oven-front.png":1874
 }

@@ -1775,6 +1775,18 @@
 366
 ]
 },
+"props/oven-front.webp": {
+"src": "7f41384b8e1b880c410e5dc940d0bc5d45e9ec8f",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1874
+},
+"size": [
+1874,
+1544
+]
+},
 "props/paint-lid.webp": {
 "src": "0747b304b7174323be2b2d267156ee048ab08085",
 "set": {
@@ -2625,18 +2637,6 @@
 "size": [
 556,
 512
-]
-},
-"props/wall-microwave.webp": {
-"src": "ff04c770e7b8390a3b52c770411975ccab9e6301",
-"set": {
-"q": 90,
-"m": 6,
-"max": 2044
-},
-"size": [
-2044,
-964
 ]
 },
 "props/wall-shelf-short.webp": {

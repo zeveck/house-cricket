@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.00 scale pass batch 2 (#71-#75: room swaps and 12 far paintings) = **about $40.57**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) = **about $40.64**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -348,8 +348,8 @@ Beep (512 px), Soot (512), Velvet (512) and Katy (256 px base) are big enough fo
 
 ## Scale pass batch 2 (#71-#75): room things and far paintings at house size (2026-11-29)
 
-Batch budget $20; spent **about $4.00**: 58 imagegen2 images ($2.80 from the reported `usage`) and 12 nanogen 2.1 2K
-paintings (~$0.10 each, 2.1's 2K price isn't listed: counted as before). Running total **about $40.57**. The asset list
+Batch budget $20; spent **about $4.07**: 59 imagegen2 images ($2.87 from the reported `usage`) and 12 nanogen 2.1 2K
+paintings (~$0.10 each, 2.1's 2K price isn't listed: counted as before). Running total **about $40.64**. The asset list
 (what each picture is for, the block it fits, its box in room tiles, the drawn size, and what was flagged instead):
 `.gamegen/scale/art-71-75.md`. Candidates, prompts (`p-*.txt`, `common.txt`, `common-block.txt`, `common-set.txt`,
 `bg/common-bg.txt`), `jobs*.txt`, `runjobs.sh`, `bg/runbg.sh`, `costs.log`, the reshapes (`finalize.py`, `make_books.py`,
@@ -384,7 +384,7 @@ builder), `node tools/list-assets.mjs`.
 | pedal-bin | props/pedal-bin 904x1444 -> 901x1440 | kit-table x 80..90, rows 18..34 (two small feet in row 33, the lane open) | a cream enamel pedal bin | 1 | $0.05 |
 | cookbook-shelf | props/cookbook-shelf 1804x274 -> 1800x273 | kit-counter (4,8) 20x3 | cookbooks lying flat in level piles on a wall shelf (the piles repeated to 6.6:1) | 1 | $0.03 |
 | butter-dish | props/butter-dish 1004x404 -> 450x181 | kit-counter (54,14) 5x2 | a cream butter dish, flat lid | 1 | $0.05 |
-| wall-microwave | props/wall-microwave 2044x964 -> same | kit-stove (14,6) 34x16 | an over-the-range wall microwave, no numbers | 1 | $0.06 |
+| oven-front (replaces wall-microwave, retired) | props/oven-front 1874x1544 -> same | kit-stove box x 14..48, rows 6..34: rows 6-21 are the 'G' block (34x16: the control strip with four dials and the oven door with its window and bar handle); rows 22-31 the storage drawer and rows 32-33 the plinth, drawn behind the cricket down to the floor; the drawer's bar handle sits at ~row 24.5, so the row-25 one-way (x 14-51) reads as standing on it | the range cooker's lower front: dials, oven door with window, drawer, plinth (resampled so the door ends on row 22). The block sits right under kit-counter's hob, so it is the range's oven; a wall microwave there made no sense | 1 (+1 for the retired microwave) | $0.07 + $0.06 |
 | kitchen-tap | props/kitchen-tap 869x1540 -> 609x1080 | kit-sink decor (replaces faucet-handle at 22.5,29): base on the counter at x ~22.5 (row 30), ~12 T tall, the spout reaching ~5 T right over the basin | a chrome gooseneck mixer tap | 1 | $0.05 |
 | cupboard-door | props/cupboard-door 644x2084 -> 362x1170 | pan-door x 28..32, rows 17..30 | a cream panelled cupboard door, small knob | 1 | $0.04 |
 | tin-tomatoes / tin-beans | props/tin-tomatoes, tin-beans 804x804 -> 360x360 | pan-floor (6,12) 4x4; pan-lair (56,12) 4x4 | tins with painted labels, no letters (beans: an edit of the tomato tin) | 1 + 1 | $0.11 |
