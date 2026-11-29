@@ -116,7 +116,7 @@ function hallFloor() {
       // at the grille to 0.45 higher up, so it is never a dark slab. [issue #67] It stood behind the coat-stand pole and
       // the linen shelf, which ran straight through it: now it stands clear of both, just right of the shelf's end
       // (cols 16-26), blowing its hum into the nook (the loud zone, cols 6-11, is unchanged)
-      deco('dehumidifier-big', 20.8, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
+      deco('dehumidifier-big', 10.4, 33.3, 18, { layer: 'back', behind: true, haze: 0.1, hazeTop: [0.45, 0.12, 0.22], air: [0.22, 0.66, 0.09] }),
       // its dock behind its rear end (drawn first), its green charge light blinking. [req28 review] Its tower top reads
       // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`; a Band charge from it reaches
       // only the row-24 frame, as from the lid)

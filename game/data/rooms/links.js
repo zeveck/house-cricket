@@ -51,7 +51,7 @@ export const hall = {
       bg: {"v":"b","x":0.4,"y":0.6},
       loops: ["dehumidifier-hum"],
       loopAt: {"dehumidifier-hum":{"x":9,"y":33,"near":16,"far":4,"r":30}},
-      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.5},{"prop":"dehumidifier-big","x":20.8,"y":33.3,"h":18,"layer":"back","behind":true,"haze":0.1,"hazeTop":[0.45,0.12,0.22],"air":[0.22,0.66,0.09]},{"prop":"vacuum-dock","x":34.76,"y":33,"h":3,"layer":"back","behind":true,"lid":[35,31,2],"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.145,"h":2.21,"layer":"back","lid":[28,32,7],"shadow":[0.92,0],"edge":[0.035,0.1,0.9],"breathe":[0.103,0.26,0.875,"#7FD6E8",240]},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"pillow-hill","x":54.75,"y":33,"h":3,"layer":"back","haze":0.3}],
+      decor: [{"prop":"drawer-pull","x":4,"y":20,"h":1.5},{"prop":"dehumidifier-big","x":10.4,"y":33.3,"h":18,"layer":"back","behind":true,"haze":0.1,"hazeTop":[0.45,0.12,0.22],"air":[0.22,0.66,0.09]},{"prop":"vacuum-dock","x":34.76,"y":33,"h":3,"layer":"back","behind":true,"lid":[35,31,2],"light":[0.497,0.181,"#7CE08A",150]},{"prop":"sprites/enemies/vacuum/0.webp","x":31,"y":33.145,"h":2.21,"layer":"back","lid":[28,32,7],"shadow":[0.92,0],"edge":[0.035,0.1,0.9],"breathe":[0.103,0.26,0.875,"#7FD6E8",240]},{"prop":"bottle-cap","x":44,"y":31,"h":0.6,"layer":"mid"},{"prop":"pillow-hill","x":54.75,"y":33,"h":3,"layer":"back","haze":0.3}],
       paint: [{"kind":"plaster","x":7,"y":30,"w":9,"h":2}],
       grid: [
         '#######...##...................................................#',
