@@ -863,18 +863,6 @@
 440
 ]
 },
-"props/cellar-stringer.webp": {
-"src": "d52c70821fc5378ae843c4af7c684b07cdc6ab96",
-"set": {
-"q": 90,
-"m": 6,
-"max": 930
-},
-"size": [
-930,
-778
-]
-},
 "props/cereal-box-side.webp": {
 "src": "614463f98d39dd99fd05f6c4c14e9979583b41eb",
 "set": {
@@ -2037,18 +2025,6 @@
 "size": [
 2104,
 1684
-]
-},
-"props/laun-flight-back.webp": {
-"src": "83ed4b24c687ccf8a5b76fc436c48c9c4b882f48",
-"set": {
-"q": 90,
-"m": 6,
-"max": 1404
-},
-"size": [
-1404,
-704
 ]
 },
 "props/leaf-glider.webp": {
