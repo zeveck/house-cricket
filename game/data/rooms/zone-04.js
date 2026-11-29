@@ -205,7 +205,7 @@ export default {
         { type: 'hide', x: 52, y: 10, w: 2, art: 'jar-lid' },
         { type: 'hide', x: 3, y: 10, w: 2, art: 'jar-lid' },
         { type: 'fruitflies', x: 8, y: 3 },
-        { type: 'gate', id: 'lashes-stairs', x: 57, y: 1, w: 2, h: 4, opens: { switch: 'lashes-stairs' }, msg: 'A jar of pickles. Lashes nudges it aside when he\'s ready.' },
+        { type: 'gate', id: 'lashes-stairs', x: 57, y: 1, w: 2, h: 4, opens: { switch: 'lashes-stairs' }, msg: 'A tin of tea. Lashes nudges it aside when he\'s ready.' },
         { type: 'boss', boss: 'lashes', x: 38, y: 10, cricket: 'frost', checkpoints: [[61, 13], [7, 10], [57, 8]] },
       ],
     },

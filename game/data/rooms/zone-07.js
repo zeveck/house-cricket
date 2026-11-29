@@ -138,8 +138,8 @@ export default {
       x: 19, y: 3,
       bg: {"v": "b", "x": 0.4, "y": 0.2},
       decor: [
-        {"prop": "pin", "x": 40.5, "y": 14.55, "h": 0.6, "layer": "mid", "rot": -1.571},
-        {"prop": "pin", "x": 45.5, "y": 14.55, "h": 0.6, "layer": "mid", "rot": -1.571},
+        {"prop": "spool", "x": 40.3, "y": 15, "h": 1, "layer": "mid"},
+        {"prop": "spool", "x": 44.7, "y": 15, "h": 1, "layer": "mid"},
         {"prop": "marble", "x": 9, "y": 12, "h": 0.65, "layer": "mid"},
         {"prop": "cork", "x": 10.5, "y": 12, "h": 0.9, "layer": "mid"},
         {"prop": "book-row", "x": 51.5, "y": 15, "h": 9, "layer": "back", "haze": 0.4, "hazeTop": [0.6, 0.2, 0.9]},

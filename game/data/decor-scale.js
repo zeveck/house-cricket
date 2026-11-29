@@ -57,6 +57,8 @@ export const DECOR_EXEMPT = [
   { room: 'att-insulation', prop: 'dryer-vent', x: 8, y: 29, why: 'a 3-tile duct in the wall, not a floor vent: no lift reads from it (req28 audit row 26)' },
   { room: 'hall-floor', prop: 'pillow-hill', x: 54.75, y: 33, only: 'the checkpoint flag', why: 'the plan\'s Hall table: the hill sits between the flag at 48 (in front of its left tassel) and the Bathroom door' },
   { room: 'stair-foot', prop: 'pillow-hill', x: 40.5, y: 33, only: 'silverfish', why: 'the only 14-tile stretch of floor clear of the sign, save and flags; the silverfish patrols that whole floor in front of it' },
+  { room: 'stu-globe', prop: 'spool', x: 40.3, y: 15, only: 'house scale', why: '[issue #70] a small 2.5 cm cotton reel as a foot of the curio case (the crawl under it is 1 tile)' },
+  { room: 'stu-globe', prop: 'spool', x: 44.7, y: 15, only: 'house scale', why: '[issue #70] the curio case\'s other foot, a small cotton reel' },
   { room: 'tank-decor', prop: 'water-dish', x: 19.5, y: 33.4, why: 'the picture of the water dish block itself (solid tiles 16-23, rows 30-33): drawn over its own terrain' },
 ];
 

@@ -47,14 +47,17 @@ export default {
   'pan-jars': {
     paint: [
       shelf(0, 0, 64, 7, '#8E6440'),                                                // the deep shelf board overhead
-      { obj: 'glass', x: 4, y: 29, w: 4, h: 5, color: '#C9D6C8' },                  // a jar of beans (Hump's ledge)
-      { obj: 'glass', x: 14, y: 28, w: 5, h: 6, color: '#E0A43E' },                 // the honey jar
-      { obj: 'glass', x: 46, y: 19, w: 6, h: 15, color: '#D9C49A' },                // the tall pasta jar
-      { obj: 'glass', x: 40, y: 27, w: 6, h: 7, color: '#C9B6D0' },                 // a jar of dried beans
+      // [issue #70] real jars with lids and what's in them, each standing on the floor (the picture runs down over the
+      // crawl row under it: the cricket passes in front of its foot)
+      { obj: 'glass', x: 4, y: 29, w: 4, h: 5, color: '#C9D6C8', pic: 'jar-lentils', picBox: [0, 0, 0, 1] },   // a jar of red lentils (Hump's ledge)
+      { obj: 'glass', x: 14, y: 28, w: 5, h: 6, color: '#E0A43E', pic: 'jar-rice', picBox: [0, 0, 0, 1] },     // a clip-top jar of rice
+      { obj: 'glass', x: 46, y: 19, w: 6, h: 15, color: '#D9C49A', pic: 'jar-spaghetti', picBox: [0, 0, 0, 1] }, // the tall spaghetti jar
+      { obj: 'glass', x: 40, y: 27, w: 6, h: 7, color: '#C9B6D0', pic: 'jar-flour', picBox: [0, 0, 0, 1] },    // a jar of flour
       { obj: 'fabric', x: 54, y: 32, w: 6, h: 2, color: '#E6DCC6', stitch: true },  // flour sacks
     ],
   },
   'pan-lair': {
+    gatePics: { 'lashes-stairs': 'tea-caddy' }, // [issue #70] the "jar of pickles" door on the top shelf: a tin tea caddy
     paint: [
       shelf(1, 5, 58, 1, '#A8794C'),                                                // the top shelf
       shelf(1, 11, 55, 1, '#B08452'),                                               // the middle shelf
@@ -76,6 +79,7 @@ export default {
     ],
   },
   'laun-sink': {
+    gatePics: { 'laun-thermo-door': '@flap' }, // [issue #70] the pet flap's hinged flap (mech-draw.js drawGatePic)
     paint: [
       { obj: 'porcelain', x: 12, y: 10, w: 9, h: 3 },                               // the utility sink
       { obj: 'cardboard', x: 21, y: 12, w: 3, h: 4, color: '#5E8FC4', label: true }, // a detergent box
@@ -83,9 +87,12 @@ export default {
       { obj: 'metal', x: 5, y: 14, w: 3, h: 2, color: '#8E9AAE', axis: 'v', bands: 34 },  // a bucket
       { obj: 'wood', x: 8, y: 12, w: 3, h: 4, color: '#A2805E', planks: 16 },       // a crate under the sill
       { obj: 'metal', x: 11, y: 14, w: 2, h: 2, color: '#8E9AAE', axis: 'v', bands: 34 }, // a pail under the sink
-      { obj: 'appliance', x: 46, y: 7, w: 5, h: 6, color: '#C9C3CC', panel: false, seams: 2 }, // the water heater
-      { obj: 'metal', x: 46, y: 13, w: 5, h: 3, color: '#6F7487', axis: 'v' },      // its legs
-      { obj: 'wood', x: 35, y: 12, w: 4, h: 4, color: '#9A8FB0' },                  // the thermostat cubby
+      // [issue #70] a child's wooden step stool (was a box on two legs): the picture is the box and its legs, open between
+      { obj: 'appliance', x: 46, y: 7, w: 5, h: 6, color: '#C9C3CC', panel: false, seams: 2, pic: 'step-stool', picBox: [0, 0, 0, 3] },
+      { obj: 'metal', x: 46, y: 13, w: 5, h: 3, color: '#6F7487', axis: 'v', under: 'step-stool' }, // its legs
+      // [issue #70] the thermostat cubby: a board with a pet flap (the flap is the gate: gatePics)
+      { obj: 'wood', x: 35, y: 12, w: 4, h: 1, color: '#9A8FB0', pic: 'pet-flap', picBox: [0, 0, 0, 3] },
+      { obj: 'wood', x: 38, y: 13, w: 1, h: 3, color: '#9A8FB0', under: 'pet-flap' }, // the board's right post
       { obj: 'appliance', x: 39, y: 14, w: 2, h: 2, color: '#7FA6C8', panel: false }, // a detergent jug beside it
     ],
   },
@@ -109,6 +116,12 @@ export default {
   },
   'laun-washer': {
     terrainKinds: { C: 'rubble' }, // [issue #68] the plaster rubble over the basement stairs: its own chunks and dust (was cereal)
+    // [issue #70] the water stands in a washing-up tub: its back behind the water, its front (a see-through wall, the
+    // rim solid) over the water and the cricket; the tub runs on past the room's edge, where the water goes
+    decor: [
+      { prop: 'wash-tub-back', x: 56.6, y: 15, h: 4.3, layer: 'back' },
+      { prop: 'wash-tub-front', x: 56.6, y: 15, h: 4.3, layer: 'front' },
+    ],
     paint: [
       { obj: 'wood', x: 14, y: 13, w: 5, h: 3, color: '#C9A46A', grain: 'v' },      // a laundry basket
       { obj: 'cardboard', x: 30, y: 13, w: 3, h: 3, color: '#C49A66', tape: true }, // a box

@@ -26,8 +26,7 @@ export default {
   },
   'stu-globe': {
     paint: [
-      { obj: 'glass', x: 41, y: 9, w: 4, h: 5 },                                         // the mantel clock's glass door
-      { obj: 'wood', x: 40, y: 8, w: 6, h: 7, color: '#7A4A30', grain: 'v' },            // ... and its case (on little feet: a crawl under it)
+      { obj: 'wood', x: 40, y: 8, w: 6, h: 7, color: '#7A4A30', grain: 'v', pic: 'curio-case', picBox: [0, 0, 0, 0] }, // [issue #70] a glass-fronted curio case on two cotton reels (a crawl under it)
       books(8, 13, 4, 3, 'stack', ['#4E7A55', '#8A3B32', '#A8823C']),                    // a stack of books
     ],
   },
@@ -98,7 +97,11 @@ export default {
   },
   'sun-bench': {
     paint: [
-      { obj: 'wood', x: 24, y: 20, w: 19, h: 5, color: '#9A6A44', grain: 'h' },          // the thermostat cubby + bench top (right)
+      // [issue #70] a slatted seed-tray rack (was an open frame box): its top rail (cols 32-42; the gap at 30-31 stays
+      // open), the seed tray on it, the end post and bottom shelf (drawn by the picture)
+      { obj: 'wood', x: 32, y: 20, w: 11, h: 1, color: '#9A6A44', grain: 'h', pic: 'seed-tray-rack', picBox: [0, -1.73, 0, 4.34] },
+      { obj: 'wood', x: 32, y: 21, w: 11, h: 4, color: '#9A6A44', grain: 'h', under: 'seed-tray-rack' },
+      { obj: 'wood', x: 24, y: 20, w: 19, h: 5, color: '#9A6A44', grain: 'h' },          // the thermostat cubby + bench top (left)
       { obj: 'wood', x: 2, y: 24, w: 2, h: 1, color: '#9A6A44', grain: 'h' },            // bench top (left of the seed tray)
       { obj: 'wood', x: 2, y: 25, w: 40, h: 1, color: '#7E5636', grain: 'h' },           // the bench's front rail
       { obj: 'wood', x: 0, y: 1, w: 1, h: 29, color: '#B9C8B2', grain: 'v' },            // the painted wall board by the bench
@@ -118,6 +121,9 @@ export default {
     paint: [
       basket(8, 26, 6), basket(50, 26, 6, '#A8814E'),                                    // the low baskets
       basket(3, 15, 6, '#C09A64'), basket(55, 15, 6, '#C09A64'),                          // the high baskets
+      // [issue #70] the soil bed: a long terracotta trough full of soil (its soil line at the row-34 surface; a tile
+      // dug out shows as a hole: picCut)
+      { obj: 'wood', x: 26, y: 34, w: 15, h: 2, color: '#B5643E', pic: 'planter-trough', picBox: [0, -0.25, 0, 1.91], picCut: true },
     ],
   },
 
@@ -172,6 +178,7 @@ export default {
     ],
   },
   'bas-furnace': {
+    gatePics: { 'bas-thermo-door': 'duct-hatch-door' }, // [issue #70] the hatch's hinged door
     paint: [
       { obj: 'appliance', x: 30, y: 30, w: 17, h: 18, color: '#4E5560', panel: false, door: 'front', vents: true }, // the furnace (dark iron)
       { obj: 'metal', x: 40, y: 16, w: 3, h: 14, color: '#6A6E76', axis: 'v' },          // the flue riser
@@ -179,7 +186,9 @@ export default {
       { obj: 'metal', x: 1, y: 31, w: 29, h: 1, color: '#8A939E', axis: 'h', bands: 120 }, // the duct ledges
       { obj: 'metal', x: 11, y: 32, w: 1, h: 18, color: '#8A939E', axis: 'v', bands: 120 }, // the cold-air return walls
       { obj: 'metal', x: 16, y: 32, w: 1, h: 18, color: '#8A939E', axis: 'v', bands: 120 },
-      { obj: 'wood', x: 1, y: 26, w: 4, h: 5, color: '#7E5E40' },                        // the song-seed cubby
+      // [issue #70] the song-seed cubby: a galvanised inspection hatch on the duct (its door is the gate: gatePics)
+      { obj: 'wood', x: 1, y: 26, w: 4, h: 1, color: '#7E5E40', pic: 'duct-hatch', picBox: [0, 0, 1, 4] },
+      { obj: 'wood', x: 1, y: 27, w: 1, h: 4, color: '#7E5E40', under: 'duct-hatch' },
       { obj: 'metal', x: 54, y: 48, w: 9, h: 1, color: '#8A939E', axis: 'h', bands: 120 }, // a duct over the crawl gap
     ],
     back: [ // [issue #67] the cold-air return's two pipes run on down to the floor behind the cricket's path

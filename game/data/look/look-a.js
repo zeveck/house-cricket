@@ -60,15 +60,15 @@ export default {
       // shoe boxes stacked up to the bed side
       ...[[32, 32, 37], [30, 28, 31], [28, 24, 27], [26, 20, 23], [24, 16, 19], [22, 12, 15], [20, 8, 11], [18, 4, 7], [16, 0, 3]]
         .map(([r, a, b], i) => ({ obj: 'cardboard', x: a, y: r, w: b - a + 1, h: 34 - r, color: ['#C49A66', '#B4855A', '#CDA977', '#A8774E'][i % 4], marks: i % 3 === 0, label: i % 3 === 1, tape: false })),
-      { obj: 'wood', x: 4, y: 11, w: 4, h: 1, color: '#E6DCCB' },                  // Hump's ledge (painted, slick)
-      { obj: 'wood', x: 70, y: 2, w: 9, h: 1, color: '#E6DCCB' },                  // the top shelf
+      { obj: 'wood', x: 4, y: 11, w: 4, h: 1, color: '#E6DCCB', pic: 'wall-shelf-short', picBox: [0, 0, 0, 1.94] }, // Hump's ledge: [issue #70] a plank shelf on iron brackets
+      { obj: 'wood', x: 70, y: 2, w: 9, h: 1, color: '#E6DCCB', pic: 'wall-shelf', picBox: [0, 0, 0, 1.94] },      // the top shelf (its brackets hang 2 T under it)
       { obj: 'wood', x: 82, y: 14, w: 14, h: 1, color: '#B08A62' },                // the shelf to the desk
     ],
   },
   'bed-bedtop': {
     paint: [
       { obj: 'stone', x: 56, y: 0, w: 8, h: 8, color: '#9FA9C9' },                 // the painted wall round the window
-      { obj: 'wood', x: 46, y: 8, w: 9, h: 1, color: '#EDE3D2' },                  // the window sill
+      { obj: 'wood', x: 46, y: 8, w: 9, h: 1, color: '#EDE3D2', pic: 'wall-shelf', picBox: [0, 0, 0, 1.94] }, // the shelf under the window: [issue #70] a plank on iron brackets
       pillow(36, 24, 6, 2, '#E9D2C8', 'stripe'), pillow(42, 22, 4, 4, '#C9D6EC', 'dots'), pillow(46, 20, 4, 6, '#E6C9A8'),
       pillow(50, 18, 4, 8, '#D7B4C8', 'stripe'), { obj: 'wood', x: 54, y: 16, w: 10, h: 10, color: '#8A6444', doors: 2 },  // the headboard
       { obj: 'fabric', x: 14, y: 22, w: 6, h: 4, color: '#C8564B', pattern: 'plaid', accent: '#F2C46D' }, // a folded quilt
@@ -123,8 +123,8 @@ export default {
     paint: [
       { obj: 'fabric', x: 10, y: 10, w: 6, h: 2, color: '#E6B9A6', pattern: 'stripe', accent: '#F4EBDD' }, // folded towels
       { obj: 'wood', x: 0, y: 12, w: 24, h: 1, color: '#B89270' },                // the towel shelf
-      { obj: 'fabric', x: 24, y: 14, w: 3, h: 2, color: '#8FB8C8' },              // a fallen towel
-      { obj: 'porcelain', x: 40, y: 13, w: 20, h: 3, color: '#E2E6E8' },          // the tub's far rim
+      { obj: 'fabric', x: 24, y: 14, w: 3, h: 2, color: '#8FB8C8', pic: 'loo-roll-tube', picBox: [0, 0, 0, 0] }, // [issue #70] an empty toilet-roll tube on its side (10 x 5 cm: true)
+      { obj: 'porcelain', x: 40, y: 13, w: 20, h: 3, color: '#E2E6E8', pic: 'bath-scale', picBox: [0, 0, 0, 0] }, // [issue #70] a bathroom scale (was a grey glass slab)
     ],
   },
   'bath-lair': { // Chikchak's arena
@@ -172,7 +172,7 @@ export default {
       { obj: 'wood', x: 52, y: 16, w: 12, h: 2, color: '#C9A06A', grain: 'h' },
       { obj: 'metal', x: 54, y: 14, w: 5, h: 2, color: '#C27A45', axis: 'h' },   // the bread bin (copper)
       { obj: 'wood', x: 4, y: 8, w: 20, h: 3, color: '#8EA67A', doors: 4 },      // the glass-fronted cabinets
-      { obj: 'appliance', x: 52, y: 9, w: 10, h: 2, color: '#C9C5BE', panel: false, vents: true }, // the range hood
+      { obj: 'appliance', x: 52, y: 9, w: 10, h: 2, color: '#C9C5BE', panel: false, vents: true, pic: 'kitchen-roll', picBox: [0, 0, 0, 1.54] }, // [issue #70] a wall kitchen-roll holder (its holder and roll the block, the sheet hanging 1.5 T under)
     ],
   },
   'kit-sink': { // Big Tok's arena

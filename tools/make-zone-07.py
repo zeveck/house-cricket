@@ -94,7 +94,7 @@ r.clear(0, 12, 1, 4)                                   # the dark nook (stu-nook
 r.clear(63, 8, 1, 8)                                   # the bookcase (stu-shelves)
 r.fill(40, 8, 6, 7, 'G')                               # the mantel clock: 8 glass tiles up (Rubber Band), on little feet:
                                                        # [issue #4] a 1-tile crawl under it (row 15), the way back from the hutch top
-r.deco('pin', 40.5, 14.55, 0.6, layer='mid', rot=-1.571); r.deco('pin', 45.5, 14.55, 0.6, layer='mid', rot=-1.571)  # the clock's feet (push-pin heads); [issue 40] down to the floor
+r.deco('spool', 40.3, 15, 1, layer='mid'); r.deco('spool', 44.7, 15, 1, layer='mid')  # [issue #70] the curio case's feet: two small cotton reels (were push pins)
 r.ent('secret', id='stu-crumbs-clock', x=42, y=7)
 r.fill(8, 13, 4, 3)                                    # a stack of books
 r.ent('hide', x=33, y=15, w=1, art='pen-cup', flip=True)  # [issue #62] the pen cup, tipped over (flipped: the pot lies left of the sign)

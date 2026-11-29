@@ -244,8 +244,17 @@ export class Renderer {
     // repaint once terrain swatches (and [issue #64] the look's block pictures) arrive
     let n = 0;
     for (const k of terrainKinds(game.room)) if (S.get(terrainPath(k))) n++;
-    for (const r of this.regions(game)) if (r.pic && S.get(propPath(r.pic))) n++;
+    for (const r of this.regions(game)) for (const k of [r.pic, r.under]) if (k && S.get(propPath(k))) n++;
     return n;
+  }
+  // [issue #70] where a block picture goes (room tiles {x, y, w, h}). picBox: [dx0, dy0, dx1, dy1] tiles added to the
+  // block's left, top, right and bottom edges (the picture fills that box: an overhang past the block, its brackets or
+  // the jar's foot on the floor); else (issue #64) bottom on the block's bottom, `picH` blocks tall, centred, its width
+  // `picW` blocks or from the picture, raised `picDy` tiles
+  picRect(reg, img) {
+    if (reg.picBox) { const [a, b, c, d] = reg.picBox; return { x: reg.x + a, y: reg.y + b, w: reg.w - a + c, h: reg.h - b + d }; }
+    const h = reg.h * (reg.picH ?? 1), w = reg.picW ? reg.w * reg.picW : h * img.width / img.height;
+    return { x: reg.x + (reg.w - w) / 2, y: reg.y + reg.h - h + (reg.picDy || 0), w, h };
   }
 
   // which paint class a tile belongs to (null = not solid)
@@ -258,6 +267,9 @@ export class Renderer {
     // (only tiles the room's own grid has open: the spring made them solid; a solid tile under it keeps its paint)
     const room = game.room, coil = new Set();
     for (const e of room.entities || []) if (e.type === 'spring' && !e.seat) for (let x = e.x; x < e.x + (e.w || 2); x++) if (!room.base || room.base[e.y * room.tw + x] === K.EMPTY) coil.add(e.y * room.tw + x);
+    // [issue #70] a gate drawn as a picture (look.gatePics: the tea caddy, the duct hatch's door): mech-draw.js draws it
+    // while it is shut, so its tiles are not painted as a block under it
+    for (const e of room.entities || []) if (e.type === 'gate' && d.gatePics?.[e.id]) for (let y = e.y; y < e.y + (e.h || 1); y++) for (let x = e.x; x < e.x + (e.w || 1); x++) coil.add(y * room.tw + x);
     return (tx, ty) => {
       if (coil.size && tx >= 0 && tx < room.tw && coil.has(ty * room.tw + tx)) return null;
       const k = grid.at(tx, ty);
@@ -294,8 +306,14 @@ export class Renderer {
       byClass.get(c).push([tx, ty]);
     }
     // draw order: zone stone first, then glass, then terrain on top (their bulges overlap)
-    const order = [...byClass.keys()].sort((a, b) => (a === 'zone' ? -2 : a === 'slick' ? -1 : 0) - (b === 'zone' ? -2 : b === 'slick' ? -1 : 0));
     const regions = this.regions(game);
+    // [issue #70] a block picture shows on every screen it reaches (an overhang past its block's tiles: shelf brackets)
+    for (const r of regions) {
+      const img = r.pic && S.get(propPath(r.pic)); if (!img || byClass.has(r.cls)) continue;
+      const q = this.picRect(r, img);
+      if (q.x < x0 + SCREEN_W + 1 && q.x + q.w > x0 - 1 && q.y < y0 + SCREEN_H + 1 && q.y + q.h > y0 - 1) byClass.set(r.cls, []);
+    }
+    const order = [...byClass.keys()].sort((a, b) => (a === 'zone' ? -2 : a === 'slick' ? -1 : 0) - (b === 'zone' ? -2 : b === 'slick' ? -1 : 0));
     const look = roomLook(game.room);
     this.paintBack(g, game, look.back, x0, y0, col, tex);
     for (const c of order) this.paintClass(g, c, byClass.get(c), { x0, y0, ox, oy, cls, col, tex, rnd, game, regions });
@@ -380,10 +398,15 @@ export class Renderer {
       // (`obj`) is the stand-in until the picture arrives (the cache repaints then: terrainReady)
       const pimg = reg.pic && S.get(propPath(reg.pic));
       if (pimg) {
-        const h = b.H * (reg.picH ?? 1), w = reg.picW ? b.W * reg.picW : h * pimg.width / pimg.height;
-        g.drawImage(pimg, b.L + (b.W - w) / 2, b.T + b.H - h + (reg.picDy || 0) * T, w, h);
+        const q = this.picRect(reg, pimg), X = (q.x - x0) * T, Y = (q.y - y0) * T;
+        if (reg.picFlip) { g.save(); g.translate(X + q.w * T, Y); g.scale(-1, 1); g.drawImage(pimg, 0, 0, q.w * T, q.h * T); g.restore(); }
+        else g.drawImage(pimg, X, Y, q.w * T, q.h * T);
+        // [issue #70] picCut: a tile of the block that is open now (soil Digby dug out) shows as a hole in the picture
+        if (reg.picCut) for (let y = reg.y; y < reg.y + reg.h; y++) for (let x = reg.x; x < reg.x + reg.w; x++) if (cls(x, y) !== kind) g.clearRect((x - x0) * T, (y - y0) * T, T, T);
         return;
       }
+      // [issue #70] under: these tiles are drawn by a neighbouring region's picture (the pet flap's post, the stool's legs)
+      if (reg.under && S.get(propPath(reg.under))) return;
       // soft things (fabric, round: true) that fill their box: a wobbly rounded box instead of tile edges
       if ((reg.round ?? reg.obj === 'fabric') && this.regionFull(o.game, reg, kind, cls)) {
         const rp = roundBox(b, Math.min(reg.radius ?? 16, b.H / 2.5, b.W / 2.5), ox, oy);
@@ -1447,6 +1470,7 @@ export class Renderer {
       glow.addColorStop(0, 'rgba(255,240,200,0.55)'); glow.addColorStop(1, 'rgba(255,240,200,0)');
       c.fillStyle = glow; c.beginPath(); c.arc(cx, cy, 30, 0, 7); c.fill();
       const img = S.get(itemArt(it.item));
+      if (img && ITEM_TALL[it.item]) { const h = ITEM_TALL[it.item], w = h * img.width / img.height; c.drawImage(img, cx - w / 2, it.y + it.h - h + bob * 0.3, w, h); continue; }
       if (img) { const s = 40 / Math.max(img.width, img.height); c.drawImage(img, cx - img.width * s / 2, cy - img.height * s / 2, img.width * s, img.height * s); continue; }
       c.fillStyle = ITEMS[it.item]?.color || '#fff'; c.strokeStyle = INK; c.lineWidth = 2;
       c.beginPath(); c.arc(cx, cy, 11, 0, 7); c.fill(); c.stroke();
@@ -1470,7 +1494,6 @@ export class Renderer {
   // [issue 34] A tip's marker (was #9's propped "!" paper): a round paper badge with an ink "?",
   // hovering at about head height over the note's spot (notes.js markerSpot), bobbing gently with a
   // soft warm glow and a small tail pointing down at the spot. Unread, it's bright and its glow
-      if (img && ITEM_TALL[it.item]) { const h = ITEM_TALL[it.item], w = h * img.width / img.height; c.drawImage(img, cx - w / 2, it.y + it.h - h + bob * 0.3, w, h); continue; }
   // pulses; read, it's dimmer (still plain to see) and still. A script note's marker drops in and settles.
   drawNote(c, game, sg) {
     const read = this.view?.tipRead ? this.view.tipRead(sg) : false, t = this.t;

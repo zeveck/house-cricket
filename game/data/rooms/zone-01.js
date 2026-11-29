@@ -233,6 +233,7 @@ export default {
       decor: [
         { prop: 'sock-long', x: 74.5, y: 9, h: 2.1, layer: 'back', haze: 0.25 },
         { prop: 'marble', x: 51, y: 33, h: 0.65 }, // [issue #62] refill (req28 rule 4): the decor sock went with the log
+        { prop: 'hat-box', x: 47.5, y: 33, h: 6, layer: 'back', haze: 0.2 }, // [issue #70] a 20 cm striped hat box on the closet floor
         { prop: 'marble', x: 29.5, y: 29, h: 0.65 }, // [issue 40] was a die in mid-air beside the box: a sock on the box
         { prop: 'marble', x: 6.5, y: 10, h: 0.65 },
       ],
