@@ -241,12 +241,26 @@ export default {
     ],
   },
   'liv-hearth': {
-    // [issue #73] the firebox between the brick columns: soot-dark firebrick, a fire basket of cold ash, the throat
-    back: [{ pic: 'firebox-back', x: 12, y: 0, w: 8, h: 34 }],
+    // [issue #78 / #65] a small cast-iron fireplace at true size, drawn on the wall behind the play: the arched insert in
+    // a tiled surround (6..26, 4..34: the arch's inside top on row 12) over the firebox (the soot-dark throat and fire
+    // basket, cols 10..22), the chimney breast above it cut open over the throat (the climb stays in view), the
+    // mantel's underside and corbels overhead; the brick columns' rows 12-29 are the insert's iron cheeks. Beside it, a
+    // stack of logs in the alcove: the top log is the shelf from the lamp, the ledges are log ends sticking out
+    back: [
+      { pic: 'firebox-back', x: 10, y: 0, w: 12, h: 34 },
+      { pic: 'fireplace-surround', x: 6, y: 4, w: 20, h: 30 },
+      { pic: 'breast-cut', x: 8, y: 0, w: 16, h: 12 },
+      { pic: 'mantel-underside', x: 4, y: 0, w: 24, h: 3 },
+      { pic: 'log-stack', x: 0, y: 15, w: 9, h: 19 },
+      ...[[6, 16], [2, 17], [5, 19], [2, 21], [5, 23], [2, 25], [5, 27], [2, 29], [5, 31]].map(([x, y], i) => ({ pic: i % 2 ? 'log-end' : 'log-end-b', x, y: y - 0.1, w: 3, h: 1.2 })),
+    ],
+    bare: [{ x: 6, y: 16, w: 3, h: 1 }, ...[17, 19, 21, 23, 25, 27, 29, 31].map((y) => ({ x: y % 4 === 1 ? 2 : 5, y, w: 3, h: 1 }))], // the log ends
     paint: [
-      { ...shelf(0, 14, 8, 1, '#7A5240'), pic: 'mantel-shelf', picBox: [0, 0, 0, 1.4] }, // the mantel ([cracks] 8 wide): [issue #73] a painted shelf end on its corbel
-      { obj: 'brick', x: 10, y: 0, w: 12, h: 30, color: '#9C4F3B' },                // the chimney breast, lips, smoke shelf
-      { obj: 'brick', x: 22, y: 32, w: 4, h: 2, color: '#A85A44' },                 // the hearth step
+      { obj: 'wood', x: 0, y: 14, w: 8, h: 1, color: '#A0703E', grain: 'h', pic: 'log-top', picBox: [0, 0, 0, 0.4] }, // the top log ([cracks] 8 wide)
+      { obj: 'metal', x: 10, y: 12, w: 2, h: 18, color: '#33302E', axis: 'v', pic: 'iron-cheek', picBox: [0, 0, 0, 0] }, // the insert's iron cheeks
+      { obj: 'metal', x: 20, y: 12, w: 2, h: 18, color: '#33302E', axis: 'v', pic: 'iron-cheek', picBox: [0, 0, 0, 0], picFlip: true },
+      { obj: 'brick', x: 10, y: 0, w: 12, h: 30, color: '#9C4F3B' },                // the throat's walls in the cut, the smoke shelf, the firebrick lips
+      { obj: 'stone', x: 22, y: 32, w: 4, h: 2, color: '#B8AE9E' },                 // the hearth kerb
     ],
   },
   'liv-lair': {

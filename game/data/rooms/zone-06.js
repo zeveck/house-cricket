@@ -230,7 +230,7 @@ export default {
     {
       id: 'liv-hearth', name: 'The Fireplace', x: 24, y: 7,
       grid: hr.rows(),
-      bg: { v: 'a', mirror: true, x: 0.75, y: 0.6 },
+      bg: { v: 'a-clear', mirror: true, x: 0.75, y: 0.6 }, // [issue #78] the painting without its own fire (the real one is in front)
       terrainKinds: { C: 'plaster' },
       fx: [{ kind: 'dust', x: 12, y: 18, w: 8, h: 14 }],
       decor: [

@@ -1883,18 +1883,6 @@
 810
 ]
 },
-"props/mantel-shelf.webp": {
-"src": "80409d6baa421d781cfdb6289d0e62cb254934d6",
-"set": {
-"q": 90,
-"m": 6,
-"max": 720
-},
-"size": [
-720,
-217
-]
-},
 "props/mantel-underside.webp": {
 "src": "32c6c4c2a80755439dcc3fca7bfce79ec05d754e",
 "set": {
