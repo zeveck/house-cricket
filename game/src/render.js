@@ -556,10 +556,14 @@ export class Renderer {
   //   { bail: [x0, x1, y] }   a wire handle arched over a box top at row y
   //   { pic, x, y, w, h, haze?: 0..1 (default 0), flip?, src?: [sx0, sy0, sx1, sy1] }  [issue #71] a picture filling that box (room tiles), behind the
   //     platforms: a bench's legs, an airer, a toy piano the cricket walks in front of; haze washes only its own pixels
+  //   [issue #80] any of them: ifBroken / unlessBroken: a room id: drawn only once (or until) a breakable tile in that
+  //     room is broken (game.roomState: the Hall's loft hatch hangs open once the attic latch has been pounded)
   paintBack(g, game, list, x0, y0, col, tex) {
     if (!list?.length) return;
     const T = TILE, X = (x) => (x - x0) * T, Y = (y) => (y - y0) * T;
+    const broke = (id) => game.roomState?.[id]?.broken?.size > 0;
     list.forEach((d, i) => {
+      if ((d.ifBroken && !broke(d.ifBroken)) || (d.unlessBroken && broke(d.unlessBroken))) return;
       if (d.pic) {
         const img = S.get(propPath(d.pic));
         if (!img || d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
@@ -1022,6 +1026,7 @@ export class Renderer {
     for (const d of list) {
       if ((d.layer || 'back') !== layer) continue;
       if (d.after && !game.rescued.has(d.after)) continue; // [builder B] shown only once that cricket is home
+      if ((d.ifBroken && !(game.roomState?.[d.ifBroken]?.broken?.size > 0)) || (d.unlessBroken && game.roomState?.[d.unlessBroken]?.broken?.size > 0)) continue; // [issue #80] as look.back
       if (d.gecko) { this.drawGeckoDecor(c, d); continue; }  // [builder B] a dozing gecko (the rig, curled tail, breathing)
       if (this.decorOff(d, vx0, vx1, vy0, vy1)) continue;    // [request 28] cull: off screen
       const dip = d.lid && d.breathe && this.lidDip ? this.lidDip : 0;

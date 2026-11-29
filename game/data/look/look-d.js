@@ -22,26 +22,42 @@ const flue = (h) => [
   { obj: 'brick', x: 12, y: 0, w: 8, h, color: '#7A4A3A' },                                  // the soot-darkened lips
   { obj: 'brick', x: 0, y: 0, w: 32, h, color: '#9C4F3B' },                                  // the flue walls
 ];
+// [issue #80] a repeatable vertical strip picture (21 rows a repeat: the Hall's door edge and coat-stand pole) from row y0
+// to y1 at column x, w wide, starting g0 rows into the repeat; the pictures' clear border and drawn ends are left out of each
+// piece so the repeats meet without a seam (the ink outline and soft ends: 20 px of 1264)
+const hallStrip = (pic, x, w, y0, y1, g0, P = 21, e = 20 / 1264) => {
+  const out = [];
+  for (let y = y0; y < y1;) {
+    const ph = (g0 + y - y0) % P, h = Math.min(y1 - y, P - ph);
+    out.push({ pic, x, y, w, h, src: [0, e + (1 - 2 * e) * ph / P, 1, e + (1 - 2 * e) * (ph + h) / P] });
+    y += h;
+  }
+  return out;
+};
 export default {
   // ---- the Hall ([issue #80] its own paintings, bg/hall: the attic hatch and frames up high, the runner below) ----
   // The bedroom door is the cut end wall, side-on (cols 0-6), drawn by one repeatable door-edge strip running on from
-  // hall-top into hall-floor (global row g = hall-top row, or 18 + hall-floor row; the strip repeats every 21 rows),
-  // a lamp-lit crack down its latch edge; the coat stand's pole (cols 10-11) runs on down behind the dehumidifier.
+  // hall-top into hall-floor (global row g = hall-top row, or 18 + hall-floor row; hallStrip), a lamp-lit crack down its
+  // latch edge; the coat stand's pole (cols 10-11) runs on down behind the dehumidifier.
   'hall-top': {
     bg: { folder: 'hall', v: 'b', x: 0.5, y: 0.2 },
     back: [
       { pic: 'coats-hanging', x: 3, y: 0, w: 16, h: 14, src: [0, 0.5, 1, 1] },                   // (its lower half: the room's top cuts it) coats, a scarf and a hat over the stand's top
-      { pic: 'coat-stand-pole', x: 10, y: 14, w: 2, h: 4, src: [0, 0, 1, 4 / 21] },
-      { pic: 'door-edge', x: 0, y: 0, w: 7, h: 10, src: [0, 0, 1, 10 / 21] },                   // the door above the gap
-      { pic: 'door-edge', x: 0, y: 14, w: 7, h: 4, src: [0, 14 / 21, 1, 18 / 21] },             // and below it
+      ...hallStrip('coat-stand-pole', 10, 2, 14, 18, 14),
+      ...hallStrip('door-edge', 0, 7, 0, 10, 0), ...hallStrip('door-edge', 0, 7, 14, 18, 14),     // the door above and below the gap
+      // the gap where the door stands ajar: the bedroom lamp's light spilling round its edge, soft at the ends
+      { pic: 'door-crack-light', x: -1, y: 9.3, w: 8.5, h: 5.4 },
       { pic: 'door-crack-light', x: 5.5, y: 0, w: 2, h: 18 },                                   // the bedroom lamp's light down the latch edge
-      { pic: 'loft-hatch', x: 26, y: 0, w: 26, h: 5 },                                          // the frame on row 0, the panel hanging open
+      // the loft hatch: shut (the frame and its flush panel) until the attic latch is pounded from above, then hanging open
+      { pic: 'loft-hatch', x: 26, y: 0, w: 26, h: 0.5, src: [0, 0, 1, 0.1], unlessBroken: 'att-hatch' },
+      { obj: 'wood', x: 27.4, y: 0.45, w: 23.2, h: 0.8, color: '#D8B07C', grain: 'h', haze: 0, unlessBroken: 'att-hatch' },
+      { pic: 'loft-hatch', x: 26, y: 0, w: 26, h: 5, ifBroken: 'att-hatch' },
     ],
     paint: [
       { obj: 'wood', x: 0, y: 0, w: 7, h: 10, color: '#E6DCCB', grain: 'v', under: 'door-edge' },
       // where you arrive: the lever handle and latch plate on the door's edge, the lever's top on row 14 (95 cm up)
       { obj: 'wood', x: 0, y: 14, w: 7, h: 4, color: '#E6DCCB', grain: 'v', pic: 'lever-handle', picBox: [0, -0.25, 0, -1.98] },
-      { obj: 'wood', x: 10, y: 14, w: 2, h: 4, color: '#6E4B33', grain: 'v', under: 'coat-stand-pole' }, // the pole's top (in the coats)
+      { obj: 'wood', x: 10, y: 10, w: 2, h: 8, color: '#6E4B33', grain: 'v', under: 'coat-stand-pole' }, // the pole's top, up in the coats (their picture draws its collar)
       { obj: 'wood', x: 26, y: 0, w: 10, h: 1, color: '#B08A62', grain: 'h', under: 'loft-hatch' },      // the attic hatch's frame
       { obj: 'wood', x: 42, y: 0, w: 10, h: 1, color: '#B08A62', grain: 'h', under: 'loft-hatch' },
       { obj: 'stone', x: 63, y: 0, w: 1, h: 18, color: '#7C98C4' },                           // the far wall (painted plaster)
@@ -57,14 +73,16 @@ export default {
       { x: 28, y: 32, w: 7, h: 1 }, { x: 35, y: 31, w: 2, h: 1 },
     ],
     back: [
-      { pic: 'coat-stand-pole', x: 10, y: 0, w: 2, h: 21 },                                    // on down behind the dehumidifier
-      { pic: 'coat-stand-pole', x: 10, y: 21, w: 2, h: 10, src: [0, 0, 1, 10 / 21] },
+      ...hallStrip('coat-stand-pole', 10, 2, 0, 31, 18),                                         // on down behind the dehumidifier
       { pic: 'coat-stand-feet', x: 7, y: 30, w: 8, h: 4 },                                     // its feet on the runner, under the machine
-      { pic: 'door-edge', x: 0, y: 0, w: 7, h: 3, src: [0, 18 / 21, 1, 1] },
-      { pic: 'door-edge', x: 0, y: 3, w: 7, h: 21 },
-      { pic: 'door-edge', x: 0, y: 24, w: 7, h: 10, src: [0, 0, 1, 10 / 21] },
+      ...hallStrip('door-edge', 0, 7, 0, 34, 18),
       { pic: 'door-crack-light', x: 5.5, y: 0, w: 2, h: 34 },
-      { pic: 'shoe-bench', x: 16, y: 17, w: 28, h: 17 },                                       // a slatted pine shoe bench, its slats on rows 17, 23, 29
+      // a slatted pine shoe bench, its slats on rows 17, 23, 29: its legs whole, and between them everything above the
+      // bottom shelf's front rail, which is left out (rows 31-32), so the vacuum and its dock asleep under it show whole
+      { pic: 'shoe-bench', x: 16, y: 17, w: 2, h: 17, src: [0, 0, 2 / 28, 1] },
+      { pic: 'shoe-bench', x: 42, y: 17, w: 2, h: 17, src: [26 / 28, 0, 1, 1] },
+      { pic: 'shoe-bench', x: 18, y: 17, w: 24, h: 14.1, src: [2 / 28, 0, 26 / 28, 14.1 / 17] },
+      { pic: 'shoe-bench', x: 18, y: 32.25, w: 24, h: 1.75, src: [2 / 28, 15.25 / 17, 26 / 28, 1] }, // the back legs' feet
       { pic: 'trainer', x: 21, y: 19, w: 3, h: 4 }, { pic: 'slipper', x: 24, y: 21, w: 3, h: 2 }, // its shoes, toe-on: the steps
       { pic: 'trainer', x: 21, y: 25, w: 3, h: 4 }, { pic: 'slipper', x: 24, y: 27, w: 3, h: 2 },
     ],

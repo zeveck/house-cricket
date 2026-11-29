@@ -87,7 +87,7 @@ export const DECOR_SCALE = {
   'wash-tub-back': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                 // [issue #70] the washing-up tub round laun-washer's water (its own rule: it holds
   'wash-tub-front': { cm: 10.7, h: [4.2, 4.4], mount: 'any' },                //   the water, back behind it and front over it)
   'dehumidifier-big': { cm: 45, h: [18, 18], mount: 'floor', piece: true },   // part B (behind)
-  'vacuum-dock': { cm: 7.5, h: [3, 3], mount: 'floor', piece: true },         // part B (behind)
+  'vacuum-dock': { role: 'standable', cm: 7.5, h: [3, 3], mount: 'floor' },  // part B (behind); [issue #80] its tower top is a step (lid row 31), so it is gameplay drawn as decor like the vacuum, not a set piece: on the mid layer over the shoe bench
   'sprites/enemies/vacuum/0.webp': { role: 'standable', h: [2, 2.3], mount: 'floor' }, // part B: the sleeping vacuum
   // grown with their own art (rule 3 for the flat-topped floor ones)
   spool: { cm: 5.5, h: [1.8, 2.2], mount: 'floor', flat: true },

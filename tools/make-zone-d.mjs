@@ -60,15 +60,15 @@ const deco = (prop, x, y, h, o = {}) => ({ prop, x, y, h, ...o });
 function hallTop() {
   // 64x18. [issue #80] In from the bed-lair (left, rows 10-13, floor row 14) through the ajar bedroom door's gap, onto its
   // lever handle 95 cm up (the top of # (0,14)). The door is the cut end wall, side-on (cols 0-6), running up out of
-  // frame; only the part by the handle stands open. The coat stand's turned top (cols 10-11, row 14) is in the coats
-  // hanging over it; the loft hatch has its real 65-cm frame (G cols 26-35 and 42-51) round the opening (cols 36-41).
+  // frame; only the part by the handle stands open. The coat stand's pole (cols 10-11) rises to row 10, its top in the
+  // coats hanging over it; the loft hatch has its real 65-cm frame (G cols 26-35 and 42-51) round the opening (cols 36-41).
   const g = new G(2, 1).border('#');
   g.box(0, 0, 7, 10, '#');                               // the door above the gap (up out of frame)
   g.open('left', 10, 13);
   g.box(26, 0, 10, 1, 'G').box(42, 0, 10, 1, 'G').open('top', 36, 41); // the attic hatch's frame (the C latch is in att-hatch)
   g.box(0, 14, 7, 4, '#');                               // the door below the gap: its top is the lever handle
   g.box(7, 17, 56, 1, '.');                              // the whole floor is open: drop into the Hall
-  g.box(10, 14, 2, 4, '#');                              // the coat-stand pole's top (in the coats)
+  g.box(10, 10, 2, 8, '#');                              // the coat-stand pole's top: up in the coats' hems (its turned collar is below)
   g.box(63, 0, 1, 18, 'G');                              // far wall (G: nothing to climb near the hatch)
   g.mark(3, 13, 'k');
   return {
@@ -76,7 +76,7 @@ function hallTop() {
     bg: { v: 'a', x: 0.5, y: 0.15 },
     decor: [
       deco('smoke-alarm', 22, 3.1, 3.1, { layer: 'mid' }), // [issue #69] 13 cm across, on the ceiling
-      deco('pull-chain', 46.4, 5.5, 2.6),                  // [issue #80] the hatch's pull cord, hanging from its ring catch (loft-hatch)
+      deco('pull-chain', 46.4, 2.5, 2.6, { unlessBroken: 'att-hatch' }), // [issue #80] the shut hatch's pull cord (once it hangs open, its ring catch shows instead)
       deco('marble', 2, 13, 0.65, { layer: 'mid' }),
     ],
     fx: [{ kind: 'dust', x: 8, y: 2, w: 50, h: 12 }],
@@ -116,8 +116,9 @@ function hallFloor() {
     bg: { v: 'b', x: 0.4, y: 0.6 }, loops: ['dehumidifier-hum'], loopAt: { 'dehumidifier-hum': { x: 11, y: 33, near: 16, far: 4, r: 30 } },
     decor: [
       // its dock behind its rear end (drawn first), its green charge light blinking. [req28 review] Its tower top reads
-      // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`)
-      deco('vacuum-dock', 34.76, 33, 3.0, { layer: 'back', behind: true, lid: [35, 31, 2], light: [0.497, 0.181, '#7CE08A', 150] }), // its tower top (cols 35-36) is a hidden one-way row too
+      // as a step a tile above the lid, so it is one (row 31, cols 35-36, look `bare`). [issue #80] Both are drawn on the
+      // mid layer, over the shoe bench they sleep under, so the steps you stand on are the ones you see
+      deco('vacuum-dock', 34.76, 33, 3.0, { layer: 'mid', behind: true, lid: [35, 31, 2], light: [0.497, 0.181, '#7CE08A', 150] }), // its tower top (cols 35-36) is a hidden one-way row too
       // asleep: wheels on the runner, its lid on the hidden row 32 (cols 28-34), a contact shadow, a darker lid edge,
       // the blue ring breathing every 4 s; landing on it dips it 1 px with a sleepy bloop (render.js, audio.js)
       deco('sprites/enemies/vacuum/0.webp', 31, 33.145, 2.21, { layer: 'mid', lid: [28, 32, 7], shadow: [0.92, 0], edge: [0.035, 0.1, 0.9], breathe: [0.103, 0.26, 0.875, '#7FD6E8', 240] }),
