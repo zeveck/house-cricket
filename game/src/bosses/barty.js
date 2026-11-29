@@ -1,25 +1,43 @@
 // Sir Bartholomew, bearded dragon (the optional Dragon's Lair; design: "The Dragon's Lair",
 // house.js LAIRS.barty). Builder C. Not a fight you win: you hide, you climb, then you WAVE.
 //
-// He is far too big for the screen, so only parts of him are drawn (sprites/npcs/barty-*.webp):
-//   phase 1  a golden eye in the gloom, its gaze sweeping a cone over the hoard (eyeSweep 3 s).
+// [#81] A whole ~45-cm bearded dragon lying on his hoard right of the summit (sprites/npcs/barty-lying-*:
+// body, head, beard and near foreleg layers on one canvas; the beard black in the fight, pale after). All of it
+// is drawing: the sim keeps E (the hiss side, the tells) and the claw box; EYE_D is where his drawn eye is.
+//   phase 1  his eye glinting in the gloom, its gaze sweeping a cone over the hoard (eyeSweep 3 s).
 //            Seen in the open = he hisses (1 heart, blown back). Chirping gives you away (he
 //            hears it: a tell, then the hiss finds you even under a cap). Ends: tier 2.
-//   phase 2  his head (beard black) and his claw: the claw lifts (the tell, 1 s) at your height,
-//            then sweeps the hoard right to left. Duck under a cap or into a coin gap. Ends: the
-//            top of the hoard.
+//   phase 2  beard black, his forefoot rakes the hoard: the foot lifts (the tell, 1 s), then a slide of
+//            coins, buttons and caps rolls down across your tier right to left (the claw box, at your
+//            height). Duck under a cap or into a coin gap. Ends: the top of the hoard.
 //   phase 3  in plain view on the summit he stares, beard black. Wave: hold Listen and press
 //            Kick. He waves back, his beard pales, "...Nobody ever waves." Reward: the
-//            Cellophane Cloak; he befriends you (meta.barty: the Carrier's hoard corner).
+//            Cellophane Cloak; he befriends you (meta.barty: the Carrier's hoard corner). Then he basks:
+//            his head and back are one-way ledges (a perch), and resting on his head he shrugs you
+//            gently back up toward the summit (a power-4 lift; hold Down to stay).
 // Entity: { type:'boss', boss:'barty', x, y, checkpoints:[[x,y] x3] } in dragon-lair (3x2).
 import { TILE as T, DT } from '../../data/movement.js';
 import { TEXT } from '../../data/text.js';
 import { makeBoss } from './base.js';
 import * as S from '../sprites.js';
 import { ensure } from '../meta.js';
+import { K } from '../physics.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
-const IMG = constant({ eye: 'sprites/npcs/barty-eye.webp', head: 'sprites/npcs/barty-head.webp', black: 'sprites/npcs/barty-head-black.webp', claw: 'sprites/npcs/barty-claw.webp' });
+const N = 'sprites/npcs/barty-';
+const IMG = constant({
+  body: N + 'lying-body.webp', bodyBlack: N + 'lying-body-black.webp', head: N + 'lying-head.webp',
+  beard: N + 'lying-beard.webp', beardBlack: N + 'lying-beard-black.webp', foreleg: N + 'lying-foreleg.webp',
+  wave: N.slice(0, -1) + '.webp', wavePale: N + 'wave-pale.webp',
+});
+// [#81] where the lying dragon is drawn (room px): the art's 1360 x 442 canvas (80 px a tile) at 16.4 x 5.33 T,
+// his head at cols ~80-83 (clear of the summit, cols 70-79), belly on the row-22 tier, tail to the glass
+const LIE = constant({ x: 79.6 * 40, y: 17.75 * 40, k: 16.4 * 40 / 1360 });
+const EYE_D = constant({ x: LIE.x + 179 * LIE.k, y: LIE.y + 53 * LIE.k }); // his drawn eye (draw only)
+const LEG = constant({ x: 185, y: 300 });                // the foreleg's shoulder (art px): the rake's pivot
+const BOB = 11;                                          // head bob limit (px, under the art's ~0.3 T neck seam)
+// the perch after the wave: one-way tiles along his head and back (tile rows, inclusive columns)
+const PERCH = constant([{ x0: 80, x1: 82, row: 18 }, { x0: 84, x1: 90, row: 20 }]);
 // Tile geometry of dragon-lair (tools/make-lair.py)
 const TIER2 = { feet: 28, x0: 38 };          // stand row 27: feet at the top of row 28
 const TOP = constant({ feet: 20, x0: 70, x1: 79 });    // the summit: feet at the top of row 20
@@ -31,26 +49,33 @@ const CLAW_V = 20 * T;                       // px/s
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const lines = (k) => TEXT.npcs.barty[k];
 // the surface (feet y, px) of the hoard at a column, for drawing the gaze (tools/make-lair.py tops)
-const SURF = constant([[0, 34], [30, 32], [34, 30], [38, 28], [58, 26], [62, 24], [66, 22], [70, 20]]);
+const SURF = constant([[0, 34], [30, 32], [34, 30], [38, 28], [58, 26], [62, 24], [66, 22], [70, 20], [80, 22], [88, 24]]);
 const surfaceAt = (x) => { let y = 34; for (const [c, r] of SURF) if (x >= c * T) y = r; return y * T; };
 
 function feet(p) { return p.y + p.h; }
-// [issue #68] the head pictures end in a straight cut across his beard and neck: drawn with that bottom edge faded
-// out (the lowest 28%), so the beard sinks into the hoard instead of stopping at a hard line. Cached per picture.
-const FADED = new Map();
-function faded(im) {
-  if (FADED.has(im)) return FADED.get(im);
+// [#81] a layer darkened by the gloom he lies in (phase 1, 2): cached per picture and level (render only)
+const DIM = new Map();
+function dim(im, a) {
+  if (!a) return im;
+  const key = im.src + a;
+  if (DIM.has(key)) return DIM.get(key);
   let out = im;
   try {
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
     const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
-    const gr = g.createLinearGradient(0, im.height * 0.72, 0, im.height);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.6)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = gr; g.fillRect(0, im.height * 0.72, im.width, im.height * 0.28);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(22,14,10,${a})`; g.fillRect(0, 0, im.width, im.height);
     out = cv;
   } catch { /* no canvas (node): the plain picture */ }
-  FADED.set(im, out);
+  DIM.set(key, out);
   return out;
+}
+// [#81] the perch: one-way tiles over empty ones only (remembered), cleared the same way (Duchess's setPlat)
+function perch(b, g, on) {
+  if (b.ledge) { for (const [c, r] of b.ledge) if (g.grid.at(c, r) === K.ONEWAY) g.grid.set(c, r, 0); b.ledge = null; g.gridVersion++; }
+  if (!on) return;
+  b.ledge = [];
+  for (const l of PERCH) for (let c = l.x0; c <= l.x1; c++) if (g.grid.at(c, l.row) === 0) { g.grid.set(c, l.row, K.ONEWAY); b.ledge.push([c, l.row]); }
+  g.gridVersion++;
 }
 // The gaze: a patch of light (where his eye is looking) sweeping along the hoard, from tier 2 out
 // to the door and back (one pass = eyeSweep 3 s): returns its centre x (px).
@@ -65,14 +90,16 @@ export default makeBoss('barty', {
   sfx: ['crinkle', 'dragon-hiss', 'gecko-growl'], // [issue 14] the recorded effects the fight plays (src/zone-sfx.js loads them with the zone)
   art: () => ({ props: Object.values(IMG) }), // [art] what the fight draws (room-art.js loads it before the lair shows)
   phases: 3, len: 900,
-  focus() { return { x0: E.x - 230, y0: E.y - 150, x1: E.x + 230, y1: E.y + 130 }; }, // [polish-V] the arena camera frames his eye
+  focus() { return { x0: 79.5 * T, y0: 17.2 * T, x1: 92 * T, y1: 22.6 * T }; }, // [polish-V] the arena camera frames him ([#81] head to hips)
   start(b, g) {
     b.beard = false; b.spotT = 0; b.cool = 60; b.sweepT = 0; b.hearT = 0; b.waveF = -1; b.say = 240;
     b.mode = b.phase === 1 ? 'search' : b.phase === 2 ? 'rest' : 'watch';
     b.mt = b.phase === 2 ? 90 : 0;
     b.claw = null;
     if (b.phase === 2) g.toast(lines('sweep')[0], 150);
-    if (g.player.has('cloak')) { b.done = true; b.friend = true; b.mode = 'friend'; }
+    perch(b, g, false);
+    // [#81 review] back with the Cloak: no fight, he basks (the perch too: after() alone sets it once a wave is new)
+    if (g.player.has('cloak')) { b.done = true; b.friend = true; b.mode = 'friend'; perch(b, g, true); }
   },
   tick(b, g) {
     const p = g.player;
@@ -156,7 +183,23 @@ export default makeBoss('barty', {
       }
     }
   },
-  after(b) { b.beard = false; },
+  after(b, g) {
+    b.beard = false;
+    if (!b.friend) return;
+    if (!b.ledge) perch(b, g, true); // the wave just ended: his back is a perch
+    // resting on his head (~10 frames, still) he shrugs you back up toward the summit; hold Down to stay
+    const p = g.player;
+    const onHead = p.state === 'ground' && Math.abs(p.y + p.h - 18 * T) < 2 && p.cx >= 80 * T && p.cx < 83 * T;
+    const onBack = p.state === 'ground' && Math.abs(p.y + p.h - 20 * T) < 2 && p.cx >= 84 * T && p.cx < 91 * T;
+    if ((onHead || onBack) && !b.perchSaid) { b.perchSaid = true; g.toast(lines('perch'), 150); }
+    b.perchT = onHead && Math.abs(p.vx) < 5 && !g.inp?.held?.down ? (b.perchT || 0) + 1 : 0;
+    if (b.perchT >= 10) { b.perchT = 0; b.liftT = 44; p.facing = -1; p.bounce(4, g.ctx); g.emit('sfx', { name: 'crinkle', x: p.cx, gain: 0.4, rate: 1.2 }); }
+    if (b.liftT > 0) { // the shrug carries you left over the summit, unless you steer
+      b.liftT--;
+      const h = g.inp?.held || {};
+      if (p.state === 'air' && !h.left && !h.right) p.vx = Math.min(p.vx, -120); else if (p.state !== 'air') b.liftT = 0;
+    }
+  },
 
   // ---------------------------------------------------------------- drawing (render only)
   draw(b, c, r) {
@@ -172,51 +215,85 @@ export default makeBoss('barty', {
     c.fillStyle = '#3A2A1E'; c.beginPath(); c.ellipse(lx, ly + 150, 70, 34, 0, Math.PI, 0); c.fill();
     c.fillStyle = 'rgba(255,214,140,0.95)'; c.beginPath(); c.ellipse(lx, ly + 152, 46, 12, 0, 0, 7); c.fill();
 
-    const bob = b.friend ? Math.sin(t / 40) * 6 : b.phase === 1 ? (Math.floor(t / 150) % 2 ? Math.abs(Math.sin(t / 6)) * 18 : 0) : Math.abs(Math.sin(t / 7)) * (b.mode === 'watch' ? 10 : 4);
+    const fight = !b.done && !b.friend;
+    // the head bob (head and beard together, within the art's neck seam): a looking bob in the gloom, an
+    // upset one in the fight, a steady lift while he stares, a slow basking nod as a friend
+    const bobRaw = b.friend ? 3 + Math.sin(t / 40) * 3
+      : b.phase === 1 ? (Math.floor(t / 150) % 2 ? Math.abs(Math.sin(t / 6)) * 9 : 0)
+      : b.mode === 'watch' ? 8 + Math.abs(Math.sin(t / 7)) * 3 : Math.abs(Math.sin(t / 7)) * 5;
+    const bob = Math.min(BOB, bobRaw);
+    const dark = fight && b.phase === 1 ? 0.5 : fight && b.phase === 2 ? 0.15 : 0;
 
-    if (b.phase === 1 && !b.done) {
-      // the gloom he lies in, and the golden eye
-      const gl = c.createRadialGradient(E.x, E.y, 80, E.x, E.y, 760);
+    if (fight && b.phase === 1) { // the gloom he lies in
+      const gl = c.createRadialGradient(86 * T, 20 * T, 80, 86 * T, 20 * T, 760);
       gl.addColorStop(0, 'rgba(18,12,10,0.55)'); gl.addColorStop(1, 'rgba(18,12,10,0)');
-      c.fillStyle = gl; c.fillRect(E.x - 800, E.y - 800, 1600, 1600);
-      // the gaze: a beam from the eye to a bright patch on the hoard (what he is looking at)
+      c.fillStyle = gl; c.fillRect(86 * T - 800, 20 * T - 800, 1600, 1600);
+    }
+
+    // the forefoot: lifted for the rake's tell, then raked down through the hoard as the slide starts
+    let leg = 0;
+    if (b.mode === 'lift' && b.claw) leg = 0.45 * Math.min(1, (1 - b.mt / Math.max(1, b.tellFrames)) * 3) + Math.sin(t / 3) * 0.03;
+    else if (b.mode === 'sweep' && b.claw) { const f = (90 * T - b.claw.x) / (CLAW_V * DT); leg = f < 5 ? 0.45 - 0.11 * f : Math.min(0, -0.1 + (f - 5) * 0.01); }
+
+    // after the wave: the wave pose (beard black, paling), held a moment, then he settles back to bask
+    const since = b.waveF >= 0 ? g.frame - b.waveF : 1e9;
+    const waveA = b.mode === 'waveBack' ? Math.min(1, since / 8) : b.friend ? Math.max(0, Math.min(1, (200 - since) / 30)) : 0;
+    if (waveA < 1) {
+      c.save(); c.globalAlpha = 1 - waveA;
+      const black = b.beard;
+      const lay = (k) => { const im = img(k); if (im) c.drawImage(dim(im, dark), 0, 0, 1360, 442); return im; };
+      c.translate(LIE.x, LIE.y); c.scale(LIE.k, LIE.k);
+      const body = lay(black ? 'bodyBlack' : 'body');
+      if (!body) { c.fillStyle = '#C98A45'; c.beginPath(); c.ellipse(680, 300, 640, 110, 0, 0, 7); c.fill(); }
+      c.save(); c.translate(0, -bob / LIE.k); lay('head'); lay(black ? 'beardBlack' : 'beard'); c.restore();
+      c.save(); c.translate(LEG.x, LEG.y); c.rotate(leg); c.translate(-LEG.x, -LEG.y); lay('foreleg'); c.restore();
+      c.restore();
+    }
+    if (waveA > 0) {
+      const w = 16.4 * T, x = 79.3 * T, y = 13.3 * T;
+      const pale = b.friend ? 1 : Math.max(0, Math.min(1, (since - 20) / 70));
+      const a = img('wave'), bp = img('wavePale');
+      c.save();
+      if (a && pale < 1) { c.globalAlpha = waveA; c.drawImage(a, x, y, w, w * a.height / a.width); }
+      if (bp && pale > 0) { c.globalAlpha = waveA * pale; c.drawImage(bp, x, y, w, w * bp.height / bp.width); }
+      c.restore();
+    }
+
+    const ex = EYE_D.x, ey = EYE_D.y - bob;
+    if (fight && b.phase === 1) {
+      // the gaze: a beam from his eye to a bright patch on the hoard (what he is looking at)
       const gx = b.gaze ?? gazeAngle(b), gy = surfaceAt(gx);
       const hot = b.spotT > 0 || b.mode === 'hear';
       const col = hot ? '232,90,60' : '255,214,120';
-      const bg2 = c.createLinearGradient(E.x, E.y, gx, gy);
+      const bg2 = c.createLinearGradient(ex, ey, gx, gy);
       bg2.addColorStop(0, `rgba(${col},0.05)`); bg2.addColorStop(1, `rgba(${col},0.26)`);
-      c.fillStyle = bg2; c.beginPath(); c.moveTo(E.x, E.y); c.lineTo(gx - HALF, gy); c.lineTo(gx + HALF, gy); c.closePath(); c.fill();
+      c.fillStyle = bg2; c.beginPath(); c.moveTo(ex, ey); c.lineTo(gx - HALF, gy); c.lineTo(gx + HALF, gy); c.closePath(); c.fill();
       const pg = c.createRadialGradient(gx, gy - 30, 10, gx, gy - 30, HALF * 1.2);
       pg.addColorStop(0, `rgba(${col},0.45)`); pg.addColorStop(1, `rgba(${col},0)`);
       c.fillStyle = pg; c.beginPath(); c.ellipse(gx, gy - 30, HALF * 1.2, 90, 0, 0, 7); c.fill();
       c.strokeStyle = `rgba(${col},0.7)`; c.lineWidth = 3; c.setLineDash([8, 10]);
       c.beginPath(); c.ellipse(gx, gy - 4, HALF, 16, 0, 0, 7); c.stroke(); c.setLineDash([]);
-      const eye = img('eye');
-      const blink = (t % 260) < 8 ? 0.15 : 1;
-      if (eye) { const w = 520, h = w * eye.height / eye.width; c.drawImage(eye, E.x - w / 2, E.y - (h * blink) / 2 - bob, w, h * blink); }
-      else { c.fillStyle = '#E0A23A'; c.beginPath(); c.ellipse(E.x, E.y, 120, 110 * blink, 0, 0, 7); c.fill(); }
-    } else {
-      // the wave back: his claw raised and rocking, slow and polite
-      if (b.mode === 'waveBack' || b.friend) {
-        const claw = img('claw');
-        const k = b.friend && b.mode !== 'waveBack' ? Math.sin(t / 30) * 0.08 : Math.sin(t / 9) * 0.35;
-        if (claw) { const cw = 420, ch = cw * claw.height / claw.width; c.save(); c.translate(79 * T, 21 * T); c.rotate(0.35 + k); c.drawImage(claw, -cw * 0.15, -ch * 0.9, cw, ch); c.restore(); }
+      // his eye glints in the gloom (and blinks)
+      const glow = c.createRadialGradient(ex, ey, 4, ex, ey, 70);
+      glow.addColorStop(0, `rgba(${hot ? '255,120,80' : '255,200,110'},0.75)`); glow.addColorStop(1, 'rgba(255,190,100,0)');
+      c.fillStyle = glow; c.beginPath(); c.arc(ex, ey, 70, 0, 7); c.fill();
+      if ((t % 260) < 8) { c.fillStyle = '#6B4524'; c.beginPath(); c.ellipse(ex, ey, 21, 19, 0, 0, 7); c.fill(); c.strokeStyle = '#2A1A10'; c.lineWidth = 2; c.beginPath(); c.moveTo(ex - 19, ey); c.lineTo(ex + 19, ey); c.stroke(); }
+      else { c.fillStyle = 'rgba(255,250,230,0.95)'; c.beginPath(); c.arc(ex + 6, ey - 7, 4, 0, 7); c.fill(); }
+    }
+    // phase 2, the rake's tell: the hoard shifts under his lifted foot
+    if (b.claw && b.claw.lift) {
+      const k = Math.min(1, (1 - b.mt / Math.max(1, b.tellFrames)) * 2);
+      for (let i = 0; i < 6; i++) coin(c, 77.2 * T + i * 13, 20 * T - 5 - Math.abs(Math.sin(t / 4 + i * 1.3)) * 7, 8, i, t / 6 + i);
+      // ...and all along your tier the coins start to shiver: something is coming down it
+      for (let x = 30 * T; x < 80 * T; x += 3 * T) {
+        const sy = surfaceAt(x);
+        if (sy < b.claw.y - T || sy > b.claw.y + T / 2) continue;
+        for (let i = 0; i < 3; i++) coin(c, x + i * 17, sy - 7 - Math.abs(Math.sin(t / 3 + i * 2.1 + x)) * 6 * k, 8, i + (x / T | 0), t / 5 + i);
       }
-      // his head, lying on the hoard (beard black when he is upset)
-      const head = img(b.beard ? 'black' : 'head');
-      const w = HEAD.w, h = head ? w * head.height / head.width : 780;
-      const top = E.y - 0.2 * h - bob + (b.friend ? 30 : 0);
-      if (head) c.drawImage(faded(head), HEAD.left, top, w, h);
     }
-    // phase 2: the claw (lifting = the tell; sweeping right to left)
-    if (b.claw) {
-      const claw = img('claw'), cw = 620, ch = claw ? cw * claw.height / claw.width : 380;
-      const lift = b.claw.lift ? 3 * T + Math.sin(t / 3) * 8 : 0;
-      const x = b.claw.x - 30, y = b.claw.y + 24 - ch - lift;
-      if (claw) c.drawImage(claw, x, y, cw, ch);
-      else { c.fillStyle = '#C8783A'; c.fillRect(b.claw.x, b.claw.y - 2.5 * T - lift, 4 * T, 2.5 * T); }
-      if (!b.claw.lift && t % 4 === 0) r.fx.dust(b.claw.x + 40, b.claw.y - 10);
-    }
+    // phase 2: the slide of coins, buttons and caps (the claw box: 4 x 2.5 T at your height, right to left).
+    // It comes out from under his foot; where the hoard stands higher than its line it is a shiver over the top.
+    if (b.claw && !b.claw.lift) slide(c, b.claw, t, r);
     // your wave: little motion arcs by the cricket
     if (b.waveF >= 0 && g.frame - b.waveF < 60) {
       c.strokeStyle = 'rgba(244,235,221,0.85)'; c.lineWidth = 2.5;
@@ -226,3 +303,54 @@ export default makeBoss('barty', {
     return true;
   },
 });
+
+// [#81] one piece of the hoard, tumbling (spin): a coin, a button or a bottle cap (render only)
+const BUTTONS = ['#B8473C', '#3E6C8C', '#E8DCC0', '#5B7F4A'];
+function coin(c, x, y, rad, i, spin) {
+  const kind = i % 3, sx = Math.max(0.18, Math.abs(Math.cos(spin)));
+  c.save(); c.translate(x, y); c.scale(sx, 1);
+  c.lineWidth = 2.2;
+  if (kind === 0) { // a coin
+    c.fillStyle = i % 2 ? '#D6A24A' : '#B9BDC4'; c.strokeStyle = i % 2 ? '#7A5320' : '#5E6670';
+    c.beginPath(); c.arc(0, 0, rad, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.arc(0, 0, rad * 0.68, 0, 7); c.stroke();
+  } else if (kind === 1) { // a button
+    c.fillStyle = BUTTONS[i % 4]; c.strokeStyle = '#3A2A1E';
+    c.beginPath(); c.arc(0, 0, rad, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#3A2A1E'; for (const d of [-1, 1]) { c.beginPath(); c.arc(d * rad * 0.3, 0, rad * 0.14, 0, 7); c.fill(); }
+  } else { // a bottle cap, crimped
+    c.fillStyle = i % 2 ? '#B03A2E' : '#C9CDD2'; c.strokeStyle = '#3A2A1E';
+    c.beginPath(); for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, rr = k % 2 ? rad : rad * 0.86; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.stroke();
+  }
+  c.restore();
+}
+const PIECES = constant(Array.from({ length: 34 }, (_, i) => ({ u: (i * 0.618034) % 1, v: (i * 0.381966 + 0.13) % 1, r: 9 + ((i * 7) % 6) })));
+function slide(c, claw, t, r) {
+  const x0 = claw.x, W = 4 * T, H = 2.5 * T;
+  const surf = surfaceAt(x0 + W / 2), buried = surf < claw.y - T;
+  const base = buried ? surf : claw.y, hk = buried ? 0.3 : 1;
+  c.save();
+  c.beginPath(); c.rect(0, 0, 81 * T, 40 * T); c.clip(); // out from under his foot (cols 80+ are behind him)
+  if (!buried) { // its shadow, a dust cloud kicked up behind it, speed streaks, and a warm wash of the heap
+    c.fillStyle = 'rgba(40,26,14,0.32)'; c.beginPath(); c.ellipse(x0 + W * 0.45, base - 2, W * 0.6, 10, 0, 0, 7); c.fill();
+    const dc = c.createRadialGradient(x0 + W * 0.8, base - H * 0.5, 10, x0 + W * 0.8, base - H * 0.5, W * 0.9);
+    dc.addColorStop(0, 'rgba(226,196,140,0.55)'); dc.addColorStop(1, 'rgba(226,196,140,0)');
+    c.fillStyle = dc; c.beginPath(); c.ellipse(x0 + W * 0.9, base - H * 0.45, W * 0.9, H * 0.6, 0, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(255,236,190,0.7)'; c.lineWidth = 2.5;
+    for (let k = 0; k < 4; k++) { const yy = base - H * (0.2 + k * 0.2); const sx = x0 + W * (0.75 + 0.1 * Math.sin(t * 0.5 + k)); c.beginPath(); c.moveTo(sx, yy); c.lineTo(sx + 50 + k * 12, yy); c.stroke(); }
+    c.fillStyle = 'rgba(196,140,62,0.6)'; c.strokeStyle = 'rgba(70,46,22,0.8)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x0, base);
+    for (let k = 0; k <= 12; k++) { const u = k / 12; c.lineTo(x0 + u * W, base - H * 0.8 * Math.sin(Math.PI * Math.pow(u, 0.7))); }
+    c.closePath(); c.fill(); c.stroke();
+  }
+  PIECES.forEach((q, i) => {
+    const h = H * hk * Math.sin(Math.PI * Math.pow(q.u, 0.7));
+    const x = x0 + q.u * W + Math.sin(t * 0.2 + i) * 3;
+    const y = base - q.r - h * q.v - Math.abs(Math.sin(t * 0.35 + i * 1.7)) * 5 * hk;
+    coin(c, x, y, q.r * (buried ? 0.8 : 1), i, t * 0.25 + i);
+  });
+  // a trail of strays settling behind it
+  for (let j = 0; j < 6; j++) { c.globalAlpha = 0.8 - j * 0.12; coin(c, x0 + W + 14 + j * 20, base - 6 - Math.abs(Math.sin(t * 0.3 + j)) * 3, 6, j + 1, t * 0.1 + j); }
+  c.globalAlpha = 1;
+  c.restore();
+  if (!buried && t % 4 === 0) r.fx.dust(x0 + 20, base - 10);
+}

@@ -684,12 +684,12 @@ export const LAIRS = {
     ], hides: ['rafter gaps (6)'], timings: { tell: 0.8, sweepEvery: 4, beatWindowMs: 150, beats: 16 } },
   barty: { room: 'dragon-lair', reward: 'cloak', arena: [3, 2], chirp: { radius: 3, stun: 0 }, verb: 'hide, then wave',
     props: ['hoard-pile', 'hoard-buttons', 'hoard-coins', 'bottle-cap', 'marble', 'candy-wrapper', 'pebble'],
-    sprites: ['npcs/barty-eye', 'npcs/barty-claw', 'npcs/barty-head', 'npcs/barty-head-black', 'npcs/barty'],
-    layout: '3x2 glass vivarium under a hot orange basking lamp. Hoard piles (coins, buttons, bottle caps, marbles, foil wrappers) rise in steps to the top of the hoard under the lamp. He is far too big: the camera only shows parts (a golden eye in the gloom, a claw, the spiky beard).',
+    sprites: ['npcs/barty-lying-body(-black), -head, -beard(-black), -foreleg (one canvas)', 'npcs/barty (the wave)', 'npcs/barty-wave-pale'],
+    layout: '3x2 glass vivarium under a hot orange basking lamp. Hoard piles (coins, buttons, bottle caps, marbles, foil wrappers) rise in steps to the top of the hoard under the lamp. He is a whole ~45-cm bearded dragon (16.4 x 5.3 T) lying on the hoard right of the summit, head at cols ~80-83, tail to the glass (#81; drawing only: the sim\'s eye point and claw box are unchanged).',
     phases: [
       'Phase 1: skitter between hoard piles and hide (jar lids, coin tents) while he searches, head-bobbing (his eye sweeps a cone). Chirping gives you away. Reach the second pile tier. Ends: tier 2.',
-      'Phase 2: his claw sweeps the hoard (tell: the claw lifts; 1 s). Duck under jar lids and into the coin tents; climb toward the lamp. Ends: top of the hoard.',
-      'Phase 3: befriending. Stand on top of the hoard in plain view and wave: hold Listen and press Kick (the slow arm-wave). He stops, waves back, his beard pales. "...Nobody ever waves." Ends: the Cellophane Cloak.',
+      'Phase 2: his forefoot rakes the hoard and a slide of coins, buttons and caps rolls down across your tier, right to left at your height (the claw box; tell: the foot lifts, the hoard shifts; 1 s). Duck under jar lids and into the coin tents; climb toward the lamp. Ends: top of the hoard.',
+      'Phase 3: befriending. Stand on top of the hoard in plain view and wave: hold Listen and press Kick (the slow arm-wave). He stops, waves back, his beard pales. "...Nobody ever waves." Ends: the Cellophane Cloak. After: one-way ledges on his head (row 18, cols 80-82) and back (row 20, cols 84-90), set in after() and in start()\'s friend branch; resting on his head lifts you (power 4) back to the summit, Down stays.',
     ], hides: ['jar lids (4)', 'coin tents (5)'], timings: { tell: 1, eyeSweep: 3 } },
 };
 

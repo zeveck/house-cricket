@@ -56,6 +56,7 @@ export default {
       x: 25, y: 12,
       bg: {"v": "a", "x": 0.6, "y": 0.75},
       fx: [{"kind": "motes", "x": 62, "y": 4, "w": 24, "h": 14}, {"kind": "dust", "x": 5, "y": 6, "w": 40, "h": 20}],
+      bare: [{"x": 80, "y": 18, "w": 3, "h": 1}, {"x": 84, "y": 20, "w": 7, "h": 1}],
       decor: [
         {"prop": "hoard-pile", "x": 31, "y": 31, "h": 2.4, "layer": "mid"},
         {"prop": "hoard-coins", "x": 36, "y": 29, "h": 2.0, "layer": "mid"},

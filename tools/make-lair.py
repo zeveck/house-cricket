@@ -98,6 +98,8 @@ deco('mesh-lid', 48, 1, 0.9, layer='back', alpha=0.7)
 deco('pull-chain', 76, 7, 6.0, layer='back')                      # the basking lamp's cord
 d.o['fx'] = [{'kind': 'motes', 'x': 62, 'y': 4, 'w': 24, 'h': 14}, {'kind': 'dust', 'x': 5, 'y': 6, 'w': 40, 'h': 20}]
 d.paint_box('sand', 1, 34, 94, 2)
+# [#81] after the wave Barty's head and back are one-way ledges (bosses/barty.js PERCH): not painted as planks (he is drawn there)
+d.o['bare'] = [{'x': 80, 'y': 18, 'w': 3, 'h': 1}, {'x': 84, 'y': 20, 'w': 7, 'h': 1}]
 
 if g.o.get('paint') is None:
     del g.o['paint']

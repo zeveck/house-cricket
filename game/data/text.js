@@ -405,6 +405,7 @@ export const TEXT = {
       search: ['I can smell cricket. Cricket, and... dust. Show yourself!', 'A dragon\'s eye misses nothing! ...It missed that.', 'Hm. Hmm. Hmmm.'],
       sweep: ['MY HOARD! Not one coin, thief!', 'I shall sweep you out like crumbs!'],
       wave: '...Nobody ever waves.',
+      perch: 'Mind the spines. ...You may sit. I\'m warm, for a dragon.', // [#81] the first time you land on his back
       after: ['...Nobody ever waves. They run. Or they scream. Once, a moth fainted.',
         'You waved. A proper wave. Slow and polite.',
         'Here. The crinkly one. It makes you very hard to see. I never wanted to be hard to see. I wanted company.',
