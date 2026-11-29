@@ -217,7 +217,7 @@ r.ent('sign', x=17, y=30, w=6, text='Warm air rises off the furnace. Ride it up.
 r.ent('sign', x=19, y=51, w=8, text=sign_text('wallJump'))
 r.ent('sign', x=7, y=30, w=4, text='A thermostat lock. It wants 60°F. Someone who hears temperature could help.')
 r.put(4, 51, 'k'); r.put(22, 30, 'k'); r.put(50, 13, 'k')
-r.deco('furnace-grate', 38, 46, 3.2, layer='mid')
+# [issue #74] the burner cabinet's picture has its own burner door and louvres: no grate decor on it
 # [issue 57] the game draws the save crack / lift base / thermostat itself (render.js, mech-draw.js): no decor copy
 r.deco('furnace-grate', 60, 51, 1.6, layer='back', alpha=0.8)
 r.deco('spool', 6, 51, 2.2, layer='back', haze=0.3)

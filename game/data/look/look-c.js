@@ -22,8 +22,10 @@ export default {
       books(33, 21, 6, 1, 'stack', ['#8A3B32']),                                         // the cracked book (crack stays)
       books(33, 22, 1, 2, 'stack', ['#8A3B32']),
       books(35, 22, 4, 2, 'stack', ['#8A3B32']),
-      { obj: 'wood', x: 40, y: 26, w: 10, h: 4, color: '#8A5A3A', drawers: 2 },          // the drawer pedestal
-      { obj: 'wood', x: 10, y: 24, w: 40, h: 2, color: '#A07850', grain: 'h' },          // the desktop
+      // [issue #74] a low floor desk on short legs (was a legless plank 25 cm up): the desktop is its picture, the
+      // pedestal's drawers run down to the floor behind the cricket (rows 30-33 stay open)
+      { obj: 'wood', x: 40, y: 26, w: 10, h: 4, color: '#8A5A3A', drawers: 2, under: 'floor-desk' }, // the drawer pedestal
+      { obj: 'wood', x: 10, y: 24, w: 40, h: 2, color: '#A07850', grain: 'h', pic: 'floor-desk', picBox: [0, 0, 0, 8] }, // the desktop
     ],
   },
   'stu-globe': {
@@ -98,6 +100,8 @@ export default {
     ],
   },
   'sun-bench': {
+    // [issue #74] the potting bench's plank stands on two upturned slatted fruit crates (it floated 25 cm up)
+    back: [{ pic: 'crate-upturned', x: 2, y: 26, w: 16, h: 8 }, { pic: 'crate-upturned', x: 26, y: 26, w: 16, h: 8, flip: true }],
     paint: [
       // [issue #70] a slatted seed-tray rack (was an open frame box): its top rail (cols 32-42; the gap at 30-31 stays
       // open), the seed tray on it, the end post and bottom shelf (drawn by the picture). The picture is 17 tiles long:
@@ -147,21 +151,28 @@ export default {
       box(74, 11, 10, 4, '#A8774E', { label: true }),
       { obj: 'wood', x: 8, y: 15, w: 76, h: 2, color: '#7E5E40', grain: 'h' },           // the plank the corridor runs on
       box(92, 11, 3, 5, '#BE925E'),                                                      // a box on the wire shelving
-      box(15, 32, 2, 2, '#C49A66'), box(37, 32, 3, 2, '#B4855A', { tape: false }),       // floor box stacks
-      box(61, 32, 2, 2, '#A8774E'), box(76, 32, 3, 2, '#C8A070'),
+      // [issue #74] sample paint pots and small parcels (were matchbox-sized "storage boxes")
+      { ...box(15, 32, 2, 2, '#C49A66'), pic: 'paint-pot', picBox: [0, 0, 0, 0] }, { ...box(37, 32, 3, 2, '#B4855A', { tape: false }), pic: 'parcel', picBox: [0, 0, 0, 0] },
+      { ...box(61, 32, 2, 2, '#A8774E'), pic: 'paint-pot-b', picBox: [0, 0, 0, 0] }, { ...box(76, 32, 3, 2, '#C8A070'), pic: 'parcel', picBox: [0, 0, 0, 0], picFlip: true },
     ],
   },
   'bas-workbench': {
     paint: [
       { obj: 'metal', x: 27, y: 32, w: 3, h: 2, color: '#8E969E', axis: 'v', bands: 0 }, // the tin
       { obj: 'metal', x: 46, y: 30, w: 3, h: 3, color: '#5E6A7A', axis: 'v', bands: 20 }, // the vise
-      { obj: 'wood', x: 18, y: 18, w: 66, h: 8, color: '#9A6A44', grain: 'h' },          // the workbench and its aprons
+      // [issue #74] the workbench is an old door laid flat on cinder blocks (was a 40 cm bench): the door is the top, the
+      // aprons are behind the blocks
+      { obj: 'wood', x: 19, y: 18, w: 65, h: 2, color: '#9A6A44', grain: 'h', pic: 'door-bench', picBox: [-1, 0, 0, 0] },
+      { obj: 'wood', x: 18, y: 18, w: 1, h: 8, color: '#9A6A44', grain: 'h', under: 'door-bench' },
+      { obj: 'wood', x: 19, y: 20, w: 1, h: 6, color: '#9A6A44', grain: 'h', under: 'cinder-blocks' },
+      { obj: 'wood', x: 82, y: 20, w: 2, h: 6, color: '#9A6A44', grain: 'h', under: 'cinder-blocks' },
       { obj: 'wood', x: 42, y: 13, w: 7, h: 1, color: '#7E5E40', grain: 'h' },           // the high joist
       { obj: 'wood', x: 1, y: 1, w: 94, h: 6, color: '#7E5E40', grain: 'h' },            // the floor joists (ceiling) and their ends
       { obj: 'stone', x: 0, y: 1, w: 1, h: 29, color: '#56606E' },                       // the damp cellar wall (not glass)
     ],
     back: [ // [issue #67] the ribbed tin over the tacks hangs by its wire handle from a chain on a screw eye under the bench
       { chain: [47.5, 20, 29.2] }, { bail: [46.35, 48.65, 30] },
+      { pic: 'cinder-blocks', x: 12, y: 20, w: 8, h: 14 }, { pic: 'cinder-blocks', x: 76, y: 20, w: 8, h: 14, flip: true }, // [issue #74]
     ],
   },
   'bas-sump': {
@@ -177,13 +188,18 @@ export default {
       { obj: 'metal', x: 51, y: 17, w: 1, h: 11, color: '#5A5E66', axis: 'v', bands: 80 }, // ... its right wall's foot
       { obj: 'brick', x: 1, y: 1, w: 42, h: 14, color: '#9A5A44' },                      // brick over the heap
       { obj: 'brick', x: 52, y: 1, w: 43, h: 17, color: '#8E5240' },                     // brick (right)
-      { obj: 'stone', x: 14, y: 18, w: 33, h: 15, color: '#3E4250' },                    // the coal heap and its lumps
+      // [issue #74] a plank coal bin heaped level with coal, on stout feet over the path (was a flat black slab on the
+      // wall), and the lumps stacked up to it
+      { obj: 'stone', x: 28, y: 18, w: 19, h: 12, color: '#3E4250', pic: 'coal-bin', picBox: [0, 0, 0, 4] },
+      ...[[26, 20], [24, 22], [22, 24], [20, 26], [18, 28], [16, 30], [14, 32]].map(([x, y], i) => ({ obj: 'stone', x, y, w: 2, h: 1, color: '#3E4250', pic: i % 2 ? 'coal-lump-b' : 'coal-lump-a', picBox: [0, -0.3, 0, 0] })),
     ],
   },
   'bas-furnace': {
     gatePics: { 'bas-thermo-door': 'duct-hatch-door' }, // [issue #70] the hatch's hinged door
     paint: [
-      { obj: 'appliance', x: 30, y: 30, w: 17, h: 18, color: '#4E5560', panel: false, door: 'front', vents: true }, // the furnace (dark iron)
+      // [issue #74] the furnace's burner cabinet on four steel feet (was a box hovering 1 cm off the floor); its huge
+      // riveted body rises out of the top of the room behind (back)
+      { obj: 'appliance', x: 30, y: 30, w: 17, h: 18, color: '#4E5560', panel: false, door: 'front', vents: true, pic: 'furnace-burner', picBox: [0, -1.25, 0, 4] }, // its flue collar stands 1.25 T over the lid (the block's top)
       { obj: 'metal', x: 40, y: 16, w: 3, h: 14, color: '#6A6E76', axis: 'v' },          // the flue riser
       { obj: 'metal', x: 36, y: 14, w: 27, h: 2, color: '#6A6E76', axis: 'h' },          // the flue-pipe walkway
       { obj: 'metal', x: 1, y: 31, w: 29, h: 1, color: '#8A939E', axis: 'h', bands: 120 }, // the duct ledges
@@ -195,6 +211,7 @@ export default {
       { obj: 'metal', x: 54, y: 48, w: 9, h: 1, color: '#8A939E', axis: 'h', bands: 120 }, // a duct over the crawl gap
     ],
     back: [ // [issue #67] the cold-air return's two pipes run on down to the floor behind the cricket's path
+      { pic: 'furnace-body', x: 30, y: 4, w: 17, h: 26, haze: 0.3 }, // [issue #74] the old furnace's tall riveted body standing on the burner cabinet, up out of the room (a set piece)
       { obj: 'metal', x: 11, y: 50, w: 1, h: 2, color: '#8A939E', axis: 'v', bands: 0, join: 'top' },
       { obj: 'metal', x: 16, y: 50, w: 1, h: 2, color: '#8A939E', axis: 'v', bands: 0, join: 'top' },
     ],
@@ -210,7 +227,7 @@ export default {
   'bas-lair': {
     paint: [
       { obj: 'brick', x: 48, y: 9, w: 47, h: 7, color: '#8E5240' },                      // the den floor's brick bulk
-      { obj: 'brick', x: 6, y: 9, w: 42, h: 2, color: '#9A5A44' },                       // the den floor over the coal tunnel
+      { obj: 'brick', x: 6, y: 9, w: 42, h: 2, color: '#9A5A44', pic: 'steel-beam', picBox: [0, 0, 0, 0] }, // the den floor over the coal tunnel: [issue #74] a riveted steel beam (was a brick bridge in mid-air)
     ],
   },
 

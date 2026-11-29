@@ -358,7 +358,6 @@ export default {
       fx: [{"kind": "steam", "x": 32, "y": 29, "every": 6}, {"kind": "steam", "x": 41, "y": 15, "every": 9}, {"kind": "dust", "x": 2, "y": 10, "w": 60, "h": 40}],
       decor: [
         {"gecko": "ember", "x": 24, "y": 51, "len": 260, "pose": "sleep", "layer": "mid", "after": "mote"},
-        {"prop": "furnace-grate", "x": 38, "y": 46, "h": 3.2, "layer": "mid"},
         {"prop": "furnace-grate", "x": 60, "y": 51, "h": 1.6, "layer": "back", "alpha": 0.8},
         {"prop": "spool", "x": 6, "y": 51, "h": 2.2, "layer": "back", "haze": 0.3},
       ],

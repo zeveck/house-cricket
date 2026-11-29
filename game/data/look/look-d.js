@@ -95,10 +95,11 @@ export default {
   },
   'att-trunks': {
     paint: [
-      { obj: 'wood', x: 96, y: 12, w: 6, h: 4, color: '#7A4E3A', grain: 'h', planks: 40, knobs: [[3, 1]] }, // a steamer trunk
-      { obj: 'wood', x: 70, y: 12, w: 7, h: 4, color: '#5E6F7A', grain: 'h', planks: 40, knobs: [[3.5, 1]] }, // a painted blue trunk
-      { obj: 'wood', x: 44, y: 12, w: 7, h: 4, color: '#8E5A3C', grain: 'h', planks: 40, knobs: [[3.5, 1]] }, // a leather-brown trunk
-      { obj: 'wood', x: 18, y: 12, w: 6, h: 4, color: '#6E7A5A', grain: 'h', planks: 40, knobs: [[3, 1]] }, // a green trunk
+      // [issue #74] the toy-sized "trunks" are old cigar boxes and biscuit tins (true size)
+      { obj: 'wood', x: 96, y: 12, w: 6, h: 4, color: '#7A4E3A', grain: 'h', planks: 40, knobs: [[3, 1]], pic: 'cigar-box-b', picBox: [0, 0, 0, 0] }, // a mahogany tobacco box
+      { obj: 'wood', x: 70, y: 12, w: 7, h: 4, color: '#5E6F7A', grain: 'h', planks: 40, knobs: [[3.5, 1]], pic: 'biscuit-tin', picBox: [0, 0, 0, 0] }, // a blue biscuit tin
+      { obj: 'wood', x: 44, y: 12, w: 7, h: 4, color: '#8E5A3C', grain: 'h', planks: 40, knobs: [[3.5, 1]], pic: 'biscuit-tin-b', picBox: [0, 0, 0, 0] }, // a red tartan biscuit tin
+      { obj: 'wood', x: 18, y: 12, w: 6, h: 4, color: '#6E7A5A', grain: 'h', planks: 40, knobs: [[3, 1]], pic: 'cigar-box', picBox: [0, 0, 0, 0] }, // a cedar cigar box
       { obj: 'wood', x: 2, y: 8, w: 13, h: 1, color: '#9A6A44', grain: 'h' },                 // the high shelf
       floorboards(0, 16, 128, 2),                                                             // the floorboards
     ],
@@ -125,7 +126,8 @@ export default {
       { obj: 'cardboard', x: 74, y: 28, w: 16, h: 8, color: '#B4855A', flaps: true, marks: true }, // box 2
       { obj: 'cardboard', x: 50, y: 30, w: 7, h: 6, color: '#C49A66', tape: true },           // box 3
       ...[0, 1, 2, 3, 4, 5].map((i) => ({ obj: 'cardboard', x: 46 - 4 * i, y: 28 - 2 * i, w: 4, h: 8 + 2 * i,
-        color: ['#CDA977', '#A8774E', '#C49A66', '#B4855A', '#CDA977', '#A8774E'][i], tape: i % 2 === 0, label: i === 3 })), // the box steps
+        color: ['#CDA977', '#A8774E', '#C49A66', '#B4855A', '#CDA977', '#A8774E'][i], tape: i % 2 === 0, label: i === 3,
+        pic: `attic-books-${8 + 2 * i}`, picBox: [0, 0, 0, 0], picCut: true })), // the box steps: [issue #74] stacks of old paperbacks and magazines (the cache in the fourth shows as a hole)
       { obj: 'cardboard', x: 1, y: 16, w: 25, h: 2, color: '#BE925E', tape: true, label: true }, // the top box (a hole in its lid)
       floorboards(106, 34, 21, 2),                                                            // the floor by the door in
       floorboards(0, 34, 26, 2),                                                              // the floor under the top box
