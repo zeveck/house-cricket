@@ -23,10 +23,12 @@ import { solidSide } from '../physics.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
 const ov = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-const LEN = 300, FLOOR = 16 * T, WALL_Y = 6 * T;
+// [#81] 5 tiles nose to tail (12.5 cm, a big house gecko; was 300 px, 19 cm). K scales every offset from her
+// middle and her feet (eye line, snout line, strike box, tell, the drawn marks), all set for the old 300-px rig.
+const LEN = 200, K = LEN / 300, FLOOR = 16 * T, WALL_Y = 6 * T;
 const SIGHT = 10 * T, EVERY = 4 * FPS, LASTS = 3 * FPS;
 const NOSE = LEN * 0.3;                 // her snout, ahead of her middle (b.x)
-const CREEP = constant({ lo: 6.5 * T, hi: 24 * T }); // [issue 56] phase 1: her middle on the shelf (cols 4-27), nose and tail on its planks
+const CREEP = constant({ lo: 4 * T + 2.5 * T * K, hi: 28 * T - 4 * T * K }); // [issue 56] phase 1: her middle on the shelf (cols 4-27), nose and tail on its planks ([#81] 5.7-25.3 T)
 const REACH = 2 * T;                    // [issue 56] the highest she strikes above the tile she stands on
 const DRY = 6.5 * T, WET = 11 * T;      // [issue 56] the flood: her dry tile by the sink door; how far the water spreads
 const FAUCETS = constant([{ x: 22.5 * T, y: FLOOR }, { x: 36.5 * T, y: FLOOR }, { x: 39.5 * T, y: 6 * T }]);
@@ -51,7 +53,8 @@ function clearLine(g, x0, y0, x1, y1) {
   for (let i = 1; i < n; i++) if (blocks(g, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false;
   return true;
 }
-const eyeSees = (b, g, p) => clearLine(g, b.x + b.facing * NOSE, b.y - 28, p.cx, p.cy);
+const EYE = 28 * K, SNOUT = 25 * K;     // her eye and her snout, above her feet
+const eyeSees = (b, g, p) => clearLine(g, b.x + b.facing * NOSE, b.y - EYE, p.cx, p.cy);
 // she lost you (a tell or a dart, and you slipped into steam or a crack): she searches, then turns about
 function lose(b, g, steam) {
   b.mode = 'lost'; b.mt = 70; b.lostF = b.facing; b.pose = 'idle';
@@ -147,7 +150,7 @@ export default makeBoss('chikchak', { postLines: true, // [playtest] base.rescue
           b.x += b.facing * 2.2 * T * DT;
           if (b.x < 6 * T) b.facing = 1; if (b.x > 40 * T) b.facing = -1;
         }
-        if (sees && b.cool === 0) { b.mode = 'tell'; b.mt = b.tell(b.x + b.facing * NOSE, b.y - 60); b.pose = 'idle'; b.facing = Math.sign(dx) || b.facing; }
+        if (sees && b.cool === 0) { b.mode = 'tell'; b.mt = b.tell(b.x + b.facing * NOSE, b.y - 60 * K); b.pose = 'idle'; b.facing = Math.sign(dx) || b.facing; }
         break;
       }
       case 'tell':
@@ -168,10 +171,10 @@ export default makeBoss('chikchak', { postLines: true, // [playtest] base.rescue
         const nx = b.from.x + (b.aim.x - b.facing * NOSE - b.from.x) * k;
         const ny = b.from.y + (b.aim.y - b.from.y) * k;
         // [issue 56] her snout stops at the first solid tile on its way (she bit through the riser)
-        const hx = b.x + b.facing * NOSE, hy = b.y - 25, nhx = nx + b.facing * NOSE, nhy = ny - 25;
+        const hx = b.x + b.facing * NOSE, hy = b.y - SNOUT, nhx = nx + b.facing * NOSE, nhy = ny - SNOUT;
         const stop = !clearLine(g, hx, hy, nhx, nhy) || blocks(g, nhx, nhy);
         if (!stop) { b.x = nx; b.y = ny; }
-        const head = { x: b.x + b.facing * NOSE - 26, y: b.y - 50, w: 52, h: 50 };
+        const head = { x: b.x + b.facing * NOSE - 26 * K, y: b.y - 50 * K, w: 52 * K, h: 50 * K };
         if (p.invuln === 0 && ov(head, pb)) b.hit(1, b.x);
         if (k >= 1 || stop) { b.mode = 'back'; b.mt = 0; b.pose = 'walk'; b.from = { x: b.x, y: b.y }; }
         break;
@@ -238,36 +241,36 @@ export default makeBoss('chikchak', { postLines: true, // [playtest] base.rescue
   // [issue 56] over her (under the cricket): the search ("?", a sniff), the shake (drops), the sneeze, the stare
   drawTop(b, c, r) {
     if (b.gone) return;
-    const t = r?.t || 0, hx = b.x + b.facing * (NOSE + 30); // her snout tip (room px; the rig is about 110 px tall)
-    const nx = hx, ny = b.y - 70, hy = b.y - 128;
+    const t = r?.t || 0, hx = b.x + b.facing * (NOSE + 30 * K); // her snout tip (room px; the rig is about 110 * K px tall)
+    const nx = hx, ny = b.y - 70 * K, hy = b.y - 128 * K;
     c.save();
     c.lineCap = 'round'; c.lineJoin = 'round';
     const mark = (txt, x, y, col) => {
-      c.font = 'bold 64px "Patrick Hand", "Comic Sans MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.font = `bold ${Math.round(64 * K)}px "Patrick Hand", "Comic Sans MS", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
       c.lineWidth = 9; c.strokeStyle = 'rgba(244,235,221,0.95)'; c.strokeText(txt, x, y); c.fillStyle = col; c.fillText(txt, x, y);
     };
     if (b.mode === 'lost' || (b.mode === 'back' && b.search)) {
-      mark('?', hx - b.facing * 50, hy + Math.sin(t / 6) * 4, '#5A4632');
+      mark('?', hx - b.facing * 50 * K, hy + Math.sin(t / 6) * 4, '#5A4632');
       if (b.mode === 'lost' && Math.floor(b.mt / 12) % 2 === 0) { // sniff: little puffs drawn in at her nose
         c.strokeStyle = 'rgba(90,70,50,0.7)'; c.lineWidth = 2;
-        for (let i = 0; i < 3; i++) { const k = ((b.mt % 12) / 12 + i / 3) % 1, x = nx + b.facing * (1 - k) * 26; c.beginPath(); c.arc(x, ny - 6 + (i - 1) * 7, 2 + 2 * (1 - k), 0, 7); c.stroke(); }
+        for (let i = 0; i < 3; i++) { const k = ((b.mt % 12) / 12 + i / 3) % 1, x = nx + b.facing * (1 - k) * 26 * K; c.beginPath(); c.arc(x, ny - 6 * K + (i - 1) * 7 * K, 2 + 2 * (1 - k), 0, 7); c.stroke(); }
       }
     }
     if (b.mode === 'sulk') {
       const ph = sulkPh(b);
       if (ph < 44 && !b.early) { // shaking water off: drops fly from her back
         c.fillStyle = 'rgba(140,201,196,0.9)'; c.strokeStyle = 'rgba(70,120,118,0.7)'; c.lineWidth = 1;
-        for (let i = 0; i < 7; i++) { const k = ((ph / 22) + i / 7) % 1, side = i % 2 ? 1 : -1, x = b.x + (i - 3) * 30 + side * k * 30, y = b.y - 40 - k * 46 + k * k * 40; c.beginPath(); c.ellipse(x, y, 6, 9, side * 0.5, 0, 7); c.fill(); c.stroke(); }
+        for (let i = 0; i < 7; i++) { const k = ((ph / 22) + i / 7) % 1, side = i % 2 ? 1 : -1, x = b.x + ((i - 3) * 30 + side * k * 30) * K, y = b.y - (40 + k * 46 - k * k * 40) * K; c.beginPath(); c.ellipse(x, y, 6 * K, 9 * K, side * 0.5, 0, 7); c.fill(); c.stroke(); }
       } else if (ph >= 60 && ph < 90) { // flustered: blinking
-        mark(ph % 12 < 6 ? '~ ~' : '- -', hx - b.facing * 50, hy, '#5A4632');
+        mark(ph % 12 < 6 ? '~ ~' : '- -', hx - b.facing * 50 * K, hy, '#5A4632');
       } else if (ph >= 105 && ph < 125 && !b.early) { // a sneeze
         const k = (ph - 105) / 20;
         c.globalAlpha = 1 - k; c.fillStyle = 'rgba(244,247,246,0.9)';
-        for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(nx + b.facing * (8 + k * 34 + i * 8), ny - 4 + (i - 1.5) * 6 * k, 4 + k * 6, 0, 7); c.fill(); }
-        c.globalAlpha = 1; mark('tchh!', nx + b.facing * 60, ny - 60, '#5A4632');
+        for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(nx + b.facing * (8 + k * 34 + i * 8) * K, ny - 4 * K + (i - 1.5) * 6 * k * K, (4 + k * 6) * K, 0, 7); c.fill(); }
+        c.globalAlpha = 1; mark('tchh!', nx + b.facing * 60 * K, ny - 60 * K, '#5A4632');
       }
     }
-    if (b.mode === 'agog') mark('?!', hx - b.facing * 50, hy + Math.sin(t / 5) * 3, '#C8564B');
+    if (b.mode === 'agog') mark('?!', hx - b.facing * 50 * K, hy + Math.sin(t / 5) * 3, '#C8564B');
     c.restore();
   },
   // [issue 56] over the cricket: in steam a mist covers you, and while she can't see you a closed eye says so

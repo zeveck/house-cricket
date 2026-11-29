@@ -199,7 +199,7 @@ export default {
       bg: { v: 'a', x: 0.35, y: 0.3 },
       decor: [
         { prop: 'soap-dish', x: 54, y: 14, h: 0.9 }, // [issue 40] on the shelf
-        { gecko: 'chikchak', pose: 'sleep', x: 56, y: 14, len: 240, after: 'katy', layer: 'mid' },
+        { gecko: 'chikchak', pose: 'sleep', x: 56, y: 14, len: 160, after: 'katy', layer: 'mid' },
       ],
       entities: [
         { type: 'sign', x: 14, y: 14, w: 6, text: S.floss }, // [issue 9] a row lower: the note stands on the counter
