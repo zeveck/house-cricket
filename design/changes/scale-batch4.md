@@ -9,6 +9,10 @@ gecko encounters", "The Dragon's Lair", the movement table) and the recorded sol
 1 tile (T) = 2.5 cm. Coordinates are room tiles `(x, y)`, columns and rows from the room's top left, as in
 `node tools/check-look.mjs --grid <room>`. Built on top of batch 3 (#76-#79 and the fireplace, all wired).
 
+Revised 2026-11-29 after one design review round (`.gamegen/progress/review-batch4-plan.md`; the round and the action on
+each finding are in `design/REVIEW_LOG.md`, "Scale pass batch 4 (#80, #81) design review"). Lines changed by it are
+marked [review].
+
 The north star, from the owner: "We want to feel like we're a cricket in a house. The house is scary because we're
 tiny. Things are huge. But, it's a game, and has to work as a game, with creative license." And: "Memorable, stable,
 good game scenes beats strict too, but, we want both where we can."
@@ -37,12 +41,12 @@ none of these rooms.
 | Part | Level change | What the player sees | Re-record | Art (new) |
 |---|---|---|---|---|
 | **1A** the Hall (#80) | hall-top, hall-floor | the bedroom door runs out of frame and stands ajar at its handle (where you arrive, 95 cm up); a real dehumidifier standing against it with its loud crawl underneath; the coat stand behind it, coats over its top; a slatted shoe bench with shoes for steps instead of knee-high picture ledges; a 65-cm loft hatch | link-hall | ~8 |
-| **1B** the main stairs (#80) | stair-landing, stair-flight, stair-foot | 9 carpeted steps 20 cm high in two flights with a half-landing, each riser climbed by something left on it (shoes, books, toys, a plant pot, a spindle's turnings, a coat hanger on the rail); a 60-cm stair gate | link-stairs, link-stairs-pelmet, zone-06-path-glider | ~9 + a stair painter |
-| **1C** laundry and basement stairs (#80) | bas-stairs only | the cellar stairs: 6 open wooden treads 20 cm apart, two landings, things stored on the steps; the laundry stairs (already two real-height steps) get their pictures: a stair landing, products of rising heights, the hatch's knotted rope | zone-09-path | ~5 + a tread painter |
+| **1B** the main stairs (#80) | stair-landing, stair-flight, stair-foot | 9 carpeted steps 20 cm high in two flights with a half-landing, each riser climbed by something left on it (shoes, books, toys, a plant pot, a spindle's turnings, a coat hanger on the rail); a 60-cm stair gate | link-stairs, link-stairs-pelmet, zone-06-path-glider | ~11 + a stair painter |
+| **1C** laundry and basement stairs (#80) | bas-stairs only | the cellar stairs: 6 open wooden treads 20 cm apart, two landings, things stored on the steps; the laundry stairs (already two real-height steps) get their pictures: a stair landing, products of rising heights, the hatch's knotted rope | zone-09-path | ~6 + a tread painter |
 | **2** the bosses (#81) | att-lair (Nana's rafters and her body's ledges) | Chikchak 12.5 cm (was 19); Barty a whole 50-cm dragon lying on his hoard (was a 62-cm head); Nana 37.5 cm (was 69), fixed on the chimney breast's flank, climbable, the bell won by a leap off her head | zone-02-boss, zone-10-boss | ~6 |
 | full-run | - | - | full-run, once, last | - |
 
-About **28 new pictures and two code painters**, a few of them large (the coat stand, the shoe bench, the under-stair
+About **31 new pictures and two code painters**, a few of them large (the coat stand, the shoe bench, the under-stair
 panelling, the whole dragon). Six rooms' grids change for #80 (hall-top, hall-floor, stair-landing, stair-flight,
 stair-foot, bas-stairs) and one for #81 (att-lair). **No save crack moves**, and no secret id changes (the Hall's
 song-seed keeps the id `hall-songseed-closet`).
@@ -66,8 +70,8 @@ Build in six hand-off parts (section 20): **A** the Hall, **B** the main stairs,
   So **every riser has a way up that a Jump-2 cricket can use**: three ledges at +2, +4 and +6 rows on the lower tread,
   then a 2-row hop onto the tread above. The ledges are one-way rows (`=`), so walking along a tread and going down are
   never blocked, and each is **a real thing left on that step**, different on every step (shoes, books, toys, a plant
-  pot, a banister spindle's turned collars), plus one riser climbed with the Floss on a coat hanger hooked over the
-  rail. A Rubber Band super-jump (rise 8) clears a riser in one go: a reward for owners, never needed.
+  pot, a banister spindle's turned collars), plus one riser climbed with the Floss on three coat hangers hooked up
+  the rail and one with the Booties (a wall-jump between a riser and a dressing gown hung over the flight above). A Rubber Band super-jump (rise 8) clears a riser in one go: a reward for owners, never needed.
 - **Going down** is a drop from each tread (no fall damage), as now.
 - **Two risers are drawn, not solid**, because the plane can't hold them:
   1. **The bottom riser** of the main stair (stair-foot): the Kitchen-Living Room route runs along the hall floor at the
@@ -92,7 +96,7 @@ Global rows (cell y x 18): the landing floor is at global 88 (stair-landing row 
 | A2 | stair-flight 14 | 36-43 | 104 | 140 cm |
 | half-landing | stair-flight 22 | 44-51 | 112 | 120 cm |
 | B1 | stair-flight 30 | 36-44 | 120 | 100 cm |
-| B2 | stair-foot 2 | 28-36 | 128 | 80 cm |
+| B2 | stair-foot 2 | 28-35 (its riser col 36) | 128 | 80 cm |
 | B3 | stair-foot 10 | 20-27 | 136 | 60 cm |
 | B4 | stair-foot 18 | 12-19 | 144 | 40 cm |
 | B5 | stair-foot 26 | 4-11 | 152 | 20 cm |
@@ -119,10 +123,10 @@ glide away.
    2 #..............................................................G
    3 #..............................................................G
    4 #..............................................................G
-   5 #..................H...........................................G
-   6 #..............................................................G
-   7 #.............H................................................G
-   8 #..............................................................G
+   5 #..............................................................G
+   6 #..................H...........................................G
+   7 #..............................................................G
+   8 #.............H................................................G
    9 #..............................................................G
   10 #.....................G........................................G
   11 #.....................G........................................G
@@ -158,7 +162,7 @@ glide away.
 | the gate | G (22,10) 1x24 | a clear-panel stair gate, seen edge-on across the top step (slick: no clinging) | 60 cm: a pet gate's height; the house has a dog (#78) |
 | the newel post | drawn, cols 23-26, from the landing floor up out of frame | the post at the stair head (the gate is fixed to it), its cap above the room | 10 cm square, 115 cm: true |
 | bookcase ledges | = cols 7-14, rows 32-12 every 2 rows (rows 32-24 as now, 22-12 added) | the books' edges on the landing's bookcase (Q1) | - |
-| floss hooks | H (14,7), (19,5) (were (14,20), (20,21)) | picture-rail hooks | - |
+| floss hooks | H (14,8), (19,6) (were (14,20), (20,21)) | picture-rail hooks, each no more than 4 rows above where you stand to grab it ([review]: the grab reaches 1 tile from the 24-px hitbox, `player.js` 636-646, and a hook sits at its tile's centre, `game.js` 148: from the top ledge (row 12) a Jump-2 cricket reaches a hook at row 8, not 7) | - |
 | the stair side | = 3x1 at rows 22-12 every 2 rows, alternating cols 24-26 / 26-28, above the banister rungs and the picture ledge (as now) | the spindles' turned collars and a picture frame: the way back up to the gate's top | - |
 | the handrail and spindles | drawn (behind), from the newel's cap down over the stairwell | flight A's balustrade | 90 cm rail: true |
 
@@ -171,8 +175,10 @@ its crumbs, the floss sign, the fake plant, the book-tent and pin decor. The new
 runs out of frame); the fling lands on the top step or the picture ledge.
 
 **Gate checks:** `--deny floss` from the landing side: the bookcase's top ledge is 9 columns from the gate (fling-only;
-a Jump 5's gap is 6; a glide from row 11 meets the gate below its top). Keep the hooks out of a super-jump's reach of
-the gate's top. **Risk:** the swing now happens 5-8 rows under the ceiling; if the mock finds it cramped, lower the gate
+a Jump 5's gap is 6). [review] With the Glider, a Jump 4-5 cricket jumping off the top ledge can glide onto the gate's
+top: harmless, the Glider comes from the Laundry, long after the Floss. Keep the hooks out of a super-jump's reach of
+the gate's top. The second hook (19,6) is 2 rows above the first's: a Jump-2 swing reaches it, as the two hooks do
+today. **Risk:** the swing now happens 5-8 rows under the ceiling; if the mock finds it cramped, lower the gate
 to 50 cm (20 T, top row 14) and the hooks with it.
 
 ### 2b. stair-flight (cell 16,5, 2x2 = 64 x 36 T)
@@ -201,21 +207,21 @@ crumbs; the right wall G (the spindles) with the pelmet gap at rows 22-25.
   12 #...................................#===.......................G
   13 #...................................#..........................G
   14 #...................................########...................G
-  15 #...........................................:..................G
-  16 #...........................................:===...............G
-  17 #...........................................:..................G
-  18 #...........................................:.===..............G
-  19 #...........................................:..................G
-  20 #...........................................:===...............G
-  21 #...........................................:...k..............G
-  22 #...........................................########............
-  23 #...........................................#...................
-  24 #.......................................===.#...................
-  25 #...........................................#...................
-  26 #........................................===#..................G
-  27 #...........................................#..................G
-  28 #.......................................===.#..................G
-  29 #....................................h..k...#..................G
+  15 #.......................................#...:..................G
+  16 #.......................................#...:===...............G
+  17 #.......................................#...:..................G
+  18 #.......................................#...:.===..............G
+  19 #.......................................#...:..................G
+  20 #.......................................#...:===...............G
+  21 #.......................................#...:...k..............G
+  22 #.......................................#...########............
+  23 #.......................................#...#...................
+  24 #.......................................#...#...................
+  25 #.......................................#...#...................
+  26 #.......................................#...#..................G
+  27 #.......................................#...#..................G
+  28 #...........................................#..................G
+  29 #....................................h.k....#..................G
   30 #...................................#########..................G
   31 #...................................#..........................G
   32 #...............................===.#..........................G
@@ -236,11 +242,11 @@ the steps, `H` hooks (coat hangers on the handrail), `h` the sock (hide), `k` cr
 | A1 -> landing | = (28,4), (29,2), (28,0) | a pair of slippers and a hairbrush left on the top step |
 | A2 -> A1 | = (37,12), (38,10), (37,8) | a stack of three hardbacks waiting to go up |
 | half-landing -> A2 | = (45,20), (46,18), (45,16) | a plant pot in the half-landing's corner (reuse #78's `glazed-pot`, small) with a paperback under it |
-| B1 -> half-landing | = (40,28), (41,26), (40,24) | a child's building blocks stacked on the step |
+| B1 -> half-landing | # (40,15) 1x13: a **wall-jump** channel (cols 41-43) between it and B's riser (col 44, carpet) | [review] a dressing gown hung over A2's edge, its hem at row 27 (you walk under it on B1); the Booties climb, not a ledge stack |
 | B2 -> B1 | = (32,32), (33,34) here and (33,0) in stair-foot | a toy train and its tunnel |
 
 The shelf under the stairs goes (B1 is where it was): the dropped sock (hide, flipped) moves to (37,29) on B1, the
-crumbs (5) to (40,29), the spool and cork decor onto B1; the k marks to (48,21) and (40,29). The hooks (36,2) and (42,3)
+crumbs (5) to (39,29), the spool and cork decor onto B1; the k marks to (48,21) and (39,29). The hooks (36,2) and (42,3)
 stay (optional swings, now coat hangers hooked on A's handrail).
 
 **The glide to the pelmet** (Glider; the Living Room's second way in): from the half-landing's right end (51,21), glide
@@ -262,11 +268,11 @@ silverfish; a sock-cuff hide (58,33).
      0123456789012345678901234567890123456789012345678901234567890123
    0 #................................===#..........................G
    1 #...................................#..........................G
-   2 #...........................########...........................G
+   2 #..........................H########...........................G
    3 #...........................#..................................G
-   4 #...........................#..................................G
-   5 #.......................H...#..................................G
-   6 #...........................#..................................G
+   4 #.........................H.#..................................G
+   5 #...........................#..................................G
+   6 #.......................H...#..................................G
    7 #...........................#..................................G
    8 #...........................#..................................G
    9 #.....................k.....#..................................G
@@ -305,15 +311,22 @@ silverfish; a sock-cuff hide (58,33).
 | floor -> B5 | (1,32), (1,30), (1,28), cols 1-3 | shoes kicked off at the foot of the stairs: a slipper, a trainer on its side, an ankle boot (shared with the Hall) |
 | B5 -> B4 | (8,24), (9,22), (8,20) | a pile of folded towels to take up |
 | B4 -> B3 | (17,16), (17,14), (17,12), 2 wide | a banister spindle's turned collars (the spindle drawn in front, on the near side) |
-| B3 -> B2 | H (24,5) | a coat hanger hooked over the handrail: grab it, swing, fling onto B2 |
+| B3 -> B2 | H (24,6), (26,4), (27,2) | [review] three coat hangers hooked up the rising handrail: a Floss chain. One hanger at (24,5) could not do it: check-world models a fling as rise 2 from the hook's row + 2 (`check-world.mjs` 241, 306-307), so it landed 3 rows short of B2. Each hanger is 2 rows above the last, within the 1-tile grab of a cricket flung from the one below, and the last fling (rise 2 from row 4) lands on B2. The margins are 0.9 of the 1-tile grab: prove it headless (and in check-world) before the art; the fallback is a book stack |
 | B2 -> B1 | (33,0) here, (33,34) and (32,32) in stair-flight | the toy train (2b) |
 
 Under the stairs (cols 13-62, the space below B2-B4) is the stair's closed side, drawn behind: panelling with an
 under-stair cupboard door. The floor, its crack, both doors, the silverfish ranges ([12, 26] now runs under B4 and B5),
 the hide, the sign, the pillow, the marbles and the cork stay. The k at (30,13) moves onto B3 (22,9).
 
-**Climbing the whole stair** (Kitchen side to the landing, on the main path to the Study): 9 risers x 4 hops (or the
-hanger), about as many jumps as today's 35 two-row steps, but each step its own small puzzle. Going down is 9 drops.
+**Climbing the whole stair** (Kitchen side to the landing, on the main path to the Study): about as many jumps as
+today's 35 two-row steps, but each step its own small puzzle, and **three kinds of climb** ([review]: 7 of 9 were the same
+zig-zag): six ledge stacks of different things (shoes, towels, spindle collars, the toy train, the plant pot, books,
+slippers), one **Floss chain** (the hangers, B3 -> B2) and one **Booties wall-jump** (the dressing gown, B1 -> the
+half-landing). A Band super-jump also clears any riser, but its rise is exactly 8.00 against an 8-row riser: zero margin,
+so nothing relies on it (see 8). Going down is 9 drops.
+
+**The bottom step** ([review]): it is drawn, not solid (1), so its art must sell it: the bottom step and its newel post
+painted on the under-stair panelling picture, slightly hazed, the shoes kicked off in front of it on the floor.
 
 ### 2d. The stair painter and the far painting
 
@@ -321,9 +334,11 @@ hanger), about as many jumps as today's 35 two-row steps, but each step its own 
   at each riser's foot (render only, like `brick`).
 - Flight A is drawn darker and hazed (the far flight); B in full colour with its spindles in front.
 - The zone's `bg` becomes `'stairwell'` (it borrows the Study's): stair-landing `{ v: 'b' }` (the landing painting),
-  stair-flight and stair-foot `{ v: 'a' }` (the carpeted stair rising). far-a paints a stair seen up its length; behind
-  a side-on stair it may read as a second staircase: check in the mock; if it does, use far-b in stair-flight too, or
-  crop far-a to its spindles.
+  stair-flight and stair-foot `{ v: 'b' }` too ([review]: far-a paints a whole staircase up its length, which doubles the
+  real one; use far-b, the landing's window and banister, cropped for each room, or a far-a crop to its spindles only).
+- [review] A back-layer picture for the void under the landing (stair-flight cols 1-35, rows 7-35): the landing's
+  underside, the stairwell wall with a picture or a window, so the space reads as the hall below the landing, not empty
+  air.
 
 ## 3. The basement stairs (bas-stairs, cell 8,11, 2x3 = 64 x 54 T, dark)
 
@@ -405,7 +420,7 @@ and the floor), planks on stringers, with things stored on the steps:
 
 Open treads make the switchbacks honest: from landing 1 you walk off its left end under T1 onto T2, and so on. The
 stringers (three diagonal boards) are one back-layer picture, flipped. The exit (right, rows 48-51), the save crack
-(6,51), the signs, the k marks ((3,35), (60,19)) and the decor stay; the four cellar spiders are re-placed one over
+(6,51), the signs and the decor stay; the k marks move onto the new landings ([review]: (3,34) to (3,35), (60,15) to (60,19)); the four cellar spiders are re-placed one over
 each climb, as now (their `drop` lengths re-measured).
 
 `--deny glow` and the Thimble rubble at the top are untouched. check-world: the way back up (floor to the laundry hole)
@@ -443,7 +458,7 @@ as a 32 x 9 slab, the "crates" are 5 cm boxes, the "ladder" has rungs 5 cm apart
 | Block | Becomes |
 |---|---|
 | the stair head (21,7) 32x11 | the cellar stair's bottom landing: a wooden tread face with its nosing, the flight up to the Kitchen drawn behind it rising out of the top through the hatch (cut away) |
-| (13,14) 2x4, (15,12) 2x6, (17,10) 2x8, (19,8) 2x10 | laundry things lined up against the landing, rising 5 cm each: a pot of pegs (#77's `peg-pot`), a polish tin (#77), a bleach bottle, a can of spray starch (same boxes: a SWAP) |
+| (13,14) 2x4, (15,12) 2x6, (17,10) 2x8, (19,8) 2x10 | laundry things lined up against the landing, rising 5 cm each: a pot of pegs (#77's `peg-pot`), a fabric-softener bottle ([review]: a 15-cm polish tin is wrong), a bleach bottle, a can of spray starch (same boxes: a SWAP) |
 | the rungs (18,6/4/2/0) 2x1 | the hatch's knotted pull-rope hanging from the Kitchen's floor hole, a knot every 5 cm |
 | the post (1,10) 2x8 | the sink room's waste pipe beside the shaft (paint) |
 
@@ -531,7 +546,7 @@ zone start, `?` signs, `k` crumbs.
 | Block | Tiles | Is | Real size |
 |---|---|---|---|
 | the door | # cols 0-6, hall-floor rows 0-33 and hall-top rows 0-9 and 14-17 | the cut end wall with the bedroom door, side-on, running up out of frame; the door stands ajar | door 2 m: true |
-| the way in | hall-top cols 0-6, rows 10-13 (the exact link) | the gap at the ajar door's latch edge | - |
+| the way in | hall-top cols 0-6, rows 10-13 (the exact link) | the gap at the ajar door's latch edge: [review] painted as a full-height lit crack (the bedroom lamp's light down the whole door), with only the part by the handle open to play | - |
 | where you arrive | # top at hall-top row 14, cols 0-6 | the door's lever handle and latch plate (a `lever-handle` picture) | 95 cm up: a door handle's height, true |
 | the coat stand | # cols 10-11, hall-floor rows 0-13 and hall-top rows 14-17 | the pole, standing *behind* the dehumidifier (its foot hidden by it); coats and a hat hang over its top from out of frame, so the pole's top is in the coats | 180 cm stand: true |
 | the shaft | open, cols 7-9, from the dehumidifier's top to hall-top row 14 | between the door and the pole: the Booties climb back up: 20 rows of wall-jumps (today's 34: the bench now does the lower half) | - |
@@ -567,7 +582,8 @@ tank's link (rows 10-13, floor row 14).
 **Backgrounds:** the zone's `bg` becomes `'hall'` (it borrows the Bedroom's): hall-floor `{ v: 'a' }` (the runner, the
 radiator, door frames, the coat stand's feet), hall-top `{ v: 'b' }` (picture frames, a ceiling light, the attic hatch;
 place its painted hatch near cols 36-41, and drop look-d's `bg: { v: 'b', mirror: true }` override). far-a paints its
-own coat stand: if it doubles the real one in the mock, crop or mirror it away.
+own coat stand, which doubles the real one ([review]): crop the painting so its coat stand is out of frame (or paint it
+out with a nanogen edit, as batch 1 did for far-a-clear).
 
 ## 6. Data and tool updates (Part 1)
 
@@ -587,7 +603,7 @@ own coat stand: if it doubles the real one in the mock, crop or mirror it away.
   one-way stack or the drawn bottom riser, add `noWay` boxes as laun-sink does.
 - `tools/decor-check.mjs`, `tools/sign-check.mjs` (signs moved), `tools/check-look.mjs` (new regions).
 
-## 7. Art (Part 1): ~22 new pictures and two code painters
+## 7. Art (Part 1): ~25 new pictures and two code painters
 
 **The Hall (~8):**
 1. `coat-stand-coats` (back layer, ~14 x 30 T: the stand's top with coats, a scarf and a hat hanging over it in hall-top
@@ -611,14 +627,15 @@ Reused: `dehumidifier-big`, the vacuum, the dock, `pillow-hill`, `smoke-alarm`.
 13. `spindle` (prop: a turned spindle; the collars land on the one-way rows; repeated along B, flipped)
 14. `pet-gate` (a clear-panel gate seen edge-on, 24 T)
 15. `book-stack` (or reuse #78's `book-pair`), 16. `toy-blocks`, 17. `toy-train`, 18. `towel-pile`, 19. `coat-hanger`
-    (the H's picture), plus the hairbrush (small).
+    (the H's picture, three on the rail), plus the hairbrush (small); [review] `dressing-gown` (block face over the
+    wall-jump column, hung over A2's edge) and `landing-underside` (back layer for the void under the landing).
 Reused: `glazed-pot` (#78), the shoes (Hall), `sock-cuff`, `spool`, `cork`.
 
 **Cellar and laundry stairs (~5 + painter):**
 20. `cellar-tread` painter (code: a worn pine plank).
 21. `cellar-stringer` (back layer, one diagonal board, flipped for each flight)
 22. `light-bulb-box`, 23. `rope-coil` (cellar steps); 24. `bleach-bottle`, 25. `starch-can`, 26. `knotted-rope`
-    (laundry).
+    (laundry), [review] `softener-bottle` (laundry).
 Reused: #74's paint tins and lids, the pantry jars, #77's `peg-pot` and `polish-tin`.
 
 **Backgrounds:** none new: wire `bg/hall/far-a`, `far-b`, `bg/stairwell/far-a`, `far-b` (batch 2, 75.9-75.12).
@@ -637,6 +654,9 @@ Per fix, in a mock before the art is final (memory rule: verify per fix, replay 
      stair-foot's pot route, untouched);
    - no traps: the shaft's foot on the dehumidifier, the crawl, the half-landing's void (falls to the hall floor), the
      space under the landing (falls onto B2-B4), the bench's shelves, every aid stack.
+   - [review] a headless grab test with Duo (Jump 2, the weakest, who records link-stairs): from where you stand, each
+     hook is caught (the landing's two; the stair's three hangers, flung one to the next). check-world's hook model
+     (any hook within reach, a fling of rise 2) is more lenient than the sim's 1-tile grab, so it can't prove this.
 2. `node tools/check-cracks.mjs` (stair-foot (30,33), bas-stairs (6,51), laun-stairs (11,15) and (46,6): unchanged
    cracks, new ways to them).
 3. `node tools/gen-reach.mjs --check` (no physics change), `node tools/escape-test.mjs` on any candidate,
@@ -654,15 +674,19 @@ Per fix, in a mock before the art is final (memory rule: verify per fix, replay 
    Part 1:
    - "to-bathroom" (~113-115): the walk from the tank lands on the handle, not the frame; "down the Hall" now lands on
      the dehumidifier or the bench first (the ground check is room-and-floor, so it may hold; check).
-   - "to-kitchen" (~143-157): the link-stairs moves (the higher bookcase, hooks at (14,7)/(19,5)), then 9 drops down
+   - "to-kitchen" (~143-157): the link-stairs moves (the higher bookcase, hooks at (14,8)/(19,6)), then 9 drops down
      both flights instead of "end of flight A at x 55.2".
    - "to-study" (~391-410): today 17 + 17 hand-placed two-row steps and a super-jump; rewrite as 9 risers each with its
-     own climb (shoes, towels, collars, the hanger swing, the train, blocks, pot, books, slippers) or the Band
-     super-jump per riser (the full run has the Band by then: quicker and simpler), then the landing's stair side up
-     to the picture ledge as now.
+     own climb (shoes, towels, collars, the hanger chain, the train, the gown's wall-jump, pot, books, slippers), then the
+     landing's stair side up to the picture ledge as now. [review] Not the Band super-jump per riser: it rises exactly
+     8.00 against an 8-row riser (zero margin); use it only if a headless test proves it on every riser first.
    - "study-to-sunroom" (~437-445): the fall down the stairwell's right side and the glide into the gap: keep cols
      52-62 empty; check the "falling past the flight" condition.
    - "basement": zone-09-path's start is played through; check its hand walk.
+   - [review] "attic": the walk to zone-10-boss's start: today (88,33); the start stays at the door side, the phase
+     checkpoints move inside the arena (~(35,33)), and the run is re-recorded (Part 2).
+   - [review] Replay checks: "kitchen-to-living" and "living" cross the stair-foot floor beside the new shoe stack at
+     cols 1-3 (one-way rows above the doorway): they should replay; confirm.
 6. Screenshots: hall-top (the arrival on the handle, the coats, the hatch); hall-floor overview; the cricket on the
    bench seat beside the dehumidifier (the scale shot); in the crawl; stair-landing (the gate, the swing); stair-flight
    (the half-landing, the turn); stair-foot (the cricket at the foot beside the shoes, the 20-cm step towering: the
@@ -739,6 +763,11 @@ into the grid along her back and bumps `gridVersion`; it clears them when she mo
 - Her eye line (`b.y - 28`) -> `b.y - 19` (her eye is lower on a smaller body).
 - `CREEP` (her middle on the shelf: 6.5-24 T, "nose and tail on the planks") -> about 5.5-25 T.
 - `drawTop`'s marks are placed for a ~110-px rig (`b.y - 70`, `b.y - 128`, `NOSE + 30`): scale by `LEN / 300`.
+- [review] **The rule: every `b.y` offset and every drawn mark scales by `LEN / 300`.** That includes the dart's snout line
+  `b.y - 25` (`chikchak.js` 171: where her snout stops at a tile) and the tell's position `b.y - 60` (150), besides the
+  eye line, the head box (`b.y - 50`) and the marks. `base.js`'s `focus()` and its shape fallback read `len` already.
+- [review] The wider `CREEP` moves her ends nearer the shelf's ends: re-check the safe spots at the shelf's ends and the
+  phase-1 approach in the re-recorded run (a smaller strike box, but she now reaches further along the shelf).
 
 **What it does to the fight:** sight (10 T, along a clear line), reach (2 T), the steam timings, the taps, the flood
 and the early rescue are unchanged. The smaller strike box makes a dart a little easier to slip; the lower eye line is
@@ -751,8 +780,9 @@ sight hunter you stand on has seen you, which breaks the fight's one rule.
 ## 14. Barty (dragon-lair): a whole dragon on his hoard
 
 **Size:** a whole bearded dragon, **20 T (50 cm) nose to tail**, about 4 T tall with his head up, lying on the hoard's
-right shoulder: his body along the row-22 tier (cols ~81-90), his head raised at the summit's right edge (~cols 78-82,
-rows 16-21, eye at ~(80, 17.5)), his tail curling down the right side (to col ~95). Two-thirds of a screen, fourteen
+right shoulder: his body along the row-22 tier (cols ~84-92), his head raised just right of the summit ([review]: cols
+~80-84, rows 16-21, eye at ~(82, 17.5); at cols 78-82 his head would overlap the summit, cols 70-79, where you stand to
+wave), his tail curling down the right side (to col ~95). Two-thirds of a screen, fourteen
 times the cricket: still a dragon on a hoard. "Far too big for the screen" goes from the design text (the issue).
 
 **Keep the sim exactly as it is.** Everything that sizes him is drawing: the eye, head and claw pictures, the gaze
@@ -768,7 +798,8 @@ and add a draw-only eye point at his new head. Then **zone-lair-boss and zone-la
   existing whole-dragon wave pose, `barty.webp`), his beard pales. Face to face with a whole dragon, the moment reads
   better than with a cut-off head.
 - **The leap: after the wave only.** Once he's your friend he basks: his back becomes a perch (one-way ledges along it,
-  set in `after()`, like Duchess's tipped cup), and standing on his head gives a gentle lift (power 4) back onto the
+  set in `after()`, like Duchess's tipped cup, **and in `start()`'s friend branch** ([review]: re-entering the lair with the
+Cloak skips the fight straight to `friend`, so `after()`'s first-run code alone would leave no perch), and standing on his head gives a gentle lift (power 4) back onto the
   summit. A "standing on a dragon" moment, no reward needed. During the fight he is not climbable: landing on him is
   being seen.
 
@@ -788,68 +819,94 @@ in one place.
 - **15 T tall (600 px, the tall rig as now: she clings head-up, the art she already has), the biggest gecko in the
   game**, fixed in the room: clinging to the chimney breast's flank at the attic's left (the warm bricks: a reason for
   a giant gecko to stay put), drawn behind the play, from her tail's coil on the floor to her head 12 rows up.
-- **Her body is a climb** (12): one-way ledges on her tail's coil, right foot, knee, hand, shoulder and head top, each 2
-  rows up (Jump 2), plus her left hand. **Standing on her head, she lifts you** (power 8) onto a nail in the brick
-  where the bell hangs.
-- **The fight moves to her end of the attic** (cols 12-35); the rest of the room is the approach from the door.
+- **Her body is a climb** (12): one-way ledges on her tail's coil (19,32), right hind foot (23,30), right knee (23,28),
+  right fore hand (23,26), left fore hand (13,26), right shoulder (20,24) and head top (16,22), each 2 rows up (Jump 2).
+  **Standing on her head, she lifts you** (power 8: rise 8.00) onto a nail in the brick 7 rows up, where the bell hangs
+  ([review]: the nail at row 15, not 14, so the lift has a row of margin).
+- **The arena is her reach** ([review]): tea chests stacked to the roof at cols 38-41 (G) close it; the way in from the
+  approach is the crawl under them (rows 30-33). Both sweeps run from X0 = 12 T to **X1 = 38 T, the chests**, so nothing
+  inside the arena is out of her reach. From the crawl (beyond X1) the glass is ~11 T away and the fork ~22 T, out of a
+  stone's 9-T hearing: no singing from safety. The rest of the room (cols 42-95) is the approach, specified below.
 
 ```
-     0         1         2         3         4       
-     012345678901234567890123456789012345678901234567
-   0 GGGGGGGGGGGG####################################
-   1 GGGGGGGGGGGG....................................
-   2 GGGGGGGGGGGG....................................
-   3 GGGGGGGGGGGG....................................
-   4 GGGGGGGGGGGG....................................
-   5 GGGGGGGGGGGG....................................
-   6 GGGGGGGGGGGG....................................
-   7 GGGGGGGGGGGG....................................
-   8 GGGGGGGGGGGG....................................
-   9 GGGGGGGGGGGG....................................
-  10 GGGGGGGGGGGG....................................
-  11 GGGGGGGGGGGG....................................
-  12 GGGGGGGGGGGG....................................
-  13 GGGGGGGGGGGG.....b..............................
-  14 GGGGGGGGGGGG....====............................
-  15 GGGGGGGGGGGG....................................
-  16 GGGGGGGGGGGG....................................
-  17 GGGGGGGGGGGG....................................
-  18 GGGGGGGGGGGG....................................
-  19 GGGGGGGGGGGG....................................
-  20 GGGGGGGGGGGG....................................
-  21 GGGGGGGGGGGG....................................
-  22 GGGGGGGGGGGG....nnnn............................
-  23 GGGGGGGGGGGG....................................
-  24 GGGGGGGGGGGG........nnn.........................
-  25 GGGGGGGGGGGG..................g.................
-  26 GGGGGGGGGGGG.nnn.......nnn..========............
-  27 GGGGGGGGGGGG....................................
-  28 GGGGGGGGGGGG...........nnn=========.............
-  29 GGGGGGGGGGGG....................................
-  30 GGGGGGGGGGGG...........nnn....======............
-  31 GGGGGGGGGGGG....................................
-  32 GGGGGGGGGGGG.......nnnn.........................
-  33 GGGGGGGGGGGG..h.F...h......h.....h..............
-  34 ################################################
-  35 ################################################
+     0         1         2         3         4         5         6         7         8         9     
+     012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345
+   0 GGGGGGGGGGGG####################################################################################
+   1 GGGGGGGGGGGG..........................GGGG.....................................................#
+   2 GGGGGGGGGGGG..........................GGGG.....................................................#
+   3 GGGGGGGGGGGG..........................GGGG.....................................................#
+   4 GGGGGGGGGGGG..........................GGGG.....................................................#
+   5 GGGGGGGGGGGG..........................GGGG.....................................................#
+   6 GGGGGGGGGGGG..........................GGGG.....................................................#
+   7 GGGGGGGGGGGG..........................GGGG.....................................................#
+   8 GGGGGGGGGGGG..........................GGGG.....................................................#
+   9 GGGGGGGGGGGG..........................GGGG.....................................................#
+  10 GGGGGGGGGGGG..........................GGGG.....................................................#
+  11 GGGGGGGGGGGG..........................GGGG.....................................................#
+  12 GGGGGGGGGGGG..........................GGGG.....................................................#
+  13 GGGGGGGGGGGG..........................GGGG.....................................................#
+  14 GGGGGGGGGGGG.....b....................GGGG.....................................................#
+  15 GGGGGGGGGGGG....====..................GGGG.....................................................#
+  16 GGGGGGGGGGGG..........................GGGG.....................................................#
+  17 GGGGGGGGGGGG..........................GGGG.....................................................#
+  18 GGGGGGGGGGGG..........................GGGG.....................................................#
+  19 GGGGGGGGGGGG..........................GGGG.....................................................#
+  20 GGGGGGGGGGGG..........................GGGG.....................................................#
+  21 GGGGGGGGGGGG..........................GGGG.....................................................#
+  22 GGGGGGGGGGGG....nnnn..................GGGG.........................================............#
+  23 GGGGGGGGGGGG..........................GGGG.....................................................#
+  24 GGGGGGGGGGGG........nnn...............GGGG...........============..............................#
+  25 GGGGGGGGGGGG..................g..C....GGGG.....................................................#
+  26 GGGGGGGGGGGG.nnn.......nnn..========..GGGG=============...........................========.....#
+  27 GGGGGGGGGGGG..........................GGGG.....................................................#
+  28 GGGGGGGGGGGG...........nnn=========...GGGG.....................................................#
+  29 GGGGGGGGGGGG..........................GGGG.....................................................#
+  30 GGGGGGGGGGGG...........nnn....======............................................................
+  31 GGGGGGGGGGGG....................................................................................
+  32 GGGGGGGGGGGG.......nnnn.........................................................................
+  33 GGGGGGGGGGGG..h.F...h......h.....h.c....................................................s.......
+  34 ################################################################################################
+  35 ################################################################################################
 ```
-`G` the chimney breast (as now), `n` ledges on Nana (set by the fight), `=` rafters and the bell's nail, `F` the tuning
-fork, `g` the glass, `b` the bell, `h` floor cracks (hides).
+`G` the chimney breast (as now) and the tea chests (cols 38-41), `n` ledges on Nana (set by the fight), `=` rafters and
+the bell's nail, `F` the tuning fork, `g` the glass, `b` the bell, `h` floor cracks (hides), `c` the phase checkpoint,
+`C` Chip's shoebox, `s` the run's start (the door side, as now).
+
+**The whole room** ([review]: cols 48-95 were unspecified): cols 0-11 the chimney breast (as now); cols 12-37 the arena;
+cols 38-41 the chests (rows 1-29, crawl under); cols 42-95 the approach: today's rafters right of the chests stay
+((42,26) cut from today's (40,26), (53,24), (67,22), (82,26)); today's (14,32), (26,30) and (35,28) go (the arena's
+rafters replace them); today's floor cracks at 42, 56, 70 and 84 go (no sweep reaches there); the door (right, rows
+30-33), the spool and cork decor stay.
+
+**Which ledge is which, and when it is there** ([review]): the hand, shoulder and head ledges are above the low band
+(rows 27-34): standing there is the "other level" for a low sweep. The tail coil, foot and knee are inside the low band:
+the coil clears at a low tell (her tail is what lashes; you drop to the floor, unhurt) and the foot and knee stay but
+are hit by the lash like the floor (the rule: get above row 27 or into a crack). The shoulder and head clear at a high
+tell (she leans out). Poses: a low sweep keeps `idle` (the tail is drawn in code, as now; today `nana.js` sets `strike`
+for every sweep), a high sweep uses the new `lean` pose.
 
 - **Phase 1: survive her sweeps and kick the three stones.** Her sweeps stay two-banded, with the house rule (the tail
-  tip wiggles at the band it will sweep): **low**, her tail lashes out along the floor and the low rafters (X0 12 T to
-  X1 ~31 T); **high**, she leans out from the bricks and her head swings across the rafters (the same span). Duck into a
+  tip wiggles at the band it will sweep): **low** (rows 27-34), her tail lashes out along the floor and the low rafters
+  (X0 12 T to X1 38 T); **high** ([review]: widened to rows 13-27, so the bell's nail is in it), she leans out from the
+  bricks and her head swings across the rafters and up past the nail (the same span). Duck into a
   crack or be on the other level, as now; her body's ledges are "the other level" for a low sweep. Before a high sweep
   her head and shoulder ledges clear (you drop, unhurt). The stones: the **fork** on the floor at her feet (16,33), the
-  **glass** on the rafter beside her (30,25), the **bell** on the nail above her head (17,13): the bell is reached only
-  by climbing her and riding the lift. Slower sweeps than today's (today's front speed crosses 83 T in ~1 s; over ~19 T
-  it needs ~0.5 T per frame).
+  **glass** on the rafter beside her (30,25), the **bell** on the nail above her head (17,14): the bell is reached only
+  by climbing her and riding the lift. The sweep front slows: today it moves 1.25 T a frame (crossing 83 T in ~1 s);
+  over 26 T it needs ~0.5 T a frame.
 - **Phase 2: sing to each stone** with the right voice, as now (a stone hears 9 T): the bell, high on the nail, is
-  sung to from her head or her shoulder: you climb her again. Sweeps go on, slower.
+  sung to from her head or her shoulder: you climb her again. Sweeps go on as today's phase 2 does ([review]
+corrected: faster, 1.7 against 1.25 T a frame, and less often, a 340-frame rest against 230; scaled the same way).
 - **Phase 3: the chorus**, unchanged: the rings, the beat, "Louder!", her drooping lids (drawn by the rig), the yawn,
   the sleep. The chorus members line the floor in front of her.
-- **Chip's shoebox** (drawn code, "by her chin") moves beside her on the rafter (~(28, 27)).
-- **Checkpoints** move from (88,33)/(60,33) to ~(34,33); the six floor cracks to (14, 20, 27, 33).
+- **Chip's shoebox** (drawn in code at a fixed (13.2, 10) T today, "by her chin") moves onto the rafter beside her,
+  ~(33, 26) ([review]).
+- **Checkpoints** move from (88,33)/(88,33)/(60,33) to (35,33) for all three phases, inside the arena; the recorded
+  run's start stays at the door side (88,33) ([review]). **Four** floor cracks, at 14, 20, 27 and 33 (was six).
+- **Ledges never outlive the fight** ([review]): written from the boss's state at each phase start and mode change,
+  cleared by `setPhase` before rebuilding, cleared on the rescue (she sleeps: none left, or the post-fight perch only if
+  wanted), and gone when the room is left (the room's grid is rebuilt from its data on entry; check, and clear them on
+  leave if it is not). A rewound fight rebuilds them, as Duchess's.
 - **Taught:** the phase-1 card: "Kick each music stone to wake it. The bell's up high: climb Nana. She doesn't mind."
   Her first-landing toast: "Mind the whiskers, dear. Up you go." The ledges glow the first time.
 - **Trivialising?** Standing on her keeps you out of a low sweep, which is the same rule as standing on a rafter; you
@@ -901,18 +958,23 @@ practice gecko: true to life, finished and tuned. Gargy's back and riding Kite a
 
 ## 19. Risks and owner questions (Part 2)
 
-**Owner question** (one, with a recommendation; the plan assumes it):
+**Owner question** (one, still open with the owner; the plan assumes the recommendation):
 
 1. **Nana at true size changes the finale's shape.** At 15 T her tail can't sweep the whole attic, so the fight moves to
    her end of the room and becomes a climb: kick the fork at her feet, the glass beside her, and the bell above her head
    by climbing her and riding her lift; her sweeps reach about 20 tiles, not 83. The alternative keeps today's
    attic-wide sweeps by keeping her big (about 27 T) but fixed in one place on the chimney breast, which drops "properly
    sized". **Recommend: 15 T and the climb** (Q3 "properly sized as long as it's fun and works", Q5 "the better game
-   experience", and the owner's own leap idea, which needs a body that stays put). The design review round tunes it.
+   experience", and the owner's own leap idea, which needs a body that stays put), **on the condition that the arena is
+   her reach** ([review] fix 3: the chests at cols 38-41 close it and both sweeps reach them, so no stone can be won from
+   a safe spot). If that can't be made fun in the mock, take the alternative: Nana about 27 T, fixed on the chimney
+   breast (no longer tied to the camera), today's attic-wide two-band sweeps and stones unchanged, the leap only onto
+   her near forearm as a perch, not needed for any stone; zone-10-boss would then replay or need only a small
+   re-record.
 
 **Risks:**
-- **Nana's lift must land on the nail** for every cricket (power 8 is a super-jump's rise: the same for everyone).
-  The mock places the nail.
+- **Nana's lift must land on the nail** for every cricket (power 8 rises exactly 8.00, the same for everyone): the nail
+  is 7 rows up, one row of margin ([review]).
 - **Writing ledges into the grid** (Nana) must be rewind- and replay-stable: rebuilt from the boss's state, never left
   behind by a phase restart (`setPhase` clears and rebuilds).
 - **Barty's sim untouched** depends on keeping `E` and `HEAD` for the sim and adding draw-only positions; if a builder
