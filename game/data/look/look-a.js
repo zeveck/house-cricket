@@ -37,7 +37,10 @@ export default {
   },
   'bed-rug': {
     bg: { v: 'c', x: 0.35, y: 0.75 },   // [final-G] its own painting (the rug, the shoe rack, the toy chest)
-    racks: [{ x: 10, y: 0, w: 12, h: 16 }], // [final-G] the plank ladder is the shoe rack's slats, between two uprights
+    // [issue #71] the plank ladder is a wooden clothes airer (was a shoe rack running up through the ceiling): its dowel
+    // rails are the one-way rows (bare: the picture draws them), its uprights in the open on cols 9 and 22
+    back: [{ pic: 'clothes-airer', x: 9, y: 0, w: 14, h: 16 }],
+    bare: [0, 2, 4, 6, 8, 10, 12, 14].map((y) => ({ x: 10, y, w: 12, h: 1 })),
     // [request 28 #59] no cricket-sized socks on the rack: a sock is a 10-tile set piece now (on the floor, zone-01.js)
     paint: [
       { obj: 'wood', x: 30, y: 14, w: 3, h: 2, color: '#D9A441' },                 // toy blocks
@@ -52,14 +55,18 @@ export default {
       { obj: 'wood', x: 0, y: 14, w: 2, h: 1, color: '#9A6A44' },
       { obj: 'porcelain', x: 3, y: 32, w: 3, h: 4, color: '#7FA6C4' },             // the pencil cup
       { obj: 'paper', x: 3, y: 36, w: 8, h: 1, books: 'stack', spines: ['#C8564B', '#E2B65A', '#4F7F86'] }, // a picture book lying flat
-      ...[46, 42, 38, 34, 30, 26, 22].map((y, i) => ({ obj: 'paper', x: 11, y, w: 3, h: 1, books: 'stack', spines: [['#5A3F5E', '#3F5A6B', '#6E7A3F', '#A8823C'][i % 4]] })),
+      // [issue #71] the side "drawers": pegboard trays of crayons hung on the desk's side (the crayons stick up over the rim)
+      ...[46, 42, 38, 34, 30, 26, 22].map((y, i) => ({ obj: 'paper', x: 11, y, w: 3, h: 1, books: 'stack', spines: [['#5A3F5E', '#3F5A6B', '#6E7A3F', '#A8823C'][i % 4]], pic: 'peg-tray', picBox: [0, -0.4, 0, 0] })),
     ],
+    // [issue #71] the chair's two rungs: a schoolbag lying on the floor, its top the upper rung, its strap the lower
+    back: [{ pic: 'schoolbag', x: 3, y: 48, w: 8, h: 4 }],
+    bare: [{ x: 3, y: 48, w: 8, h: 1 }, { x: 4, y: 50, w: 6, h: 1 }],
   },
   'bed-closet': {
     paint: [
       // shoe boxes stacked up to the bed side
       ...[[32, 32, 37], [30, 28, 31], [28, 24, 27], [26, 20, 23], [24, 16, 19], [22, 12, 15], [20, 8, 11], [18, 4, 7], [16, 0, 3]]
-        .map(([r, a, b], i) => ({ obj: 'cardboard', x: a, y: r, w: b - a + 1, h: 34 - r, color: ['#C49A66', '#B4855A', '#CDA977', '#A8774E'][i % 4], marks: i % 3 === 0, label: i % 3 === 1, tape: false })),
+        .map(([r, a, b], i) => ({ obj: 'cardboard', x: a, y: r, w: b - a + 1, h: 34 - r, color: ['#C49A66', '#B4855A', '#CDA977', '#A8774E'][i % 4], marks: i % 3 === 0, label: i % 3 === 1, tape: false, pic: `closet-books-${34 - r}`, picBox: [0, 0, 0, 0] })), // [issue #71] stacks of paperbacks and comics, spine-on (were skinny box towers)
       { obj: 'wood', x: 4, y: 11, w: 4, h: 1, color: '#E6DCCB', pic: 'wall-shelf-short', picBox: [0, 0, 0, 1.94] }, // Hump's ledge: [issue #70] a plank shelf on iron brackets
       { obj: 'wood', x: 70, y: 2, w: 9, h: 1, color: '#E6DCCB', pic: 'wall-shelf', picBox: [0, 0, 0, 1.94] },      // the top shelf (its brackets hang 2 T under it)
       { obj: 'wood', x: 82, y: 14, w: 14, h: 1, color: '#B08A62' },                // the shelf to the desk
@@ -69,8 +76,13 @@ export default {
     paint: [
       { obj: 'stone', x: 56, y: 0, w: 8, h: 8, color: '#9FA9C9' },                 // the painted wall round the window
       { obj: 'wood', x: 46, y: 8, w: 9, h: 1, color: '#EDE3D2', pic: 'wall-shelf', picBox: [0, 0, 0, 1.94] }, // the shelf under the window: [issue #70] a plank on iron brackets
-      pillow(36, 24, 6, 2, '#E9D2C8', 'stripe'), pillow(42, 22, 4, 4, '#C9D6EC', 'dots'), pillow(46, 20, 4, 6, '#E6C9A8'),
-      pillow(50, 18, 4, 8, '#D7B4C8', 'stripe'), { obj: 'wood', x: 54, y: 16, w: 10, h: 10, color: '#8A6444', doors: 2 },  // the headboard
+      // [issue #71] the "pillows" (upright pillars) are a pile of soft toys against the headboard: a caterpillar, a chick,
+      // a lop-eared bunny and a teddy leaning over it; the wardrobe on the mattress is the bed's pine headboard end
+      { ...pillow(36, 24, 6, 2, '#E9D2C8', 'stripe'), pic: 'plush-caterpillar', picBox: [0, 0, 0, 0] },
+      { ...pillow(42, 22, 4, 4, '#C9D6EC', 'dots'), pic: 'plush-chick', picBox: [0, 0, 0, 0] },
+      { ...pillow(46, 20, 4, 6, '#E6C9A8'), pic: 'plush-bunny', picBox: [0, 0, 0, 0] },
+      { ...pillow(50, 18, 4, 8, '#D7B4C8', 'stripe'), pic: 'plush-teddy', picBox: [-0.5, 0, 0, 0] },
+      { obj: 'wood', x: 54, y: 16, w: 10, h: 10, color: '#8A6444', doors: 2, pic: 'bookcase-headboard', picBox: [0, 0, 0, 0] }, // the headboard
       { obj: 'fabric', x: 14, y: 22, w: 6, h: 4, color: '#C8564B', pattern: 'plaid', accent: '#F2C46D' }, // a folded quilt
       { obj: 'fabric', x: 12, y: 24, w: 2, h: 2, color: '#B7A6D3', pattern: 'dots', accent: '#F4EBDD' }, // a rolled sock
       { obj: 'fabric', x: 1, y: 26, w: 62, h: 10, color: '#8DA2D0', pattern: 'quilt', accent: '#F4EBDD' }, // the bedspread

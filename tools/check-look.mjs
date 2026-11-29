@@ -8,6 +8,8 @@
 //   node tools/check-look.mjs --grid kit-stove    (just the grid, with column numbers)
 import { ZONES } from '../game/data/rooms/index.js';
 import { LOOK } from '../game/data/look/index.js';
+import { ASSET_FILES } from '../game/data/assets.js';
+const FILES = new Set(ASSET_FILES);
 
 const args = process.argv.slice(2);
 const show = args.includes('--show') ? args[args.indexOf('--show') + 1] : null;
@@ -44,7 +46,10 @@ for (const [id, L] of Object.entries(LOOK)) {
   // [issue #67] back: things painted behind the platforms (a leg run down to the floor, a board, a chain)
   (L.back || []).forEach((p, i) => {
     const tag = `back ${i}`;
-    if (p.obj) {
+    if (p.pic) { // [issue #71] a picture behind the platforms: inside the room, its file served
+      if (!(p.w > 0) || !(p.h > 0) || p.x < -1 || p.y < -1 || p.x + p.w > W + 1 || p.y + p.h > H + 1) { console.log(`!! ${id} ${tag}: back picture ${p.pic} outside the room (${W}x${H})`); bad++; }
+      if (!FILES.has(`props/${p.pic}.webp`)) { console.log(`!! ${id} ${tag}: no picture props/${p.pic}.webp`); bad++; }
+    } else if (p.obj) {
       if (!OBJ.has(p.obj)) { console.log(`!! ${id} ${tag}: unknown obj '${p.obj}'`); bad++; }
       if (p.x < 0 || p.y < 0 || p.x + p.w > W || p.y + p.h > H) { console.log(`!! ${id} ${tag}: outside the room (${W}x${H})`); bad++; }
     } else if (p.chain) {
@@ -58,7 +63,7 @@ for (const [id, L] of Object.entries(LOOK)) {
       const [x0, x1, y0, y1] = p.stand;
       if (!(x1 > x0) || !(y1 > y0) || x0 < 0 || x1 > W || y0 < 0 || y1 >= H) { console.log(`!! ${id} ${tag}: bad stand`); bad++; }
       else for (const x of [Math.floor(x0), Math.ceil(x1) - 1]) if (!SOLID.has(r.grid[y1]?.[x])) { console.log(`!! ${id} ${tag}: a foot at ${x} stands on nothing (row ${y1})`); bad++; }
-    } else { console.log(`!! ${id} ${tag}: needs obj, chain, bail or stand`); bad++; }
+    } else { console.log(`!! ${id} ${tag}: needs pic, obj, chain, bail or stand`); bad++; }
   });
   if (show === id) {
     const g = r.grid.map((row) => row.split(''));

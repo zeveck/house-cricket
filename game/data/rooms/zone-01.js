@@ -207,10 +207,7 @@ export default {
       grid: desk(),
       bg: { v: 'b', x: 0.6 },
       decor: [
-        { prop: 'drawer-pull', x: 12, y: 45.9, h: 1.5 }, { prop: 'drawer-pull', x: 12, y: 41.9, h: 1.5 },
-        { prop: 'drawer-pull', x: 12, y: 37.9, h: 1.5 }, { prop: 'drawer-pull', x: 12, y: 33.9, h: 1.5 },
-        { prop: 'drawer-pull', x: 12, y: 29.9, h: 1.5 }, { prop: 'drawer-pull', x: 12, y: 25.9, h: 1.5 },
-        { prop: 'drawer-pull', x: 12, y: 21.9, h: 1.5 },
+        // [issue #71] the side drawers' pulls went with them: they are peg trays now (look-a.js)
         { prop: 'cork', x: 5.5, y: 35, h: 0.9, layer: 'mid' }, // [request 28 #59] on the block (the book here was cricket-sized)
         { prop: 'pin', x: 4.5, y: 31.6, h: 0.6, rot: 0.3 },
         { prop: 'spool', x: 7, y: 27.2, h: 2.2, haze: 0.3 },
@@ -252,7 +249,7 @@ export default {
       bg: { v: 'b', x: 0.3, y: 0.4 },
       motes: true,
       decor: [
-        { prop: 'marble', x: 39, y: 23, h: 0.65 },
+        { prop: 'marble', x: 39, y: 23.45, h: 0.65 }, // [issue #71] down on the plush caterpillar's back
         { prop: 'bottle-cap', x: 47.5, y: 19, h: 0.7 },
         { prop: 'marble', x: 55, y: 15, h: 0.65 },
         { prop: 'book-tent', x: 24, y: 25, h: 2.6, layer: 'back', haze: 0.25 },

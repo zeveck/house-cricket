@@ -461,6 +461,13 @@ const SEAT_PATTERNS = new Set(ZONES.flatMap((z) => z.rooms).flatMap((d) => [...(
         if (!files.has(`props/${r.pic}.webp`)) errs.push(`${where}: no picture props/${r.pic}.webp`);
         if (!r.obj) errs.push(`${where}: a block picture needs an obj painter (its stand-in until the picture arrives)`);
         for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+          // [issue #71] a checkpoint or secret set into a block (bed-closet's flag at 20,33, pan-high's song seed in the
+          // cereal): its tile is open, drawn over the picture (a picCut picture shows it as a hole)
+          if (!BLOCK_KINDS.has(room.base[y * room.tw + x]) && room.entities.some((e) => (e.type === 'checkpoint' || e.type === 'secret') && e.x === x && e.y === y)) continue;
+          // [issue #73] a gate's tiles (solid while shut: the photo frame's side) and a picture's clear middle (picHole)
+          if (!BLOCK_KINDS.has(room.base[y * room.tw + x]) && room.entities.some((e) => e.type === 'gate' && x >= e.x && x < e.x + (e.w || 1) && y >= e.y && y < e.y + (e.h || 1))) continue;
+          if (r.picCut && !BLOCK_KINDS.has(room.base[y * room.tw + x])) continue; // [issue #74] picCut: an open tile is drawn as a hole (att-boxes' cache in the books)
+          if (r.picHole && x >= r.picHole[0] && x < r.picHole[0] + r.picHole[2] && y >= r.picHole[1] && y < r.picHole[1] + r.picHole[3]) continue;
           if (!BLOCK_KINDS.has(room.base[y * room.tw + x])) errs.push(`${where}: tile ${x},${y} is not solid (a block picture covers its block exactly)`);
           else if (first(x, y) !== r) errs.push(`${where}: tile ${x},${y} is painted by an earlier region`);
         }

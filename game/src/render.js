@@ -245,6 +245,7 @@ export class Renderer {
     let n = 0;
     for (const k of terrainKinds(game.room)) if (S.get(terrainPath(k))) n++;
     for (const r of this.regions(game)) for (const k of [r.pic, r.under]) if (k && S.get(propPath(k))) n++;
+    for (const b of roomLook(game.room).back || []) if (b.pic && S.get(propPath(b.pic))) n++; // [issue #71] back pictures
     return n;
   }
   // [issue #70] where a block picture goes (room tiles {x, y, w, h}). picBox: [dx0, dy0, dx1, dy1] tiles added to the
@@ -544,11 +545,27 @@ export class Renderer {
   //     a leg or post run down to the floor, a board behind pins and hooks
   //   { chain: [x, y0, y1] }  a hanging chain at column x (tiles, x is the chain's middle) with a screw eye at y0
   //   { bail: [x0, x1, y] }   a wire handle arched over a box top at row y
+  //   { pic, x, y, w, h, haze?: 0..1 (default 0), flip? }  [issue #71] a picture filling that box (room tiles), behind the
+  //     platforms: a bench's legs, an airer, a toy piano the cricket walks in front of; haze washes only its own pixels
   paintBack(g, game, list, x0, y0, col, tex) {
     if (!list?.length) return;
     const T = TILE, X = (x) => (x - x0) * T, Y = (y) => (y - y0) * T;
     list.forEach((d, i) => {
-      if (d.obj) {
+      if (d.pic) {
+        const img = S.get(propPath(d.pic));
+        if (!img || d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
+        const W = d.w * T, H = d.h * T, hz = d.haze || 0;
+        let src = img;
+        if (hz > 0) { // washed toward the paper on the picture's own pixels (source-atop), never on its clear ground
+          const sc = Math.min(2, img.width / W), cv = document.createElement('canvas'); // at most 2x the drawn size
+          cv.width = Math.max(1, Math.round(W * sc)); cv.height = Math.max(1, Math.round(H * sc));
+          const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(img, 0, 0, cv.width, cv.height);
+          c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(244,235,221,${hz})`; c.fillRect(0, 0, cv.width, cv.height);
+          src = cv;
+        }
+        if (d.flip) { g.save(); g.translate(X(d.x) + W, Y(d.y)); g.scale(-1, 1); g.drawImage(src, 0, 0, W, H); g.restore(); }
+        else g.drawImage(src, X(d.x), Y(d.y), W, H);
+      } else if (d.obj) {
         if (d.x > x0 + SCREEN_W + 1 || d.x + d.w < x0 - 1 || d.y > y0 + SCREEN_H + 1 || d.y + d.h < y0 - 1) return;
         const b = { L: X(d.x), T: Y(d.y), W: d.w * T, H: d.h * T };
         const fill = new Path2D(); fill.rect(b.L, b.T, b.W, b.H);
