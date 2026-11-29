@@ -1613,8 +1613,9 @@ export class Renderer {
     if (!img) return false;
     const h = o.h || 46, w = h * img.width / img.height;
     const bob = Math.abs(Math.sin(((o.t ?? this.t) + hash(name) % 100) / 9)) * (o.bob ?? 2);
-    c.save(); c.translate(x, y - bob); c.scale(o.facing || 1, 1);
-    c.drawImage(img, -w / 2, -h + 2, w, h);
+    c.save(); c.translate(x, y - bob); c.scale(o.facing || 1, o.upright ? -1 : 1);
+    // [issue #69] upright: a picture drawn head-down (a roosting bat) turned over, so she perches on what she stands on
+    if (o.upright) c.drawImage(img, -w / 2, -2, w, h); else c.drawImage(img, -w / 2, -h + 2, w, h);
     c.restore();
     return true;
   }

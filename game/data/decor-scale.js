@@ -37,7 +37,7 @@ export const DECOR_KINDS = {
   // an updraft lift draws its own vent; a decor vent pictures where a sound comes through
   'dryer-vent': { role: 'mechanic', of: 'vent', at: ['sound hole', 'decoy'] },
   'smoke-alarm': { role: 'mechanic', of: 'smoke alarm', at: ['alarm decoy'] },     // [issue #69] 13 cm across
-  'smoke-alarm-wall': { role: 'mechanic', of: 'smoke alarm', at: ['alarm decoy'] }, // only the Study's clock radio now (its own picture is wanted)
+  'clock-radio': { role: 'mechanic', of: 'alarm decoy', at: ['alarm decoy'] },   // the Study's "Bip-bip" clock radio (cubby 2)
   'furnace-grate': { role: 'placed', zones: ['z09-basement', 'lair'], at: ['peeper decoy'] }, // the furnace's, or Peeper's floor register
   'mesh-lid': { role: 'placed', rooms: ['bed-dresser', 'bed-lair', 'dragon-lair'] },             // on the real tanks
   'faucet-handle': { role: 'placed', rooms: ['bath-sink', 'bath-steam', 'laun-sink', 'kit-sink'] }, // on taps, never the stove
@@ -109,12 +109,13 @@ export const DECOR_SCALE = {
   'hide-log': { cm: 5, h: [1.6, 2.2], mount: 'floor' },
   'mesh-lid': { cm: 3, h: [0.9, 1.6], mount: 'hang' },
   'pull-chain': { cm: 10, h: [2.6, 6], mount: 'hang' },
-  'sprites/npcs/velvet.webp': { role: 'character', h: [3.2, 3.8], mount: 'hang' }, // [issue #69] 9 cm bats roosting
+  'sprites/npcs/velvet.webp': { role: 'character', h: [1.1, 3.8], mount: 'hang' }, // [issue #69] 9 cm bats on the roof boards, 3 cm pipistrelles in the 2-tile crawl
   'steam-puff': { cm: 4, h: [1.2, 2], mount: 'air' },
   'furnace-grate': { cm: 8, h: [1, 3.2], mount: 'wall' },
   'dryer-vent': { cm: 8, h: [1.2, 3.2], mount: 'wall' },
   'smoke-alarm': { cm: 7.4, h: [3, 3.2], mount: 'wall' },                    // [issue #69] 13 cm across (drawn 7.4 cm tall), on a ceiling or its wall plate
-  'smoke-alarm-wall': { cm: 4, h: [1.2, 1.2], mount: 'wall' },                // only the Study's clock-radio stand-in (cubby 2)
+  'clock-radio': { cm: 6, h: [2.3, 2.5], mount: 'floor' },                   // 12.5 x 6 cm, on its cubby's plank
+  'smoke-alarm-wall': { retired: 'smoke-alarm (13 cm across), or the Study\'s clock-radio' },
   'hoard-coins': { cm: 2.4, h: [1, 3.5], mount: 'any' },                      // the dragon's hoard (heaps of coins)
   'hoard-pile': { cm: 8, h: [2, 4], mount: 'any' },
   'hoard-buttons': { cm: 4, h: [1.6, 1.8], mount: 'any' },

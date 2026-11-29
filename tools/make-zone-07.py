@@ -188,7 +188,7 @@ r.ent('silverfish', x=26, y=6, range=[18, 40])
 r.ent('sign', x=2, y=51, w=5, text=T_SIGN['floss'])
 r.ent('sign', x=1, y=33, w=4, text=T_SIGN['maze'])
 r.ent('sign', x=2, y=24, w=4, nx=2, text=T_SIGN['hinge'])  # [issue 34] its marker clear of the hinge (the drawer pull)
-r.ent('sign', x=13, y=24, w=4, text=T_SIGN['radio'])
+r.ent('sign', x=17, y=26, w=4, text=T_SIGN['radio'])  # [issue #69 review] on the plank under the clock radio (it fills its own plank)
 r.ent('sign', x=24, y=24, w=4, text=T_SIGN['frog'])
 r.ent('crumbs', x=3, y=24, n=5); r.ent('crumbs', x=14, y=24, n=5); r.ent('crumbs', x=25, y=24, n=5)
 r.put(4, 51, 'k'); r.put(3, 33, 'k'); r.put(22, 6, 'k')
@@ -201,7 +201,7 @@ r.deco('book-row', 57, 51, 9, layer='back', haze=0.4, hazeTop=[0.6, 0.2, 0.9])
 r.deco('marble', 10, 49, 0.65, layer='mid')
 r.deco('marble', 37, 33, 0.65, layer='mid')
 r.deco('drawer-pull', 4.5, 24, 0.9, layer='back')      # cubby 1: a door hinge  [issue 40] these three sit on their cubby's shelf, not over it
-r.deco('smoke-alarm-wall', 15.5, 24, 1.2, layer='back') # cubby 2: the clock radio (the alarm decoy's picture; its sign names it)
+r.deco('clock-radio', 15.5, 24, 2.4, layer='back')     # cubby 2: the clock radio (the alarm decoy's picture; its sign names it); [issue #69] 12.5 x 6 cm
 r.deco('dryer-vent', 26.5, 24, 1.2, layer='back')       # cubby 3: the vent (the peeper decoy's picture; "Peep... from down the vent")
 r.deco('pin', 15, 46, 0.5, layer='back'); r.deco('pin', 31, 41, 0.5, layer='back')
 

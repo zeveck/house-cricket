@@ -596,7 +596,7 @@ function drawMetaWorld() {
     }
     if (e.done || e.type !== 'npc') continue;
     const facing = game.player.cx < e.px + 20 ? -1 : 1, talking = dialog.active && dialog.who?.name === line(`npcs.${e.who}.name`);
-    if (renderer.drawNPC) { renderer.drawNPC(c, e.who, e.px + 20, e.py + 40, { talking, h: e.size || 56, facing, t: renderer.t }); continue; }
+    if (renderer.drawNPC) { renderer.drawNPC(c, e.who, e.px + 20, e.py + 40, { talking, h: e.size || 56, facing, t: renderer.t, upright: e.upright }); continue; }
     const img = S.get(`sprites/npcs/${e.who}.webp`); if (!img) continue;
     const hh = e.size || 56, w = hh * img.width / img.height, bob = Math.abs(Math.sin(renderer.t / 10)) * 2;
     c.save(); c.translate(e.px + 20, e.py + 40 - bob); c.scale(facing, 1); c.drawImage(img, -w / 2, -hh + 2, w, hh); c.restore();
