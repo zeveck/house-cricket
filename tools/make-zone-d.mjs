@@ -212,7 +212,8 @@ function stairFlight() {
   g.box(37, 12, 3, 1, '=').box(38, 10, 3, 1, '=').box(37, 8, 3, 1, '=');  // A2 -> A1: three hardbacks
   g.box(44, 20, 3, 1, '=').box(45, 18, 3, 1, '=').box(44, 16, 3, 1, '='); // half-landing -> A2: a plant pot on a paperback
   g.box(32, 32, 4, 1, '=').box(33, 34, 3, 1, '=');       // B2 -> B1: the toy train on its tunnel (its bottom block in stair-foot)
-  g.mark(36, 2, 'H').mark(42, 3, 'H');                   // coat hangers on A's handrail: optional swings
+  g.mark(36, 2, 'H');                                    // a coat hanger on A's handrail: an optional swing ([review] a second one at (42,3)
+  // let a Floss fling chain reach the pelmet gap without the Glider)
   g.mark(48, 21, 'k').mark(40, 29, 'k');
   return {
     id: 'stair-flight', name: 'The Stairs', x: 16, y: 5,

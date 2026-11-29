@@ -129,7 +129,7 @@ export default {
       { pic: 'hardback-stack', x: 37, y: 8, w: 5, h: 6 },
       { pic: 'paperback-pair', x: 44, y: 20, w: 3.7, h: 2 }, { pic: 'glazed-pot', x: 44, y: 16, w: 4, h: 4 },
       { pic: 'toy-train-stack', x: 32, y: 32, w: 5, h: 4, src: [0, 0, 1, 4 / 6] },            // (its bottom block in stair-foot)
-      { pic: 'coat-hanger', x: 35, y: 2, w: 3, h: 1.85 }, { pic: 'coat-hanger', x: 41, y: 3, w: 3, h: 1.85 }, // hooked on A's handrail
+      { pic: 'coat-hanger', x: 35, y: 2, w: 3, h: 1.85 },                                    // hooked on A's handrail
     ],
     paint: [
       // the dressing gown hung over A2's edge: its side is the wall-jump's other wall (the Booties), its hem over B1
