@@ -327,7 +327,12 @@ export class Renderer {
     // [request 28 #58] bare (look.bare: [{x, y, w, h}]): one-way tiles inside are not painted as planks; a prop
     // drawn there is the surface (the Hall's sleeping vacuum's lid)
     const bare = look.bare || [];
-    const bareAt = (tx, ty) => bare.some((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h);
+    // [issue #71 review] a bare row drawn by a picture (a back picture or a block picture over it: the airer, the
+    // schoolbag, the oven's handle) keeps its plank until that picture has loaded
+    const pics = [...(look.back || []).filter((b) => b.pic).map((b) => ({ ...b, k: b.pic })),
+      ...regions.filter((r) => r.pic && r.picBox).map((r) => ({ ...this.picRect(r), k: r.pic }))];
+    const drawnBy = (tx, ty) => { const on = pics.filter((p) => tx >= p.x && tx < p.x + p.w && ty >= p.y && ty < p.y + p.h); return !on.length || on.some((p) => S.get(propPath(p.k))); };
+    const bareAt = (tx, ty) => bare.some((r) => tx >= r.x && tx < r.x + r.w && ty >= r.y && ty < r.y + r.h) && drawnBy(tx, ty);
     for (const r of racks) this.paintRackPosts(g, r, x0, y0);
     // [issue #72] rails (look.rails: [{x, y, w}]): one-way tiles inside are a chrome towel rail (the cooker's front)
     const rails = look.rails || [];
