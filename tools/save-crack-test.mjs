@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// [issue #79] Old saves at a save crack that has moved (scale pass batch 3: bed-dresser (41,15) -> (14,2), and
+// [issue #79] Old saves at a save crack that has moved (scale pass batch 3: bed-dresser (41,15) -> (15,2), and
 // liv-armchair (8,46) -> (23,33) once #78 moves it). save.js fixCracks: a stored crack whose tile is no longer a
 // save crack in its room becomes the room's crack, in d.crack (Continue), d.returnCrack (the Carrier's Back),
 // meta.cracks (the Post) and meta.lairCrack ("Return to the Carrier"). Loads a save at each old crack headless and
@@ -13,7 +13,7 @@ import { ensure } from '../game/src/meta.js';
 let pass = 0, fail = 0;
 const ok = (c, label) => { if (c) pass++; else { fail++; console.log('  FAIL', label); } };
 const MOVED = [
-  { room: 'bed-dresser', old: [41, 15], now: [14, 2] },   // #79
+  { room: 'bed-dresser', old: [41, 15], now: [15, 2] },   // #79
   { room: 'liv-armchair', old: [8, 46], now: [23, 33] },  // #78 (part D)
 ];
 const fresh = () => { const g = new Game(ZONES); g.startAt('bed-carrier', undefined, undefined, { items: [], party: ['pip'] }); ensure(g); return g; };

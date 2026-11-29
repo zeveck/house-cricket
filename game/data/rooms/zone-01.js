@@ -117,10 +117,12 @@ function dresser() {
   g.row(38, 16, 19, '=');                     // a drawer pulled right out (paper and crayons in it)
   g.row(58, 16, 3, '=');                      // the heat lamp's plug in its wall socket: a rest in the shaft
   // the face climb: the plinth's toe (row 32, the chest's whole width), then whole drawers left ajar, one drawer (2 rows)
-  // apart, the right bank (cols 31-55) and the left bank (cols 5-28) in turn: you stand on the drawer front's top edge
+  // apart, the right bank (cols 30-55) and the left bank (cols 5-29) in turn: you stand on the drawer front's top edge.
+  // Pulled out, each drawer's side stands out over the stile between the banks (cols 29-30), so a bank-to-bank hop is
+  // 2 straight up (a Jump 2 climb)
   g.row(3, 32, 54, '=');
-  for (let r = 30; r >= 18; r -= 2) if ((30 - r) % 4 === 0) g.row(31, r, 25, '='); else g.row(5, r, 24, '=');
-  g.put(14, 2, 'S');                          // the save crack beside Duchess's door, under the vent
+  for (let r = 30; r >= 18; r -= 2) if ((30 - r) % 4 === 0) g.row(30, r, 26, '='); else g.row(5, r, 25, '=');
+  g.put(15, 2, 'S');                          // the save crack beside Duchess's door (12-13), under the vent
   g.put(8, 33, 'k').put(34, 33, 'k').put(46, 15, 'k');
   return g.rows();
 }

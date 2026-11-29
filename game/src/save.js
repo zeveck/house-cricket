@@ -94,6 +94,7 @@ export function fixCrack(world, c) {
   const r = world.rooms[c.room];
   const saves = r?.entities?.filter((e) => e.type === 'save') || [];
   if (!saves.length || saves.some((s) => s.x === c.tx && s.y === c.ty)) return c;
+  // on purpose: any other tile is snapped too, e.g. a returnCrack from A.here() (where you stood) in a room with cracks
   const s = saves.reduce((a, b) => (Math.hypot(b.x - c.tx, b.y - c.ty) < Math.hypot(a.x - c.tx, a.y - c.ty) ? b : a));
   return { ...c, tx: s.x, ty: s.y };
 }

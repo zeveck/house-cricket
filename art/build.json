@@ -1308,15 +1308,15 @@
 ]
 },
 "props/drawer-lip-ajar.webp": {
-"src": "bccc1408b435582469899cfd8db11599f20d6c86",
+"src": "29c75c13634921f8f65d197a6ef96ba649b2e6df",
 "set": {
 "q": 90,
 "m": 6,
-"max": 244
+"max": 1533
 },
 "size": [
-244,
-80
+1533,
+174
 ]
 },
 "props/drawer-open.webp": {

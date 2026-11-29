@@ -105,12 +105,15 @@ export default {
     // [issue #79] a 140 x 77 cm painted plan chest (two banks of 5 cm drawers) right under Duchess's tank: the face is
     // drawn behind (2..58, 3..34; its top board, row 3, and its right end, col 57, are the solids); the open drawer
     // (row 16), the plinth (row 32), the drawers left ajar on the face (rows 18-30, the banks in turn) and the heat
-    // lamp's plug in the shaft (row 16) are the one-ways. Overhead (row 0) the tank's base frame and the torn vent strip (the flap); a foot of the frame on
-    // the chest top at (9,2).
+    // lamp's plug in the shaft (row 16) are the one-ways. Overhead (row 0) the tank's base frame and the torn vent strip
+    // (the flap); a foot of the frame on the chest top at (9,2).
     back: [
       { pic: 'plan-chest-face', x: 2, y: 3, w: 56, h: 31 },
-      // the ajar drawers: the dark gap over each one's front and its lit top edge (the lip picture's top band, src)
-      ...[30, 28, 26, 24, 22, 20, 18].map((r) => ({ pic: 'drawer-lip-ajar', src: [0, 0, 1, 0.47], ...((30 - r) % 4 === 0 ? { x: 30.67, w: 24.88 } : { x: 4.33, w: 24.87 }), y: r - 0.45, h: 0.61 })), // its lit edge on row r
+      // [issue #79 review] the ajar drawers, whole drawers pulled out: their papers and crayons above the front's lit top
+      // edge (the ledge row r), a shadow under it, and its side standing out over the stile (left bank: 29.2-29.9,
+      // flipped; right bank: 30.0-30.7)
+      ...[30, 26, 22, 18].map((r) => ({ pic: 'drawer-lip-ajar', x: 30, w: 25.55, y: r - 0.8, h: 2.9 })),
+      ...[28, 24, 20].map((r) => ({ pic: 'drawer-lip-ajar', flip: true, x: 4.33, w: 25.55, y: r - 0.8, h: 2.9 })),
       { pic: 'drawer-open', x: 38, y: 14, w: 19, h: 3 },
       { pic: 'plug-flex', x: 58, y: 1, w: 3, h: 17 },
       { pic: 'tank-vent', x: 10, y: 0, w: 6, h: 1.27 },
