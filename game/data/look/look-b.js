@@ -74,13 +74,22 @@ export default {
 
   // ---- zone 5: the Laundry ----
   'laun-stairs': {
+    // [issue #80] pictures only (no grid change): the stair head is the bottom step of the stair down from the Kitchen's
+    // hatch (pine boards under a nosing; the step above it is the Kitchen floor itself, so no flight is drawn behind:
+    // laun-flight-back's 3-cm steps would sit on a 27-cm step); laundry things lined up against it, each 5 cm taller
+    // (a pot of pegs, fabric softener, bleach, spray starch); the hatch's knotted pull-rope hangs where the one-way
+    // rungs are, a knot on each
+    bare: [{ x: 18, y: 0, w: 2, h: 1 }, { x: 18, y: 2, w: 2, h: 1 }, { x: 18, y: 4, w: 2, h: 1 }, { x: 18, y: 6, w: 2, h: 1 }],
+    back: [
+      { pic: 'knotted-rope', x: 18, y: 0, w: 2, h: 7.5 },                                     // the hatch's pull-rope
+    ],
     paint: [
-      { obj: 'wood', x: 1, y: 10, w: 2, h: 6, color: '#8C6A4E', grain: 'v' },       // the post beside the shaft
-      { obj: 'wood', x: 13, y: 14, w: 2, h: 2, color: '#A2805E' },                  // the steps up
-      { obj: 'wood', x: 15, y: 12, w: 2, h: 4, color: '#987656' },
-      { obj: 'wood', x: 17, y: 10, w: 2, h: 6, color: '#A2805E' },
-      { obj: 'wood', x: 19, y: 8, w: 2, h: 8, color: '#987656' },
-      { obj: 'wood', x: 21, y: 7, w: 32, h: 9, color: '#8C6A4E', grain: 'h', planks: 40 }, // the stair head landing
+      { obj: 'metal', x: 1, y: 10, w: 2, h: 8, color: '#CFCAC0', axis: 'v', bands: 60 },     // the sink room's waste pipe beside the shaft
+      { obj: 'cardboard', x: 13, y: 14, w: 2, h: 4, color: '#C46A44', pic: 'peg-pot', picW: 1.25 }, // a pot of pegs
+      { obj: 'porcelain', x: 15, y: 12, w: 2, h: 6, color: '#B9C2E0', pic: 'softener-bottle', picBox: [0, 0, 0, 0] }, // fabric softener
+      { obj: 'porcelain', x: 17, y: 10, w: 2, h: 8, color: '#E8EAE4', pic: 'bleach-bottle', picBox: [0, 0, 0, 0] },  // bleach
+      { obj: 'metal', x: 19, y: 8, w: 2, h: 10, color: '#C8C6DA', axis: 'v', pic: 'starch-can', picBox: [0, 0, 0, 0] }, // a can of spray starch
+      { obj: 'wood', x: 21, y: 7, w: 32, h: 11, color: '#8C6A4E', grain: 'h', planks: 40, pic: 'landing-face', picBox: [0, 0, 0, 0] }, // the stair's bottom landing
       { obj: 'stone', x: 63, y: 0, w: 1, h: 16, color: '#B7A6D3' },                 // the painted wall by the lair door
     ],
   },

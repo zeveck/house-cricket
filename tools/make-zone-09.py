@@ -35,28 +35,43 @@ r.fill(1, 4, 22, 2, '#')                   # stair head under the hole
 r.put(14, 3, 'P')
 r.plat(15, 2, 3); r.plat(12, 0, 2)         # [cracks] two treads up under the laundry hole: once the rubble is
                                            # pounded you can climb back to laun-washer (the only way out before the Feather)
-for k in range(10):                        # flight 1: down to the right
-    r.plat(23 + 3 * k, 5 + k, 3)
-r.fill(53, 16, 10, 2, '#')                 # landing 1 (right)
-for k in range(17):                        # flight 2: down to the left ([cracks] was 14 steps: its last
-    r.plat(50 - 3 * k, 17 + k, 3)          # one sat 5 rows over landing 2, so nobody climbed back up)
-r.fill(1, 35, 10, 2, '#')                  # landing 2 (left)
-for k in range(15):                        # flight 3: down to the right
-    r.plat(11 + 3 * k, 36 + k, 3)
+# [issue #80] an open-tread cellar stair at true size: 6 risers of 8 rows (20 cm), three plank treads and two
+# landings between the stair head and the floor (was 42 one-row slats). A riser is a wall to a cricket, so each has
+# the way up stored on the step below it: three 3x1 one-way rows 2 apart (paint tins, preserves, bottle crates, a box
+# of bulbs and a rope coil, a broom head; look-c draws them), then a 2-row hop onto the tread above. Going down is a
+# drop off each tread's end; the flights switch back under each other (open treads: no risers to walk through).
+STEPS = [                                  # (x, y) of the three ledges, bottom first
+    [(23, 10), (24, 8), (23, 6)],          # T1 -> the stair head
+    [(33, 18), (34, 16), (33, 14)],        # landing 1 -> T1
+    [(30, 26), (29, 24), (30, 22)],        # T2 -> landing 1
+    [(17, 34), (16, 32), (17, 30)],        # landing 2 -> T2
+    [(21, 42), (22, 40), (21, 38)],        # T3 -> landing 2
+    [(33, 50), (34, 48), (33, 46)],        # the floor -> T3
+]
+r.fill(23, 12, 10, 1, '#')                 # T1, a plank tread
+r.fill(33, 20, 30, 2, '#')                 # landing 1 (right): the turn
+r.fill(21, 28, 12, 1, '#')                 # T2
+r.fill(1, 36, 20, 2, '#')                  # landing 2 (left)
+r.fill(21, 44, 12, 1, '#')                 # T3
+for stack in STEPS:
+    for x, y in stack:
+        r.plat(x, y, 3)
 r.floor(52)
 r.clear(63, 48, 1, 4)                      # exit right (rows 12-15 of cell 9,13)
 r.put(6, 51, 'S')
-r.put(3, 34, 'k'); r.put(60, 15, 'k')
+r.put(3, 35, 'k'); r.put(60, 19, 'k')     # on the new landings
 r.ent('sign', x=13, y=3, w=7, text='{use} flashes the Glow Bead. Night creatures hate it.')
 r.ent('sign', x=2, y=51, w=8, text='It\'s too dark to see. Something down there is listening.')
-r.ent('cellarspider', x=33, y=1, drop=5)
-r.ent('cellarspider', x=44, y=14, drop=3)
-r.ent('cellarspider', x=24, y=28, drop=10)
-r.ent('cellarspider', x=45, y=37, drop=8)
+# [issue #80] one over each flight's walk, as before, each dropping to the tread under it (bottom = its surface)
+r.ent('cellarspider', x=29, y=5, drop=6)   # over T1
+r.ent('cellarspider', x=41, y=13, drop=6)  # over landing 1
+r.ent('cellarspider', x=25, y=21, drop=6)  # over T2
+r.ent('cellarspider', x=27, y=37, drop=6)  # over T3
 r.deco('pull-chain', 20, 3, 3.5, layer='back')
 r.deco('spool', 4, 3, 2.2, layer='back', haze=0.3)
-r.deco('pebble', 58, 15, 0.9, layer='back')  # [issue 40] was a tilted die
-r.deco('pebble-chip', 6, 34, 0.6, layer='mid')
+r.deco('pebble', 58, 19, 0.9, layer='back')  # [issue 40] was a tilted die
+r.deco('pebble-chip', 6, 35, 0.6, layer='mid')
+r.deco('bottle-cap', 32, 11, 0.75, layer='mid')   # [issue #80] at T1's end (screen 1,0 keeps a small thing)
 r.deco('sock-long', 20, 51, 2.1, layer='back', haze=0.25)
 r.deco('bottle-cap', 30, 51, 0.75, layer='mid')
 r.deco('pebble', 50, 51, 0.9, layer='mid')

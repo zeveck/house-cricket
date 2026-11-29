@@ -179,7 +179,7 @@ export const ROOMS = [
 
   // ===== z05 Laundry (x 2-9, y 9-10) =====
   R('laun-stairs', 'z05-laundry', 'The Laundry Stairs', 5, 9, 2, 1, { purpose: ['start', 'save', 'lairDoor'],
-    brief: 'You come down from the Kitchen\'s floor hole (top, cols 18-25 of x 5) onto the stair head. Save crack 1 (zone start) at the stair foot, bottom-left. The stairs go down-left to the sink room below (bottom edge). From the stair head, a ledge sticks out right over the open drop: 10 tiles of air to the lair door on the right edge (Peridot\'s ceiling, y 9): glide only (Glider is the gate). Save crack 2 and the "Ready?" card sit at the stair head beside the ledge. Earwigs block the steps with their pincers (kick the tail end).',
+    brief: 'You come down from the Kitchen\'s floor hole (top, cols 18-25 of x 5) by the hatch\'s knotted pull-rope (one-way rungs, a knot on each) onto the stair head, the bottom step of the stair down from the Kitchen (a 27-cm pine step). A pot of pegs, fabric softener, bleach and spray starch stand against it, each 5 cm taller: the steps down to the floor. Save crack 1 (zone start) at the stair foot, bottom-left. The stairs go down-left to the sink room below (bottom edge). From the stair head, a ledge sticks out right over the open drop: 10 tiles of air to the lair door on the right edge (Peridot\'s ceiling, y 9): glide only (Glider is the gate). Save crack 2 and the "Ready?" card sit at the stair head beside the ledge. Earwigs block the steps with their pincers (kick the tail end).',
     save: 2, lairDoor: 'laun-lair', enemies: ['earwig'], gates: ['glide'] }),
   R('laun-sink', 'z05-laundry', 'The Utility Sink', 5, 10, 2, 1, { purpose: ['thermostat', 'traversal'],
     brief: 'Below the stairs: a washing-up bowl on an upturned crate, shoe-polish tins, a pot of pegs, and the window well. Thermostat lock (Frost): the fan heater by the step stool at the right is warm, the window well at the left is cold; target 72°F, opens a crumb cache. Clothes moths flutter toward the window light (lure them with the Glow Bead later). Left to the dryer, right to the washer.',
@@ -268,7 +268,7 @@ export const ROOMS = [
 
   // ===== z09 Basement (x 8-24, y 11-13); dark rooms (needs the Glow Bead) except the furnace room, lit by its glow =====
   R('bas-stairs', 'z09-basement', 'The Basement Stairs', 8, 11, 2, 3, { purpose: ['start', 'save'], dark: true, needs: 'glow',
-    brief: 'Rickety open stairs down from the Laundry floor (top, cols 12-17 of x 8). New: darkness (light radius 60 px, 240 with the Glow Bead). Cellar spiders drop on silk (time it). Save crack 1 (zone start) at the bottom.',
+    brief: 'Rickety open stairs down from the Laundry floor (top, cols 12-17 of x 8): [issue #80] a true-size cellar stair, three pine plank treads and two landings on diagonal stringers, each riser 8 rows (20 cm); each riser is climbed by things stored on the step below it (paint tins, jars of preserves, bottle crates, a box of bulbs and a rope coil, a broom head: three one-way rows 2 apart, then a hop), going down is a drop off each tread. New: darkness (light radius 60 px, 240 with the Glow Bead). Cellar spiders drop on silk (time it). Save crack 1 (zone start) at the bottom.',
     save: 1, enemies: ['cellarspider'] }),
   R('bas-storage', 'z09-basement', 'The Storage Boxes', 10, 12, 3, 2, { purpose: ['sneak', 'secret'], dark: true, needs: 'glow',
     brief: 'Sneak section: darkling beetles plod around stacked boxes and paint cans. Hide in paint-can lids and under box flaps. A house centipede runs the walls (flash the Glow Bead to stun it). A beetle nest corridor with no hiding spots at all: only the Cellophane Cloak gets through (song-seed).',
@@ -395,7 +395,7 @@ export const LINKS = [
   L('kit-table', 'kit-undersink', 'right', [9, 8], DOOR, { kind: 'oneWay', oneWay: 'a->b', note: 'the dishwasher: one-way rungs on its west face, a G face on the east' }),
   L('kit-table', 'kit-pantrydoor', 'left', [7, 8], DOOR),
   X('kit-pantrydoor', 'pan-door', 'left', [5, 8], DOOR, { kind: 'water', item: 'raft', where: 'a' }, { note: 'the spill (~) is inside kit-pantrydoor; pan-door\'s floor at rows 16-17' }),
-  X('kit-pantrydoor', 'laun-stairs', 'bottom', [5, 8], [18, 19], { kind: 'water', item: 'raft', where: 'a' }, { note: 'the head of the laundry stairs; laun-stairs leaves its top row open at cols 18-25 of x 5 ([playtest] the kitchen side opens at 18-19 over a ladder of one-way rungs: an 8-wide hole cut the Pantry off, and the Laundry had no way back up)' }),
+  X('kit-pantrydoor', 'laun-stairs', 'bottom', [5, 8], [18, 19], { kind: 'water', item: 'raft', where: 'a' }, { note: 'the head of the laundry stairs; laun-stairs leaves its top row open at cols 18-25 of x 5 ([playtest] the kitchen side opens at 18-19 over a ladder of one-way rungs, [issue #80] drawn as the hatch\'s knotted pull-rope, a knot on each: an 8-wide hole cut the Pantry off, and the Laundry had no way back up)' }),
   // pantry
   L('pan-door', 'pan-high', 'top', [4, 7], [8, 23], { kind: 'height', item: 'band', where: 'a' }),
   L('pan-door', 'pan-floor', 'left', [4, 8], DOOR),

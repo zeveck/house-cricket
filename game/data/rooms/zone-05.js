@@ -14,7 +14,7 @@ st.r(1, 10, 2, 8);                                   // the post beside the shaf
 st.r(13, 14, 2, 4).r(15, 12, 2, 6).r(17, 10, 2, 8).r(19, 8, 2, 10); // the steps up
 st.r(21, 7, 32, 11);                                 // the stair head landing (the ledge sticks out to col 52)
 st.r(53, 7, 10, 11, '.');                            // the drop beside the ledge: falls into the sink room
-// [playtest] a ladder of one-way rungs up the stair head to the Kitchen's floor hole (cols 18-19): the Laundry had no
+// [playtest] a ladder of one-way rungs ([issue #80] drawn as the hatch's knotted pull-rope, look-b) up the stair head to the Kitchen's floor hole (cols 18-19): the Laundry had no
 // way back up (its only other way out, to the Basement, needs the Glow Bead from the Study, which needs the Glider from here)
 st.r(18, 6, 2, 1, '=').r(18, 4, 2, 1, '=').r(18, 2, 2, 1, '=').r(18, 0, 2, 1, '=');
 
@@ -116,7 +116,7 @@ export default {
         { type: 'earwig', x: 44, y: 6, range: [38, 44], dir: 1 },
         { type: 'sign', x: 49, y: 6, w: 4, text: 'Too far to jump. If only you could float across.' },
         { type: 'sign', x: 5, y: 15, w: 3, nx: 7, text: 'Down to the sink. Wall-jump back up the shaft.' }, // [issue 9] the note at the shaft's lip
-        { type: 'sign', x: 21, y: 6, w: 3, text: 'Up the rungs to the Kitchen.' }, // [playtest] the ladder
+        { type: 'sign', x: 21, y: 6, w: 3, text: 'Up the knotted rope to the Kitchen.' }, // [playtest] the ladder ([issue #80] the hatch's knotted rope)
       ],
     },
     {

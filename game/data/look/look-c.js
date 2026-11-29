@@ -137,10 +137,39 @@ export default {
 
   // ---- zone 9: the Basement (foundation walls stay stone) ----
   'bas-stairs': {
+    // [issue #80] an open-tread cellar stair at true size: pine plank treads (T1, T2, T3) and two landings on diagonal
+    // stringers (one board per flight, flipped for the flights going down to the right), the landings on posts, and
+    // on each step the way up: things stored on the stairs, stacked three high (their tops the one-way rows)
+    bare: [
+      ...[[23, 10], [24, 8], [23, 6], [33, 18], [34, 16], [33, 14], [30, 26], [29, 24], [30, 22],
+        [17, 34], [16, 32], [17, 30], [21, 42], [22, 40], [21, 38], [33, 50], [34, 48], [33, 46]].map(([x, y]) => ({ x, y, w: 3, h: 1 })),
+    ],
+    back: [
+      { pic: 'cellar-stringer', x: 22, y: 4.6, w: 22, h: 16.4, flip: true, haze: 0.08 },     // flight 1: the head -> T1 -> landing 1
+      { pic: 'cellar-stringer', x: 9, y: 20.6, w: 25, h: 16.4, haze: 0.08 },                 // flight 2: landing 1 -> T2 -> landing 2
+      { pic: 'cellar-stringer', x: 20, y: 36.6, w: 25, h: 16.4, flip: true, haze: 0.08 },    // flight 3: landing 2 -> T3 -> the floor
+      { obj: 'wood', x: 54, y: 22, w: 1, h: 30, color: '#6E5038', grain: 'v', join: 'top' }, // landing 1's post
+      { obj: 'wood', x: 15, y: 38, w: 1, h: 14, color: '#6E5038', grain: 'v', join: 'top' }, // landing 2's post
+      // the ways up, bottom first: a crate of empty bottles, a box of bulbs, a broom head and a jar of nails (T1 -> head)
+      { pic: 'bottle-crate', x: 23, y: 10, w: 3, h: 2 }, { pic: 'bulb-box', x: 24, y: 8, w: 3, h: 2 }, { pic: 'broom-head', x: 23, y: 6, w: 3, h: 2 },
+      // tins of paint (landing 1 -> T1)
+      { pic: 'paint-pot-b', x: 33.3, y: 18, w: 2.4, h: 2 }, { pic: 'paint-pot', x: 34.3, y: 16, w: 2.4, h: 2 }, { pic: 'paint-pot-b', x: 33.3, y: 14, w: 2.4, h: 2, flip: true },
+      // a box of light bulbs and a coil of rope (T2 -> landing 1)
+      { pic: 'bulb-box', x: 30, y: 26, w: 3, h: 2 }, { pic: 'rope-coil', x: 29, y: 24, w: 3, h: 2 }, { pic: 'bulb-box', x: 30, y: 22, w: 3, h: 2, flip: true },
+      // crates of empty bottles and a jar (landing 2 -> T2)
+      { pic: 'bottle-crate', x: 17, y: 34, w: 3, h: 2 }, { pic: 'bottle-crate', x: 16, y: 32, w: 3, h: 2, flip: true }, { pic: 'jar-preserves', x: 17, y: 30, w: 3, h: 2 },
+      // jars of preserves (T3 -> landing 2)
+      { pic: 'jar-preserves', x: 21, y: 42, w: 3, h: 2 }, { pic: 'jar-preserves', x: 22, y: 40, w: 3, h: 2, flip: true }, { pic: 'jar-preserves', x: 21, y: 38, w: 3, h: 2 },
+      // tins of paint (the floor -> T3)
+      { pic: 'paint-pot', x: 33.3, y: 50, w: 2.4, h: 2 }, { pic: 'paint-pot-b', x: 34.3, y: 48, w: 2.4, h: 2 }, { pic: 'paint-pot', x: 33.3, y: 46, w: 2.4, h: 2, flip: true },
+    ],
     paint: [
       { obj: 'wood', x: 1, y: 4, w: 22, h: 2, color: '#8A6A4A', grain: 'h' },            // the stair head
-      { obj: 'wood', x: 53, y: 16, w: 10, h: 2, color: '#7E5E40', grain: 'h' },          // landing 1
-      { obj: 'wood', x: 1, y: 35, w: 10, h: 2, color: '#7E5E40', grain: 'h' },           // landing 2
+      { obj: 'wood', x: 23, y: 12, w: 10, h: 1, color: '#A07C56', grain: 'h', tread: true, nails: [28] },  // T1
+      { obj: 'wood', x: 33, y: 20, w: 30, h: 2, color: '#7E5E40', grain: 'h', tread: true, nails: [42] },  // landing 1
+      { obj: 'wood', x: 21, y: 28, w: 12, h: 1, color: '#A07C56', grain: 'h', tread: true, nails: [21.6] }, // T2
+      { obj: 'wood', x: 1, y: 36, w: 20, h: 2, color: '#7E5E40', grain: 'h', tread: true, nails: [11] },   // landing 2
+      { obj: 'wood', x: 21, y: 44, w: 12, h: 1, color: '#A07C56', grain: 'h', tread: true, nails: [32.4] }, // T3
     ],
   },
   'bas-storage': {

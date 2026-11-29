@@ -44,9 +44,10 @@ if (want('path')) {
   if (process.env.TRACE) { const st = a._step.bind(a); const [f0, f1] = process.env.TRACE.split(',').map(Number); a._step = (n = 1) => { for (let i = 0; i < n; i++) { st(1); if (a.f >= f0 && a.f <= f1 && a.f % 3 === 0) { const g = a.g; console.log(a.f, g.player.state, (g.player.cx / T).toFixed(2), ((g.player.y + g.player.h) / T).toFixed(2), g.enemies.filter((e) => e.type === 'beetle').map((e) => `${((e.x + e.w / 2) / T).toFixed(1)},${((e.y + e.h) / T).toFixed(1)},${e.dir}`).join(' ')); } } }; }
   a.g.emit = (t, d = {}) => { if (t === 'hurt' || t === 'pit') { const g = a.g; const near = (g.enemies || []).map((e) => [e.type, Math.round(Math.hypot(e.x + e.w / 2 - g.player.cx, e.y + e.h / 2 - g.player.cy))]).sort((x, y) => x[1] - y[1])[0]; console.log('   HURT', t, g.room.id, a.f, Math.round(g.player.cx / T), Math.round(g.player.cy / T), JSON.stringify(near)); } return em(t, d); };
   a.wait(20).log('start');
-  // down the three flights
-  a.down(R).until((g) => ground(g) && ty(g) > 15.5 && tx(g) > 54, 900, 'landing 1').log('landing 1').up(R)
-    .down(L).until((g) => ground(g) && ty(g) > 34.5 && tx(g) < 10, 900, 'landing 2').log('landing 2').up(L)
+  // down the cellar stair ([issue #80] three plank treads and two landings: a drop off each tread's end, over the
+  // things stored on the steps)
+  a.down(R).until((g) => ground(g) && ty(g) > 19.5 && tx(g) > 54, 900, 'landing 1').log('landing 1').up(R)
+    .down(L).until((g) => ground(g) && ty(g) > 35.5 && tx(g) < 10, 900, 'landing 2').log('landing 2').up(L)
     .down(R).until(inRoom('bas-storage'), 900, 'storage').log('storage');
   // the beetle sneak: hide in the lids and flaps as each beetle plods past; flash the centipede
   const floorBeetles = (g) => g.enemies.filter((e) => e.type === 'beetle' && Math.abs(e.y + e.h - (g.player.y + g.player.h)) < 2.5 * T);
