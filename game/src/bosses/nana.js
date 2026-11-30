@@ -128,8 +128,9 @@ export default makeBoss('nana', {
   // you're up on her, so the goal shows from her shoulders
   focus(b) {
     const p = b.game.player;
-    // (out to the glass's rafter on the right: her corner fills the view, not the chimney breast's bricks)
-    return p.y + p.h <= 26.5 * T && p.cx < 21 * T ? { x0: 11.5 * T, y0: 9.8 * T, x1: 28 * T, y1: 27 * T } : { x0: 11.5 * T, y0: 20.2 * T, x1: 31 * T, y1: 34.5 * T };
+    // (and her corner out to the right, nearly a view wide: her corner fills the view, not the chimney breast's bricks)
+    const x1 = Math.min(42 * T, 11.5 * T + 0.9 * (b.game.camera?.vw || 0));
+    return p.y + p.h <= 26.5 * T && p.cx < 21 * T ? { x0: 11.5 * T, y0: 10.3 * T, x1, y1: 28.5 * T } : { x0: 11.5 * T, y0: 20.2 * T, x1, y1: 34.5 * T };
   },
   start(b, g) {
     b.x = 15 * T; b.y = 34 * T; b.facing = -1;
