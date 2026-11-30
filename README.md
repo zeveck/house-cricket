@@ -180,6 +180,28 @@ Then, two more of the owner's own reports, filed from a chat about scale (hiding
 
 > --fix all --publish --no-confirm
 
+Then, Gargy's fight at the cricket's scale:
+
+> Popcorn sounds great.
+
+> cards instead of a pouf.
+
+> proceed and publish
+
+Then, a scale pass over the whole house, checked room by room and fixed in four batches (16 issues):
+
+> We probably just need to do a scale pass where we check, verify, and fix the scale and placement of everything.
+
+> it may reshape we're that's better for the game. sometimes just swapping the graphics is going to be best, especially if "does this item make sense here?" fails.
+
+> most things may just get a new graphic or item as long as it fits, but where it doesn't we don't want to just accept nonsense to avoid a better fix
+
+> This is still a game. We're not trying to force innane levels of precision, just trying to avoid nonsense.
+
+> We want to feel like we're a cricket in a house. The house is scary because we're tiny. Things are huge. But, it's a game, and has to work as a game, with creative license.
+
+> A
+
 gamegen planned the game and had review agents check the design over two rounds. A shared design page with mock pictures let the idea be refined before building. Then it made the art, animation, music and sound with these plugins, built the game with a team of helpers (one for the engine, sound, rendering and menus, and four for the rooms), and play-tested it:
 
 | | |
