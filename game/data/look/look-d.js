@@ -281,8 +281,16 @@ export default {
     ],
   },
   'att-lair': {
+    // [#81] Nana's ledges (nana.js writes them on her toes, knee, forearm and head while she's still) are her drawing,
+    // never planks; the bell's bar is its picture
+    bare: [{ x: 12, y: 21, w: 7, h: 12 }, { x: 13, y: 15, w: 4, h: 1 }],
+    back: [
+      { pic: 'bell-hanger', x: 13, y: 0, w: 4, h: 16.4 },                                      // an iron bar on two chains, its top on row 15
+    ],
     paint: [
       { obj: 'brick', x: 0, y: 0, w: 12, h: 36, color: '#A0523D' },                           // the chimney breast (Nana clings here)
+      // the tea chests stacked to the roof that close her corner; battens under their ends leave the crawl (rows 30-33)
+      { obj: 'wood', x: 38, y: 1, w: 4, h: 29, color: '#B08A5E', grain: 'v', pic: 'tea-chest-stack', picBox: [0, 0, 0, 4] },
       floorboards(12, 34, 84, 2),                                                             // the floorboards
     ],
   },

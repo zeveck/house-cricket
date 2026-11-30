@@ -199,7 +199,7 @@ The two keyboard layouts don't collide: arrows with Z X C V B under the left han
 - **In boss fights:**
   - Chikchak: hide in steam and grout cracks.
   - Ember: hiding means silence.
-  - Nana phase 1: duck into rafter gaps from tail sweeps.
+  - Nana phase 1: duck into floor cracks from her sweeps, or climb her (#81).
   - The Dragon's Lair is built around hiding.
 
 **Floss swing, on every input:** Use grabs (keys V/I, touch Use, pad R2). ←→ pumps the swing; up climbs the line and down lowers you (keyboard ↑ / ↓, the stick or D-pad). Jump lets go with a fling in the swing's direction (touch Jump, pad ✕; on the keyboard ← or → together with ↑ jumps off that way, and Z / Space fling as before: issue #37). Use again lets go and drops straight down.
@@ -439,10 +439,15 @@ None of them involves hurting the gecko. Each is a single arena with 3 phases. T
    - Phase 3: the furnace cycles on and off, changing how far you can see.
 10. **Nana, New Caledonian giant gecko (Attic): the lullaby.**
     - She's vast and rumbles with growls (loud zones: wear the Earplugs).
+    - **Her real size (#81):** a 37-cm New Caledonian giant gecko, the biggest gecko alive and the biggest in the game: about 13 tiles tall as she clings, tail curled, to the warm bricks beside the attic's chimney breast. She stays put there and faces out over her corner of the attic. Tea chests stacked to the roof close her corner off. The way in from the door is a crawl under them, and both her sweeps reach the chests, so nothing in her corner is out of her reach.
+    - **She's a climb:** her toes, knee, forearm, raised hand and head are footholds (one-way ledges fitted to her drawing, two rows a hop, so a Jump 2 cricket can climb). Rest a moment on her head and she lifts you, like a spring, up to an iron bar hanging on chains above her, where the bell sits. Hold ↓ to stay put. The first time you land on her she says "Mind the whiskers, dear. Up you go." Her footholds glow for the first few seconds of each phase.
     - **At the door:** the "Ready?" card says her stones want a **low, a middle and a high voice**. Low is 3.5 kHz or under (Katy, Frost, Digby), middle is 4–5 kHz (Pip, Duo, Jam, Rin), high is 5.5 kHz or over (Stripe, Mote). One press picks a suggested trio; the door opens once the trio covers all three. Everyone is home by now, so it can't lock you out.
-    - **Phase 1:** survive her tail sweeps and **kick each of three "music stones"** (a tuning fork, a glass, a bell) to light it, between sweeps.
-    - **Phase 2:** swap through your trio (L1/R1). Each stone glows the color of the voice it wants, and your matching portrait glows too. Chirp at each stone with the right voice.
-    - **Phase 3: the chorus.** All ten rescued crickets and every Not-Cricket you've met join in a short rhythm sequence. Press Chirp on the beat, shown as rings on screen, with a forgiving timing window and no failure, only "louder". The beat comes from the game clock (see Audio direction).
+    - **Phase 1:** survive her sweeps and **kick each of three "music stones"** (a tuning fork on the floor by her feet, a glass on a rafter, a bell on the bar above her head) to light it, between sweeps. She sweeps low and high in turn, always after a tell (the tail tip wiggles at the height it will sweep):
+      - **Low:** her tail lashes along the floor and the low rafters. Her coil, where it rested, is gone. Hide in one of four floor cracks, or be up on her shoulders or the glass's rafter.
+      - **High:** she leans out from the bricks and her tail rises past her body and whips over the rafters and up past the bar. Her raised hand and head move away, so you drop onto her forearm unhurt and there's no lift. Be low (on the floor, the low rafters or her feet) or in a crack.
+      - The rhythm: climb her right after a high sweep, ride the lift, ring the bell while the low sweep passes under you, and get down before the next high one.
+    - **Phase 2:** swap through your trio (L1/R1). Each stone glows the color of the voice it wants, and your matching portrait glows too. Chirp at each stone with the right voice. A stone hears you 9 tiles away, so the bell needs you on her head or the bar: climb her again. The sweeps come faster but less often, and sometimes the same band twice.
+    - **Phase 3: the chorus.** All ten rescued crickets and every Not-Cricket you've met line the floor in front of her and join a short rhythm sequence. Press Chirp on the beat, shown as rings on screen, with a forgiving timing window and no failure, only "louder". The beat comes from the game clock (see Audio direction).
     - Nana yawns, sings along a little, and falls asleep. Chip is free.
 
 ## The Dragon's Lair (optional)
