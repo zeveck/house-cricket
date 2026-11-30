@@ -879,7 +879,7 @@ section('nana-climb', () => {
   at(p, 16, 33); step({}, 20);
   hop(16.6, null, 32, 'Duo onto her coil'); hop(15.25, 'left', 30, 'Duo onto her hind toe'); hop(13.5, null, 28, 'onto her hand\'s toe');
   hop(13.5, null, 26, 'onto her forearm'); hop(12.9, null, 24, 'onto her raised hand'); hop(13.6, null, 22, 'onto her head');
-  ok(g.toasts?.some((t) => /whiskers/.test(t.text || t.msg || JSON.stringify(t))) || g.boss.perchSaid, 'her first-landing line');
+  ok(g.boss.perchSaid && g.toasts?.some((t) => /whiskers/.test(JSON.stringify(t))), 'her line on landing on her head (not before)');
   // (the head hop above stood still on it: the lift may already be under way; start again for each cricket)
   for (const id of ['pip', 'duo', 'digby', 'mote', 'hump', 'katy', 'frost', 'stripe', 'jam', 'rin']) {
     ({ g, p, step } = mk([id]));
@@ -890,6 +890,15 @@ section('nana-climb', () => {
     ok(lifted >= 0 && lifted <= 16, `${id}: she lifts you after resting a moment (${lifted} frames)`);
     ok(top < NANA_BAR - 0.75 && top > NANA_BAR - 1.25, `${id}: the lift rises 8 rows: a row over the bar (apex feet ${top.toFixed(2)})`);
     ok(p.state === 'ground' && Math.abs(feet(p) - NANA_BAR) < 0.01, `${id}: lands on the bell's bar (feet ${feet(p).toFixed(2)})`);
+  }
+  // [#81 review] with the Swift Feather, Jump pressed during the lift's rise (a flutter would cut it short): still the bar
+  for (const id of ['duo', 'mote', 'digby']) for (const at0 of [2, 6, 12, 20]) {
+    const t = game(null, 'att-lair', { x: 35, y: 33, party: [id], rescued: NINE, items: ['feather'] }); t.g.boss.cool = 1e9;
+    at(t.p, 13.5, 21); t.step({}, 6);
+    let i = 0; while (i++ < 40 && !(t.p.vy < 0)) t.step({});
+    t.step({}, at0); t.step({ jump: true }, 3); t.step({}, 1); t.step({ jump: true }, 3);
+    for (let k = 0; k < 120 && !(t.p.state === 'ground' && t.p.vy === 0); k++) t.step({});
+    ok(t.p.state === 'ground' && Math.abs(feet(t.p) - NANA_BAR) < 0.01, `${id} with the Feather, Jump ${at0} frames into the lift: still lands on the bar (feet ${feet(t.p).toFixed(2)})`);
   }
   // Down: stay on her head
   ({ g, p, step } = mk(['duo']));

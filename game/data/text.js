@@ -448,7 +448,7 @@ export const TEXT = {
   },
   damper: { shut: 'Only a proper chorus will shake it.', missing: 'Still missing:', allFound: 'Everyone\'s found. Go home to the Carrier and sing together.', /* [polish-T] */ open: 'The damper is open. The Attic is up there.' },
   nana: { rule: 'Her stones want a low, a middle and a high voice.', low: 'Low (3.5 kHz or under)', mid: 'Middle (4 to 5 kHz)', high: 'High (5.5 kHz or over)', suggest: 'Suggest a trio', need: 'Your trio needs a {voice} voice.', chorus: 'Sing! {chirp} on the beat.', louder: 'Louder!',
-    p1: 'Kick {kick} each music stone. The bell\'s up high: climb Nana. She doesn\'t mind.', // [issue 9] [#81] the climb
+    p1: 'Kick {kick} each stone. The bell: climb Nana. Tail low? Go up. High? Stay low.', // [#81 review] the two-level rule // [issue 9] [#81] the climb
     perch: 'Mind the whiskers, dear. Up you go.', // [#81] the first time you land on her
     p2: 'Each stone wants one voice. {swapPrev} {swapNext} swap, then {chirp} beside the stone.',
     wants: 'The {stone} wants a {voice} voice.', fork: 'tuning fork', glass: 'glass', bell: 'bell' },
