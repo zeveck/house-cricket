@@ -37,6 +37,7 @@
 33. Owner, on the scale-pass questions: `This is still a game. We're not trying to force innane levels of precision, just trying to avoid nonsense. Q0, not everything has to be "true size". Q1 floating ledges are fine. It's a game. Q3. It'd be good for bosses to be properly sized as long as it's fun and works. Possibly the cricket should be able to jump on top of bosses to leap off them. Q4 we can keep it for now. Q5. I don't understand the question. Q6. fungus gnats sounds gross, keep dust mites. it's still a game. want reasonable/fun/fitting over precise, but, true size when there's no reason not to. Q7 a dog's/cats bed is probably fine.`
 34. Owner: `Yes, file the issues and start on them. Budget okay for this? We want to generate new art, etc., where needed. I have no preference on Q5. I want the better game experience. Memorable, stable, good game scenes beats strict too, but, we want both where we can.` Budget for the scale pass: $20 per batch (the change default), tracked in ASSETS.md.
 35. Owner: `We want to feel like we're a cricket in a house. The house is scary because we're tiny. Things are huge. But, it's a game, and has to work as a game, with creative license.`
+36. Owner, on Nana: `What's Nana?` / `Explain the two fight options. I haven't made it to Nana, so I don't know what it's like.` / `A` (a real-size Nana on the chimney breast, the finale a climb-her fight in an arena closed to her reach).
 ## Settings
 
 - Platform: both (default)
