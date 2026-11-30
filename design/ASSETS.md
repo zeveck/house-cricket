@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) + ~$1.88 scale pass batch 4 (#80 parts A-C, #81 Barty) = **about $44.75**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) + ~$1.88 scale pass batch 4 (#80 parts A-C, #81 Barty) + ~$0.15 batch 4 part F (Nana) = **about $44.90**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -582,3 +582,22 @@ cellar stringers under the treads, the laundry landing and its rising bottles; B
 summit, fourteen times the cricket.
 
 **Rejects:** none of the takes (`panel-a` was first tiled, which repeated the cupboard door; it is now resized once).
+
+### Scale pass batch 4, part F (Nana, option A) (2026-11-30)
+
+Spent **about $0.15** (2 imagegen2 medium, $0.08; one nanogen 2.1 1K edit, ~$0.07); batch 4 about $2.03 of $20; running
+total **about $44.90**. Asset list, her fitted size and ledges: `.gamegen/scale/art-nana.md`; candidates, `lean-in.png`,
+the blend, `mock-nana2.py` in `.gamegen/candidates/scale4f/`. The meta.json change is a diff for the builder:
+`.gamegen/scale/nana-meta-lean.diff`.
+
+| ID | File (source -> served) | Box / data | Prompt / how made | Tries | Est. cost |
+|---|---|---|---|---|---|
+| nana lean | sprites/geckos/nana/anim/lean/00 972x1368 -> 711x1000 (cap 1000) | idle px at [17,26], size [972,1368], pivot [613,1120], scale 1, eye [752,171], mouth [942,421] | nanogen 2.1 1K edit of the idle's top on #00ff00: she leans out right, head turned and lowered, mouth shut; keyed, despilled, blended in above y 820 (crossfade to 940), tail band cleared as split-gecko's tall_frame | 1 | $0.07 |
+| tea-chest-stack | props/tea-chest-stack 244x1984 | att-lair 38..42, 1..34: two tea chests corner-on over rows 1-29, battens at both ends of rows 30-33 (the crawl between) | a plywood tea chest corner-on, stacked twice in PIL; battens from the cellar plank | 1 | $0.04 |
+| bell-hanger | props/bell-hanger 404x1644 | att-lair 16..20, 0..16.4: the bar's top on row 15 (the nail), chains to the roof | an iron S-hook bar on two chains (chains stretched in PIL) | 1 | $0.05 |
+
+**Checks.** Mocks over the plan's arena with Pip (scratch `m-nana2.jpg`): at 13 T her head top meets row 22 and the
+lift's nail at row 15 holds the 1-row margin; the fitted ledges sit on her coil, thigh, flank, hands, shoulder and head;
+the lean swings her head out to ~col 18.5 at rows 21-24; the tea chests close the arena with the crawl visible under them;
+the bell stands on the hanging bar. att-lair's far-a has no painted gecko or chimney. Rejects: none.
+

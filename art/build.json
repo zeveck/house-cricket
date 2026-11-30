@@ -635,6 +635,18 @@
 270
 ]
 },
+"props/bell-hanger.webp": {
+"src": "3efbfe5231c75100564a39cb5af478ae5e2fb37e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1475
+},
+"size": [
+362,
+1475
+]
+},
 "props/biscuit-tin-b.webp": {
 "src": "2800de7ff418b0afdf4ecfa6479a0fd54d8555fc",
 "set": {
@@ -3249,6 +3261,18 @@
 "size": [
 258,
 480
+]
+},
+"props/tea-chest-stack.webp": {
+"src": "31952be7c155b1ca43c2b939ca46945980384a0e",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1984
+},
+"size": [
+244,
+1984
 ]
 },
 "props/thermostat-lock.webp": {
@@ -8145,6 +8169,18 @@
 "size": [
 551,
 305
+]
+},
+"sprites/geckos/nana/anim/lean/00.webp": {
+"src": "55ae11c8798b63287cd4a104b010c41fea468384",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1000
+},
+"size": [
+711,
+1000
 ]
 },
 "sprites/geckos/nana/body.webp": {
