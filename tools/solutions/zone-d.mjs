@@ -138,7 +138,7 @@ function drive(a, decide, done, max = 6000, label = 'drive') {
   for (let i = 0; i < max; i++) {
     if (done(a.g)) return a;
     const want = decide(a.g) || new Set();
-    if (process.env.TRACE && i % 20 === 0) { const g = a.g, b = g.boss; console.log(i, 'lv', levelOf(g), 'x', tx(g).toFixed(1), 'y', ty(g).toFixed(1), g.player.state, g.player.id, 'hp', g.player.health, b && b.mode, b && b.band, b && b.stones.map((s) => +s.lit + '' + +s.sung).join(','), [...want].join('+')); }
+    if (process.env.TRACE && i % 20 === 0) { const g = a.g, b = g.boss; console.log(i, 'on', surfOf(g), 'x', tx(g).toFixed(1), 'y', ty(g).toFixed(1), g.player.state, g.player.id, 'hp', g.player.health, b && b.mode, b && b.band, b && b.stones.map((s) => +s.lit + '' + +s.sung).join(','), [...want].join('+')); }
     for (const k of [...a.held]) if (!want.has(k)) a.up(k);
     for (const k of want) if (!a.held.has(k)) a.down(k);
     a.wait(1);
@@ -146,59 +146,84 @@ function drive(a, decide, done, max = 6000, label = 'drive') {
   throw new Error(`${label}: not done after ${max} frames ${JSON.stringify(a.state())}`);
 }
 
-// ---- Nana: platforms in att-lair (tiles: x0, x1, surface row) and the way up between them ----
-const NP = [
-  { n: 'F', x0: 12, x1: 94, y: 34 }, { n: 'L1', x0: 14, x1: 27, y: 32 }, { n: 'L2', x0: 26, x1: 36, y: 30 },
-  { n: 'L3', x0: 35, x1: 46, y: 28 }, { n: 'L4', x0: 40, x1: 54, y: 26 }, { n: 'L5', x0: 53, x1: 64, y: 24 }, { n: 'L6', x0: 63, x1: 78, y: 22 },
-];
-// to climb from level i to i+1: stand at x, then jump holding dir (0 = straight up)
-const UP = [{ x: 20, dir: 0 }, { x: 26.9, dir: 0 }, { x: 35.9, dir: 0 }, { x: 43, dir: 0 }, { x: 53.9, dir: 0 }, { x: 63.9, dir: 0 }];
-const HIDES = [14, 28, 42, 56, 70, 84];
-const BANDS = { low: [27, 34], high: [19, 27] };
-function levelOf(g) { const fy = ty(g); let best = 0, bd = 9; NP.forEach((p, i) => { const d = Math.abs(p.y - fy); if (d < bd) { bd = d; best = i; } }); return best; }
+// ---- Nana ([#81] at her real size: the climb): the surfaces of her corner (feet row, cols x0..x1 exclusive), two climbs
+// up from the floor (the rafters to the glass; her body to her head, then her lift to the bell's bar), and the cracks ----
+const SURF = {
+  F: { y: 34, x0: 12, x1: 96 },
+  R32: { y: 32, x0: 24, x1: 29 }, R30: { y: 30, x0: 27, x1: 33 }, R28: { y: 28, x0: 30, x1: 36 }, R26: { y: 26, x0: 27, x1: 36 },
+  N32: { y: 32, x0: 15, x1: 18 }, N30: { y: 30, x0: 13, x1: 14 }, N28: { y: 28, x0: 13, x1: 14 }, N26: { y: 26, x0: 12, x1: 16 },
+  N24: { y: 24, x0: 12, x1: 14 }, N22: { y: 22, x0: 13, x1: 15 }, BAR: { y: 15, x0: 13, x1: 17 },
+};
+const CHAINS = [['F', 'R32', 'R30', 'R28', 'R26'], ['F', 'N32', 'N30', 'N28', 'N26', 'N24', 'N22', 'BAR']];
+// the way up onto each surface: stand at x on the one below, jump (holding dir for a few frames); BAR: rest on her head
+const UPTO = { R32: { x: 26 }, R30: { x: 28 }, R28: { x: 31.5 }, R26: { x: 32.5 }, N32: { x: 16.6 }, N30: { x: 15.25, dir: 'L' },
+  N28: { x: 13.5 }, N26: { x: 13.5 }, N24: { x: 12.9 }, N22: { x: 13.6 }, BAR: { lift: true } };
+const CRACKS = [14, 20, 27, 33];
+const NBANDS = { low: [27, 34], high: [13, 27] };
+function surfOf(g) {
+  const fy = ty(g), cx = tx(g);
+  let best = null;
+  for (const [id, sf] of Object.entries(SURF)) if (Math.abs(sf.y - fy) < 0.05 && cx > sf.x0 - 0.6 && cx < sf.x1 + 0.6 && (!best || id !== 'F')) best = id;
+  return best;
+}
+const chainOf = (id) => CHAINS.find((c) => c.includes(id) && id !== 'F') || CHAINS[0];
+// is a cricket standing with its feet on row y inside a band? (the boss tests its body, 3 px in)
+const rowIn = (band, y) => band && y - 0.53 < NBANDS[band][1] && y - 0.08 > NBANDS[band][0];
+const nanaBand = (b) => (b && !b.done && (b.mode === 'tell' || b.mode === 'sweep' || b.mode === 'retract') ? b.band : null);
 
+// target(g) -> { s: surface, x, then: 'kick-left'|'kick-right'|'chirp'|null, who? } or null (wait where you are)
 function nanaBrain(target) {
-  // target(g) -> { level, x, then: 'kick-left'|'kick-right'|'chirp'|null, who? } or null when idle
-  const m = { jumpT: 0, tapT: 0, last: null };
+  const m = { jumpT: 0, jdir: null, dirT: 0, tapT: 0, last: null };
   return (g) => {
     const keys = new Set(), p = g.player, b = g.boss, cx = tx(g);
-    const press = (k) => { keys.add(k); };
-    if (m.jumpT > 0) { m.jumpT--; keys.add(J); if (m.jdir) keys.add(m.jdir); return keys; }
-    if (m.tapT > 0) { m.tapT--; return keys; } // a pause between taps
+    if (m.jumpT > 0) { m.jumpT--; keys.add(J); if (m.jdir && m.dirT-- > 0) keys.add(m.jdir); return keys; }
+    if (m.tapT > 0) { m.tapT--; return keys; }
     const grounded = ground(g) || p.state === 'hide';
-    // danger: a sweep coming at the band the cricket is in
-    if (b && !b.done && b.band && (b.mode === 'tell' || b.mode === 'sweep' || b.mode === 'retract')) {
-      const [t0, t1] = BANDS[b.band]; const top = ty(g) - 0.6, bot = ty(g);
-      if (bot > t0 && top < t1) {
-        if (p.hidden) return keys;
-        if (!grounded) return keys;
-        if (b.band === 'high' || levelOf(g) > 0) { keys.add(D); keys.add(J); m.jumpT = 3; m.jdir = D; return keys; } // drop through
-        const hx = HIDES.reduce((a2, h) => (Math.abs(h + 0.5 - cx) < Math.abs(a2 + 0.5 - cx) ? h : a2));
-        if (Math.abs(hx + 0.5 - cx) > 0.3) { keys.add(hx + 0.5 > cx ? R : L); return keys; }
-        if (m.last !== 'enter') { m.last = 'enter'; keys.add(D); m.tapT = 2; return keys; } // [issue #27] Enter: ↓
-        m.last = null; return keys;
-      }
-    }
-    m.last = null;
+    if (!grounded) return keys;
+    const here = p.state === 'hide' ? 'F' : surfOf(g), band = nanaBand(b);
+    const drop = () => { keys.add(D); keys.add(J); m.jumpT = 3; m.jdir = D; m.dirT = 3; return keys; };
+    const go = (x) => { keys.add(x > cx ? R : L); return keys; };
+    const hide = () => {
+      if (p.hidden) return keys;
+      const hx = CRACKS.reduce((a2, h) => (Math.abs(h + 0.5 - cx) < Math.abs(a2 + 0.5 - cx) ? h : a2));
+      if (Math.abs(hx + 0.5 - cx) > 0.3) return go(hx + 0.5);
+      if (m.last !== 'enter') { m.last = 'enter'; keys.add(D); m.tapT = 2; return keys; } // [issue #27] Enter: ↓
+      m.last = null; return keys;
+    };
     const t = target(g);
-    if (!t || !grounded) return keys;
+    // ---- danger: a sweep (its tell included) through the band you stand in ----
+    if (here && rowIn(band, SURF[here].y) && !(band === 'high' && cx < 18) && !p.hidden) { // (a high sweep starts past her body)
+      if (here === 'F') return hide();
+      const ch = chainOf(here), i = ch.indexOf(here), up = ch[i + 1];
+      // climbing her for the bell: a low sweep while you're on her low footholds: keep climbing (two rows a hop)
+      if (band === 'low' && t && ch.includes(t.s) && ch.indexOf(t.s) > i && up && UPTO[up] && !UPTO[up].lift && !UPTO[up].dir) {
+        if (Math.abs(cx - UPTO[up].x) > 0.25) return go(UPTO[up].x);
+        m.jumpT = 16; keys.add(J); return keys;
+      }
+      if (here === 'BAR') return go(17.6);                 // off the bar's right end, down onto her coil
+      if (here === 'N24' && cx > 12.6) return go(12.4);    // off the paw where nothing's under it but the floor
+      return drop();
+    }
+    if (p.hidden) { if (band) return keys; keys.add(U); m.tapT = 4; return keys; } // out of the crack once it's past
+    m.last = null;
+    if (!t) return keys;
     if (t.who && p.id !== t.who) { if (p.queuedSwap == null) { keys.add(SWAPN); m.tapT = 6; } return keys; }
-    const lv = levelOf(g);
-    if (lv > t.level) { // [fixer] walk toward the target while still over this platform, then drop to the one below
-      const dx = Math.max(NP[lv].x0 + 0.6, Math.min(NP[lv].x1 - 0.6, t.x));
-      if (lv > 0 && Math.abs(cx - dx) > 0.3) { keys.add(dx > cx ? R : L); return keys; }
-      keys.add(D); keys.add(J); m.jumpT = 3; m.jdir = D; return keys;
+    if (here !== t.s) {
+      const ch = chainOf(t.s), hi = ch.indexOf(here), ti = ch.indexOf(t.s);
+      if (hi < 0 || hi > ti) { // down first: off the bar's end, then through each foothold or rafter to the floor
+        if (band === 'low' && SURF[here].y <= 26) return keys; // (not down into a low sweep)
+        if (here === 'BAR') return go(17.6);
+        if (here === 'N24') return go(12.4);
+        if (here === 'F') return go(t.x);
+        return drop();
+      }
+      const up = ch[hi + 1], u = UPTO[up];
+      if (u.lift) { return keys; } // rest on her head: she lifts you
+      if (Math.abs(cx - u.x) > 0.25) return go(u.x);
+      m.jumpT = 16; m.jdir = u.dir === 'L' ? L : u.dir === 'R' ? R : null; m.dirT = 9; keys.add(J); if (m.jdir) keys.add(m.jdir);
+      return keys;
     }
-    if (lv < t.level) {
-      const u = UP[lv];
-      const busy = b && !b.done && b.band && b.mode !== 'idle';
-      const nb = (lvl) => busy && NP[lvl].y > BANDS[b.band][0] && NP[lvl].y - 3 < BANDS[b.band][1];
-      const nextLow = b && b.sweeps % 2 === 0, lowLv = (lvl) => NP[lvl].y > 27;
-      if (nb(lv + 1) || (b && !b.done && b.mode === 'idle' && b.cool < 60 && lowLv(lv + 1) === nextLow)) return keys; // wait for the sweep to pass
-      if (Math.abs(cx - u.x) > 0.25) { keys.add(u.x > cx ? R : L); return keys; }
-      m.jumpT = 16; m.jdir = u.dir > 0 ? R : u.dir < 0 ? L : null; keys.add(J); if (m.jdir) keys.add(m.jdir); return keys;
-    }
-    if (Math.abs(cx - t.x) > 0.2) { keys.add(t.x > cx ? R : L); return keys; }
+    if (Math.abs(cx - t.x) > 0.2) return go(t.x);
     if (t.then === 'kick-left' || t.then === 'kick-right') {
       if ((t.then === 'kick-left') !== (p.facing < 0)) { keys.add(t.then === 'kick-left' ? L : R); return keys; }
       keys.add(KICK); m.tapT = 8; return keys;
@@ -214,19 +239,33 @@ if (want('boss')) {
   const NINE = ['stripe', 'katy', 'duo', 'frost', 'hump', 'jam', 'rin', 'digby', 'mote'];
   const a = new Author({ room: 'att-lair', x: 88, y: 33, items: ALL, party: ['mote', 'duo', 'digby'], rescued: NINE });
   const stone = (g, id) => g.boss.stones.find((s) => s.id === id);
-  // phase 1: kick the fork (L1, from its right), the glass (L4, from its left), the bell (L6, from its left)
+  // the next sweep (phase 1 alternates low, high) and how soon its tell starts
+  const nextLow = (b) => b.sweeps % 2 === 0, soon = (b, n) => b.mode === 'idle' && b.cool < n;
+  // phase 1: the fork on the floor while a high sweep passes; then straight up her (a high sweep just gone: the low one
+  // finds you on her shoulders) to the bell; down onto her coil before the next high; the glass from the rafters
   drive(a, nanaBrain((g) => {
-    if (!stone(g, 'fork').lit) return { level: 1, x: 17.6, then: 'kick-left' };
-    if (!stone(g, 'glass').lit) return { level: 4, x: 49.3, then: 'kick-right' };
-    if (!stone(g, 'bell').lit) return { level: 6, x: 74.3, then: 'kick-right' };
+    const b = g.boss;
+    if (!stone(g, 'fork').lit) {
+      if (tx(g) > 37.5 && !(nanaBand(b) === 'high' || (!nextLow(b) && soon(b, 60)))) return { s: 'F', x: 39 }; // wait in the crawl
+      return { s: 'F', x: 23.55, then: 'kick-left' };
+    }
+    if (!stone(g, 'bell').lit) {
+      if (surfOf(g) === 'F' && !(nanaBand(b) === 'high' || (b.mode === 'idle' && nextLow(b) && b.cool > 110))) return { s: 'F', x: 19 };
+      return { s: 'BAR', x: 14.4, then: 'kick-right' };
+    }
+    if (!stone(g, 'glass').lit) {
+      if (surfOf(g) === 'R28' && nanaBand(b) === 'high') return null;           // the high one passes over R28
+      if (surfOf(g) === 'R28' && b.mode === 'idle' && !nextLow(b) && b.cool < 120) return null;
+      return { s: 'R26', x: 29.35, then: 'kick-right' };
+    }
     return null;
   }), (g) => g.boss.phase >= 2, 9000, 'phase 1');
   a.log('phase 2');
   drive(a, nanaBrain((g) => {
-    // [fixer] nearest first: phase 1 ends by the bell, so bell -> glass -> fork (one trip down)
-    if (!stone(g, 'bell').sung) return { level: 6, x: 73.5, then: 'chirp', who: 'mote' };
-    if (!stone(g, 'glass').sung) return { level: 5, x: 55, then: 'chirp', who: 'duo' };   // the stones hear 9 tiles now
-    if (!stone(g, 'fork').sung) return { level: 1, x: 20, then: 'chirp', who: 'digby' };
+    const b = g.boss;
+    if (!stone(g, 'glass').sung) return { s: 'R28', x: 31.5, then: 'chirp', who: 'duo' };
+    if (!stone(g, 'bell').sung) return { s: 'N22', x: 13.6, then: 'chirp', who: 'mote' };
+    if (!stone(g, 'fork').sung) return { s: 'F', x: 20.5, then: 'chirp', who: 'digby' };
     return null;
   }), (g) => g.boss.phase >= 3, 9000, 'phase 2');
   a.log('phase 3');

@@ -91,7 +91,7 @@ const fixed = [
   ['zone-01-boss', [450, 900, 1400], 'Duchess'],
   ['zone-05-boss', [700, 1500], 'laundry gecko'],
   ['zone-09-boss', [600, 1400], 'basement gecko'],
-  ['zone-10-boss', [800], 'attic gecko'],
+  ['zone-10-boss', [330, 520, 700, 840, 900, 1250, 1600, 2000, 2400, 3200], 'attic gecko'], // [#81] her climb: the sweeps, on her, the lift, the bar, each phase, asleep
   ['zone-01-path', [1200, 3000], 'Bedroom'],
   ['zone-08-path', [2500], 'sunroom'],
   ['entities-2-lifts', [380], 'lifts'],

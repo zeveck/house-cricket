@@ -17,6 +17,7 @@ import * as Save from '../game/src/save.js';
 import { line } from '../game/src/lines.js';
 import { ITEMS } from '../game/data/items.js';
 import { BOSSES } from '../game/src/bosses/index.js';
+import { LEDGES as NANA_LEDGES, HEAD as NANA_HEAD, BAR as NANA_BAR } from '../game/src/bosses/nana.js';
 import { ASSET_FILES as ASSETS } from '../game/data/assets.js';
 import * as Mech from '../game/src/mechanics.js';
 import { listenReach, listenGainDb, beaconSpec, holeSpot } from '../game/src/beacon.js';
@@ -850,6 +851,78 @@ section('raft-float', () => {
   settle(step); step({ right: true }, 80);
   ok(g.fx.some((e) => e.type === 'pit' && e.d.why === 'water') && p.health < p.maxHealth, 'without the Raft, water is a pit (a heart, back on dry ground)');
   ok(g.fx.every((e) => e.type !== 'bob'), 'without the Raft, no bob');
+});
+
+// [#81] Nana at her real size: her body is a climb. Her footholds are one-way tiles written over empty tiles only,
+// climbable two rows a hop by a Jump-2 cricket from the floor to her head; resting on her head she lifts every
+// cricket onto the bell's bar (rise 8: one row of margin); Down stays. A low tell takes her coil away, a high one her
+// raised hand and head (you drop, unhurt, onto her arm: a high sweep starts past her body). A phase restart, the
+// rescue and leaving the room leave no stray tiles; coming back builds them again.
+section('nana-climb', () => {
+  const NINE = ['stripe', 'katy', 'duo', 'frost', 'hump', 'jam', 'rin', 'digby', 'mote'];
+  const mk = (party = ['duo'], x = 35) => { const t = game(null, 'att-lair', { x, y: 33, party, rescued: NINE }); t.g.boss.cool = 1e9; return t; };
+  const feet = (p) => (p.y + p.h) / TILE;
+  const oneways = (g) => { let n = 0; for (let y = 0; y < g.room.th; y++) for (let x = 0; x < g.room.tw; x++) if (g.grid.at(x, y) === K.ONEWAY) n++; return n; };
+  const base = (g, x, y) => g.room.base[y * g.room.tw + x];
+  let { g, p, step } = mk();
+  const all = NANA_LEDGES.reduce((n, l) => n + l.w, 0);
+  ok((g.boss.ledge || []).length === all, `phase 1: all ${all} foothold tiles written (${(g.boss.ledge || []).length})`);
+  ok((g.boss.ledge || []).every(([c, r]) => base(g, c, r) === K.EMPTY && g.grid.at(c, r) === K.ONEWAY), 'every foothold is a one-way tile over an empty one (never over a solid)');
+  const ow0 = oneways(g);
+  // the climb, Duo (Jump 2): floor -> coil -> toe -> hand -> arm -> raised hand -> head, then the lift to the bar
+  const hop = (x, dir, row, label) => {
+    p.x = x * TILE - p.w / 2; step({}, 4);
+    step({ jump: true, [dir || 'none']: true }, 9); step({ jump: true }, 7);
+    for (let i = 0; i < 50 && !(p.state === 'ground' && p.vy === 0); i++) step({});
+    ok(p.state === 'ground' && Math.abs(feet(p) - row) < 0.01, `${label}: on row ${row} (feet ${feet(p).toFixed(2)}, ${p.state})`);
+  };
+  at(p, 16, 33); step({}, 20);
+  hop(16.6, null, 32, 'Duo onto her coil'); hop(15.25, 'left', 30, 'Duo onto her hind toe'); hop(13.5, null, 28, 'onto her hand\'s toe');
+  hop(13.5, null, 26, 'onto her forearm'); hop(12.9, null, 24, 'onto her raised hand'); hop(13.6, null, 22, 'onto her head');
+  ok(g.toasts?.some((t) => /whiskers/.test(t.text || t.msg || JSON.stringify(t))) || g.boss.perchSaid, 'her first-landing line');
+  // (the head hop above stood still on it: the lift may already be under way; start again for each cricket)
+  for (const id of ['pip', 'duo', 'digby', 'mote', 'hump', 'katy', 'frost', 'stripe', 'jam', 'rin']) {
+    ({ g, p, step } = mk([id]));
+    at(p, 13.5, 21); step({}, 6);
+    ok(p.state === 'ground' && Math.abs(feet(p) - NANA_HEAD.y) < 0.01, `${id}: stands on her head`);
+    let lifted = -1, top = 99;
+    for (let i = 0; i < 120; i++) { step({}); if (lifted < 0 && p.vy < 0) lifted = i; top = Math.min(top, feet(p)); }
+    ok(lifted >= 0 && lifted <= 16, `${id}: she lifts you after resting a moment (${lifted} frames)`);
+    ok(top < NANA_BAR - 0.75 && top > NANA_BAR - 1.25, `${id}: the lift rises 8 rows: a row over the bar (apex feet ${top.toFixed(2)})`);
+    ok(p.state === 'ground' && Math.abs(feet(p) - NANA_BAR) < 0.01, `${id}: lands on the bell's bar (feet ${feet(p).toFixed(2)})`);
+  }
+  // Down: stay on her head
+  ({ g, p, step } = mk(['duo']));
+  at(p, 13.5, 21); step({}, 6); step({ down: true }, 90);
+  ok(p.state === 'ground' && Math.abs(feet(p) - NANA_HEAD.y) < 0.01, 'holding Down: no lift, you stay on her head');
+  // a high tell: her raised hand and head go, you drop (unhurt) onto her forearm; no lift while she leans
+  ({ g, p, step } = mk(['duo']));
+  at(p, 13.5, 21); step({ down: true }, 6);
+  const hp = p.health; g.boss.sweeps = 1; g.boss.cool = 1; step({ down: true }, 3);
+  ok(g.boss.mode === 'tell' && g.boss.band === 'high', 'a high tell');
+  ok(g.grid.at(13, 22) === K.EMPTY && g.grid.at(12, 24) === K.EMPTY && g.grid.at(13, 26) === K.ONEWAY, 'her head and raised hand are gone, her forearm stays');
+  for (let i = 0; i < 200 && g.boss.mode !== 'idle'; i++) step({});
+  ok(Math.abs(feet(p) - 26) < 0.01 && p.health === hp && p.vy === 0, `dropped onto her forearm, unhurt by the high sweep (feet ${feet(p).toFixed(2)}, health ${p.health}/${hp})`);
+  ok(g.grid.at(13, 22) === K.ONEWAY && oneways(g) === ow0, 'she settles: her head is back, no stray tiles');
+  // a low tell: her coil goes (her near foot stays), and the low sweep hits her low footholds
+  ({ g, p, step } = mk(['duo']));
+  at(p, 16.6, 31); step({}, 6);
+  g.boss.sweeps = 0; g.boss.cool = 1; step({}, 3);
+  ok(g.boss.band === 'low' && g.grid.at(16, 32) === K.EMPTY && g.grid.at(17, 32) === K.EMPTY && g.grid.at(15, 32) === K.ONEWAY, 'a low tell: her coil is gone, her near foot stays');
+  ok(Math.abs(feet(p) - 34) < 0.2 || p.vy > 0, 'standing on the coil, you drop to the floor');
+  // a phase restart, then the rescue, then leaving and coming back: never a stray tile, always the full set
+  ({ g, p, step } = mk(['duo']));
+  g.boss.sweeps = 1; g.boss.cool = 1; step({}, 3); // mid high tell: head and paw gone
+  g.boss.setPhase(2); ok(oneways(g) === ow0 && g.boss.ledge.length === all, 'a phase restart mid-tell rebuilds the full set, no strays');
+  g.boss.lose(); ok(oneways(g) === ow0, 'losing (the phase restart) too');
+  g.startAt('att-boxes', 3, 13, { party: ['duo'], rescued: NINE }); g.startAt('att-lair', 35, 33, { party: ['duo'], rescued: NINE });
+  ok(oneways(g) === ow0 && g.boss.ledge.length === all, 'leaving and coming back: the room\'s grid rebuilt, her footholds once');
+  g.boss.setPhase(3); g.boss.beat0 = g.frame; for (let i = 0; i < 16 * 50 + 400 && !g.boss.done; i++) step({});
+  ok(g.boss.done && g.rescued.has('chip'), 'the chorus ends: she sleeps, Chip is free');
+  ok(!g.boss.ledge && oneways(g) === ow0 - all, 'asleep: no footholds left');
+  // a won arena: she sleeps from the start, no footholds
+  ({ g } = game(null, 'att-lair', { x: 35, y: 33, party: ['duo'], rescued: [...NINE, 'chip'] }));
+  ok(g.boss.done && oneways(g) === ow0 - all, 'Chip home: she sleeps, no footholds');
 });
 
 console.log(`entity-test: ${pass} passed, ${fail} failed`);
