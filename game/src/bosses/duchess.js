@@ -50,14 +50,13 @@ function headDip(b, n) { // how far the tilt lowers the head (px, down is +)
   const t = tilt(b);
   return t ? (n - t.x) * Math.sin(t.a) : 0;
 }
-function setPlat(b, g, on) {
-  const row = 14;
-  if (b.plat) { for (let c = b.plat[0]; c <= b.plat[1]; c++) if (g.grid.at(c, row) === 3) g.grid.set(c, row, 0); b.plat = null; g.gridVersion++; }
+function setPlat(b, g, on) { // [#81] the shared boss ledges (base.js ledges)
+  if (b.plat) { b.ledges(null); b.plat = null; }
   if (!on) return;
   const a = Math.round((b.x - BODY / 2) / T), z = Math.round((b.x + BODY / 2) / T) - 1;
   const lo = Math.max(1, b.facing < 0 ? a : Math.max(a, 36)), hi = Math.min(62, b.facing < 0 ? Math.min(z, 27) : z);
-  for (let c = lo; c <= hi; c++) if (g.grid.at(c, row) === 0) g.grid.set(c, row, 3);
-  b.plat = [lo, hi]; g.gridVersion++;
+  b.ledges([{ x: lo, y: 14, w: hi - lo + 1 }]);
+  b.plat = [lo, hi];
 }
 
 export default makeBoss('duchess', { postLines: true, // [playtest] base.rescue() emits geckos.<name>.post

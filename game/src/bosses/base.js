@@ -31,6 +31,7 @@ import { TILE, FPS } from '../../data/movement.js';
 import { LAIRS } from '../../data/house.js';
 import { seeded, constant } from '../world.js';
 import * as Geckos from '../geckos.js';
+import { K } from '../physics.js';
 
 export const TELL = { normal: 0.8, gentle: 1.2 };
 
@@ -120,6 +121,19 @@ export class BossBase {
     if (this.spec.postLines) g.emit('dialog', { key: `geckos.${this.name}.${this.postKey || 'post'}` }); // [issue 56] postKey: other after-fight lines (Chikchak's early rescue) // [playtest] their after-fight lines never played
   }
   ready() { this.game.emit('ready', { boss: this.name }); }
+  // [#81] a boss's body as footholds (Duchess's back, Barty's perch, Nana's climb): ledges([{x, y, w}, ...]) clears
+  // the last set, then writes one-way tiles (K.ONEWAY) over the empty tiles of each run (tiles; never over a solid)
+  // and remembers them in this.ledge ([[col, row], ...], plain data: a rewind copies it with the grid);
+  // ledges(null) only clears. A cleared one-way tile never shuts a cricket in: one standing there just drops.
+  // Write them from the boss's state (each phase start and mode change), so a restart or a rewind rebuilds them.
+  ledges(list) {
+    const g = this.game;
+    if (this.ledge) { for (const [c, r] of this.ledge) if (g.grid.at(c, r) === K.ONEWAY) g.grid.set(c, r, K.EMPTY); this.ledge = null; g.gridVersion++; }
+    if (!list) return;
+    this.ledge = [];
+    for (const l of list) for (let c = l.x; c < l.x + (l.w || 1); c++) if (g.grid.at(c, l.y) === K.EMPTY) { g.grid.set(c, l.y, K.ONEWAY); this.ledge.push([c, l.y]); }
+    g.gridVersion++;
+  }
   // [polish-V] render-only: the rect (room px) the arena camera frames with the cricket, or null.
   // spec.focus(b) overrides; else the rig's last drawn box; else a box from x, y and len.
   focus() {

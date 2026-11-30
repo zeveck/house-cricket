@@ -21,7 +21,6 @@ import { TEXT } from '../../data/text.js';
 import { makeBoss } from './base.js';
 import * as S from '../sprites.js';
 import { ensure } from '../meta.js';
-import { K } from '../physics.js';
 import { constant } from '../world.js'; // [issue 11] frozen module constants: a rewind shares them
 
 const N = 'sprites/npcs/barty-';
@@ -70,13 +69,7 @@ function dim(im, a) {
   return out;
 }
 // [#81] the perch: one-way tiles over empty ones only (remembered), cleared the same way (Duchess's setPlat)
-function perch(b, g, on) {
-  if (b.ledge) { for (const [c, r] of b.ledge) if (g.grid.at(c, r) === K.ONEWAY) g.grid.set(c, r, 0); b.ledge = null; g.gridVersion++; }
-  if (!on) return;
-  b.ledge = [];
-  for (const l of PERCH) for (let c = l.x0; c <= l.x1; c++) if (g.grid.at(c, l.row) === 0) { g.grid.set(c, l.row, K.ONEWAY); b.ledge.push([c, l.row]); }
-  g.gridVersion++;
-}
+function perch(b, g, on) { b.ledges(on ? PERCH.map((l) => ({ x: l.x0, y: l.row, w: l.x1 - l.x0 + 1 })) : null); }
 // The gaze: a patch of light (where his eye is looking) sweeping along the hoard, from tier 2 out
 // to the door and back (one pass = eyeSweep 3 s): returns its centre x (px).
 export function gazeAt(sweepT) {
