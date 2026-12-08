@@ -38,6 +38,7 @@
 34. Owner: `Yes, file the issues and start on them. Budget okay for this? We want to generate new art, etc., where needed. I have no preference on Q5. I want the better game experience. Memorable, stable, good game scenes beats strict too, but, we want both where we can.` Budget for the scale pass: $20 per batch (the change default), tracked in ASSETS.md.
 35. Owner: `We want to feel like we're a cricket in a house. The house is scary because we're tiny. Things are huge. But, it's a game, and has to work as a game, with creative license.`
 36. Owner, on Nana: `What's Nana?` / `Explain the two fight options. I haven't made it to Nana, so I don't know what it's like.` / `A` (a real-size Nana on the chimney breast, the finale a climb-her fight in an arena closed to her reach).
+37. `--fix all --publish --no-confirm`. Open issues: #65 Scale pass: check, verify and fix the scale and placement of everything (https://github.com/zeveck/house-cricket/issues/65) and #66-#81 (its parts, https://github.com/zeveck/house-cricket/issues/66 to /81), all already fixed on local main; published.
 ## Settings
 
 - Platform: both (default)

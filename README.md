@@ -202,6 +202,8 @@ Then, a scale pass over the whole house, checked room by room and fixed in four 
 
 > A
 
+> --fix all --publish --no-confirm
+
 gamegen planned the game and had review agents check the design over two rounds. A shared design page with mock pictures let the idea be refined before building. Then it made the art, animation, music and sound with these plugins, built the game with a team of helpers (one for the engine, sound, rendering and menus, and four for the rooms), and play-tested it:
 
 | | |
