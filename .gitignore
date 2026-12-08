@@ -27,3 +27,4 @@ tools/_cwdbg*.mjs
 /assets/
 /game/gallery.html
 /game/src/gallery.js
+design/bugcheck/

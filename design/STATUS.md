@@ -39,6 +39,7 @@
 35. Owner: `We want to feel like we're a cricket in a house. The house is scary because we're tiny. Things are huge. But, it's a game, and has to work as a game, with creative license.`
 36. Owner, on Nana: `What's Nana?` / `Explain the two fight options. I haven't made it to Nana, so I don't know what it's like.` / `A` (a real-size Nana on the chimney breast, the finale a climb-her fight in an arena closed to her reach).
 37. `--fix all --publish --no-confirm`. Open issues: #65 Scale pass: check, verify and fix the scale and placement of everything (https://github.com/zeveck/house-cricket/issues/65) and #66-#81 (its parts, https://github.com/zeveck/house-cricket/issues/66 to /81), all already fixed on local main; published.
+38. `Do the walkthrough and bug check.`
 ## Settings
 
 - Platform: both (default)
@@ -125,3 +126,19 @@
 - Batch 4 (#80, #81 minus Nana) DONE on local main, not pushed: the Hall (d3d3f1a, 02a10f7), the main stairs (cc91a4e, 8df1072, 9744341, 387021c, 1e51a47), the cellar/laundry stairs (128c77a, 7fa78b3, 6e2ea22), Chikchak at 12.5 cm (30ce6db), Barty as a whole lying dragon with a perch (62b7520, c1578b9, 3f43229), unused art retired (9c818d4), full-run re-recorded (3596905) and replayed twice in the browser, 0 console errors. Art ~$1.88. Each part independently reviewed, findings fixed (incl. a Floss-only pelmet leak closed). Waiting on the owner: Nana (A real-size climb fight vs B large fixed) and whether to publish.
 - Batch 4 part F DONE (Nana, owner chose A): real-size Nana (~13 T) fixed beside the chimney breast, the climb-her finale in an arena closed by tea chests, the lift to the bell (cdb52ff shared ledge helper, 6db5223, 241c087, a6b99d5, 1d5704a, 23f80bb review fixes); art ~$0.15. Reviewed (no must-fix; 7 items fixed). Final check: full-run.json replays twice in the browser, won, 0 console errors. The scale pass #65 (#66-#81) is complete on local main, not pushed. README requests list updated; README screenshots and the art sheet being refreshed; publishing awaits the owner.
 - Published 2026-12-08 (request 37, 060471c; deploy succeeded first time): the scale pass #65-#81 went live, and the push closed all 17 issues; no open issues. 48 headless solutions pass before the push (the full run had replayed twice in the browser after the last game change). Live: desktop title screen and the phone's turn-sideways prompt, 0 console errors; 538 art-sheet links answer 200. Art sheet on the plans page updated (gallery 4b35aed). The walkthrough (2026-12-02) and trailer (2026-12-04) on the plans page predate the scale pass and weren't refreshed.
+- 2026-12-08 (request 38): Walkthrough: https://synapticnoise.com/plans/house-cricket/walkthrough/ remade from a fresh full run after the scale pass (13 chapters, 140 shots; gallery d69afbc; manifest in .gamegen/walkthrough/). Built with gamegen 2026.12.4.8's walkthrough.py for the Play now button.
+
+## Bug check (2026-12-08)
+Fresh Playtester, Bug hunter and Polish reviewer; every finding below checked by hand (reproduced headless, read in code, or seen in screenshots in design/bugcheck/ and .gamegen/walkthrough/shots/). None fixed yet.
+1. Must-fix: a save made before the player has touched any save crack (rescue/recruit autosave, Quit to title) stores the room with no tile; Continue puts the cricket inside the wall at the fallback tile (2, th-3) in bed-lair, laun-lair, kit-sink, att-lair, bed-closet, att-rafters, stu-window; Back to room entrance doesn't help. afterEscape never sets game.saveCrack (main.js:345); fromGame save.js:~71; startAt game.js:~105. Small.
+2. Nana's chorus plays off-screen when the bell is the last stone sung (camera stays on the bar; the singers are on the floor). Small.
+3. The cricket nearly vanishes against Nana's skin while climbing her, and sits behind the bell on the bar. Small.
+4. Nana's tail during sweeps: square-cut striped tube, pale rectangle over her belly/leg, jointed high sweep. Medium.
+5. Boss arenas shorter than the zoomed-out fight view show a big mirrored floor band below the room: laun-lair (~215 of 720 px), bed-lair milder (render.js drawOverscroll). Small-medium.
+6. At 800x600 the menus overflow: Settings rows under the footer links and Back cut off, How to Play opens scrolled to the bottom, Pause hides Report a bug / Save and Quit, Crickets grid wraps 3/1/3/1/3. Medium.
+7. Tip cards: two-line tips sit in a card far wider than the text (style.css .tip-card + text-wrap: balance); stacked tips cut Nana's tip short ("High?..."). Small.
+8. The FOUND card covers a friend's speech bubble (stu Glow Bead over Rin; smaller overlaps in bath and bed). Small.
+9. Nana's entrance tea chests read as one narrow chest floating on two stilts. Small-medium.
+10. Hall: hard pale box under the shoe rack, cutting off the rug fringe. Small.
+11. Kitchen fridge (kit-fridge) is a plain grey slab floating 2 tiles over the floor, unlike the painted fridge in the next rooms. Small (new picture).
+Also noticed: old saves can pick up moved crumbs again (up to 40) and see a moved song-seed/tips again; Duchess's Ready card "stand behind a berm" works only right behind it; Ember catches the cricket ~7 times in the recorded run; washer window has a square panel inside; Carrier wall "windows" float; ending panel's Carrier lid is blue (green in game); Crickets tab "Weight (heavy)" label; controller focus returns to Continue after Settings; Pip drawn behind Duchess's clear cup; stairwell's right half is a pale empty area; on phones the bell sits under the hearts.
