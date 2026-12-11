@@ -92,6 +92,7 @@ function resize() {
   viewFrac = fill ? (hh / w) * (16 / 9) : 1; // [final-G]
   stage.style.width = w + 'px'; stage.style.height = hh + 'px';
   stage.style.setProperty('--ui', Math.max(0.75, Math.min(1.4, hh / 600)).toFixed(3));
+  stage.style.setProperty('--menu-ui', Math.max(0.75, Math.min(1.4, vh / 600, vw / 800)).toFixed(3)); // [issue #88] the menus fill the window, not the letterboxed stage
   renderer.resize(w, hh, Math.min(devicePixelRatio || 1, 3));
   if (game) { game.camera.zoom = phoneZoom(); game.camera.hFrac = viewFrac; } // [final-G]
   // [final-S] a phone turned to portrait shows the rotate note (CSS): pause the game under it

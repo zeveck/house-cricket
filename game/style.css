@@ -1,7 +1,7 @@
 :root { --paper: #F4EBDD; --ink: #5A4632; --gold: #E8B85A; --night: #2A201A; --ui: 1; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--night); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
-body { display: grid; place-items: center; font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif; color: var(--paper); }
+body { display: grid; place-items: center; align-content: center; /* [issue #88] the stage alone, centred (the bug form is a second grid row) */ font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif; color: var(--paper); }
 #stage { position: relative; overflow: hidden; background: var(--paper); }
 #view { position: absolute; inset: 0; display: block; }
 #overlay { position: absolute; inset: 0; pointer-events: none; }
