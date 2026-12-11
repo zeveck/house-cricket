@@ -212,6 +212,8 @@ export class Camera {
     const vw = this.vw, vh = this.vh, t = this.touchBias;
     if (this.hub) return { l: t ? vw * 0.2 : 0, r: t ? vw * 0.45 : 0, t: 0, b: 0 };
     // an arena: below its floor only what a zoomed-out view needs (capped at a quarter of the view)
+    // [issue #87] not on touch (the thumbs): a room shorter than the view sits in its middle, dark above and below
+    if (this.fitH && !t) { const m = Math.max(0, vh - room.ph) / 2; return { l: 0, r: 0, t: m + vh * 0.03, b: m + vh * 0.02 }; }
     if (this.fitH) return { l: t ? vw * 0.2 : 0, r: t ? vw * 0.45 : 0, t: vh * 0.03, b: Math.min(vh * 0.25, Math.max(0, vh - room.ph)) + vh * 0.02 };
     if (!t || this.noOver) return { l: 0, r: 0, t: 0, b: 0 };
     return { l: vw * 0.2, r: vw * 0.45, t: vh * 0.3, b: vh * 0.32 };
@@ -219,8 +221,8 @@ export class Camera {
   // keep the view on the room; `soft`: only the bottom/top allowance (the framing), not the sideways one
   clamp(room, soft = true) {
     this.sync(room);
-    const o = this.over(room), vw = this.vw, vh = this.vh;
-    const ol = soft ? 0 : o.l, or = soft ? 0 : o.r, ot = soft ? Math.min(o.t, vh * 0.04) : o.t;
+    const o = this.over(room), vw = this.vw, vh = this.vh, t0 = this.touchBias;
+    const ol = soft ? 0 : o.l, or = soft ? 0 : o.r, ot = soft && (t0 || !this.fitH) ? Math.min(o.t, vh * 0.04) : o.t;
     if (room.pw + ol + or <= vw) this.x = (room.pw - vw) / 2;
     else this.x = Math.max(-ol, Math.min(this.x, room.pw - vw + or));
     const y0 = -ot, y1 = room.ph - vh + o.b;
