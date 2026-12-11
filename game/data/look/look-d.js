@@ -82,7 +82,11 @@ export default {
       { pic: 'shoe-bench', x: 16, y: 17, w: 2, h: 17, src: [0, 0, 2 / 28, 1] },
       { pic: 'shoe-bench', x: 42, y: 17, w: 2, h: 17, src: [26 / 28, 0, 1, 1] },
       { pic: 'shoe-bench', x: 18, y: 17, w: 24, h: 14.1, src: [2 / 28, 0, 26 / 28, 14.1 / 17] },
-      { pic: 'shoe-bench', x: 18, y: 32.25, w: 24, h: 1.75, src: [2 / 28, 15.25 / 17, 26 / 28, 1] }, // the back legs' feet
+      // [issue #92] its two back legs, whole from that shelf down to their feet (only they show where the rail is left out)
+      ...[[134, 203], [1482, 1547]].flatMap(([a, b]) => [
+        { pic: 'shoe-bench', x: 16 + a / 60.14, y: 31.05, w: (b - a) / 60.14, h: 1.25, src: [a / 1684, 600 / 1024, b / 1684, 675 / 1024] },
+        { pic: 'shoe-bench', x: 16 + a / 60.14, y: 32.28, w: (b - a) / 60.14, h: 34 / 60.2, src: [a / 1684, 920 / 1024, b / 1684, 954 / 1024] },
+      ]),
       { pic: 'trainer', x: 21, y: 19, w: 3, h: 4 }, { pic: 'slipper', x: 24, y: 21, w: 3, h: 2 }, // its shoes, toe-on: the steps
       { pic: 'trainer', x: 21, y: 25, w: 3, h: 4 }, { pic: 'slipper', x: 24, y: 27, w: 3, h: 2 },
     ],
