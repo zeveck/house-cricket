@@ -915,8 +915,8 @@ export class Renderer {
       }
       const y0 = edge === 'bottom' ? room.ph : -n * band, h = n * band;
       const gr = c.createLinearGradient(0, edge === 'bottom' ? y0 : y0 + h, 0, edge === 'bottom' ? y0 + h : y0);
-      // [issue #87] solid dark within two tiles of the edge: a deep view (a boss's establishing shot) showed the strip over and over
-      const solid = Math.min(1, (2 * band) / h), deep = rgb(mix(col.dark, [20, 16, 14], 0.45));
+      // [issue #87] solid dark within two tiles of the edge (half a tile in an arena): a deep view (a boss's establishing shot) showed the strip over and over
+      const solid = Math.min(1, ((game.camera.fitH ? 0.5 : 2) * band) / h), deep = rgb(mix(col.dark, [20, 16, 14], 0.45));
       gr.addColorStop(0, rgb(col.dark, 0.35)); gr.addColorStop(solid, deep); gr.addColorStop(1, deep);
       const gx0 = Math.min(s0 * VW, cam.x < 0 ? -VW : s0 * VW), gx1 = Math.max((s1 + 1) * VW, cam.x + cam.vw > room.pw ? room.pw + VW : 0); // [polish-V] the corners too
       c.fillStyle = gr; c.fillRect(gx0, y0, gx1 - gx0, h);
