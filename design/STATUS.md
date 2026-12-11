@@ -130,7 +130,7 @@
 - 2026-12-08 (request 38): Walkthrough: https://synapticnoise.com/plans/house-cricket/walkthrough/ remade from a fresh full run after the scale pass (13 chapters, 140 shots; gallery d69afbc; manifest in .gamegen/walkthrough/). Built with gamegen 2026.12.4.8's walkthrough.py for the Play now button.
 
 ## Bug check (2026-12-08)
-Fresh Playtester, Bug hunter and Polish reviewer; every finding below checked by hand (reproduced headless, read in code, or seen in screenshots in design/bugcheck/ and .gamegen/walkthrough/shots/). None fixed yet.
+Fresh Playtester, Bug hunter and Polish reviewer; every finding below checked by hand (reproduced headless, read in code, or seen in screenshots in design/bugcheck/ and .gamegen/walkthrough/shots/). Filed 2026-12-11 as #83 (item 1) to #93 (item 11), in order, and all fixed on local main (request 39).
 1. Must-fix: a save made before the player has touched any save crack (rescue/recruit autosave, Quit to title) stores the room with no tile; Continue puts the cricket inside the wall at the fallback tile (2, th-3) in bed-lair, laun-lair, kit-sink, att-lair, bed-closet, att-rafters, stu-window; Back to room entrance doesn't help. afterEscape never sets game.saveCrack (main.js:345); fromGame save.js:~71; startAt game.js:~105. Small.
 2. Nana's chorus plays off-screen when the bell is the last stone sung (camera stays on the bar; the singers are on the floor). Small.
 3. The cricket nearly vanishes against Nana's skin while climbing her, and sits behind the bell on the bar. Small.
