@@ -393,6 +393,7 @@ builder), `node tools/list-assets.mjs`.
 | chickpea | props/chickpea 404x404 -> 160x160 | pan-floor (36,11) 1x1 | one dried chickpea | 1 | $0.06 |
 | cereal-box-torn | props/cereal-box-torn 804x804 -> 450x450 | pan-high 'C' (2,12) 5x5, `picCut` | a small cereal box torn open at the top, O's heaped and spilling | 1 | $0.06 |
 | cereal-box-side | props/cereal-box-side 1204x404 -> 540x181 | stu-desk 'C' (42,20) 6x2, `picCut` | a mini cereal box on its side, torn end spilling O's | 1 | $0.03 |
+| fridge-front ([issue #93], 2026-12-11) | props/fridge-front 1120x2000 | kit-fridge box x 20..48, rows 2..52: rows 2-49 the block, rows 50-51 its feet and kick-plate behind the cricket | a cream enamel fridge: two doors, chrome handles, kick-plate grille, feet (reference: oven-front) | 1 | ~$0.06 |
 
 ### #73 Living Room
 

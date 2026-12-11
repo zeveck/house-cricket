@@ -210,7 +210,7 @@ export default {
   'kit-fridge': {
     paint: [
       { obj: 'metal', x: 38, y: 1, w: 6, h: 1, color: '#B07A52', axis: 'h' },   // the thermostat cubby on top
-      { obj: 'appliance', x: 20, y: 2, w: 28, h: 48, color: '#BFD6CC', handle: 'left', panel: false }, // the fridge
+      { obj: 'appliance', x: 20, y: 2, w: 28, h: 48, color: '#E9E3CC', panel: false, pic: 'fridge-front', picBox: [0, 0, 0, 2] }, // [issue #93] the fridge: its doors are the block, its feet and kick-plate drawn behind the cricket down to the floor (rows 50-51 stay a crawl)
       { obj: 'wood', x: 51, y: 1, w: 13, h: 31, color: '#A86E44', doors: 2 },    // the wall cabinet
       { obj: 'wood', x: 51, y: 32, w: 3, h: 18, color: '#A86E44', grain: 'v' },  // the cabinet's side down to the floor
       { obj: 'wood', x: 0, y: 16, w: 6, h: 1, color: '#C9A06A' },                // the counter's end

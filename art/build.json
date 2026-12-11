@@ -1655,6 +1655,18 @@
 554
 ]
 },
+"props/fridge-front.webp": {
+"src": "f7161f5bf8be0f1cf4e5c4682cbfba9d2b01c037",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1120,
+2000
+]
+},
 "props/furnace-body.webp": {
 "src": "ab849ccbd476e9c371661b91a6c853cd668b390f",
 "set": {
