@@ -341,7 +341,7 @@ export class UI {
       for (const t of game.toasts.slice(-2)) { // [fixer] {action} tokens in toasts render as key caps too
         const el = h('div', { class: 'toast' });
         if (String(t.text).includes('{')) el.append(...this.richText(t.text)); else el.textContent = t.text;
-        this.toastBox.append(el);
+        this.toastBox.append(el); fitLines(el);
       }
     }
     // item card
@@ -596,7 +596,7 @@ UI.prototype.updateTips = function (game, prompt) {
     const pr = this.viewRect(cam, { x0: p.x, y0: p.y, x1: p.x + p.w, y1: p.y + p.h });
     const under = ovl(pr, st.rect);
     if (this.tipCard.classList.contains('under') !== under) this.tipCard.classList.toggle('under', under);
-    const sq = game.toasts.length > 0 && st.lines > 1; // a toast is new information: a long card shrinks to one line
+    const sq = st.read && st.kind === 'note' && game.toasts.length > 0 && st.lines > 1; // a toast is new information: a long note already read shrinks to one line ([issue #89] an unread one, or a fight's, stays whole)
     if (this.tipCard.classList.contains('squeeze') !== sq) this.tipCard.classList.toggle('squeeze', sq);
   }
   // the column: at the card's slot while one shows, else the toasts' usual place
@@ -627,6 +627,18 @@ UI.prototype.hideTip = function () {
 UI.prototype.viewRect = function (cam, r) {
   return { x0: (r.x0 - cam.x) / cam.vw, x1: (r.x1 - cam.x) / cam.vw, y0: (r.y0 - cam.y) / cam.vh, y1: (r.y1 - cam.y) / cam.vh };
 };
+// [issue #89] a wrapped tip's or toast's box is as wide as its longest (balanced) line, not as wide as the limit it
+// wrapped at
+function fitLines(el) {
+  el.style.width = '';
+  const cs = getComputedStyle(el), side = ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((a, q) => a + parseFloat(cs[q]), 0);
+  const c = el.getBoundingClientRect(), k = c.width / (el.offsetWidth || 1) || 1; // k: a toast is measured as it pops in (scaled)
+  const rg = document.createRange(); rg.selectNodeContents(el);
+  let x0 = 1e9, x1 = -1e9;
+  for (const r of rg.getClientRects()) if (r.width) { x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); }
+  const w = (x1 - x0) / k + side;
+  if (x1 > x0 && w + 2 < el.offsetWidth) el.style.width = `${Math.ceil(w) + 1}px`;
+}
 // The card's content and size (measured only when the text, the keys in use or the screen change)
 UI.prototype.setTipText = function (text) {
   const W = this.hud.clientWidth || 1, H = this.hud.clientHeight || 1;
@@ -637,6 +649,7 @@ UI.prototype.setTipText = function (text) {
   el.classList.remove('squeeze', 'under');
   el.innerHTML = ''; el.append(...this.richText(text));
   el.hidden = false;
+  fitLines(el);
   const cs = getComputedStyle(el), pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
   const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35;
   this._tipSize = { w: el.offsetWidth / W, h: el.offsetHeight / H, lines: Math.max(1, Math.round((el.offsetHeight - pad) / lh)) };
