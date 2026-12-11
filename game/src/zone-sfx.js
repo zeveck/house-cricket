@@ -10,7 +10,7 @@
 //   SONG_SFX      the song book's recorded voices (screens.js soundsTab: asked for when it opens)
 import { BOSSES } from './bosses/index.js';
 import { SFX_NAMES, ZONED_SFX } from './audio.js';
-import { info as zoneInfo } from './beacon.js';
+import { info as zoneInfo } from './chirp-path.js';
 
 export const CHASE_SFX = ['gecko-skitter', 'pounce-land', 'gulp', 'relief-sting'];
 export const SONG_SFX = { soot: 'swift-chitter', velvet: 'bat-squeaks', tokay: 'bigtok-bellow' };

@@ -27,7 +27,7 @@
 //   warm(track), needSfx(names), sfxFirst(), fxSound(event)
 import { TILE } from '../data/movement.js'; // [request 28] positional loops (tiles)
 import * as Chirps from './chirps.js';
-import { beaconSpec, measure, FLOOR_DB, info as zoneInfo, listenGainDb } from './beacon.js';
+import { beaconSpec, measure, FLOOR_DB, info as zoneInfo, listenGainDb } from './chirp-path.js';
 
 const MUSIC_DIR = 'assets/audio/music/', SFX_DIR = 'assets/audio/sfx/';
 export const SFX_NAMES = ['bat-squeaks', 'beetle-plod', 'bigtok-bellow', 'bonk', 'crinkle', 'crumb', 'dehumidifier-hum', 'dialog-blip', 'dragon-hiss', 'dryer-hum', 'floss-swing', 'furnace', 'gecko-chew', 'gecko-chomp', 'gecko-growl', 'gecko-skitter', 'gecko-snore', 'gecko-spit', 'glide-whoosh', 'glow-flash', 'ground-pound', 'gulp', 'hinge-creak', 'hop', 'hurt', 'item-get', 'kick', 'land', 'menu-back', 'menu-move', 'menu-select', 'pillow-bonk', 'pounce-land', 'raft-splash', 'rain-roof', 'relief-sting', 'rubber-band-twang', 'save-crack', 'seed-heart', 'splat', 'squeak-toy', 'swap-puff', 'swift-chitter', 'unlock', 'vacuum', 'wall-cling', 'wall-jump'];

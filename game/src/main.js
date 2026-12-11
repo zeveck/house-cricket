@@ -20,7 +20,7 @@ import { Hub, HUB_ZONE, hubRoomFor, isHubRoom } from './hub.js';
 import { MetaRun, HOLE_FADE } from './meta-run.js';
 import { setupFeedback } from './feedback.js';
 import { line } from './lines.js';
-import { tempAt, beaconSpec, measure, route } from './beacon.js';
+import { tempAt, beaconSpec, measure, route } from './chirp-path.js';
 import { noteLive } from './notes.js'; // [issue 9]
 import * as Ear from './ear.js'; // [issue 10] the ear guide (pure display state, kept out of the game)
 import * as HOUSE from '../data/house.js';
@@ -426,7 +426,7 @@ function applyUpgrades() {
   const m = Meta.ensure(game), p = game.player;
   const songs = (m.upgrades.songs || 0) + m.secrets.filter((s) => Meta.secretKind(s) === 'song').length; // [fixer] house.js song-seed ids too
   p.chirpRefillMul = 1 / (1 + 0.25 * songs);     // player.js: the chirp meter refills this much faster
-  p.listenRange = 1 + 0.5 * (m.upgrades.ears || 0); // beacon.js listenReach: Listen hears the beacon this much farther
+  p.listenRange = 1 + 0.5 * (m.upgrades.ears || 0); // chirp-path.js listenReach: Listen hears the beacon this much farther
   game.gentle = !!settings.gentle;
 }
 // ---- the Carrier ----

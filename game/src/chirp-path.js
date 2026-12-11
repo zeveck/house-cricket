@@ -1,3 +1,4 @@
+// [issue #82] named chirp-path, not "beacon": ad blockers (EasyPrivacy) block any file called beacon.js, and the game could not load
 // The beacon: where the trapped cricket's call comes from, and how far away it is along the
 // house's rooms. Pure logic (no DOM, no AudioContext), so game.js, the HUD and node tools can
 // use it; audio.js turns it into gain / low-pass / reverb / pan.

@@ -21,7 +21,7 @@ import { ensure, RECRUITS, NOT_CRICKETS, canChirp, secretKind, lairCrack, rescue
 import { SECRETS } from '../data/house.js';
 const secretCrumbs = (id) => SECRETS.find((x) => x.id === id)?.crumbs || 0; // [fixer] house.js crumbs: n
 import { line } from './lines.js';
-import { beaconSpec, holeSpot, info as zoneInfo } from './beacon.js';
+import { beaconSpec, holeSpot, info as zoneInfo } from './chirp-path.js';
 import { individualPitch } from './chirps.js';
 
 const CARD_DELAY = 75;   // frames from a rescue to the "is safe!" card (the cricket hops off first)

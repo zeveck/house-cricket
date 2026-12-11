@@ -68,7 +68,7 @@ node tools/hide-shots.mjs       # [issue #62] every hiding spot, the cricket bes
 | `src/save.js` | 3 slots, versioned JSON, corrupt guard, settings |
 | `src/audio.js` | music buffers, sfx bank, ambience loops, buses, settings, game-clock scheduling, the beacon's sound (see "Audio") |
 | `src/chirps.js` | synthesized voices: every cricket species, the 3 decoys, the gecko tell, code-made effects (pure sample math) |
-| `src/beacon.js` | beacon target (sound hole, then lair), path distance over room exits, gain curve, temperatures. **No DOM** |
+| `src/chirp-path.js` | beacon target (sound hole, then lair), path distance over room exits, gain curve, temperatures. **No DOM** |
 | `data/movement.js` | the movement table, forgiveness and feel numbers (the only place to tune feel) |
 | `data/crickets.js` | the 11 crickets: stats, perk, shape colours, antenna look |
 | `data/items.js` | the 10 items and the gate kind each opens |
@@ -377,11 +377,11 @@ at `min(devicePixelRatio, 2)` and repainted only when the tiles change (cereal b
 ## Audio
 
 Files: `src/audio.js` (everything that makes sound), `src/chirps.js` (synthesized voices, pure
-sample math: runs in node too), `src/beacon.js` (beacon target and path distance, no DOM).
+sample math: runs in node too), `src/chirp-path.js` (beacon target and path distance, no DOM).
 Hooks in other files are marked `[audio]`: `main.js` calls `Audio.configure(settings, Save.saveSettings)`
 at boot, `Audio.tick(game)` every fixed step, `Audio.frame({screen, paused, game})` every animation
 frame, and plays menu move/select/back around `ui.menuInput`; `game.beaconTarget()` delegates to
-`beacon.js` (so the Listen arrow and the sound agree).
+`chirp-path.js` (so the Listen arrow and the sound agree).
 
 **Rules.** The context starts on the first input. Gameplay never reads AudioContext time:
 `tick(game)` reads `game.fx`, the player and the room, and schedules game-clock sounds with a
@@ -429,7 +429,7 @@ Boss modules: emit `tell` when a tell starts (not from the renderer's rig, which
 | `loopDb` | room | `{name: dB}`: the room's own level for a loop (default `LOOP_DB`) |
 | `loopAt` | room | [request 28] `{name: {x, y, near, far, r}}`: a positional loop: `near` dB within 4 tiles of (x, y), easing to `far` dB at `r` tiles, following the cricket every step; with the Cotton Earplugs low-passed at 500 Hz and 13 dB down. The Hall's dehumidifier-hum (16 near, 4 far, r 30) |
 | `decoys` | zone (with `room`) or room | `[{voice: 'peeper', room, x, y, every: 1}]` (x/y tiles, every seconds; audible in its room, quietly one room away) |
-| `temp` | zone; room `temp: 80` or `{left: 60, right: 85}` | °F; sets chirp rates (Dolbear for Frost). Defaults per zone in `beacon.js ZONE_TEMP`; `tempAt(room, x)` is exported for Frost's thermometer |
+| `temp` | zone; room `temp: 80` or `{left: 60, right: 85}` | °F; sets chirp rates (Dolbear for Frost). Defaults per zone in `chirp-path.js ZONE_TEMP`; `tempAt(room, x)` is exported for Frost's thermometer |
 | `soundHole` | zone | `{room, x, y}` beacon before the item is picked up (else a `B` marker without `after`, else `zone.beacon`, else the item) |
 | `lair` | zone | `{room, x, y}` beacon after the item (else a `beacon` entity with `after: true`, else the cage, else the boss) |
 | `beaconVoice` | zone | `'alarm'`, `['alarm','knock']` or `{hole: [...], lair: [...]}`; default the zone cricket's species. Zone 5: `{hole: ['alarm','knock'], lair: ['alarm']}` with the soundHole at the dryer vent |
@@ -504,7 +504,7 @@ near: false | [{ prop, x, scale: 3..5, flip }], // near layer for this room (fal
 fx: [{ kind: 'steam', x, y, every: 8 },         // ambient emitters: steam puffs rising from (x, y)
      { kind: 'motes' | 'dust', x, y, w, h }],   // light motes / falling dust in a box
 noWay: [{ from: [x, y, w, h], to: [x, y, w, h] }], // tiles: nothing in `from` can get to `to` inside this room
-        // (a floor below an unclimbable side, a drop that only comes down). The beacon's path (src/beacon.js)
+        // (a floor below an unclimbable side, a drop that only comes down). The beacon's path (src/chirp-path.js)
         // otherwise takes every straight line between a room's openings as walkable. sun-bench, laun-sink.
 ```
 
@@ -929,7 +929,7 @@ where you land (`seatDent`). Only seats are quilted and plump.
 ### Thermostat locks (Frost)
 
 ```js
-// room: temp: { left: 60, right: 84 }   (°F at the left and right edges; src/beacon.js tempAt reads it)
+// room: temp: { left: 60, right: 84 }   (°F at the left and right edges; src/chirp-path.js tempAt reads it)
 { type: 'thermostat', id: 'laun-thermo', x: 16, y: 13, target: 72, tol: 1 }
 { type: 'gate', x: 26, y: 12, w: 1, h: 4, opens: { switch: 'laun-thermo' } }   // or crumbs/secret behind it
 ```
@@ -1175,7 +1175,7 @@ gen-reach also measures spring bounces (power 4/6/8 must rise exactly that, any 
   open when seen across the shared edge (before: its base tiles, so the pounded hearth plug was still a ceiling from
   chim-ash).
 - [fixer] Upgrades: `player.chirpRefillMul` (refill time multiplier; main.js applyUpgrades: 1 / (1 + 0.25 x song-seeds
-  found + songs bought), song-seeds counted by house.js kind) is read by player.js; `beacon.js listenReach(p)`
+  found + songs bought), song-seeds counted by house.js kind) is read by player.js; `chirp-path.js listenReach(p)`
   (= `p.listenRange` x 2 for Pip's listen2) and `listenGainDb(m, p, boost)` give the beacon's gain while listening
   (audio.js gain and the indicator's loudness): the distance fraction shrinks by the reach.
 - [fixer] `meta-run.js`: talking to an NPC who has already joined plays `npcs.<who>.after` (else their Carrier line);

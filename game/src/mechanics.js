@@ -14,7 +14,7 @@ import { TEXT } from '../data/text.js';
 import { ITEMS } from '../data/items.js';
 import { K, groundUnder } from './physics.js';
 import { seeded } from './world.js';
-import { tempAt } from './beacon.js';
+import { tempAt } from './chirp-path.js';
 import { songInterval } from './chirps.js';
 import { ensure, rescueCount } from './meta.js';
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // [playtest] The beacon rule from the design's definition of done, along each zone's recorded path:
-// the beacon gain (src/beacon.js, the same code audio.js uses for __game.beacon()) at each room entry
+// the beacon gain (src/chirp-path.js, the same code audio.js uses for __game.beacon()) at each room entry
 // is at least the previous room's, except once when the target moves (sound hole -> lair), and never
 // below -24 dB. Headless (the node sim replays the solution).   node tools/beacon-check.mjs
 import { readFileSync } from 'node:fs';
 import { makeSim } from './sim.mjs';
-import { beaconSpec, measure, FLOOR_DB } from '../game/src/beacon.js';
+import { beaconSpec, measure, FLOOR_DB } from '../game/src/chirp-path.js';
 
 const PATHS = ['zone-01-path', 'zone-02-path', 'zone-03-path', 'zone-04-path', 'zone-05-path', 'zone-06-path-band', 'zone-06-path-glider', 'zone-07-path', 'zone-08-path', 'zone-09-path', 'zone-10-path'];
 let bad = 0;

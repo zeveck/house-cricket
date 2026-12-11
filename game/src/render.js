@@ -21,7 +21,7 @@ import { paintObject, OBJ_EDGE } from './objpaint.js'; // [polish] object painte
 import { LOOK } from '../data/look/index.js';
 import { noteLive, notePhase, markerSize, MARKER, flagMount } from './notes.js'; // [issue 9] tutorial notes on the path
 import { HIDE_ART, CODE_HIDES, hideArtOf, hidePicOf, hideBox } from '../data/hide-art.js'; // [issue #62] hiding spots at house scale
-import { beaconSpec } from './beacon.js'; // [issue 28] the hole the call comes through pulses
+import { beaconSpec } from './chirp-path.js'; // [issue 28] the hole the call comes through pulses
 import { rescueCount, shellStage } from './meta.js'; // [final-G] the Carrier's outside grows with its stages      // [polish] render-only per-room look overlay
 
 const VW = 1280, VH = 720;

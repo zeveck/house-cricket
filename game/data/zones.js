@@ -11,7 +11,7 @@
 //   decoy; builders turn it into zone.decoys [{voice, room, x, y, every}] once the room exists),
 //   soundHoleRoom (where the B marker goes, beside the item), lairRoom, boss, start (zone start
 //   room), saves (the two save-crack rooms), prereq (entering), loops (zone-wide ambience).
-// NOTE: soundHole / lair / decoys with tile x, y belong in the zone module (beacon.js prefers a
+// NOTE: soundHole / lair / decoys with tile x, y belong in the zone module (chirp-path.js prefers a
 // ZONE_INFO soundHole over a B marker, so this file never sets soundHole or lair itself).
 const B = ['booties'], BF = [...B, 'floss'], BFR = [...BF, 'raft'];
 const MAIN_ORDER = ['stripe', 'katy', 'duo', 'frost', 'hump', 'jam', 'rin', 'digby', 'mote', 'chip'];

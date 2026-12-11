@@ -20,7 +20,7 @@ import { BOSSES } from '../game/src/bosses/index.js';
 import { LEDGES as NANA_LEDGES, HEAD as NANA_HEAD, BAR as NANA_BAR } from '../game/src/bosses/nana.js';
 import { ASSET_FILES as ASSETS } from '../game/data/assets.js';
 import * as Mech from '../game/src/mechanics.js';
-import { listenReach, listenGainDb, beaconSpec, holeSpot } from '../game/src/beacon.js';
+import { listenReach, listenGainDb, beaconSpec, holeSpot } from '../game/src/chirp-path.js';
 
 const only = process.argv[2] || '';
 let pass = 0, fail = 0;

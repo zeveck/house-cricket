@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// [issue 10] The ear guide (src/ear.js, the way to walk in src/beacon.js route()), headless:
+// [issue 10] The ear guide (src/ear.js, the way to walk in src/chirp-path.js route()), headless:
 //   (a) along every zone's recorded path the ear rests except while Listening or in the 4 s after an
 //       answer, and "lost" never fires;
 //   (b) standing still for 60 s of in-control play brings it out (not a frame sooner; the item card
@@ -17,7 +17,7 @@ import { makeSim } from './sim.mjs';
 import { ZONES } from '../game/data/rooms/index.js';
 import { ZONE_INFO } from '../game/data/zones.js';
 import { TILE } from '../game/data/movement.js';
-import { beaconSpec, measure, route, aimFrom, portalGraph, beaconField } from '../game/src/beacon.js';
+import { beaconSpec, measure, route, aimFrom, portalGraph, beaconField } from '../game/src/chirp-path.js';
 import * as Ear from '../game/src/ear.js';
 import { migrateSettings } from '../game/src/save.js';
 

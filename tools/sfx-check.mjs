@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { makeSim } from './sim.mjs';
 import * as Audio from '../game/src/audio.js';
 import { zoneSfx } from '../game/src/zone-sfx.js';
-import { info as zoneInfo } from '../game/src/beacon.js';
+import { info as zoneInfo } from '../game/src/chirp-path.js';
 import { ZONES } from '../game/data/rooms/index.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');

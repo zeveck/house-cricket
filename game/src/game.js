@@ -12,7 +12,7 @@ import * as Mech from './mechanics.js'; // [mech] gates, switches, lifts, spring
 import { BOSSES } from './bosses/index.js';
 import { LAIRS } from '../data/house.js'; // [final-2] bossBeaten
 const SUCK_FRAMES = 40; // [issue #55] the vacuum's pull, frames (two thirds of a second)
-import { targetInRoom as beaconTargetInRoom } from './beacon.js'; // [audio] beacon target
+import { targetInRoom as beaconTargetInRoom } from './chirp-path.js'; // [audio] beacon target
 import { makeSign, floorProps, markerObstacles } from './notes.js'; // [issue 9] tutorial notes on the path
 import { TEXT } from '../data/text.js'; // [request 28 #58] the daze toast names the loud zone's source
 
@@ -464,7 +464,7 @@ export class Game {
     return true;
   }
 
-  // [audio] The beacon target (sound hole, then lair) lives in beacon.js; this keeps the old
+  // [audio] The beacon target (sound hole, then lair) lives in chirp-path.js; this keeps the old
   // shape {x, y, room} in the current room's coordinates, plus `via` (the next exit on the path).
   beaconTarget() { return beaconTargetInRoom(this); }
 
