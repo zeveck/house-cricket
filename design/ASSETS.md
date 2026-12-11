@@ -16,7 +16,7 @@ Looked up 2026-11-15 at developers.openai.com/api/docs/pricing.
 
 - **Mockups** (the shared design): $3.93 of a $10 allowance (raised from $5 in request 2).
 - **Build assets** (request 9, $50 budget) and later issues: everything below.
-- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) + ~$1.88 scale pass batch 4 (#80 parts A-C, #81 Barty) + ~$0.15 batch 4 part F (Nana) = **about $44.90**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
+- **Running total: about $32.43** = $3.93 mockups + $10.89 audio + $2.10 scenes + $1.87 objects + $2.00 geckos + $0.30 orchestrator fixes + $2.25 crickets B + $3.97 crickets A + $0.05 final-review fixes + $1.37 issue #6 + $2.10 issues #25/#26 + ~$0.07 issue #46 + ~$0.80 issue #47 + ~$0.63 request 24 item 2 (the vacuum) + ~$0.10 request 24 items 3-4 (far-a-clear). + ~$0.52 request 28 part B (the big dehumidifier and its hum) + ~$0.50 request 28 part C (7 set-piece paintings and the spoon re-roll) + ~$0.15 request 29 part A (the coil spring) + ~$0.95 request 29 part B (15 hiding-spot pictures) + ~$0.28 request 31 (#64: popcorn and the card box) + ~$1.74 scale pass batch 1 (#68-#70: fight props, friends, slabs, and the two extras) + ~$4.07 scale pass batch 2 (#71-#75: room swaps, 12 far paintings, and the oven front) + ~$2.23 scale pass batch 3 (#77-#79, the fireplace and the bench bracket) + ~$1.88 scale pass batch 4 (#80 parts A-C, #81 Barty) + ~$0.15 batch 4 part F (Nana) + ~$0.20 issues #86/#91 (Nana's tail, the tea chests) = **about $45.10**. (The old line said $27.36 for the first eight items; they add up to $27.31.)
 
 | ID | File | Tool | Prompt (short) | Tries | Est. cost |
 |---|---|---|---|---|---|
@@ -602,3 +602,14 @@ lift's nail at row 15 holds the 1-row margin; the fitted ledges sit on her coil,
 the lean swings her head out to ~col 18.5 at rows 21-24; the tea chests close the arena with the crawl visible under them;
 the bell stands on the hanging bar. att-lair's far-a has no painted gecko or chimney. Rejects: none.
 
+### Issues #86 and #91: Nana's tail and her tea chests (2026-12-11)
+
+Spent **about $0.20** (4 imagegen2 2.6-flare medium, estimated from their tokens); running total **about $45.10**.
+Takes in `.gamegen/candidates/nanafix/`. Rejects: none.
+
+| ID | File (source -> served) | Box / data | Prompt / how made | Tries | Est. cost |
+|---|---|---|---|---|---|
+| nana bare | sprites/geckos/nana/anim/bare/00 769x1434 -> 536x1000 (cap 1000) | idle px at [6,6] (meta.json anims.bare) | an edit of the idle with her coil gone, hip and foot finished; blended in below y 1000-1070, the idle above | 1 | $0.05 |
+| nana lean | sprites/geckos/nana/anim/lean/00 972x1414 -> 687x1000 | as before, [17,26], size [972,1414] | the same hip blended onto the lean | 0 | $0 |
+| nana lash-tail | sprites/geckos/nana/lash-tail 1506x230 | bent along a curve in code (nana.js drawTail) | her tail straight and level, thick at the left, her bands and skin | 1 | $0.05 |
+| tea-chest-stack | props/tea-chest-stack 320x2640 -> 240x1984 | att-lair 38..42, 1..34: nine chests over rows 1-29, on a stand whose legs frame the crawl (rows 30-33) | four tea chests face-on, and a sturdy timber stand; stacked in PIL | 1 + 1 | $0.10 |

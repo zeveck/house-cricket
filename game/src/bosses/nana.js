@@ -27,6 +27,7 @@
 import { TILE, DT } from '../../data/movement.js';
 import { makeBoss } from './base.js';
 import * as Geckos from '../geckos.js';
+import * as S from '../sprites.js';
 import * as Audio from '../audio.js';
 import { voiceOf } from '../meta.js';
 import { line } from '../lines.js';
@@ -120,61 +121,78 @@ function setLedges(b, force = false) {
 const standsOn = (p, l) => p.state === 'ground' && Math.abs(p.y + p.h - l.y * T) < 2 && p.x + p.w > l.x * T && p.x < (l.x + l.w) * T;
 
 // [#81 review] the band a sweep is moving through, shaded from where it starts to its front, with its edges marked
+// [#86] painted behind her, its wash and edges fading in from where it starts and out past its front: no hard-edged
+// pale box over her body
 function swish(b, c, band) {
   const [t0, t1] = BANDS[band], sx = band === 'high' ? X0_HIGH : X0;
   const end = b.mode === 'tell' ? sx + 3 * T : Math.max(sx + 3 * T, b.front + 20), tell = b.mode === 'tell';
-  const gr = c.createLinearGradient(sx, 0, end, 0);
-  gr.addColorStop(0, `rgba(244,235,221,${tell ? 0.06 : 0.12})`); gr.addColorStop(0.85, `rgba(244,235,221,${tell ? 0.1 : 0.3})`); gr.addColorStop(1, `rgba(255,246,228,${tell ? 0.14 : 0.5})`);
-  c.save(); c.fillStyle = gr; c.fillRect(sx, t0, end - sx, t1 - t0);
-  c.strokeStyle = 'rgba(244,235,221,0.55)'; c.lineWidth = 3; c.setLineDash([14, 12]);
-  for (const y of [t0, t1]) { c.beginPath(); c.moveTo(sx, y); c.lineTo(end, y); c.stroke(); }
+  const x1 = end + 1.5 * T, u = (x) => Math.max(0, Math.min(1, (x - sx) / (x1 - sx))), full = u(Math.min(sx + 5 * T, end));
+  const wash = (col, k0, k1) => { const gr = c.createLinearGradient(sx, 0, x1, 0); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(full, `rgba(${col},${k0})`); gr.addColorStop(Math.max(full, u(end)), `rgba(${col},${k1})`); gr.addColorStop(1, `rgba(${col},0)`); return gr; };
+  c.save(); c.fillStyle = wash('250,240,224', tell ? 0.1 : 0.16, tell ? 0.14 : 0.42); c.fillRect(sx, t0, x1 - sx, t1 - t0);
+  c.strokeStyle = wash('244,235,221', 0.55, 0.55); c.lineWidth = 3; c.setLineDash([14, 12]);
+  for (const y of [t0, t1]) { c.beginPath(); c.moveTo(sx, y); c.lineTo(x1, y); c.stroke(); }
   c.restore();
 }
-// her real tail, banded, round and tapering, from its root out along its band: it turns into the band past her body's
-// edge, then snakes across it (the tell: its tip wiggles at the band's height)
-function drawTail(b, c, t, band) {
-  const [t0, t1] = BANDS[band], mid = band === 'high' ? 21 * T : (t0 + t1) / 2, amp = band === 'high' ? 3.2 * T : (t1 - t0) / 2 - 0.9 * T;
-  // low: from her tail's root (the coil uncurls)
-  // [#81 review] high: from behind her hip, out past her flank at mid-height, rising into the band and lashing
-  // sideways along it (it read as a pole by the fork when it rose from her coil on the floor)
-  const root = band === 'low' ? (b._root || { x: 17.3 * T, y: 31.3 * T }) : { x: 16.6 * T, y: 27.6 * T };
-  const out = Math.max(root.x, 19.4 * T);              // it turns along its band only past her body's edge
-  const end = b.mode === 'tell' ? 23 * T : Math.max(out + 3 * T, b.front + 20);
-  const n = 56, L = end - root.x, th = 0.72 * T;
-  const cl = [];
-  for (let i = 0; i <= n; i++) {
-    const u = i / n, x = root.x + L * u, rise = Math.max(0, Math.min(1, (x - out + 0.5 * T) / ((band === 'high' ? 2 : 3) * T))), e = rise * rise * (3 - 2 * rise);
-    let y = root.y + (mid - root.y) * e;
-    if (b.mode === 'tell') y += Math.sin(t * 0.9) * 22 * u * u;
-    else y += Math.sin(t / 4 - u * (band === 'high' ? 5 : 7)) * amp * 0.8 * e * Math.min(1, (x - out) / (6 * T) + 0.2);
-    cl.push([x, y, th * Math.pow(1 - u, 0.8) * 0.97 + 5]);
+// [#86] her real tail: one painted tail (lash-tail.webp: her skin and bands, thick at the left, tapering to its tip)
+// bent in thin slices along a smooth curve. It leaves her rump where her coil does, hooks out past her body's edge,
+// then snakes along its band (high: it rises behind her back first); the tell: it uncoils to a short length and its
+// tip wiggles at the band's height. out: draw only past this x (the part in front of the rafters and stones).
+const TAIL_ART = constant({ file: 'sprites/geckos/nana/lash-tail.webp', r: 1.02 * T, h: 230 / 209 }); // r: her tail's radius at its root; h: the picture's height over the root's
+const HOOK = constant({
+  low: [[16.95, 30.4], [17.45, 31.6], [18.6, 32.2], [19.8, 31.7]],
+  high: [[16.95, 30.4], [17.45, 31.6], [18.7, 32.2], [20.2, 31.4], [21.1, 29], [21.45, 26.4], [21.8, 23.9], [22.5, 22.1]],
+});
+function tailCurve(b, t, band) {
+  const [t0, t1] = BANDS[band], high = band === 'high', mid = high ? 21 * T : (t0 + t1) / 2, amp = high ? 3.2 * T : (t1 - t0) / 2 - 0.9 * T;
+  const pts = HOOK[band].map(([x, y]) => [x * T, y * T]), [hx, hy] = pts[pts.length - 1], root = pts[0][0];
+  const tell = b.mode === 'tell', end = tell ? 23 * T : Math.max(23 * T, b.front + 20);
+  const n = Math.max(1, Math.round((end - hx) / (1.2 * T)));
+  for (let i = 1; i <= n; i++) {
+    const x = hx + (end - hx) * i / n, u = (x - root) / (end - root), rise = Math.min(1, (x - hx) / ((high ? 1.5 : 3) * T)), e = rise * rise * (3 - 2 * rise);
+    let y = hy + (mid - hy) * e;
+    if (tell) y += Math.sin(t * 0.9) * 22 * u * u * e;
+    else y += Math.sin(t / 4 - u * (high ? 5 : 7)) * amp * 0.8 * e * Math.min(1, (x - hx) / (6 * T) + 0.2);
+    pts.push([x, y]);
   }
-  const nrm = (i) => { const a = cl[Math.max(0, i - 1)], bb = cl[Math.min(n, i + 1)], dx = bb[0] - a[0], dy = bb[1] - a[1], d = Math.hypot(dx, dy) || 1; return [-dy / d, dx / d]; };
-  const path = new Path2D();
-  cl.forEach((q, i) => { const [nx, ny] = nrm(i); i ? path.lineTo(q[0] + nx * q[2], q[1] + ny * q[2]) : path.moveTo(q[0] + nx * q[2], q[1] + ny * q[2]); });
-  const tip = cl[n]; path.arc(tip[0], tip[1], tip[2], Math.atan2(nrm(n)[1], nrm(n)[0]), Math.atan2(nrm(n)[1], nrm(n)[0]) + Math.PI);
-  for (let i = n; i >= 0; i--) { const q = cl[i], [nx, ny] = nrm(i); path.lineTo(q[0] - nx * q[2], q[1] - ny * q[2]); }
-  path.closePath();
+  // a Catmull-Rom curve through them, then even steps along it
+  const cl = [], P = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) for (let j = 0; j < 12; j++) {
+    const [p0, p1, p2, p3] = [P(i - 1), P(i), P(i + 1), P(i + 2)], k = j / 12;
+    cl.push([0, 1].map((q) => 0.5 * (2 * p1[q] + (p2[q] - p0[q]) * k + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * k * k + (3 * p1[q] - p0[q] - 3 * p2[q] + p3[q]) * k * k * k)));
+  }
+  cl.push(pts[pts.length - 1]);
+  const STEP = 5, out = [];
+  let left = 0;
+  for (let i = 1; i < cl.length; i++) {
+    const [ax, ay] = cl[i - 1], dx = cl[i][0] - ax, dy = cl[i][1] - ay, d = Math.hypot(dx, dy);
+    let s = left;
+    for (; s < d; s += STEP) out.push([ax + dx * s / d, ay + dy * s / d]);
+    left = s - d;
+  }
+  // the tell's first frames: it uncoils
+  const grown = tell ? Math.min(1, 0.3 + 0.7 * (b.tellFrames - b.mt) / 14) : 1;
+  return { pts: out.slice(0, Math.max(8, Math.round(out.length * grown))), step: STEP, end };
+}
+function drawTail(b, c, t, band, out = null) {
+  const img = S.get(TAIL_ART.file);
+  if (!img) return;
+  const { pts, step, end } = tailCurve(b, t, band), n = pts.length, H = 2 * TAIL_ART.r * TAIL_ART.h, sw = img.width / n;
+  const ang = (i) => { const p = pts[Math.max(0, i - 2)], q = pts[Math.min(n - 1, i + 2)]; return Math.atan2(q[1] - p[1], q[0] - p[0]); };
+  const fade = 0.8 * T / step; // its root melts into her rump
   c.save();
-  c.fillStyle = '#C9A46C'; c.fill(path);
-  c.clip(path);
-  // dark bands across the tail, like the art
-  for (let i = 1; i < n; i += 3) {
-    const q = cl[i], [nx, ny] = nrm(i), w = Math.max(6, Math.min(16, L / n * 1.1));
-    c.strokeStyle = 'rgba(107,82,58,0.8)'; c.lineWidth = w; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(q[0] + nx * q[2] * 1.1, q[1] + ny * q[2] * 1.1); c.lineTo(q[0] - nx * q[2] * 1.1, q[1] - ny * q[2] * 1.1); c.stroke();
+  if (out != null) { c.beginPath(); c.rect(out, 0, 96 * T, 36 * T); c.clip(); }
+  for (let i = 0; i < n; i++) {
+    const a = ang(i), soft = i < fade, turn = Math.abs(Math.atan2(Math.sin(ang(i + 1) - a), Math.cos(ang(i + 1) - a))) * TAIL_ART.r * (1 - i / n); // how far the outside of a bend opens
+    c.save();
+    if (soft) c.globalAlpha *= (i + 0.5) / fade;
+    c.translate(pts[i][0], pts[i][1]); c.rotate(a);
+    const w = soft ? step + turn : step + 1 + turn;
+    c.drawImage(img, i * sw, 0, Math.min(img.width - i * sw, sw * w / step), img.height, -turn / 2, -H / 2, w, H);
+    c.restore();
   }
-  // speckled skin
-  c.fillStyle = 'rgba(90,66,44,0.35)';
-  for (let i = 0; i < n * 6; i++) { const q = cl[(i * 7) % (n + 1)], a = (i * 2.39) % 6.28, r = q[2] * (((i * 37) % 100) / 100); c.fillRect(q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r, 3, 3); }
-  // round: light along the top, shadow underneath
-  c.lineCap = 'round'; c.lineJoin = 'round';
-  const edge = (side, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); cl.forEach((q, i) => { const [nx, ny] = nrm(i); const kk = side * q[2] * 0.75; i ? c.lineTo(q[0] + nx * kk, q[1] + ny * kk) : c.moveTo(q[0] + nx * kk, q[1] + ny * kk); }); c.stroke(); };
-  edge(-1, 'rgba(255,240,205,0.35)', th * 0.35); edge(1, 'rgba(60,40,24,0.35)', th * 0.5);
   c.restore();
-  c.strokeStyle = 'rgba(74,52,32,0.95)'; c.lineWidth = 4; c.stroke(path);
   // motion swish lines behind the tip
-  if (b.mode === 'sweep') { c.save(); c.strokeStyle = 'rgba(244,235,221,0.6)'; c.lineWidth = 3; for (let kk = -1; kk <= 1; kk++) { c.beginPath(); c.moveTo(end - 30, tip[1] + kk * 18); c.lineTo(end - 160, tip[1] + kk * 18); c.stroke(); } c.restore(); }
+  if (b.mode === 'sweep') { const tip = pts[n - 1]; c.save(); c.strokeStyle = 'rgba(244,235,221,0.6)'; c.lineWidth = 3; for (let kk = -1; kk <= 1; kk++) { c.beginPath(); c.moveTo(end - 30, tip[1] + kk * 34); c.lineTo(end - 160, tip[1] + kk * 34); c.stroke(); } c.restore(); }
 }
 
 export default makeBoss('nana', {
@@ -340,8 +358,10 @@ export default makeBoss('nana', {
     if (b._wiggle) { b.rig.wiggle(b._wiggle); b._wiggle = 0; }
     if (!Geckos.ready('nana')) return;
     const rig = b.rig;
-    if (b.pose === 'lean' && rig.meta?.anims?.lean) rig.hold('lean', 0); else rig.setPose(b.pose === 'lean' ? 'idle' : b.pose);
-    rig.showTail = sweeping(b) !== 'low'; // [#81] low: the tail is what lashes; high: she keeps her coil (the lean has none)
+    // [#86] while she sweeps, a whole body with no coil on it (bare; the lean has none either): the tail is drawTail's
+    const band = sweeping(b);
+    if (b.pose === 'lean' && rig.meta?.anims?.lean) rig.hold('lean', 0); else if (band === 'low' && rig.meta?.anims?.bare) rig.hold('bare', 0); else rig.setPose(b.pose === 'lean' ? 'idle' : b.pose);
+    rig.showTail = !band; // [#86] either way the tail is what lashes: never a coil and a second tail
     const [ax, ay] = rig.anchor(), k = ART.k / 1;
     const sway = b.phase === 3 && !b.asleep ? Math.sin(((g.frame - (b.beat0 || 0)) / 50) * Math.PI) * 4 : 0;
     const x = ART.x + ax * k + sway, y = ART.y - (ART.foot - ay) * k + (b.asleep ? Math.sin(t / 40) * 2 : 0);
@@ -354,9 +374,10 @@ export default makeBoss('nana', {
     // [polish-V] from fully open (a thin lid at the start read as a floating brow); geckos.js draws the lid inside the eye's rim
     const drowse = b.phase === 3 && !b.asleep ? Math.min(0.85, (b.hits || 0) * 0.07 + (b.mode === 'yawn' ? 0.4 : 0)) : 0;
     rig.lids = b.pose !== 'sleep' && drowse >= 0.12 ? drowse : 0;
-    if (sweeping(b) === 'high') drawTail(b, c, t, 'high'); // [#81 review] from behind her body
+    if (band) swish(b, c, band);
     rig.draw(c, x, y, k, -1);
-    b._head = rig.point('eye', x, y, k, -1); b._s = k; b._root = rig.point('pivot', x, y, k, -1); b._coil = { x: ART.x + 735 * k, y: ART.y - (ART.foot - 1290) * k };
+    if (band) drawTail(b, c, t, band);
+    b._head = rig.point('eye', x, y, k, -1); b._s = k; b._coil = { x: ART.x + 735 * k, y: ART.y - (ART.foot - 1290) * k };
     // [#81] her footholds glow softly the first few seconds of the fight (and of phase 2): teach the climb
     const glow = !b.done && b.phase < 3 && b.glowF != null ? Math.max(0, 1 - (g.frame - b.glowF) / 300) : 0;
     if (glow > 0) {
@@ -390,10 +411,10 @@ export default makeBoss('nana', {
     R.drawCricketAt?.(c, 'chip', hx, hy, hop > 0 ? (to.x >= x0 ? 1 : -1) : -1, { look: hop > 0 && hop < 1 ? 'leap' : 'idle', scale: 0.9 });
     c.save(); c.strokeStyle = '#5A4632'; c.lineWidth = 3; c.beginPath(); c.moveTo(sb.x - 4, sb.y - 34); c.lineTo(sb.x + 78, sb.y - 34); c.stroke(); c.restore();
 
-    // ---- the tail sweep ([#81 review] drawTail): a low one here, in front; a high one from behind her (drawBack) ----
+    // ---- the tail sweep ([#81 review] drawTail): all of it behind the rafters (drawBack); a low one, past her body, here
+    // in front of them too ----
     const band = sweeping(b);
-    if (band) swish(b, c, band);
-    if (band === 'low') drawTail(b, c, t, band);
+    if (band === 'low') drawTail(b, c, t, band, 19 * T);
 
     // [#81 review] the bell, out of view above you while you're down on the floor: a warm glow and its chains at the
     // top edge of the view, over her head, while it's still wanted

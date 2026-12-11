@@ -8183,15 +8183,27 @@
 305
 ]
 },
-"sprites/geckos/nana/anim/lean/00.webp": {
-"src": "55ae11c8798b63287cd4a104b010c41fea468384",
+"sprites/geckos/nana/anim/bare/00.webp": {
+"src": "1f71fa99f6d793592d6d1b8f31373680847647de",
 "set": {
 "q": 90,
 "m": 6,
 "max": 1000
 },
 "size": [
-711,
+536,
+1000
+]
+},
+"sprites/geckos/nana/anim/lean/00.webp": {
+"src": "02fcff5a446e332aacbb32a7a504579dbeab98c1",
+"set": {
+"q": 90,
+"m": 6,
+"max": 1000
+},
+"size": [
+687,
 1000
 ]
 },
@@ -8217,6 +8229,18 @@
 "size": [
 781,
 1490
+]
+},
+"sprites/geckos/nana/lash-tail.webp": {
+"src": "136851e598c8e7cf54deaffc69ee20cbba3bd0da",
+"set": {
+"q": 90,
+"m": 6,
+"max": null
+},
+"size": [
+1506,
+230
 ]
 },
 "sprites/geckos/nana/portrait.webp": {
