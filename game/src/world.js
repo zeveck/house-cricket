@@ -156,7 +156,7 @@ export class Camera {
   // [polish-V] the boss to frame (a room-px rect {x0, y0, x1, y1}) or null
   bossRect() {
     const b = this.game?.boss;
-    if (!b || b.done) return null;
+    if (!b || (b.done && !b.spec?.frameAfter?.(b))) return null; // [#84] frameAfter: a won fight that stays framed a moment
     const r = typeof b.focus === 'function' ? b.focus() : b.rig?.lastBox; // the tank's set pieces: the rig's box
     return r && Number.isFinite(r.x0) && Number.isFinite(r.y1) ? r : null;
   }

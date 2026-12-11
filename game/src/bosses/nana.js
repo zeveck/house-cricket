@@ -206,12 +206,26 @@ export default makeBoss('nana', {
     const p = b.game.player;
     // (and her corner out to the right, nearly a view wide: her corner fills the view, not the chimney breast's bricks)
     const x1 = Math.min(42 * T, 11.5 * T + 0.9 * (b.game.camera?.vw || 0));
+    // [#84] the chorus sings along the floor, wherever the last stone was sung from: from up on her or on the bar, out
+    // (as far as it takes: a phone, about 0.5x) to the floorboards, the cricket still in view
+    if (b.phase === 3) {
+      const up = p.y + p.h < 28 * T;
+      b._camHigh = false;
+      return { x0: 11.5 * T, y0: 20.2 * T, x1, y1: (up ? 36 : 34.5) * T, minZoom: up ? 0.45 : undefined };
+    }
     // [#81 review] with a little hysteresis: up at her forearm (row 26), back down only below her hand (row 29) or away
     const fy = p.y + p.h;
     if (!b._camHigh && fy <= 26.5 * T && p.cx < 21 * T) b._camHigh = true;
     else if (b._camHigh && (fy > 29.5 * T || p.cx > 22 * T)) b._camHigh = false;
     return b._camHigh ? { x0: 11.5 * T, y0: 10.3 * T, x1, y1: 28.5 * T } : { x0: 11.5 * T, y0: 20.2 * T, x1, y1: 34.5 * T };
   },
+  // [#85] render-only: how strongly the cricket wears its paper-and-ink rim (render.js drawPlayer), 0..1: over her body
+  // and the bell on its bar, where a tan cricket sank into her tan skin and the brass; as everywhere else off her
+  playerRim(b, p) {
+    return p.cy < 8 * T ? 0 : Math.max(0, Math.min(1, (20 * T - p.cx) / T));
+  },
+  quietBeacon: (b) => b.phase === 3 && !b.done, // [#84] the HUD's rhythm strip (Chip's chirps) stays off the chorus line
+  frameAfter: (b) => b.after != null && b.after < 9999, // [#84] she falls asleep in view, till the ending takes over
   start(b, g) {
     b.x = 15 * T; b.y = 34 * T; b.facing = -1;
     b.stones = b.stones || STONES.map((s) => ({ ...s }));
@@ -219,11 +233,6 @@ export default makeBoss('nana', {
     g.portraitGlow = null;
     b.glowF = null; // [#81 review] her footholds glow from when you first reach her corner in each phase
     b.ledges(null); b.ledgeKey = null; // [#81] a (re)start clears her footholds, then rebuilds them (below)
-  // [#85] render-only: how strongly the cricket wears its paper-and-ink rim (render.js drawPlayer), 0..1: over her body
-  // and the bell on its bar, where a tan cricket sank into her tan skin and the brass; as everywhere else off her
-  playerRim(b, p) {
-    return p.cy < 8 * T ? 0 : Math.max(0, Math.min(1, (20 * T - p.cx) / T));
-  },
     if (g.rescued?.has('chip')) { b.done = true; b.asleep = true; b.mode = 'asleep'; b.pose = 'sleep'; b.after = 9999; setHint(g, null); return; }
     if (b.phase === 1) { for (const s of b.stones) { s.lit = false; s.sung = false; } b.mode = 'idle'; b.cool = 100; setHint(g, line('nana.p1')); }
     if (b.phase === 2) { for (const s of b.stones) { s.lit = true; s.sung = false; } b.mode = 'idle'; b.cool = 220; setHint(g, line('nana.p2')); } // [fixer] a breather first
@@ -455,11 +464,11 @@ export default makeBoss('nana', {
     }
 
     // ---- the chorus ----
-    if (b.phase === 3 && !b.asleep) {
+    if (b.phase === 3 && (!b.asleep || (b.after != null && b.after < 9999))) { // [#84] they stay when she drops off
       const p = g.player;
       // everyone who came along, along the floor, bobbing on the beat
       const all = chorusMembers(g).filter((m) => m.id !== p.id);
-      const k = (f - b.beat0) / BEAT, onBeat = Math.max(0, 1 - Math.abs(k - Math.round(k)) * 5);
+      const k = (f - b.beat0) / BEAT, onBeat = b.asleep ? 0 : Math.max(0, 1 - Math.abs(k - Math.round(k)) * 5);
       all.forEach((m, i) => {
         // [#81] along the floor of her corner, facing her
         const x = (20 + i * (17 / Math.max(1, all.length))) * T, y = 34 * T - onBeat * 8 * ((i + Math.round(k)) % 2);
@@ -469,6 +478,7 @@ export default makeBoss('nana', {
       });
       // rings closing on the cricket for the next beats
       for (let j = 0; j < BEATS; j++) {
+        if (b.asleep) break;
         const bf = b.beat0 + j * BEAT, d = bf - f;
         if (d < -8 || d > 45) continue;
         const r = 26 + Math.max(0, d) * 4, hit = b.hitBeats.has(j);
@@ -478,7 +488,7 @@ export default makeBoss('nana', {
       // beat counter
       const done = Math.max(0, Math.min(BEATS, Math.floor(k) + 1));
       c.save(); c.textAlign = 'center'; c.font = 'bold 22px Nunito, sans-serif';
-      for (let j = 0; j < BEATS; j++) { c.fillStyle = b.hitBeats.has(j) ? '#F2C46D' : j < done ? 'rgba(244,235,221,0.45)' : 'rgba(244,235,221,0.18)'; c.beginPath(); c.arc(p.cx - (BEATS - 1) * 9 + j * 18, p.y - 70, 6, 0, 7); c.fill(); }
+      if (!b.asleep) for (let j = 0; j < BEATS; j++) { c.fillStyle = b.hitBeats.has(j) ? '#F2C46D' : j < done ? 'rgba(244,235,221,0.45)' : 'rgba(244,235,221,0.18)'; c.beginPath(); c.arc(p.cx - (BEATS - 1) * 9 + j * 18, p.y - 70, 6, 0, 7); c.fill(); }
       c.restore();
     }
     // "Louder!" pops

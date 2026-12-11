@@ -658,7 +658,8 @@ function earGlint() {
 }
 function updateMetaHUD() {
   const p = game.player, m = game.meta || {};
-  const d = !game.inCarrier ? A.indicator() : null; // [final-S] also feeds the ripples and the rhythm strip
+  const d = !game.inCarrier && !game.boss?.spec?.quietBeacon?.(game.boss) ? A.indicator() : null; // [#84] Nana's chorus: no rhythm strip over the singers
+  // [final-S] also feeds the ripples and the rhythm strip
   game.callPulse = d?.show ? d.pulse || 0 : 0; // [issue 28] the sound hole swells with each chirp (render.js)
   const a = earShow ? earAngle() : null;
   const earInfo = a != null ? {
