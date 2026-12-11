@@ -1,5 +1,7 @@
 // Three save slots in localStorage, versioned JSON, with migration and a corrupt-save guard.
 // Settings are shared across slots.
+import { lairCrack, homeCrack } from './meta.js';
+
 export const VERSION = 1;
 const KEY = (n) => `housecricket.v1.slot${n}`;
 const SETTINGS = 'housecricket.v1.settings';
@@ -72,6 +74,7 @@ export function fromGame(game, tipsRead = null) {
   let crack = !hub(game.saveCrack) ? game.saveCrack : null;
   if (!crack && !game.inCarrier && !hub({ room: game.room?.id })) crack = { room: game.room.id, tx: null, ty: null };
   if (!crack) crack = ret || game.homeCrack || { room: game.room.id, tx: null, ty: null };
+  crack = fixCrack(game.world, crack); // [issue #83]
   return {
     zone: game.zone?.id, room: crack.room, crack, returnCrack: ret || (game.inCarrier ? crack : null),
     items: [...p.items], rescued: [...game.rescued], recruits: [...game.recruits],
@@ -86,11 +89,23 @@ export function fromGame(game, tipsRead = null) {
     tipsRead: tipsRead ? [...tipsRead] : [],
   };
 }
+const marker = (r) => r.entities?.find((e) => e.type === 'start') || r.entities?.find((e) => e.type === 'save');
 // [issue #79] a save crack that moved (the scale pass reshaped bed-dresser and liv-armchair): a stored crack whose tile
 // is no longer a save crack in its room becomes the room's crack (the nearest one, if it has several), so Continue,
 // the Carrier's Back, the Post and "Return to the Carrier" never start you inside a block or in the air
+// [issue #83] a room with no tile (saved before any crack was used) and no marker to start at (a lair, a recruit's room)
+// would drop you inside its wall: the lair's save crack instead, else its zone's start, else zone 1's
 export function fixCrack(world, c) {
-  if (!c || typeof c !== 'object' || c.tx == null || !world?.rooms) return c;
+  if (!c || typeof c !== 'object' || !world?.rooms) return c;
+  if (c.tx == null) {
+    const r0 = world.rooms[c.room];
+    if (!r0 || marker(r0)) return c;
+    const lair = lairCrack(world, c.room);
+    if (lair) return lair;
+    const zr = world.rooms[world.zones?.[r0.zone?.id]?.start?.room || r0.zone?.start?.room];
+    const m = zr && marker(zr);
+    return m ? { room: zr.id, tx: m.x, ty: m.y } : homeCrack(world) || c;
+  }
   const r = world.rooms[c.room];
   const saves = r?.entities?.filter((e) => e.type === 'save') || [];
   if (!saves.length || saves.some((s) => s.x === c.tx && s.y === c.ty)) return c;
@@ -126,7 +141,7 @@ export function intoGame(game, d) {
   game.player.maxHealth = d.maxHealth || game.player.maxHealth;
   // [final-S] old saves may hold a Carrier room as the crack: use where "Back" goes, else zone 1's start crack
   const hub = (c) => !c || typeof c.room !== 'string' || c.room.startsWith('carrier-') || (game.world && !game.world.rooms[c.room]);
-  const crack = !hub(d.crack) ? d.crack : !hub(d.returnCrack) ? d.returnCrack : !hub({ room: d.room }) ? { room: d.room, tx: null, ty: null } : (game.homeCrack || null);
+  const crack = !hub(d.crack) ? d.crack : !hub(d.returnCrack) ? d.returnCrack : !hub({ room: d.room }) ? fixCrack(game.world, { room: d.room, tx: null, ty: null }) : (game.homeCrack || null);
   game.returnCrack = !hub(d.returnCrack) ? d.returnCrack : null;
   game.startAt(crack.room, crack.tx ?? undefined, crack.ty ?? undefined, { items: d.items, party: d.trio });
   game.player.active = Math.min(d.active || 0, game.player.trio.length - 1);

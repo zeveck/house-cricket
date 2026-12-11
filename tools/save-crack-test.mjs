@@ -62,5 +62,31 @@ for (const m of MOVED) {
   ok(same(g.saveCrack, 8, 14) && g.saveCrack.room === 'bed-carrier', `an unmoved crack is kept ${JSON.stringify(g.saveCrack)}`);
   ok(Save.fixCrack(g.world, null) === null && Save.fixCrack(g.world, { room: 'bed-dresser', tx: null, ty: null }).tx === null, 'no crack / no tile: left alone');
 }
+// [issue #83] a save made in any room before a crack was ever used: an old one (a room, no tile) and a new one
+// (fromGame) both load standing free: not inside anything, on the ground, able to walk; also after Back to room entrance
+{
+  const free = (g, label) => {
+    drive(g, 90);
+    const p = g.player, z = {}, solid = (x, y) => g.grid.at(Math.floor(x / TILE), Math.floor(y / TILE)) === 1;
+    ok(!solid(p.cx, p.cy), `${label}: not inside a wall`);
+    const x0 = p.x; let far = 0;
+    for (const k of ['right', 'left']) for (let i = 0; i < 40; i++) { g.update({ held: { [k]: true }, pressed: z, released: z }); far = Math.max(far, Math.abs(p.x - x0)); }
+    ok(far > TILE / 2 || g.room.id.startsWith('tank'), `${label}: can walk (${far.toFixed(0)} px)`);
+  };
+  const moved = new Set();
+  for (const id of Object.keys(fresh().world.rooms)) {
+    if (id.startsWith('carrier') || /^(et|sb)-/.test(id)) continue;
+    const g0 = fresh(); g0.startAt(id); g0.saveCrack = undefined;
+    const d = JSON.parse(JSON.stringify(Save.fromGame(g0)));
+    const old = { ...d, room: id, crack: { room: id, tx: null, ty: null }, returnCrack: null };
+    for (const [kind, data] of [['old', old], ['new', d]]) {
+      const g = new Game(ZONES); ensure(g); Save.intoGame(g, JSON.parse(JSON.stringify(data)));
+      if (g.room.id !== id) moved.add(`${id}->${g.room.id}`);
+      free(g, `${id} (${kind} save) in ${g.room.id}`);
+      g.backToEntrance(); free(g, `${id} (${kind} save), room entrance`);
+    }
+  }
+  console.log(`  crack-less rooms: ${[...moved].join(' ')}`);
+}
 console.log(`save-crack-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
