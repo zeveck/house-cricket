@@ -610,6 +610,7 @@ function drawMetaWorld() {
 function drawHoleTalk() {
   const t = metaRun.bubble;
   if (!t || !game || game.inCarrier || game.room?.id !== t.room || ui.screen || dialog.active || story.active) return;
+  if (game.card) return; // [issue #90] the Found! card would cover it: it comes back as the card goes (meta-run.js gives it the time)
   const age = game.frame - t.f0, alpha = Math.max(0, Math.min(1, age / 10, (t.until - game.frame) / HOLE_FADE)); // [issue 54] its own time (meta-run.js holeTalkFrames), kept while you're near
   if (alpha <= 0) return;
   const c = renderer.ctx, cam = game.camera, cssPer = (stage.clientWidth || 1280) / cam.vw;

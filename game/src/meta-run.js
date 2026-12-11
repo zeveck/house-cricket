@@ -192,6 +192,7 @@ export class MetaRun {
     if (b && (g.frame < b.f0 || g.room?.id !== b.room || !b.until)) this.bubble = null;
     else if (b) {
       const d = Math.min(...(b.spots || [b]).map((q) => Math.hypot(p.cx - q.x, p.cy - q.y)));
+      if (g.card) b.until++; // [issue #90] not shown under the Found! card: no time lost
       if (d > HOLE_FAR) b.until = Math.min(b.until, g.frame + HOLE_FADE);
       else if (d <= HOLE_NEAR) b.until = Math.max(b.until, g.frame + HOLE_FADE);
       if (g.frame >= b.until) this.bubble = null;
