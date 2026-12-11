@@ -100,6 +100,7 @@ export function fixCrack(world, c) {
   if (c.tx == null) {
     const r0 = world.rooms[c.room];
     if (!r0 || marker(r0)) return c;
+    if (r0.base?.[(r0.th - 3) * r0.tw + 2] === 0) return c; // startAt's own spot (2, th - 3) is open there: it resumes in the room
     const lair = lairCrack(world, c.room);
     if (lair) return lair;
     const zr = world.rooms[world.zones?.[r0.zone?.id]?.start?.room || r0.zone?.start?.room];
