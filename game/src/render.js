@@ -1747,13 +1747,37 @@ export class Renderer {
       c.restore();
       return;
     }
-    drawCricket(c, p.id, x, y, facing, { ...o, t: this.t, vx: p.vx, vy: p.vy, leap: 0 });
+    const look = { ...o, t: this.t, vx: p.vx, vy: p.vy, leap: 0 };
+    const rim = p.state !== 'hide' && game.boss?.spec?.playerRim?.(game.boss, p) || 0;
+    if (rim > 0) this.drawRim(c, p, x, y, facing, look, rim * (o.alpha ?? 1));
+    drawCricket(c, p.id, x, y, facing, look);
     if (raft) this.drawRaftWater(c, game, p, x, y);
     if (p.cloakT > 0) { c.save(); c.strokeStyle = `rgba(201,214,232,${0.35 + 0.2 * Math.sin(this.t / 4)})`; c.lineWidth = 1.5; c.setLineDash([3, 5]); c.beginPath(); c.ellipse(p.cx, p.cy - 4, 24, 18, 0, 0, 7); c.stroke(); c.restore(); }
     else if (p.cloakCd > 0 && p.has?.('cloak')) { const k = 1 - p.cloakCd / 360; c.save(); c.strokeStyle = 'rgba(201,214,232,0.55)'; c.lineWidth = 2; c.beginPath(); c.arc(p.cx, p.y - 10, 7, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); c.restore(); }
     if (p.stats?.perk === 'hugeLeap' && p.crouchFrames > 0) { const k = Math.min(1, p.crouchFrames / 24); c.strokeStyle = '#F2C46D'; c.lineWidth = 3; c.beginPath(); c.arc(p.cx, p.y + p.h - 12, 28, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); }
     if (p.state === 'charge') { c.strokeStyle = '#D99A3E'; c.lineWidth = 3; c.beginPath(); c.arc(p.cx, p.y + p.h - 10, 22, Math.PI * 1.1, Math.PI * 1.9); c.stroke(); }
     if (p.queuedSwap != null) { c.strokeStyle = `rgba(244,235,221,${0.5 + 0.5 * Math.sin(this.t / 4)})`; c.lineWidth = 2; c.beginPath(); c.arc(p.cx, p.y + p.h - 14, 26, 0, 7); c.stroke(); }
+  }
+
+  // [#85] a soft pool of lifted wash (pale paper) round the cricket and a firmer ink line, for where he would sink into
+  // what's behind him: a boss's spec.playerRim (Nana's skin and bell). His silhouette, stamped in rings.
+  drawRim(c, p, x, y, facing, look, alpha) {
+    const tr = c.getTransform(), k = Math.hypot(tr.a, tr.b), W = 220, H = 180; // world px round him
+    const cv = (this.rimCv ||= document.createElement('canvas')), w = Math.ceil(W * k), h = Math.ceil(H * k);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h);
+    g.setTransform(k, 0, 0, k, (W / 2 - p.cx) * k, (H / 2 - p.cy) * k);
+    drawCricket(g, p.id, x, y, facing, { ...look, alpha: 1 });
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in';
+    c.save();
+    const a0 = c.globalAlpha;
+    for (const [col, r, k1] of [['#fff6e0', 10, 0.14], ['#fff6e0', 7, 0.21], ['#fff6e0', 4.5, 0.33], ['#fffaf0', 2.4, 0.5], ['#2c1c12', 1.2, 0.7]]) {
+      g.fillStyle = col; g.fillRect(0, 0, w, h);
+      c.globalAlpha = a0 * alpha * k1;
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.drawImage(cv, p.cx - W / 2 + Math.cos(a) * r, p.cy - H / 2 + Math.sin(a) * r, W, H); }
+    }
+    c.restore();
   }
 
   // [issue 49] The Bottle-Cap Raft under a floating cricket (player.onRaft: afloat on a surface, or bobbing up

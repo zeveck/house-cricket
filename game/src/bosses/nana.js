@@ -219,6 +219,11 @@ export default makeBoss('nana', {
     g.portraitGlow = null;
     b.glowF = null; // [#81 review] her footholds glow from when you first reach her corner in each phase
     b.ledges(null); b.ledgeKey = null; // [#81] a (re)start clears her footholds, then rebuilds them (below)
+  // [#85] render-only: how strongly the cricket wears its paper-and-ink rim (render.js drawPlayer), 0..1: over her body
+  // and the bell on its bar, where a tan cricket sank into her tan skin and the brass; as everywhere else off her
+  playerRim(b, p) {
+    return p.cy < 8 * T ? 0 : Math.max(0, Math.min(1, (20 * T - p.cx) / T));
+  },
     if (g.rescued?.has('chip')) { b.done = true; b.asleep = true; b.mode = 'asleep'; b.pose = 'sleep'; b.after = 9999; setHint(g, null); return; }
     if (b.phase === 1) { for (const s of b.stones) { s.lit = false; s.sung = false; } b.mode = 'idle'; b.cool = 100; setHint(g, line('nana.p1')); }
     if (b.phase === 2) { for (const s of b.stones) { s.lit = true; s.sung = false; } b.mode = 'idle'; b.cool = 220; setHint(g, line('nana.p2')); } // [fixer] a breather first
